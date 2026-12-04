@@ -1,0 +1,57 @@
+BRAVE ISEKAI RPG — LOG_IMAGES
+Versão do documento de referência: Desenvolvimento v0.1
+Formato final: WebP. Direção visual: anime de fantasia isekai, pintura digital detalhada, iluminação cinematográfica, sem reproduzir personagens ou cenários de franquias existentes.
+
+Convenção:
+- IDs estáveis em snake_case.
+- Espaços de imagem no layout usam o ID como placeholder.
+- Arte deve ser entregue em proporção e resolução especificadas; manter versões desktop/mobile quando indicado.
+
+IMAGENS PLANEJADAS — FUNDAÇÃO BETA 0.1
+
+IMG_UI_BRAND_EMBLEM
+Uso: emblema da marca no cabeçalho e ícone PWA.
+Formato: 1:1, 1024x1024, WebP + SVG mestre.
+Descrição: emblema original de uma estrela de invocação atravessada por uma espada fina, paleta azul-marinho, ouro envelhecido e marfim. Sem texto.
+
+IMG_AVATAR_GALLERY_M01
+Uso: galeria de avatar, opção masculina.
+Formato: retrato 3:4, 768x1024.
+Descrição: aventureiro adulto de fantasia, roupa de viagem em couro e tecido, expressão determinada, fundo neutro claro, enquadramento busto, estilo anime de fantasia isekai.
+
+IMG_AVATAR_GALLERY_F01
+Uso: galeria de avatar, opção feminina.
+Formato: retrato 3:4, 768x1024.
+Descrição: aventureira adulta de fantasia, traje de viagem funcional com detalhes bordados, expressão confiante, fundo neutro claro, enquadramento busto, estilo anime de fantasia isekai.
+
+IMG_AVATAR_GALLERY_N01
+Uso: galeria de avatar, opção não-binária/neutra.
+Formato: retrato 3:4, 768x1024.
+Descrição: aventureiro adulto de apresentação andrógina, traje de viajante e pequenos acessórios rúnicos, expressão serena, fundo neutro claro, estilo anime de fantasia isekai.
+
+IMG_CITY_VERENA
+Uso: cartão de cidade Verena.
+Formato: paisagem 16:9, 1600x900.
+Descrição: cidade medieval acolhedora construída em torno de um grande templo branco, telhados de terracota, praça de mercado, colinas verdes ao fundo, luz dourada da manhã, anime fantasy environment art.
+
+IMG_CITY_KAELIS
+Uso: cartão de cidade Kaelis.
+Formato: paisagem 16:9, 1600x900.
+Descrição: metrópole acadêmica de pedra cinza e torres arcanas, pontes elevadas, cristais luminosos discretos, planícies frias ao fundo, céu azul pálido, anime fantasy environment art.
+
+IMG_CITY_ZARIK
+Uso: cartão de cidade Zarik.
+Formato: paisagem 16:9, 1600x900.
+Descrição: fortaleza militar de rocha vulcânica e ferro negro na fronteira de terras demoníacas, céu alaranjado, muralhas monumentais, brasões gastos, anime fantasy environment art.
+
+IMG_CLASS_MAGICAL / IMG_CLASS_PHYSICAL / IMG_CLASS_BLESSED / IMG_CLASS_RENEGADE
+Uso: arte de identificação das classes.
+Formato: quadrado 1:1, 1024x1024 cada.
+Descrição: quatro ilustrações originais separadas, personagens adultos em pose de apresentação, respectivamente conjurador arcano, combatente físico, guardião sagrado e andarilho sombrio; fundo com moldura ornamental consistente, sem letras.
+
+IMG_CARD_BACK
+Uso: verso das cartas do deck.
+Formato: vertical 2:3, 800x1200.
+Descrição: verso ornamental com círculo mágico central, filigranas discretas e símbolo original da estrela-espada, sem texto.
+
+Observação: estes são placeholders documentados. A interface funciona sem as artes finais; substituir os espaços pelos arquivos WebP correspondentes quando forem entregues.
