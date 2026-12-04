@@ -1,0 +1,116 @@
+[
+  {
+    "id": "submap_01_emerald_fields",
+    "name": "Campos Esmeralda",
+    "city": "Verena",
+    "minLevel": 1,
+    "maxLevel": 12,
+    "monsters": [
+      "Slime Azul",
+      "Lobo Cinzento"
+    ],
+    "boss": null
+  },
+  {
+    "id": "submap_02_ancient_ruins",
+    "name": "Ruínas Antigas",
+    "city": "Verena",
+    "minLevel": 13,
+    "maxLevel": 24,
+    "monsters": [
+      "Goblin Saqueador",
+      "Minotauro de Pedra"
+    ],
+    "boss": "Minotauro de Pedra"
+  },
+  {
+    "id": "submap_03_sunken_forest",
+    "name": "Floresta Submersa",
+    "city": "Verena",
+    "minLevel": 25,
+    "maxLevel": 35,
+    "monsters": [
+      "Aranha Venenosa",
+      "Ent Ancião"
+    ],
+    "boss": "Ent Ancião"
+  },
+  {
+    "id": "submap_04_frost_pines",
+    "name": "Pinheiros Gélidos",
+    "city": "Kaelis",
+    "minLevel": 36,
+    "maxLevel": 47,
+    "monsters": [
+      "Lobo Invernal",
+      "Elemental de Gelo",
+      "Yeti das Neves"
+    ],
+    "boss": null
+  },
+  {
+    "id": "submap_05_gale_canyon",
+    "name": "Desfiladeiro do Vento",
+    "city": "Kaelis",
+    "minLevel": 48,
+    "maxLevel": 59,
+    "monsters": [
+      "Harpia Tempestuosa",
+      "Bandido Renegado",
+      "Grifo Real"
+    ],
+    "boss": "Grifo Real"
+  },
+  {
+    "id": "submap_06_crystal_mines",
+    "name": "Mina Cristalina",
+    "city": "Kaelis",
+    "minLevel": 60,
+    "maxLevel": 70,
+    "monsters": [
+      "Golem de Mitril",
+      "Wyvern Glacial",
+      "Hidra Criogênica"
+    ],
+    "boss": "Hidra Criogênica"
+  },
+  {
+    "id": "submap_07_crimson_ashlands",
+    "name": "Planície de Cinzas",
+    "city": "Zarik",
+    "minLevel": 71,
+    "maxLevel": 80,
+    "monsters": [
+      "Cão Infernal",
+      "Cavaleiro do Abismo",
+      "Quimera Ígnea"
+    ],
+    "boss": null
+  },
+  {
+    "id": "submap_08_drakkar_crater",
+    "name": "Cratera de Drakkar",
+    "city": "Zarik",
+    "minLevel": 81,
+    "maxLevel": 90,
+    "monsters": [
+      "Salamandra Gigante",
+      "Golem de Obsidiana",
+      "Dragão Vermelho Jovem"
+    ],
+    "boss": "Dragão Vermelho Jovem"
+  },
+  {
+    "id": "submap_09_eclipse_citadel",
+    "name": "Cidadela do Eclipse",
+    "city": "Zarik",
+    "minLevel": 91,
+    "maxLevel": 100,
+    "monsters": [
+      "General Demônio",
+      "Arquilich Abissal",
+      "Ignis, Dragão Imperador"
+    ],
+    "boss": "Ignis, Dragão Imperador"
+  }
+]
