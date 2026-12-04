@@ -1,44 +1,50 @@
-# Brave Isekai RPG — Beta 0.1 (reconstrução do zero)
+# Brave Isekai RPG — Beta 0.2
 
-Esta base inicia um projeto novo a partir de `Brave Isekai RPG — Desenvolvimento, Versão 0.1`. Não reutiliza código, classes, nomes de personagens ou sistemas da implementação antiga.
+Reconstrução evolutiva da base Beta 0.1, atualizada segundo **Brave Isekai RPG — Desenvolvimento v0.2**. Aplicação web/PWA em Vite + TypeScript, com interface responsiva e save local.
 
-## Requisitos
-- Node.js 20+
-- npm
+## Executar localmente
 
-## Executar
 ```bash
 npm install
 npm run dev
 ```
 
-## Validar
+## Validar e compilar
+
 ```bash
 npm test
 npm run build
+npm run preview
 ```
 
-## Estado da fundação
-- Vite + TypeScript, sem framework legado.
-- Interface responsiva com tema claro/escuro.
-- PWA e service worker inicial.
-- Criação de personagem: nome, sexo, avatar provisório, classe e Bônus da Deusa.
-- Persistência local inicial do personagem.
-- Ficha de personagem com HP, Mana, XP, atributos, distribuição dos 10 pontos iniciais e cidade.
-- Deck editável com limite de 20 cartas e 5 cópias por carta.
-- Catálogo estruturado das 15 cartas Básicas e das 45 cartas de Física, Abençoada e Renegada encontradas no GDD.
-- Cidades e sub-regiões documentadas em dados.
-- Módulos de Inventário, Caçar, Trabalho e Guilda marcados como próximos módulos, sem simular funcionalidades ainda não implementadas.
-- `LOG_images.txt` com IDs e especificações iniciais de arte.
+## Publicar no Cloudflare Pages
 
-## Pendência confirmada no material recebido
-A seção de cartas do documento fornecido contém 15 cartas Básicas e tabelas de 45 cartas para Física, Abençoada e Renegada. Não foi localizada uma tabela com as 45 cartas exclusivas da classe Mágica. O código reserva a classe, mas não inventa essas cartas.
+- Repositório: raiz do projeto
+- Branch: `main`
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Root directory: vazio (`/`)
 
-## Limites desta entrega
-Esta é a primeira fundação navegável, não o jogo completo. Ainda faltam: motor de combate, progressão/curva de XP, fórmulas finais de HP/Mana por classe, inventário funcional, trabalho Idle, contratos e ranks da Guilda, envelhecimento e morte, notificações avançadas e i18n. Esses sistemas serão implementados em etapas a partir das regras do documento v0.1.
+## O que entrou na Beta 0.2
 
-## Salvamento
-O primeiro protótipo usa localStorage para o save de personagem. A arquitetura de persistência será migrada/expandida quando os slots, backup e histórico estiverem sendo implementados.
+- Atualização do catálogo completo para 195 cartas: 15 Básicas + 45 por classe (Mágica, Física, Abençoada e Renegada).
+- Cartas iniciais do GDD agora respeitam nível 0; deck permite de 1 a 20 cartas, máximo 5 cópias por carta.
+- Personagem inicia com 50 Ouro, nível 0, 10 pontos de atributos e recursos de classe.
+- Carteira, extrato limitado a 20 transações, Ouro e Selos da Guilda.
+- Ficha, atributos, XP/level-up, efeitos ativos e notificações com chaves e parâmetros.
+- Combate automático por cartas, até 50 turnos, falta de Mana gera Golpe Exausto, vitória/recompensas e renascimento em Verena.
+- Inventário empilhável, venda e uso de itens fabricados.
+- Cidades, viagens, taverna, hospedaria, mercado e oficina.
+- Trabalho Idle com duração de 15 min a 6 h, cálculo de coleta ao resgatar, persistência de horário e bônus O Trabalhador.
+- Registro na Guilda, contratos de protótipo, PMG, Selos e compra de efeitos temporários.
+- Exportação de backup, tema claro/escuro, PWA e estrutura preparada para i18n.
 
-## Publicação no GitHub
-Extraia o ZIP e copie o conteúdo para o repositório novo. Não copie a pasta `.git` gerada aqui (não há uma). Preserve o `.git` do seu clone e faça commit normalmente.
+## Importante: escopo honesto do protótipo
+
+Esta é uma versão jogável de fundação, não a implementação final de todos os detalhes de balanceamento do GDD. O combate aplica uma interpretação genérica de efeitos descritos em texto e ainda precisa de um motor tipado por efeito; contratos de suprimentos/chefes, exames reais de rank, receitas completas, ciclo semanal de idade, linhagem, acidentes/eventos aleatórios de trabalho, rotação de mural e sincronização de conta/servidor ainda estão pendentes. O save permanece local ao navegador/dispositivo.
+
+## Decisões provisórias documentadas
+
+O GDD não fixa uma fórmula matemática completa de XP por nível nem valores de HP/Mana iniciais e por nível para todas as classes. A Beta usa uma curva provisória em `src/core/rules.ts` e recursos iniciais conservadores. Esses números devem ser balanceados antes de considerar a progressão final.
+
+Consulte `GDD_0.2.md`, `GDD_GAPS.md`, `CHANGELOG.md` e `LOG_images.txt`.

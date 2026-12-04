@@ -1,0 +1,685 @@
+# Brave Isekai RPG Desenvolvimento
+
+## **Versão 0.2**
+
+* Jogo PWA atualizado automaticamente jogado direto do navegador ou instalável.  
+* Rodar bem e otimizado em PC, Navegador, Smartphones, navegador ou PWA e no futuro Steam\!  
+* Prepare o jogo para se multi-língua\! Mas agora vamos fazer só o PT BR, porém já com a base para traduções.  
+* Arquivo LOG\_images.txt: Junto ao projeto crie um arquivo para tratar de todas as imagens .webP do jogo. A idéia é que você ao criar o layout deixe os espaços das imagens, pode por um fundo branco ou preto mesmo com a identificação da imagem e no arquivo você deve identificar ela e criar toda a especificação de sua criação para o ChatGPT gerar ela e depois eu enviar a você os pacotes com as imagens criadas. Todas as imagens vão ser criadas no estilo anime seguindo o estilo de animes como: Mushoku Tensei: Jobless Reincarnation ou Tsukimichi: Moonlit Fantasy. Então a idéia é simples, você cria toda a especificação e identifica ela, eu passo ao ChatGPT e ele a faz para você depois adicionar no local certo dela.  
+* Lacunas: É claro que eu não vou conseguir pensar em tudo e vão ter sim muitas lacunas a serem preenchidas. Nesse caso por meios de sua sugestão, elas serão preenchidas por você, e caso tenha alguma dúvida ou queira entender melhor minha visão, você monta o questionário e me envia para eu responder.
+
+# O Bônus da Deusa
+
+São 3 possíveis a escolha do jogador.
+
+1. A Riqueza: Drops de monstros tem \+15% de chance, Missões da Guilda pagam 12% a mais em ouro.  
+2. O Poder Divino: O jogador recebe \+15% de dano real contra qualquer monstro em batalhas. \+5% de dano real contra monstros do tipo chefe.  
+3. O Trabalhador: Coletas Idle dropam \+15% de itens ao serem coletados. O jogador recebe \+10% de defesa em batalhas contra NPCs. \+12% de Ouro ao vender qualquer item na cidade.
+
+# Menu Barra Superior
+
+* Notificações  
+* Carteira  
+* Tema (Branco: Padrão, Escuro)  
+* Ajustes
+
+# Carteira
+
+A moeda universal usada no jogo é o **Ouro** (valores sempre inteiros). Seu saldo fica visível constantemente na Barra Superior e, ao clicar no ícone, exibe o extrato das últimas transações e o patrimônio acumulado do personagem.
+
+* **Ouro Inicial:** Todo novo personagem inicia no Nível 0 com **50 de Ouro** na carteira, valor suficiente para custear suas primeiras refeições na Taverna de Verena.  
+* **Formatação na Interface:** Na Barra Superior, valores altos são abreviados para não quebrar o layout mobile (ex.: `1.500` até `9.999`; acima disso, `12,4k` ou `1,2M`). Ao abrir o painel da Carteira, o valor exato é exibido por completo.  
+* **Moeda Secundária (Apenas na Guilda):** Contratos de Rank D ou superior também concedem **Selos da Guilda**, exibidos como saldo secundário dentro da carteira para troca exclusiva por pergaminhos de *Efeitos Ativos* no balcão da Guilda.
+
+## **Fluxo Econômico (Entradas, Saídas e Bônus)**
+
+| Direção | Origem / Destino | Regra e Modificadores Aplicados |
+| :---- | :---- | :---- |
+| **Entrada (+)** | **Caçar (Drops de Combate)** | Monstros derrotados deixam Ouro direto de acordo com seu nível. |
+| **Entrada (+)** | **Guilda (Contratos)** | Pagamento fixo por missão concluída. Recebe **\+12% de Ouro** se o jogador possuir o Bônus da Deusa **A Riqueza**. |
+| **Entrada (+)** | **Mercado da Cidade (Vendas)** | Venda de *Coletáveis*, *Drops* e *Fabricados* do Inventário. Recebe **\+12% de Ouro** se o jogador possuir o Bônus da Deusa **O Trabalhador**. |
+| **Saída (-)** | **Taverna e Hospedaria** | Compra de refeições (recuperação parcial) ou pernoite (100% HP e Mana). Recebe **5% de desconto** no Rank E e **10%** a partir do Rank B. |
+| **Saída (-)** | **Oficina / Fabricação** | Taxa de preparo e compra de insumos básicos (frascos, temperos) para criar itens *Fabricados*. |
+| **Saída (-)** | **Serviços e Viagens** | Taxa de atualização manual do Mural da Guilda e transporte de caravana entre **Verena**, **Kaelis** e **Zarik**. |
+
+## **Regras de Penalidade e Herança (Linhagem)**
+
+* **Penalidade por Derrota em Combate:** Ao morrer em uma caçada e renascer no Templo da Deusa em Verena, o personagem perde **10% do Ouro** que carregava na carteira (arredondado para baixo). Se tiver menos de `10 Ouro`, não perde nada.  
+* **Herança por Velhice (90 ou 120 Anos):** Quando o personagem morre de velhice e o jogador cria um sucessor da linhagem (ex.: *"Filho de \[Nome\]"*), **25% do Ouro** final da carteira é transferido automaticamente como herança inicial do novo personagem (somado aos `50 Ouro` base).
+
+## **Extrato Recente**
+
+Para evitar crescimento desnecessário do *save* local ao longo de meses, a Carteira armazena apenas as **20 últimas movimentações** usando chaves de tradução dinâmicas
+
+# Funções e Menus
+
+* Personagem  
+* Deck  
+* Inventário  
+* Cidade  
+* Caçar  
+* Trabalhar  
+* Guilda
+
+# Personagem
+
+Ficha do personagem completa, atributos, informações e estatísticas.
+
+Nota: o Avatar é escolhido em uma galeria do próprio jogo. Sexo (Masculino, Feminino e Outros). Idade inicial 18 anos, a cada semana o personagem faz aniversário somando \+1 em aniversário. Personagens que não possuem o nível máximo podem viver até 90 anos, depois morrem de velhice e precisam ser refeitas (recriadas) e somem do jogo salvo, podem ganhar o título exemplo: Filho de “Nome”. Personagens que chegam ao nível máximo podem viver até 120 anos.
+
+Nota 2: Nível máximo é 100\. A progressão de níveis deve ser montada para durar de 4 a 8 meses para se alcançar o nível máximo.
+
+Exemplo:
+
+(AVATAR) \<Sexo\> Nome (Idade) \- Título  
+Classe \- Nível
+
+* As classes disponíveis são: Mágica, Física, Abençoada e Renegada  
+* Classe Mágica possui um deck voltado a magia, ataque e defesa. Recebe mais mana ao passar de nível, possuem cartas de defesa mais fracas, porém cartas mágicas do tipo ataque poderosas, algumas custam muita mana.  
+* Classe Física são o oposto da Mágica.  
+* Classe Abençoada é a classe que possui cura e bênçãos que fortalecem o personagem ao longo da batalha. É uma classe equilibrada e com diversas cartas para suporte.  
+* Classe Renegada é o oposto da abençoada com muitas cartas de maldições, sangramento e envenenamento.
+
+HP
+
+* O HP cresce conforme se avança de nível e seu aumento é de acordo com a classe escolhida. O HP máximo possível é 10.000 pontos.
+
+Mana
+
+* A Mana cresce conforme se avança de nível e seu aumento é de acordo com a classe escolhida. A máxima possível é 10.000 pontos.
+
+XP
+
+* Mostra o XP para mudança de nível.
+
+# Efeitos Ativos
+
+* Mostra todos os bônus ativos e seu tempos de término: Exemplo: \+3% ATK, \+2% de XP de Nível
+
+# Atributos
+
+Poder:  
+Configura o dano das cartas do tipo ataque (físico ou mágico).  
+Configura o tamanho do dano crítico. Segue lógica de x10. Ou seja, se eu tenho 6 pontos de poder, são \+60 pontos de dano as cartas do tipo ataque e \+6% de dano crítico.
+
+Resistência:  
+Configura a defesa das cartas do tipo defesa (física ou mágica)  
+Configura o tamanho da defesa para dano crítico.  
+Segue a lógica x10. Ou seja, se eu tenho 6 pontos de Resistência, são \+60 pontos de defesa nas cartas do tipo defesa e \+ 6% de defesa para ataques críticos.
+
+Sorte:  
+Configura a chance de se conseguir um ataque crítico. Segue a lógica x10. Ou seja, se eu tenho 6 pontos de Sorte, tenho \+6% de causar um dano crítico usando cartas do tipo ataque.  
+Configura a chance de receber drops melhores ao derrotar um oponente.  
+Configura a chance de fugir com sucesso de uma luta. Se tenho 100 pontos de sorte, terei 90% de chance de conseguir fugir de qualquer luta.
+
+Nota: Os atributos podem ser treinados até 100 pontos. Se recebe \+1 ponto a cada novo nível. Em um novo personagem ele recebe no nível 0 \+10 pontos para uma distribuição inicial. Você só pode adicionar até \+10 pontos a mais que o seu nível em um atributo. Exemplo: meu nível é 5, então eu posso adicionar até \+15 de poder, não podendo passar disso e tendo o \+100 como teto máximo.
+
+# Deck de Batalha
+
+**Tamanho do Deck:** De **1 a 20 cartas** (sem exigência de quantidade mínima para fechar o deck, mantendo o limite máximo de **5 cópias** por carta).  
+**Trava de Segurança (0 Cartas):** Para evitar erro de carta indefinida (`undefined`) no sorteio do turno caso o jogador deixe o deck completamente vazio, o sistema aplica essa proteção:
+
+* **Bloqueio preventivo na UI:** O botão **Caçar** exige pelo menos **1 carta equipada** no deck para iniciar a luta.
+
+O deck tem a função de trazer uma tomada de decisões por parte de quem joga. O jogador pode ter até 20 cartas em seu arsenal de batalha e ele pode montar essas cartas com base em seu nível\! Sim. Todas as cartas ficam liberadas e a mostra para o jogador, porém entre as 60 cartas visíveis, a escolha depende de seu nível. Lembrando que cada carta tem um consumo de mana específico que vária de 0 a 1.000 pontos pelo seu uso\!  
+O jogador pode colocar até 5 cartas repetidas em seu deck.
+
+Tipos de Cartas  
+Cada classe possui disponível 60 cartas para montar seu deck, porém diversas cartas são idênticas mesmo com classes diferentes, essas cartas são do tipo Básica. São elas:
+
+## **Cartas do Tipo Básica (15 Cartas)**
+
+Comum a todas as classes.
+
+| NÚMERO | ID | CARTA | NÍVEL | MANA | EFEITO E ESCALA |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 01 | basic\_01\_strike  | Golpe Básico  | 0 | 0 | Causa `35 + (Poder × 10)` de dano físico simples.  |
+| 02 | basic\_02\_guard  | Postura de Guarda  | 0 | 0 | Concede `45 + (Resistência × 10)` de defesa física simples no turno.  |
+| 03 | basic\_03\_aura  | Aura Protetora  | 0 | 15 | Cria uma barreira simples que absorve `60 + (Resistência × 10)` de dano mágico no turno.  |
+| 04 | basic\_04\_heal\_pot  | Poção de Cura  | 0 | 20 | Restaura `120 + 6% do HP Máximo` imediatamente.  |
+| 05 | basic\_05\_mana\_pot  | Poção de Mana  | 2 | 0 | Restaura `80 + 6% da Mana Máxima` imediatamente *(máximo de 2 usos por batalha)*.  |
+| 06 | basic\_06\_bandage  | Bandagem Simples  | 8 | 30 | Restaura `90 + 4% do HP Máximo` e remove **1 efeito negativo simples** (Sangramento ou Veneno leve).  |
+| 07 | basic\_07\_adrenaline  | Adrenalina  | 5 | 35 | Aumenta seu **Poder** efetivo em **\+15%** por 2 turnos.  |
+| 08 | basic\_08\_iron\_skin  | Pele Endurecida  | 7 | 35 | Aumenta sua **Resistência** efetiva em **\+15%** por 2 turnos.  |
+| 09 | basic\_09\_luck\_charm  | Bênção da Fortuna  | 10 | 30 | Concede **\+12 pontos de Sorte** temporários por 2 turnos (aumenta crítico, fuga e chance de drop).  |
+| 10 | basic\_10\_armor\_break  | Quebra-Guarda  | 6 | 30 | Maldição simples que reduz a **Resistência** (defesa) do alvo em **15%** por 2 turnos.  |
+| 11 | basic\_11\_weakness  | Fraqueza  | 9 | 35 | Maldição simples que reduz o **Poder** (ataque) do alvo em **15%** por 2 turnos.  |
+| 12 | basic\_12\_jinx  | Azar  | 14 | 45 | Maldição simples que reduz a **Sorte** e precisão do alvo em **15%** por 2 turnos (diminui críticos inimigos).  |
+| 13 | basic\_13\_trap  | Armadilha Simples  | 12 | 40 | Prepara uma armadilha: quando o inimigo atacar, sofre `100 + (Poder × 10)` de dano e perde **10%** de ataque no turno.  |
+| 14 | basic\_14\_ambush  | Emboscada  | 15 | 55 | Causa `130 + (Poder × 10)` de dano. Se usada no **1º turno** da luta, ganha **\+35% de chance de crítico** e compra **1 carta**.  |
+| 15 | basic\_15\_smoke\_bomb  | Fumaça de Fuga  | 18 | 50 | Concede **\+30% de chance extra de fugir** neste turno (soma com a *Sorte*, até o teto de 90%) e reduz o dano sofrido em **20%** se a fuga falhar.  |
+
+## **1\. Classe Mágica (45 Cartas)**
+
+## **Cartas de Ataque Mágico (30 Cartas)**
+
+| \# | ID | Carta | Nível | Mana | Efeito e Escala |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 01 | mage\_01\_spark | Faísca Arcana | 0 | 20 | Causa 75 \+ (Poder × 10\) de dano mágico rápido. |
+| 02 | mage\_02\_water\_bullet | Projétil de Água | 3 | 35 | Causa 105 \+ (Poder × 10\) de dano mágico concentrado. |
+| 03 | mage\_03\_wind\_blade | Lâmina de Vento | 6 | 50 | Causa 130 \+ (Poder × 10\) de dano mágico com \+15% de chance de crítico. |
+| 04 | mage\_04\_earth\_spike | Estaca de Pedra | 10 | 70 | Causa 175 \+ (Poder × 10\) de dano mágico e ignora 15% da defesa do alvo. |
+| 05 | mage\_05\_fireball | Bola de Fogo | 14 | 95 | Causa 220 \+ (Poder × 10\) de dano mágico e aplica *Queimadura* (40 de dano/turno por 2 turnos). |
+| 06 | mage\_06\_ice\_lance | Lança de Gelo | 18 | 115 | Causa 260 \+ (Poder × 10\) de dano mágico e reduz o Poder do alvo em 10% por 1 turno. |
+
+**Elementalista (Níveis 21 a 45\)**
+
+**Conjurações intermediárias com combos elementais, múltiplos acertos e quebra de guarda.**
+
+| \# | ID (i18n) | Carta | Nível | Mana | Efeito e Escala |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| **07** | mage\_07\_mana\_bolt | **Seta de Mana Pura** | **22** | **140** | **Causa** 310 \+ (Poder × 10\) **de dano mágico neutro (ignora resistências elementais).** |
+| **08** | mage\_08\_lightning\_arc | **Arco Voltaico** | **26** | **165** | **Causa** 350 \+ (Poder × 10\) **de dano mágico com \+20% de chance de crítico.** |
+| **09** | mage\_09\_flame\_wave | **Onda Flamejante** | **30** | **195** | **Causa** 410 \+ (Poder × 10\) **de dano mágico e aplica *Queimadura* (**85 **de dano/turno por 2 turnos).** |
+| **10** | mage\_10\_frost\_nova | **Nova Gélida** | **34** | **220** | **Causa** 440 \+ (Poder × 10\) **de dano mágico e reduz a Resistência do alvo em 15% por 2 turnos.** |
+| **11** | mage\_11\_arcane\_missile | **Rajada Arcana** | **38** | **250** | **Dispara 3 projéteis de** 165 \+ (Poder × 4\) **de dano mágico cada (rola crítico individualmente).** |
+| **12** | mage\_12\_gale\_cutter | **Vendaval Cortante** | **42** | **280** | **Causa** 560 \+ (Poder × 10\) **de dano mágico; causa \+25% de dano se o alvo não tiver barreira ativa.** |
+| **13** | mage\_13\_magma\_burst | **Erupção de Magma** | **45** | **320** | **Causa** 640 \+ (Poder × 10\) **de dano mágico e destrói até** 300 **pontos de escudo/barreira do alvo.** |
+
+## **Arquimago (Níveis 46 a 75\)**
+
+Magias de alto impacto voltadas para chefes, penetração mágica e controle de campo.
+
+| \# | ID | Carta | Nível | Mana | Efeito e Escala |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 14 | mage\_14\_thunder\_strike | Relâmpago Celeste | 50 | 360 | Causa 720 \+ (Poder × 10\) de dano mágico com chance igual a Sorte × 0,35% de atordoar por 1 turno. |
+| 15 | mage\_15\_void\_piercer | Perfuração do Vazio | 54 | 400 | Causa 790 \+ (Poder × 10\) de dano mágico e ignora 35% da defesa mágica do alvo. |
+| 16 | mage\_16\_blizzard | Nevasca Absoluta | 58 | 440 | Causa 860 \+ (Poder × 10\) de dano mágico e reduz o Poder e a Resistência do alvo em 15% por 2 turnos. |
+| 17 | mage\_17\_mana\_overload | Sobrecarga Etérea | 62 | 480 | Causa 950 \+ (Poder × 10\) de dano mágico, mas reduz sua própria Resistência em 15% por 1 turno. |
+| 18 | mage\_18\_inferno\_pillar | Pilar Infernal | 66 | 520 | Causa 1.040 \+ (Poder × 10\) de dano mágico e aplica *Queimadura Intensa* (180 de dano/turno por 2 turnos). |
+| 19 | mage\_19\_gravity\_crush | Esmagamento Gravitacional | 70 | 560 | Causa 1.120 \+ (Poder × 10\) de dano mágico mais 8% do HP atual do alvo (teto de 800 contra chefes). |
+| 20 | mage\_20\_chain\_storm | Tempestade em Cadeia | 73 | 600 | Causa 1.200 \+ (Poder × 10\) de dano mágico; se causar crítico, recupera 150 de Mana. |
+| 21 | mage\_21\_soul\_lance | Lança Espiritual | 75 | 640 | Causa 1.280 \+ (Poder × 10\) de dano mágico puro (ignora 50% da defesa mágica). |
+
+## **Sábio Arcano e Cataclismo (Níveis 76 a 100\)**
+
+Magias supremas de fim de jogo que consomem grandes reservas da barra de 10.000 de Mana para explosões massivas.
+
+| \# | ID (i18n) | Carta | Nível | Mana | Efeito e Escala |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 22 | mage\_22\_crimson\_comet | Cometa Carmesim | 78 | 690 | Causa 1.420 \+ (Poder × 10\) de dano mágico com \+25% de dano crítico adicional. |
+| 23 | mage\_23\_absolute\_zero | Zero Absoluto | 81 | 740 | Causa 1.520 \+ (Poder × 10\) de dano mágico e reduz o dano do próximo ataque inimigo em 30%. |
+| 24 | mage\_24\_starfall | Chuva Estelar | 85 | 790 | Invoca 4 meteoros de 410 \+ (Poder × 3\) de dano mágico cada. |
+| 25 | mage\_25\_dimensional\_rift | Fenda Dimensional | 88 | 840 | Causa 1.780 \+ (Poder × 10\) de dano mágico e remove 1 buff ativo do inimigo. |
+| 26 | mage\_26\_phoenix\_flare | Chama da Fênix | 91 | 890 | Causa 1.920 \+ (Poder × 10\) de dano mágico e restaura 10% do HP Máximo do conjurador. |
+| 27 | mage\_27\_disintegrate | Desintegração Arcana | 94 | 930 | Causa 2.100 \+ (Poder × 10\) de dano mágico; causa \+40% de dano se o alvo estiver abaixo de 35% de HP. |
+| 28 | mage\_28\_supernova | Supernova | 97 | 960 | Causa 2.350 \+ (Poder × 10\) de dano mágico explosivo e aplica *Queimadura* (300 de dano/turno por 2 turnos). |
+| 29 | mage\_29\_abyssal\_singularity | Singularidade Abissal | 99 | 985 | Causa 2.550 \+ (Poder × 10\) de dano mágico que ignora 60% de toda defesa e barreira. |
+| 30 | mage\_30\_apocalypse\_nova | Cataclismo Supremo | 100 | 1.000 | Magia de rank máximo: causa 3.000 \+ (Poder × 10\) de dano mágico absoluto com \+30% de chance de crítico. |
+
+## **Cartas de Defesa Mágica (15 Cartas)**
+
+Para manter o equilíbrio do GDD, o bloqueio bruto das barreiras arcanas chega no máximo a `1.000 + (Resistência × 10)` no Nível 100 — bem abaixo do ataque máximo da classe, exigindo que o jogador combine proteção com controle ofensivo ou Poções de Cura do deck básico.
+
+| \# | ID | Carta | Nível | Mana | Efeito e Escala |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 31 | mage\_31\_mana\_veil | Véu de Mana | 0 | 25 | Absorve até 55 \+ (Resistência × 10\) de dano recebido no turno. |
+| 32 | mage\_32\_frost\_armor | Armadura Gélida | 8 | 45 | Concede 80 \+ (Resistência × 10\) de defesa e reduz o Poder do atacante em 10% se atingir você. |
+| 33 | mage\_33\_mirror\_image | Imagem Espelhada | 15 | 70 | Concede 15% \+ (Sorte × 0,4%) de esquiva no turno; se falhar, bloqueia 95 \+ (Resistência × 10\). |
+| 34 | mage\_34\_flame\_cloak | Manto Flamejante | 22 | 95 | Absorve 130 \+ (Resistência × 10\) de dano e devolve 60 \+ (Poder × 3\) de dano mágico ao atacante. |
+| 35 | mage\_35\_arcane\_ward | Proteção Arcana | 28 | 125 | Absorve até 190 \+ (Resistência × 10\) de dano mágico (ou 50% desse valor contra ataques físicos). |
+| 36 | mage\_36\_mana\_shield | Escudo Etéreo | 35 | 150 | Por 2 turnos, converte até 260 \+ (Resistência × 10\) de dano recebido em perda de Mana (1 Mana por 1,5 de dano). |
+| 37 | mage\_37\_wind\_barrier | Barreira de Vento | 42 | 185 | Bloqueia 240 \+ (Resistência × 10\) de dano e aumenta a chance de fuga neste turno em \+20%. |
+| 38 | mage\_38\_crystal\_wall | Parede de Cristal | 49 | 225 | Concede 310 \+ (Resistência × 10\) de defesa no turno e reflete 25% do dano mágico bloqueado. |
+| 39 | mage\_39\_phase\_shift | Salto Dimensional | 56 | 270 | Concede 25% \+ (Sorte × 0,4%) de anular totalmente o próximo ataque; se atingir, reduz 330 \+ (Resistência × 10\). |
+| 40 | mage\_40\_elemental\_aegis | Égide Elemental | 64 | 320 | Bloqueia 420 \+ (Resistência × 10\) de dano e concede imunidade a *Queimadura* e *Congelamento* por 2 turnos. |
+| 41 | mage\_41\_spell\_absorber | Absorvedor de Feitiços | 72 | 370 | Bloqueia 480 \+ (Resistência × 10\) de dano e converte 40% do valor bloqueado em Mana recuperada. |
+| 42 | mage\_42\_runic\_fortress | Fortaleza Rúnica | 79 | 430 | Concede 560 \+ (Resistência × 10\) de defesa por 2 turnos, mas reduz seu Poder em 10% enquanto ativa. |
+| 43 | mage\_43\_void\_sanctuary | Santuário do Vazio | 86 | 500 | Bloqueia 680 \+ (Resistência × 10\) de dano e purifica 1 efeito negativo ativo no conjurador. |
+| 44 | mage\_44\_astral\_shell | Casulo Astral | 93 | 580 | Bloqueia 820 \+ (Resistência × 10\) de dano no turno e reduz dano crítico recebido em \+25% adicionais. |
+| 45 | mage\_45\_archmage\_bastion | Bastião do Arquimago | 100 | 680 | Barreira suprema do mago: bloqueia 1.000 \+ (Resistência × 10\) de qualquer dano e reflete 35% ao atacante. |
+
+## **2\. Classe Física (45 Cartas)**
+
+Oposto exato da Classe Mágica: possui o menor reservatório de Mana (`3.500` no Nível 100\) e por isso opera com **custos baixos de Mana (0 a 450\)**, **15 cartas de ataque físico direto** e **30 cartas de defesa pesada, contra-ataque e postura** que escalam até `3.000 + (Resistência × 10)`.
+
+### Cartas de Ataque Físico (15 Cartas)
+
+| \# | ID | Carta | Nível | Mana | Efeito e Escala |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **01** | phys\_01\_heavy\_slash | **Corte Pesado** | 0 | 0 | Causa 55 \+ (Poder × 10\) de dano físico direto. |
+| **02** | phys\_02\_shield\_bash | **Golpe de Escudo** | 5 | 15 | Causa 85 \+ (Poder × 10\) de dano físico e adiciona 40 \+ (Resistência × 3\) de bloqueio no turno. |
+| **03** | phys\_03\_pommel\_strike | **Coronhada Precisa** | 10 | 25 | Causa 120 \+ (Poder × 10\) de dano físico com **\+20% de chance de crítico**. |
+| **04** | phys\_04\_cleave | **Cutilada Ampla** | 16 | 40 | Causa 175 \+ (Poder × 10\) de dano físico bruto. |
+| **05** | phys\_05\_piercing\_thrust | **Estocada Perfurante** | 22 | 55 | Causa 230 \+ (Poder × 10\) de dano físico e ignora **25%** da defesa física do alvo. |
+| **06** | phys\_06\_whirlwind | **Golpe Giratório** | 28 | 75 | Desfere 2 golpes de 150 \+ (Poder × 5\) de dano físico cada (rola crítico separadamente). |
+| **07** | phys\_07\_crushing\_blow | **Impacto Esmagador** | 35 | 95 | Causa 360 \+ (Poder × 10\) de dano físico e reduz a Resistência do alvo em **15%** por 2 turnos. |
+| **08** | phys\_08\_vengeance\_strike | **Golpe de Vingança** | 42 | 115 | Causa 420 \+ (Poder × 10\) de dano físico; causa **\+35% de dano** se o usuário estiver abaixo de 50% de HP. |
+| **09** | phys\_09\_armor\_splitter | **Quebra-Armadura** | 50 | 140 | Causa 510 \+ (Poder × 10\) de dano físico e destrói até 500 pontos de escudo do alvo. |
+| **10** | phys\_10\_lion\_roar | **Investida do Leão** | 58 | 170 | Causa 620 \+ (Poder × 10\) de dano físico com chance igual a Sorte × 0,35% de atordoar por 1 turno. |
+| **11** | phys\_11\_bladestorm | **Tempestade de Lâminas** | 66 | 205 | Desfere 3 cortes rápidos de 260 \+ (Poder × 4\) de dano físico cada. |
+| **12** | phys\_12\_earth\_shatter | **Fenda Terrestre** | 75 | 245 | Causa 860 \+ (Poder × 10\) de dano físico e reduz o Poder do inimigo em **15%** por 2 turnos. |
+| **13** | phys\_13\_dragon\_fang | **Presa do Dragão** | 84 | 290 | Causa 1.040 \+ (Poder × 10\) de dano físico e ignora **45%** da defesa física. |
+| **14** | phys\_14\_titan\_execution | **Execução do Titã** | 92 | 340 | Causa 1.220 \+ (Poder × 10\) de dano físico; causa **\+40% de dano** se o alvo estiver abaixo de 40% de HP. |
+| **15** | phys\_15\_world\_breaker | **Ruptura Continental** | 100 | 400 | Técnica marcial suprema: causa 1.450 \+ (Poder × 10\) de dano físico com **\+30% de dano crítico**. |
+
+### Cartas de Defesa Pesada, Contra-Ataque e Postura (30 Cartas) 
+
+| Número | ID | Carta | Nível | Mana | Efeito e Escala |
+| ----- | ----- | ----- | ----- | ----- | ----- |
+| **16** | phys\_16\_iron\_guard | **Guarda de Ferro** | 0 | 0 | Bloqueia até 75 \+ (Resistência × 10\) de dano físico recebido no turno. |
+| **17** | phys\_17\_brace | **Firmar Base** | 3 | 10 | Concede 105 \+ (Resistência × 10\) de defesa mista no turno. |
+| **18** | phys\_18\_parry | **Aparar Golpe** | 6 | 15 | Bloqueia 130 \+ (Resistência × 10\) de dano e devolve **25%** do valor bloqueado ao atacante. |
+| **19** | phys\_19\_buckler\_wall | **Escudo Levantado** | 9 | 20 | Concede 165 \+ (Resistência × 10\) de bloqueio físico no turno. |
+| **20** | phys\_20\_toughness | **Vigor de Ferro** | 12 | 25 | Concede 190 \+ (Resistência × 10\) de defesa e reduz dano crítico sofrido em **\+15%** no turno. |
+| **21** | phys\_21\_riposte | **Ripostar** | 15 | 35 | Bloqueia 225 \+ (Resistência × 10\) de dano físico e causa 90 \+ (Poder × 4\) de contra-ataque. |
+| **22** | phys\_22\_deflect\_magic | **Desvio Rúnico** | 19 | 45 | Concede 260 \+ (Resistência × 10\) de defesa contra ataques mágicos no turno. |
+| **23** | phys\_23\_steel\_stance | **Postura de Aço** | 23 | 55 | Concede 310 \+ (Resistência × 10\) de defesa mista e **\+10% de Resistência** por 2 turnos. |
+| **24** | phys\_24\_taunt\_guard | **Provocação Defensiva** | 27 | 65 | Bloqueia 365 \+ (Resistência × 10\) de dano e reduz o Poder do alvo em **10%** por 1 turno. |
+| **25** | phys\_25\_thorn\_plate | **Armadura de Espinhos** | 31 | 75 | Concede 420 \+ (Resistência × 10\) de defesa e devolve **35%** do dano bloqueado. |
+| **26** | phys\_26\_phalanx | **Formação Falange** | 35 | 85 | Bloqueia até 490 \+ (Resistência × 10\) de dano físico no turno. |
+| **27** | phys\_27\_second\_wind | **Fôlego de Combate** | 39 | 95 | Concede 520 \+ (Resistência × 10\) de defesa e restaura **4% do HP Máximo**. |
+| **28** | phys\_28\_iron\_will | **Vontade Inabalável** | 43 | 110 | Bloqueia 590 \+ (Resistência × 10\) de dano e concede imunidade a *Atordoamento* por 2 turnos. |
+| **29** | phys\_29\_heavy\_fortress | **Bastião de Guerra** | 47 | 125 | Concede 670 \+ (Resistência × 10\) de defesa mista no turno. |
+| **30** | phys\_30\_counter\_stance | **Postura de Contra-Ataque** | 51 | 140 | Bloqueia 740 \+ (Resistência × 10\) de dano e devolve 220 \+ (Poder × 5\) ao atacante. |
+| **31** | phys\_31\_stone\_body | **Corpo de Rocha** | 55 | 155 | Concede 830 \+ (Resistência × 10\) de defesa e reduz em **20%** o dano de efeitos contínuos por 2 turnos. |
+| **32** | phys\_32\_tower\_shield | **Escudo Torre** | 59 | 170 | Bloqueia até 940 \+ (Resistência × 10\) de qualquer tipo de dano no turno. |
+| **33** | phys\_33\_gladiator\_guard | **Guarda do Gladiador** | 63 | 185 | Concede 1.030 \+ (Resistência × 10\) de defesa e aumenta o **Poder** em **\+12%** por 2 turnos. |
+| **34** | phys\_34\_spell\_breaker | **Quebra-Feitiços** | 67 | 200 | Bloqueia 1.120 \+ (Resistência × 10\) de dano mágico e recupera **80 de Mana** se bloquear magia. |
+| **35** | phys\_35\_adamant\_wall | **Muralha de Adamantina** | 71 | 220 | Concede 1.250 \+ (Resistência × 10\) de defesa física no turno. |
+| **36** | phys\_36\_unyielding | **Inquebrável** | 75 | 240 | Bloqueia 1.380 \+ (Resistência × 10\) de dano e purifica **1 efeito negativo** (*Sangramento* ou *Veneno*). |
+| **37** | phys\_37\_juggernaut | **Marcha do Colosso** | 79 | 260 | Concede 1.520 \+ (Resistência × 10\) de defesa e causa 300 \+ (Resistência × 4\) de dano de impacto. |
+| **38** | phys\_38\_mirror\_shield | **Escudo Espelhado** | 83 | 285 | Bloqueia 1.680 \+ (Resistência × 10\) de dano e reflete **40%** do dano bloqueado ao inimigo. |
+| **39** | phys\_39\_mountain\_stance | **Postura da Montanha** | 86 | 310 | Concede 1.860 \+ (Resistência × 10\) de defesa mista no turno. |
+| **40** | phys\_40\_titan\_skin | **Couraça Titânica** | 89 | 335 | Bloqueia 2.050 \+ (Resistência × 10\) de dano e reduz dano crítico sofrido em **\+30%** no turno. |
+| **41** | phys\_41\_dragon\_scale | **Escama de Dragão** | 92 | 360 | Concede 2.250 \+ (Resistência × 10\) de defesa contra ataques físicos e mágicos. |
+| **42** | phys\_42\_warlord\_aegis | **Égide do Senhor da Guerra** | 95 | 385 | Bloqueia 2.480 \+ (Resistência × 10\) de dano e restaura **6% do HP Máximo**. |
+| **43** | phys\_43\_immortal\_bulwark | **Baluarte Imortal** | 97 | 410 | Concede 2.700 \+ (Resistência × 10\) de defesa e devolve **50%** do valor bloqueado. |
+| **44** | phys\_44\_fortress\_god | **Fortaleza Inexpugnável** | 99 | 430 | Bloqueia 2.850 \+ (Resistência × 10\) de qualquer dano no turno. |
+| **45** | phys\_45\_absolute\_citadel | **Cidadela Absoluta** | 100 | 450 | Defesa suprema do guerreiro: bloqueia 3.000 \+ (Resistência × 10\) de dano e concede **\+15% de Resistência** por 2 turnos. |
+
+## **2\. Classe Abençoada (45 Cartas)**
+
+Classe equilibrada (`7.500 HP / 7.500 Mana` no Nível 100), construída em 3 pilares iguais: **15 Ataques Sagrados**, **15 Curas e Purificações** e **15 Bênçãos e Proteções** que crescem ao longo dos turnos.
+
+### Cartas de Ataque Sagrado (15 Cartas)
+
+| \# | ID | Carta | Nível | Mana | Efeito e Escala |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **01** | bless\_01\_smite | **Golpe Consagrado** | 0 | 20 | Causa 65 \+ (Poder × 10\) de dano sagrado. |
+| **02** | bless\_02\_light\_ray | **Raio de Luz** | 6 | 40 | Causa 110 \+ (Poder × 10\) de dano mágico sagrado e reduz o Poder do alvo em **8%** por 1 turno. |
+| **03** | bless\_03\_radiant\_strike | **Corte Radiante** | 12 | 65 | Causa 165 \+ (Poder × 10\) de dano e restaura 60 \+ (Resistência × 2\) de HP ao usuário. |
+| **04** | bless\_04\_holy\_lance | **Lança Sagrada** | 19 | 95 | Causa 235 \+ (Poder × 10\) de dano e ignora **20%** da defesa do alvo. |
+| **05** | bless\_05\_purifying\_flame | **Chama Purificadora** | 26 | 130 | Causa 310 \+ (Poder × 10\) de dano e remove **1 buff** simples do inimigo. |
+| **06** | bless\_06\_sun\_burst | **Clarão Solar** | 33 | 170 | Causa 400 \+ (Poder × 10\) de dano e reduz a Sorte do inimigo em **15%** por 2 turnos. |
+| **07** | bless\_07\_crusader\_blow | **Golpe do Cruzado** | 40 | 215 | Causa 495 \+ (Poder × 10\) de dano; causa **\+25% de dano** se o usuário tiver algum buff ativo. |
+| **08** | bless\_08\_divine\_hammer | **Martelo Divino** | 48 | 265 | Causa 610 \+ (Poder × 10\) de dano com chance igual a Sorte × 0,35% de atordoar por 1 turno. |
+| **09** | bless\_09\_solar\_beam | **Feixe Celestial** | 56 | 320 | Causa 740 \+ (Poder × 10\) de dano sagrado puro (ignora **30%** das defesas). |
+| **10** | bless\_10\_retribution | **Retribuição Divina** | 64 | 380 | Causa 880 \+ (Poder × 10\) de dano mais **15%** do dano sofrido no turno anterior. |
+| **11** | bless\_11\_angelic\_slash | **Lâmina Angelical** | 72 | 450 | Causa 1.040 \+ (Poder × 10\) de dano e restaura **5% do HP Máximo**. |
+| **12** | bless\_12\_starlight\_judgment | **Veredito Estelar** | 80 | 530 | Causa 1.220 \+ (Poder × 10\) de dano com **\+25% de chance de crítico**. |
+| **13** | bless\_13\_holy\_nova | **Nova Sagrada** | 88 | 620 | Causa 1.420 \+ (Poder × 10\) de dano ao inimigo e cura 500 \+ (Resistência × 4\) de HP. |
+| **14** | bless\_14\_seraph\_wrath | **Ira do Serafim** | 94 | 720 | Causa 1.620 \+ (Poder × 10\) de dano e ignora **45%** de escudos e barreiras. |
+| **15** | bless\_15\_divine\_excalibur | **Julgamento da Deusa** | 100 | 850 | Golpe sagrado supremo: causa 1.850 \+ (Poder × 10\) de dano real (ignora defesas) e restaura **8% do HP Máximo**. |
+
+### Cartas de Cura e Purificação (15 Cartas)
+
+| \# | ID | Carta | Nível | Mana | Efeito e Escala |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **16** | bless\_16\_minor\_heal | **Cura Menor** | 0 | 20 | Restaura 140 \+ (Resistência × 5\) de HP imediatamente. |
+| **17** | bless\_17\_soothing\_light | **Luz Reconfortante** | 5 | 35 | Restaura 110 \+ (Resistência × 3\) de HP por turno durante **2 turnos**. |
+| **18** | bless\_18\_purify | **Purificação** | 10 | 45 | Remove **1 efeito negativo** (*Veneno*, *Sangramento* ou *Maldição*) e cura 160 \+ (Resistência × 4\) de HP. |
+| **19** | bless\_19\_holy\_water | **Água Benta** | 17 | 75 | Restaura 280 \+ (Resistência × 6\) de HP imediatamente. |
+| **20** | bless\_20\_prayer\_life | **Prece da Vida** | 24 | 110 | Restaura 390 \+ (Resistência × 7\) de HP; cura **\+25%** a mais se o HP estiver abaixo de 40%. |
+| **21** | bless\_21\_cleanse\_aura | **Aura Purificadora** | 31 | 145 | Remove **todos os efeitos negativos** simples e restaura 450 \+ (Resistência × 6\) de HP. |
+| **22** | bless\_22\_regeneration | **Regeneração Sagrada** | 38 | 185 | Restaura 240 \+ (Resistência × 4\) de HP por turno durante **3 turnos**. |
+| **23** | bless\_23\_sanctuary\_mend | **Restauração do Santuário** | 45 | 230 | Restaura 680 \+ (Resistência × 8\) de HP imediatamente. |
+| **24** | bless\_24\_mana\_spring | **Fonte de Mana Benta** | 52 | 0 | Restaura **14% da Mana Máxima** imediatamente *(máximo de 2 usos por batalha)*. |
+| **25** | bless\_25\_divine\_grace | **Graça Divina** | 60 | 310 | Restaura 960 \+ (Resistência × 9\) de HP e concede **\+10% de Resistência** por 2 turnos. |
+| **26** | bless\_26\_sacred\_fountain | **Fonte Sagrada** | 68 | 380 | Restaura 1.220 \+ (Resistência × 10\) de HP imediatamente. |
+| **27** | bless\_27\_miracle\_touch | **Toque Milagroso** | 76 | 460 | Restaura 1.500 \+ (Resistência × 10\) de HP e purifica qualquer maldição ativa. |
+| **28** | bless\_28\_angelic\_choir | **Coro Angelical** | 84 | 540 | Restaura 620 \+ (Resistência × 5\) de HP por turno durante **3 turnos**. |
+| **29** | bless\_29\_goddess\_tear | **Lágrima da Deusa** | 92 | 640 | Restaura 2.050 \+ (Resistência × 10\) de HP e recupera **200 de Mana**. |
+| **30** | bless\_30\_resurrection\_light | **Milagre Supremo** | 99 | 780 | Restaura 2.500 \+ (Resistência × 10\) de HP e concede imunidade a debuffs por 2 turnos. |
+
+### Cartas de Bênção e Proteção (15 Cartas)
+
+| \# | ID | Carta | Nível | Mana | Efeito e Escala |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **31** | bless\_31\_holy\_shield | **Escudo Sagrado** | 2 | 25 | Absorve até 75 \+ (Resistência × 10\) de dano no turno. |
+| **32** | bless\_32\_blessing\_might | **Bênção da Força** | 8 | 45 | Aumenta o **Poder** efetivo em **\+18%** por 3 turnos. |
+| **33** | bless\_33\_blessing\_iron | **Bênção da Proteção** | 14 | 55 | Aumenta a **Resistência** efetiva em **\+18%** por 3 turnos. |
+| **34** | bless\_34\_blessing\_fortune | **Bênção da Sorte** | 20 | 60 | Concede **\+18 pontos de Sorte** por 3 turnos (aumenta crítico e fuga). |
+| **35** | bless\_35\_sanctuary\_wall | **Barreira do Santuário** | 28 | 110 | Absorve 240 \+ (Resistência × 10\) de dano e reduz o dano de maldições em **30%** por 2 turnos. |
+| **36** | bless\_36\_zeal\_aura | **Aura de Zelo** | 35 | 150 | Aumenta o **Poder** em **\+15%** e a **chance de crítico** em **\+15%** por 3 turnos. |
+| **37** | bless\_37\_guardian\_angel | **Anjo da Guarda** | 43 | 200 | Bloqueia 450 \+ (Resistência × 10\) de dano no turno; se o escudo quebrar, cura 250 de HP. |
+| **38** | bless\_38\_sacred\_oath | **Juramento Sagrado** | 50 | 250 | Aumenta **Poder** e **Resistência** em **\+15%** cada por 3 turnos. |
+| **39** | bless\_39\_light\_mantle | **Manto de Luz** | 58 | 300 | Absorve 680 \+ (Resistência × 10\) de dano e reflete **25%** ao atacante. |
+| **40** | bless\_40\_celestial\_vigor | **Vigor Celestial** | 66 | 360 | Aumenta o **Poder** em **\+25%** por 3 turnos e restaura **100 de Mana** por turno. |
+| **41** | bless\_41\_divine\_bulwark | **Baluarte Divino** | 74 | 420 | Bloqueia 980 \+ (Resistência × 10\) de dano no turno e reduz dano crítico sofrido em **\+25%**. |
+| **42** | bless\_42\_halo\_ascension | **Auréola da Ascensão** | 81 | 490 | Aumenta **Poder**, **Resistência** e **Sorte** em **\+20%** cada por 3 turnos. |
+| **43** | bless\_43\_archangel\_ward | **Proteção do Arcanjo** | 89 | 570 | Absorve 1.350 \+ (Resistência × 10\) de dano e cura 400 de HP. |
+| **44** | bless\_44\_avatar\_light | **Avatar da Luz** | 95 | 660 | Por 3 turnos, seus ataques causam **\+30% de dano** e suas curas restauram **\+30% de HP**. |
+| **45** | bless\_45\_goddess\_aegis | **Égide Suprema da Deusa** | 100 | 760 | Absorve 1.700 \+ (Resistência × 10\) de qualquer dano, purifica debuffs e concede **\+25% de Poder** por 2 turnos. |
+
+## **3\. Classe Renegada (45 Cartas)**
+
+Oposto da Classe Abençoada (`7.000 HP / 7.000 Mana` no Nível 100): foca em desgaste contínuo, dreno vital e sabotagem através de **15 Ataques Sombrios com Sangramento**, **15 Cartas de Envenenamento** e **15 Maldições e Evasões Sombrias**.
+
+### Cartas de Ataque Sombrio e Sangramento (15 Cartas)
+
+| \# | ID | Carta | Nível | Mana | Efeito e Escala |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **01** | reneg\_01\_serrated\_cut | **Corte Serrilhado** | 0 | 20 | Causa 60 \+ (Poder × 10\) de dano físico e aplica *Sangramento* (30 de dano/turno por 2 turnos). |
+| **02** | reneg\_02\_shadow\_stab | **Punhalada Sombria** | 6 | 40 | Causa 105 \+ (Poder × 10\) de dano com **\+20% de chance de crítico**. |
+| **03** | reneg\_03\_blood\_drain | **Drenar Sangue** | 12 | 65 | Causa 150 \+ (Poder × 10\) de dano e cura **35%** do dano causado como HP. |
+| **04** | reneg\_04\_artery\_slice | **Corte Arterial** | 19 | 95 | Causa 210 \+ (Poder × 10\) de dano e aplica *Sangramento* (75 de dano/turno por 3 turnos). |
+| **05** | reneg\_05\_dark\_fang | **Presa Sombria** | 26 | 130 | Causa 290 \+ (Poder × 10\) de dano; causa **\+30% de dano** se o alvo já estiver sangrando. |
+| **06** | reneg\_06\_crimson\_whip | **Chicote Carmesim** | 33 | 170 | Causa 370 \+ (Poder × 10\) de dano e aplica *Sangramento* (120 de dano/turno por 3 turnos). |
+| **07** | reneg\_07\_vampiric\_bite | **Mordida Vampírica** | 41 | 220 | Causa 480 \+ (Poder × 10\) de dano e restaura **45%** do dano causado em HP. |
+| **08** | reneg\_08\_hemorrhage | **Hemorragia Grave** | 49 | 275 | Causa 580 \+ (Poder × 10\) de dano e dobra o dano atual de *Sangramento* ativo no alvo. |
+| **09** | reneg\_09\_abyssal\_claw | **Garra Abissal** | 57 | 330 | Causa 710 \+ (Poder × 10\) de dano sombrio e ignora **30%** da defesa física e mágica. |
+| **10** | reneg\_10\_soul\_reaper | **Ceifador de Almas** | 65 | 395 | Causa 850 \+ (Poder × 10\) de dano; se o alvo estiver abaixo de 35% de HP, causa **\+40% de dano**. |
+| **11** | reneg\_11\_blood\_nova | **Explosão Sanguínea** | 73 | 465 | Causa 1.000 \+ (Poder × 10\) de dano e aplica *Sangramento* (240 de dano/turno por 3 turnos). |
+| **12** | reneg\_12\_nightmare\_slash | **Corte do Pesadelo** | 81 | 545 | Causa 1.180 \+ (Poder × 10\) de dano com **\+25% de dano crítico** adicional. |
+| **13** | reneg\_13\_crimson\_feast | **Banquete Carmesim** | 88 | 630 | Causa 1.360 \+ (Poder × 10\) de dano e restaura **50%** do dano causado como HP. |
+| **14** | reneg\_14\_abyss\_execution | **Execução Herege** | 94 | 730 | Causa 1.580 \+ (Poder × 10\) de dano mais 120 de dano bônus para cada debuff ativo no inimigo. |
+| **15** | reneg\_15\_eclipse\_cataclysm | **Eclipse Sanguinário** | 100 | 850 | Golpe supremo do renegado: causa 1.800 \+ (Poder × 10\) de dano, aplica *Sangramento* (400/turno por 3 turnos) e cura **30%** do dano. |
+
+### Cartas de Envenenamento e Toxinas (15 Cartas)
+
+| \# | ID | Carta | Nível | Mana | Efeito e Escala |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **16** | reneg\_16\_poison\_dart | **Dardo Envenenado** | 2 | 20 | Causa 45 \+ (Poder × 10\) de dano e aplica *Envenenamento* (35/turno por 3 turnos, ignora defesa). |
+| **17** | reneg\_17\_venom\_coat | **Lâmina Tóxica** | 7 | 45 | Causa 90 \+ (Poder × 10\) de dano e aplica *Envenenamento* (55/turno por 3 turnos). |
+| **18** | reneg\_18\_toxic\_cloud | **Nuvem Tóxica** | 14 | 70 | Aplica *Envenenamento* (90/turno por 3 turnos) e reduz a Resistência do alvo em **10%**. |
+| **19** | reneg\_19\_viper\_fang | **Picada da Víbora** | 21 | 100 | Causa 195 \+ (Poder × 10\) de dano e aplica *Envenenamento* (115/turno por 3 turnos). |
+| **20** | reneg\_20\_acid\_spit | **Toxina Corrosiva** | 28 | 135 | Causa 260 \+ (Poder × 10\) de dano, destrói até 250 de escudo e aplica *Envenenamento* (130/turno). |
+| **21** | reneg\_21\_paralytic\_poison | **Veneno Paralisante** | 35 | 175 | Aplica *Envenenamento* (160/turno por 3 turnos) e reduz o Poder do inimigo em **15%** por 2 turnos. |
+| **22** | reneg\_22\_miasma | **Miasma Pútrido** | 42 | 215 | Causa 380 \+ (Poder × 10\) de dano e aplica **2 cargas** de *Envenenamento* (130/turno cada por 3 turnos). |
+| **23** | reneg\_23\_venom\_burst | **Detonação Tóxica** | 50 | 265 | Causa 520 \+ (Poder × 10\) de dano; causa **\+35% de dano** se o alvo estiver envenenado. |
+| **24** | reneg\_24\_black\_widow | **Peçonha da Viúva** | 58 | 320 | Causa 640 \+ (Poder × 10\) de dano e aplica *Envenenamento* (230/turno por 3 turnos). |
+| **25** | reneg\_25\_necrotic\_bile | **Bile Necrótica** | 66 | 380 | Causa 760 \+ (Poder × 10\) de dano e reduz qualquer cura recebida pelo inimigo em **50%** por 3 turnos. |
+| **26** | reneg\_26\_plague\_wind | **Vento da Peste** | 74 | 445 | Aplica *Envenenamento* (310/turno por 3 turnos) e reduz **Poder** e **Resistência** do alvo em **15%**. |
+| **27** | reneg\_27\_hydra\_venom | **Veneno de Hidra** | 82 | 520 | Causa 1.020 \+ (Poder × 10\) de dano e aplica *Envenenamento* (360/turno por 3 turnos). |
+| **28** | reneg\_28\_soul\_rot | **Podridão da Alma** | 89 | 600 | Causa 1.180 \+ (Poder × 10\) de dano e drena **150 de Mana** do inimigo. |
+| **29** | reneg\_29\_toxic\_pandemic | **Pandemia Abissal** | 95 | 690 | Causa 1.350 \+ (Poder × 10\) de dano e aplica **2 cargas** de *Envenenamento* (260/turno cada por 3 turnos). |
+| **30** | reneg\_30\_oblivion\_toxin | **Toxina do Esquecimento** | 99 | 790 | Causa 1.550 \+ (Poder × 10\) de dano e aplica *Envenenamento Letal* (480/turno por 3 turnos, ignora imunidades). |
+
+### Cartas de Maldição e Evasão Sombria (15 Cartas)
+
+| \# | ID | Carta | Nível | Mana | Efeito e Escala |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **31** | reneg\_31\_shadow\_cloak | **Manto das Sombras** | 0 | 25 | Absorve 65 \+ (Resistência × 10\) de dano e concede **\+12% de esquiva** no turno. |
+| **32** | reneg\_32\_curse\_frailty | **Maldição da Fragilidade** | 9 | 45 | Reduz a **Resistência** efetiva do inimigo em **20%** por 3 turnos. |
+| **33** | reneg\_33\_curse\_lethargy | **Maldição da Letargia** | 15 | 55 | Reduz o **Poder** efetivo do inimigo em **20%** por 3 turnos. |
+| **34** | reneg\_34\_hex\_misfortune | **Praga do Infortúnio** | 22 | 75 | Reduz a **Sorte** do inimigo em **25 pontos** por 3 turnos (reduz críticos adversários). |
+| **35** | reneg\_35\_smoke\_veil | **Véu de Fumaça Negra** | 29 | 115 | Concede 22% \+ (Sorte × 0,4%) de esquiva no turno; se falhar, bloqueia 210 \+ (Resistência × 10\). |
+| **36** | reneg\_36\_mana\_leech | **Sanguessuga Arcana** | 36 | 150 | Drena até 180 de Mana do inimigo e transfere para o usuário. |
+| **37** | reneg\_37\_curse\_agony | **Maldição da Agonia** | 44 | 195 | Por 3 turnos, o inimigo sofre 110 \+ (Poder × 3\) de dano sombrio toda vez que usar uma carta de ataque. |
+| **38** | reneg\_38\_dark\_barrier | **Barreira Profana** | 51 | 245 | Absorve 480 \+ (Resistência × 10\) de dano e aplica *Sangramento* (90/turno) se o inimigo atacar. |
+| **39** | reneg\_39\_silence\_hex | **Selo de Silenciamento** | 59 | 300 | Aumenta em **\+35%** o custo de Mana das cartas do inimigo por 2 turnos. |
+| **40** | reneg\_40\_shadow\_step | **Passo Fantasma** | 67 | 360 | Concede 30% \+ (Sorte × 0,4%) de anular o próximo ataque; se atingir, reduz 650 \+ (Resistência × 10\). |
+| **41** | reneg\_41\_curse\_decay | **Maldição da Decadência** | 75 | 425 | Reduz **Poder** e **Resistência** do inimigo em **22%** cada por 3 turnos. |
+| **42** | reneg\_42\_abyssal\_shroud | **Mortalha Abissal** | 83 | 495 | Absorve 980 \+ (Resistência × 10\) de dano e drena 200 de Mana do atacante. |
+| **43** | reneg\_43\_soul\_shackle | **Grilhões da Alma** | 90 | 575 | Impede o inimigo de usar cartas de Cura ou Escudo por 2 turnos e causa 400 \+ (Poder × 5\) de dano. |
+| **44** | reneg\_44\_dark\_pact | **Pacto Sombrio** | 96 | 660 | Sacrifica **8% do HP atual** para aumentar seu **Poder** em **\+35%** por 3 turnos e recuperar **350 de Mana**. |
+| **45** | reneg\_45\_lord\_of\_curses | **Maldição do Abismo Eterno** | 100 | 780 | Absorve 1.500 \+ (Resistência × 10\) de dano e reduz **Poder**, **Resistência** e **Sorte** do inimigo em **25%** por 3 turnos. |
+
+### Como Funciona As Batalhas
+
+Para batalhar o jogador precisa acessar a função “Caçar”, nessa tela será apresentado a ele um série de inimigos que variam de acordo com a Cidade que ele se encontra. Os inimigos vão estar separados por sub-mapas daquela Cidade.
+
+Ao selecionar o oponente a luta é iniciada, tanto o personagem, tanto o alvo possuem a mesma quantidade inicial de carta e a cada turno de forma automática e respeitando o seu turno cada um irá retirar de forma aleatória uma carta do seu deck.
+
+Nota: Monstros possuem decks baseados em todas as cartas disponíveis no jogo. Sim, eles podem usar cartas exclusivas de classes, cartas básicas e tudo baseado no nível do monstro e seus atributos. O monstro nada mais é que um personagem PvE em todos em alguns sentidos lógicos, possuem atributos como o personagem, HP, mana…
+
+Nota 2: A batalha possui 50 turnos máximos, caso as cartas do deck acabem, o deck é retornado ao valor inicial e a luta continua até ter um vencedor. Se chegarmos a 50 turnos e ninguém vencer, a luta é interrompida e temos um empate\!
+
+Nota 3: A minha visão é essa, uma luta de cartas, mas automático e simples a cada turno alguém desce uma carta e a luta segue até termos um vencedor ou um empate.
+
+### Perda de HP, Perda de Mana e Morte
+
+Ao lutar o jogador perde HP e Mana, esses valores não regeneram sozinhos, ele irá precisar comer ou dormir para recuperar esses atributos parcialmente ou por completo. Se ele der mole e iniciar uma luta com pouco HP e morrer\! Ele irá renascer no Templo da Deusa na cidade inicial do jogo.
+
+Nota: Ele pode comer algo nas Tavernas presentes em todas as cidades do jogo, ou dormir na Hospedaria que também está presente em todas as cidades\!
+
+Nota 2: O templo da Deusa por sua vez só está presente na cidade inicial de Verena.
+
+Note 3:  
+**Regra de Mana Insuficiente:** Se o sistema sortear uma carta cujo custo de Mana seja maior que a Mana atual do lutador, a carta falha por falta de energia e o personagem executa um **Golpe Exausto** (`15 + Poder × 5` de dano físico, custo 0). Isso pune decks mal equilibrados cheios de cartas caras.  
+**Adaptação das Cartas Básicas ao Modo Automático:**
+
+* **Fumaça de Fuga (`basic_15_smoke_bomb`):** Ao ser sorteada, verifica o HP atual. Se o jogador estiver com **menos de 30% de HP**, aciona a tentativa de fuga; se estiver acima de 30%, converte o efeito em **\+25% de esquiva** no turno para não desperdiçar a jogada.  
+* **Poções (`basic_04` e `basic_05`):** São consumidas normalmente ao serem sorteadas (se o HP ou Mana já estiverem cheios, concedem um pequeno escudo residual de `50` pontos no turno).
+
+### Inventário
+
+*Interdimensional e Ciclo de Itens*
+
+A bolsa do aventureiro possui **capacidade infinita**, empilha itens idênticos automaticamente (`x999+`) e permite descartar excessos ou vender diretamente no mercado de qualquer cidade (onde o bônus **O Trabalhador** rende **\+12% de ouro**).
+
+#### Tipos de Itens
+
+| Categoria  | Origem  | Função no Jogo  |
+| :---- | :---- | :---- |
+| Coletáveis  | Função **Trabalhar** (Idle) nas 5 profissões: *Flores, Minérios, Agricultura, Lenhador e Algodão*.  | Matéria-prima básica para fabricação, contratos da Guilda e venda direta.  |
+| Drops de Monstros  | Vitórias na função **Caçar** (influenciados por *Sorte* e pelo bônus **A Riqueza**).  | Componentes raros de monstros usados em receitas avançadas e entregas de Rank.  |
+| Fabricados  | Oficina / Alquimia nas Cidades (combina *Coletáveis* \+ *Drops de Monstros*).  | **Rações de Viagem** (recuperam HP/Mana sem voltar à Taverna), **Talismãs Temporários** (ex.: \+5% ATK por 30 min em *Efeitos Ativos*) e **Pacotes Comerciais** de alto valor.  |
+
+Nota: No caso de itens fabricados, é possível usá-los diretamente no inventário.
+
+### Cidade
+
+#### Verena — A Cidade do Santuário (Níveis 1 a 35\)
+
+* **Lore:** Erguida em um vale verdejante cercado por moinhos de água e muralhas de pedra clara. É o berço de todos os aventureiros e o **único local do mundo que abriga o Templo da Deusa** — ponto de escolha da bênção inicial, renascimento em caso de morte em combate e salão de linhagem após a morte por velhice.  
+* **Serviços Disponíveis:** Templo da Deusa, Taverna *O Javali Dourado*, Hospedaria *Descanso da Lua*, Mercado Local e Guilda (Ranks F a D).
+
+#### Sub-Regiões de Caça (`Caçar`) — Verena
+
+| Sub-Região (`ID`)  | Nível  | Monstros & Chefes | Perfil de Deck PvE | Drops Principais |
+| :---: | :---: | :---: | :---: | :---: |
+| **Campos Esmeralda** (`submap_01_emerald_fields`)  | 1 – 10  | • Slime Azul (Nv. 1\) • Coelho Chifrudo (Nv. 4\) • Lobo Cinzento (Nv. 8\)  | Cartas Básicas de ataque e defesa simples; baixa Mana.  | Gel de Slime, Couro Leve, Presa de Lobo.  |
+| **Bosque das Sombras** (`submap_02_whisper_woods`)  | 11 – 22  | • Goblin Batedor (Nv. 12\) • Javali Blindado (Nv. 17\) • Treant Jovem (Nv. 21\)  | Mistura Cartas Básicas \+ cartas iniciais **Físicas** e **Renegadas** (veneno leve).  | Adaga Enferrujada, Presa de Javali, Casca Viva.  |
+| **Ruínas do Antigo Altar** (`submap_03_ancient_ruins`)  | 23 – 35  | • Esqueleto Guardião (Nv. 25\) • Gárgula de Pedra (Nv. 30\) • **\[CHEFE\] Minotauro de Pedra** (Nv. 35\)  | Alta Resistência física e golpes pesados; o Chefe exige uso de *Quebra-Guarda* ou dano mágico/real.  | Osso Antigo, Fragmento Rúnico, **Núcleo do Minotauro** *(Chefe)*.  |
+
+#### Coleta Idle ("Trabalho") — Tier 1 (Verena)
+
+| Profissão  | Item Coletável (`ID`)  | Uso Principal  |
+| :---- | :---- | :---- |
+| Flores  | Flor-de-Orvalho (`item_col_dew_flower`)  | Base para poções e rações leves de cura.  |
+| Minérios  | Minério de Cobre (`item_col_copper_ore`)  | Contratos de ferreiro da Guilda Rank F–E.  |
+| Agricultura  | Trigo Dourado (`item_col_golden_wheat`)  | Produção de Pão de Viagem (restaura HP fora de luta).  |
+| Lenhador  | Madeira de Carvalho (`item_col_oak_wood`)  | Construção de caixotes comerciais e reparos.  |
+| Algodão  | Algodão Macio (`item_col_soft_cotton`)  | Fabricação de bandagens e tecidos leves.  |
+
+#### Kaelis — Metrópole das Torres Arcanas (Níveis 36 a 70\)
+
+**Lore:** Grande centro acadêmico e mercante situado nas planícies frias do norte. Suas torres de pedra cinza abrigam magos pesquisadores, caravanas comerciais e mercenários veteranos. **Não possui Templo da Deusa** — morrer aqui envia o personagem de volta para Verena.  
+**Serviços Disponíveis:** Taverna *Cálice Congelado*, Hospedaria *Torre Azul*, Mercado Arcano e Guilda (Ranks C a A).
+
+#### Sub-Regiões de Caça (`Caçar`) — Kaelis
+
+| Sub-Região (`ID`)  | Nível  | Monstros & Chefes  | Perfil de Deck PvE  | Drops Principais |
+| :---: | :---: | :---: | :---: | :---: |
+| **Pinheiros Gélidos** (`submap_04_frost_pines`)  | 36 – 47 | • Lobo Invernal (Nv. 38\) • Elemental de Gelo (Nv. 43\) • Yeti das Neves (Nv. 47\)  | Cartas **Mágicas** de gelo (reduzem Poder do jogador) e escudos arcanos.  | Pele Invernal, Cristal de Gelo, Garra de Yeti.  |
+| **Desfiladeiro do Vento** (`submap_05_gale_canyon`)  | 48 – 59 | • Harpia Tempestuosa (Nv. 50\) • Bandido Renegado (Nv. 55)\* • Grifo Real (Nv. 59\)  | Alta Sorte/crítico. *Nota: Bandido Renegado conta como **NPC** (ativa \+10% defesa de O Trabalhador).*  | Pena de Vento, Selo de Mercenário, Pluma de Grifo. |
+| **Mina Cristalina** (`submap_06_crystal_mines`)  | 60 – 70 | • Golem de Mitril (Nv. 62\) • Wyvern Glacial (Nv. 67\) • **\[CHEFE\] Hidra Criogênica** (Nv. 70\) | Combina cartas **Mágicas** e **Abençoadas** (regenera HP); a Hidra exige explosão de dano.  | Núcleo de Mitril, Escama de Wyvern, **Coração Glacial** *(Chefe)*. |
+
+#### Coleta Idle ("Trabalho") — Tier 2 (Kaelis)
+
+| Profissão  | Item Coletável (`ID`)  | Uso Principal  |
+| :---: | :---: | :---: |
+| Flores  | Lótus Glacial (`item_col_glacial_lotus`)  | Base para elixires de restauração de Mana. |
+| Minérios  | Minério de Mitril (`item_col_mithril_ore`)  | Contratos de alta recompensa na Guilda Rank C–B.  |
+| Agricultura  | Raiz-das-Neves (`item_col_snow_root`)  | Ensopado Térmico (restaura HP e Mana simultaneamente).  |
+| Lenhador  | Pinho Prateado (`item_col_silver_pine`)  | Talismãs de resistência elemental.  |
+| Algodão  | Lã-Flor Térmica (`item_col_frost_cotton`)  | Tecidos nobres para venda e contratos mercantes.  |
+
+#### Zarik — Fortaleza da Fronteira Abissal (Níveis 71 a 100\)
+
+**Lore:** Bastião militar erguido com rocha vulcânica e ferro negro na borda das terras demoníacas. Sob um céu permanentemente alaranjado, apenas aventureiros de elite ousam cruzar seus portões em busca do Nível 100 antes que a velhice os alcance.  
+**Serviços Disponíveis:** Taverna *Brasa Viva*, Hospedaria *Refúgio de Ferro*, Mercado Negro de Relíquias e Guilda (Rank S).
+
+#### Sub-Regiões de Caça (`Caçar`) — Zarik
+
+| Sub-Região (`ID`)  | Nível  | Monstros & Chefes  | Perfil de Deck PvE  | Drops Principais  |
+| :---: | :---: | :---: | :---: | :---: |
+| **Planície de Cinzas** (`submap_07_crimson_ashlands`)  | 71 – 80  | • Cão Infernal (Nv. 73\) • Cavaleiro do Abismo (Nv. 77\) • Quimera Ígnea (Nv. 80\)  | Cartas **Renegadas** (maldições pesadas, sangramento) e ataques físicos brutais.  | Cinza Demoníaca, Placa Abissal, Chifre de Quimera.  |
+| **Cratera de Drakkar** (`submap_08_drakkar_crater`)  | 81 – 90  | • Salamandra Gigante (Nv. 83\) • Golem de Obsidiana (Nv. 87\) • Dragão Vermelho Jovem (Nv. 90\)  | Queimaduras acumulativas e altíssimo HP/Resistência.  | Escama Ígnea, Coração de Obsidiana, Garra Dracônica.  |
+| **Cidadela do Eclipse** (`submap_09_eclipse_citadel`)  | 91 – 100  | • General Demônio (Nv. 93\) • Arquilich Abissal (Nv. 97\) • **\[CHEFE\] Ignis, Dragão Imperador** (Nv. 100\) | Decks completos de Nível 100 usando cartas supremas de todas as classes.  | Essência Abissal, Grimório Sombrio, **Coroa de Ignis** *(Chefe)*.  |
+
+#### Coleta Idle ("Trabalho") — Tier 3 (Zarik) 
+
+| Profissão  | Item Coletável (`ID`)  | Uso Principal  |
+| :---: | :---: | :---: |
+| Flores  | Orquídea de Sangue (`item_col_blood_orchid`)  | Elixires supremos de HP e purificação.  |
+| Minérios  | Minério de Orichalcum (`item_col_orichalcum_ore`)  | Metal lendário de altíssimo valor comercial.  |
+| Agricultura  | Fruto Abissal (`item_col_abyss_fruit`)  | Banquete do Herói (restaura grande parcela de HP/Mana).  |
+| Lenhador  | Ébano Vulcânico (`item_col_ebony_wood`)  | Relíquias de ataque para o slot de Efeitos Ativos.  |
+| Algodão  | Seda Ignífuga (`item_col_fire_cotton`)  | Contratos de suprimento militar Rank S. |
+
+*A mecânica de **Trabalho (Idle)** transforma o tempo fora de combate em coleta de recursos e desgaste físico realista, conectando diretamente o atributo **Sorte**, o consumo de **Mana**, as **Tavernas/Hospedarias** e a central de **Notificações**.*
+
+## **1\. Regras Gerais e Fluxo de Execução (PWA)**
+
+* **Exclusividade de Ação:** O personagem não pode iniciar um **Trabalho** enquanto estiver em combate no menu **Caçar**, nem iniciar uma caçada enquanto estiver trabalhando. Caso o jogador precise lutar antes do prazo acabar, pode clicar em **Encerrar Trabalho Agora** para recolher o que já foi produzido até aquele minuto.  
+* **Tempo Máximo de 6 Horas (24 Ciclos de 15 min):** O trabalho é calculado por *timestamp* real (funciona normalmente mesmo com o navegador ou PWA fechado) e para automaticamente ao atingir **6 horas (360 minutos)**.  
+* **Escala por Cidade:** Os recursos obtidos dependem da cidade onde o jogador está no momento (**Verena**, **Kaelis** ou **Zarik**), divididos nas 5 profissões: **Flores**, **Minérios**, **Agricultura**, **Lenhador** e **Algodão**.  
+* **Relatório em Notificações:** Ao atingir 6 horas (ou ser interrompido por falta de Mana/cancelamento), um relatório completo é enviado para o ícone de **Notificações** na barra superior, detalhando itens obtidos, XP ganho, Mana gasta e todos os mini-eventos ocorridos durante o turno.
+
+## **2\. Consumo de Mana, Rendimento e Trava de Exaustão**
+
+Cada ciclo de **15 minutos** consome uma pequena taxa fixa de Mana e gera itens que vão direto para o **Inventário Interdimensional**:
+
+| Cidade (Tier) | Custo Base por Ciclo (15 min) | Custo Total (6 Horas) | Itens Base por Ciclo | XP de Personagem por Ciclo |
+| :---: | :---: | :---: | :---: | :---: |
+| **Verena** (Nv. 1–35)  | 2 Mana | 48 Mana | 1 a 2 itens | \+15 XP |
+| **Kaelis** (Nv. 36–70)  | 5 Mana | 120 Mana | 2 a 3 itens | \+45 XP |
+| **Zarik** (Nv. 71–100)  | 10 Mana | 240 Mana | 3 a 4 itens | \+110 XP |
+
+* **Sinergia com Bônus da Deusa (*O Trabalhador*):** Ao concluir a coleta, aplica-se **\+15% de itens totais** (arredondados para cima) e, ao vendê-los no mercado da cidade, o jogador recebe **\+12% de ouro**.  
+* **Parada por Falta de Mana:** Se a Mana chegar a `0` antes das 6 horas (somando o gasto normal \+ mini-eventos), o personagem interrompe o trabalho por exaustão naquele ciclo, salva todo o progresso acumulado até ali e envia o aviso nas **Notificações**.
+
+## **3\. Sistema de Mini-Eventos (Baseado em Sorte)**
+
+A cada ciclo de **15 minutos**, o jogo rola uma checagem de evento influenciada pelo atributo **Sorte** (`0` a `100`). Quanto menor a Sorte, maior a chance de pequenos acidentes de trabalho drenarem HP e Mana; quanto maior a Sorte, maior a chance de trabalhar ileso ou encontrar bônus extras.
+
+| Faixa de Sorte | Chance de Imprevisto (por ciclo) | Chance de Evento Positivo | Chance de Trabalho Normal |
+| :---: | :---: | :---: | :---: |
+| 0 a 20 pontos  | 25%  | 3%  | 72%  |
+| 21 a 50 pontos  | 16%  | 8%  | 76%  |
+| 51 a 80 pontos  | 9%  | 14%  | 77%  |
+| 81 a 100 pontos  | 4%  | 22%  | 74%  |
+
+***Regra de Segurança Vital (Sem Morte no Trabalho):** Nenhum mini-evento pode matar o personagem. O dano de HP possui um piso rígido de **1 HP restante** (`HP_final = max(1, HP_atual - Dano)`). O objetivo é deixar o personagem machucado e cansado após horas de serviço, incentivando o uso da **Taverna**, **Hospedaria** ou **Rações Fabricadas** antes da próxima caçada.* 
+
+#### Tabela de Mini-Eventos por Profissão
+
+| Profissão  | Mini-Eventos Negativos *(Perda de HP e Mana)*  | Mini-Eventos Positivos *(Bônus de Sorte)*  |
+| :---: | :---: | :---: |
+| **Flores** (`work_flowers`)  | • *Espinho Venenoso:* `-4% HP Máx` e `-5 Mana` • *Pólen Sonífero:* `-12 Mana` extra  | • *Broto Raro:* `+2 flores` extras no ciclo  |
+| **Minérios** (`work_mining`)  | • *Desmoronamento Leve:* `-7% HP Máx` e `-8 Mana` • *Picareta Presa:* `-15 Mana` extra  | • *Veio Puro:* `+2 minérios` extras no ciclo  |
+| **Agricultura** (`work_farming`)  | • *Insolação no Campo:* `-5% HP Máx` e `-10 Mana` • *Ferramenta Quebrada:* `-8 Mana` extra  | • *Colheita Farta:* `+3 itens agrícolas` extras  |
+| **Lenhador** (`work_woodcutting`)  | • *Galho Cadente:* `-6% HP Máx` e `-6 Mana` • *Farpas Profundas:* `-4% HP Máx`  | • *Tronco Nobre:* `+2 madeiras` extras no ciclo  |
+| **Algodão** (`work_cotton`)  | • *Picada de Insetos:* `-3% HP Máx` e `-6 Mana` • *Alergia à Fibra:* `-10 Mana` extra  | • *Fardo Intacto:* `+2 algodões` extras no ciclo  |
+
+## **4\. Exemplo de Registro na Aba "Notificações"**
+
+Ao finalizar um turno de 6 horas em **Verena** (ex.: profissão *Minérios*, com Sorte baixa):
+
+> **\[Relatório de Trabalho Concluído — Minérios (6h00)\]**
+
+> * **Itens Coletados:** 34x Minério de Cobre *(+5 bônus de O Trabalhador \= 39x)*  
+> * **Experiência Ganha:** \+360 XP  
+> * **Gasto Total de Mana:** \-69 Mana *(48 base \+ 21 de imprevistos)*  
+> * **Desgaste Físico:** \-14% de HP *(2x Desmoronamento Leve durante a escavação)*  
+> * **Aviso:** *Seu personagem está ferido e cansado. Visite a Taverna ou Hospedaria antes de caçar.*
+
+### Guilda
+
+*A **Guilda dos Aventureiros** opera como uma organização internacional independente presente nas três cidades (**Verena**, **Kaelis** e **Zarik**), unindo as funções **Caçar**, **Trabalhar** e **Inventário** por meio de contratos remunerados, reputação e ascensão de patente do **Rank F ao Rank S**.*
+
+## **1\. Cartão de Aventureiro e Hierarquia de Ranks (F a S)**
+
+Ao se registrar gratuitamente em **Verena**, o personagem recebe sua **Placa de Aventureiro** — um cartão mágico que registra seus feitos e muda de material conforme sua patente sobe.
+
+Para subir de Rank, o jogador precisa acumular **Pontos de Mérito da Guilda (PMG)** concluindo contratos e vencer um **Exame de Promoção** (duelo contra um Instrutor NPC da Guilda ou abate de um monstro chefe).
+
+| Rank  | Material da Placa  | Cidade Sede  | Requisito (Nível / PMG)  | Exame de Promoção  | Benefício Permanente  |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| F | Ferro Bruto  | Verena  | Nível 1 / 0 PMG  | Registro Inicial  | Acesso aos contratos básicos de Verena.  |
+| E | Cobre Polido  | Verena  | Nível 10 / 150 PMG  | Derrotar *Instrutor Novato* (NPC Nv. 10\)  | Desconto de **5%** na Taverna e Hospedaria  |
+| D | Bronze Rúnico  | Verena  | Nível 22 / 500 PMG  | Derrotar *Javali Blindado Alfa* (Nv. 22\)  | Libera **3º slot** de missão ativa simultânea.  |
+| C | Prata Pura  | Kaelis  | Nível 36 / 1.200 PMG  | Derrotar *Examinador de Kaelis* (NPC Nv. 36\)  | Autorização para contratos de Kaelis \+ Título *Veterano*.  |
+| B | Ouro Antigo  | Kaelis  | Nível 50 / 2.800 PMG  | Derrotar *Grifo Real* (Nv. 59\)  | Desconto de **10%** na Taverna e Hospedaria.  |
+| A | Platina Arcana  | Kaelis  | Nível 65 / 5.500 PMG  | Derrotar *Comandante da Guilda* (NPC Nv. 65\)  | Autorização para viajar a **Zarik** \+ Título *Mestre de Armas*.  |
+| S | Mitril & Orichalcum  | Zarik  | Nível 85 / 12.000 PMG  | Derrotar *Dragão Vermelho Jovem* (Nv. 90\)  | Pagamento extra de **\+10% PMG** \+ Título *Lenda Viva*.  |
+
+**Sinergia de Classe e Bênção:** Todos os Exames de Promoção contra Instrutores/Comandantes contam como batalha contra **NPC**, ativando o bônus de **\+10% de defesa** para quem escolheu **O Trabalhador**. 
+
+## **2\. O Mural de Missões (4 Categorias de Contratos)**
+
+O quadro de avisos de cada cidade exibe contratos alinhados ao Rank atual do jogador (e até 1 Rank acima, para aventureiros que gostam de risco):
+
+1. **Subjugação (Combate):** Exterminar uma quantidade específica de monstros em uma sub-região (ex.: *Derrotar 6 Lobos Cinzentos nos Campos Esmeralda*).  
+2. **Suprimentos & Coleta (Trabalho/Inventário):** Entregar itens coletáveis ou fabricados diretamente do Inventário Interdimensional (ex.: *Entregar 20 Minérios de Cobre* ou *5 Pães de Viagem*).  
+3. **Duelo & Escolta (NPCs):** Enfrentar bandidos procurados ou mercenários rivais em lutas 1v1 com decks completos de classe.  
+4. **Caçada de Elite (Chefes):** Contratos especiais de alto pagamento para derrotar os Chefes de cada cidade (*Minotauro de Pedra*, *Hidra Criogênica* e *Ignis, Dragão Imperador*).
+
+## **3\. Regras de Execução, Rotação e Recompensas**
+
+* **Limite de Contratos Ativos:** O jogador começa podendo aceitar até **2 missões simultâneas** (sobe para **3** a partir do Rank D), permitindo combinar uma missão de caça com uma de coleta na mesma região.  
+* **Rotação do Mural (Ciclo de 6 Horas):** O mural renova seus contratos automaticamente a cada **6 horas** (sincronizado com o ciclo máximo de *Trabalho Idle*), ou pode ser atualizado manualmente pagando uma pequena taxa em ouro na recepção.  
+* **Multiplicador da Deusa (*A Riqueza*):** Todo ouro pago como recompensa de missão recebe **\+12% de bônus** automaticamente na entrega do contrato.  
+* **Selos da Guilda e Efeitos Ativos:** Além de Ouro, XP e PMG, contratos de Rank D ou superior concedem **Selos da Guilda**, moeda exclusiva trocada no balcão por pergaminhos consumíveis que ativam bônus temporários na barra de **Efeitos Ativos** do personagem:  
+  * *Tônico de Foco Marcial (15 Selos):* `+3% ATK` por 60 minutos.  
+  * *Pergaminho de Sabedoria (20 Selos):* `+2% de XP de Nível` por 120 minutos.  
+  * *Amuleto da Fortuna (25 Selos):* `+5 de Sorte` por 60 minutos.
+
+### 4\. Exemplos de Contratos por Cidade
+
+| Cidade  | Rank  | Nome do Contrato  | Objetivo  | Recompensa Base  |
+| :---: | :---: | :---: | :---: | :---: |
+| Verena  | F | Praga nos Campos  | Derrotar 5x **Slime Azul**  | 60 Ouro \+ 40 XP \+ 15 PMG  |
+| Verena  | F | Encomenda da Forja  | Entregar 15x **Minério de Cobre**  | 140 Ouro \+ 90 XP \+ 30 PMG  |
+| Verena  | D | Ameaça nas Ruínas  | Derrotar 1x **Minotauro de Pedra** *(Chefe)*  | 550 Ouro \+ 420 XP \+ 90 PMG \+ 5 Selos  |
+| Kaelis  | C | Colheita sob Gelo  | Entregar 25x **Lótus Glacial**  | 950 Ouro \+ 750 XP \+ 140 PMG \+ 10 Selos  |
+| Kaelis  | B | Estrada Segura  | Derrotar 4x **Bandido Renegado** *(NPC)*  | 1.800 Ouro \+ 1.400 XP \+ 240 PMG \+ 18 Selos  |
+| Zarik  | S  | O Flagelo de Drakkar  | Derrotar 1x **Ignis, Dragão Imperador** *(Chefe)*  | 15.000 Ouro \+ 12.000 XP \+ 1.200 PMG \+ 80 Selos |
+
+## **5\. Legado da Guilda (Conexão com Morte por Velhice)**
+
+Quando um personagem atinge o fim da vida por velhice (**90 anos**, ou **120 anos** se alcançou o Nível 100\) e o jogador cria um sucessor no Templo da Deusa (ex.: *"Filho de \[Nome\]"*), a Guilda registra o antecessor no **Livro dos Heróis**. Se o personagem anterior alcançou pelo menos o **Rank B**, seu herdeiro já inicia a jornada diretamente no **Rank E** com `150 PMG` iniciais e recebe um desconto permanente de **5%** nas hospedarias como reconhecimento familiar.
+
+## **1\. Experiência Visual e Comportamento (PC e Mobile PWA)**
+
+A central de **Notificações** fica fixada na **Barra Superior** ao lado da Carteira e funciona como um **Painel Lateral (Drawer)** no PC ou **Modal Deslizante** no smartphone, mantendo o tema ativo (*Branco Padrão* ou *Escuro*).
+
+* **Indicador Inteligente no Ícone:**  
+  * **Sem novidades:** Ícone neutro.  
+  * **Notificações comuns/recompensas:** Contador numérico dourado (`1` a `99+`).  
+  * **Alerta Crítico (Prioridade Alta):** Ícone pulsa discretamente em vermelho/âmbar quando há aviso de **HP crítico**, **interrupção de trabalho por falta de Mana** ou **alerta de velhice**.  
+* **Filtros por Aba:** `Todas` \| `Trabalho` \| `Guilda & Caça` \| `Personagem` \| `Sistema`.  
+* **Controles Rápidos:** Botões para **Marcar todas como lidas** e **Limpar lidas** (notificações críticas não lidas não são apagadas por engano).  
+* **Histórico Leve (Save Local):** Armazena automaticamente as **50 notificações mais recentes** (as mais antigas são descartadas conforme entram novas), evitando que o *save* do navegador cresça demais ao longo de meses.  
+* **Toasts Flutuantes (In-Game):** Eventos instantâneos enquanto você joga (como *Subiu de Nível* ou *Meta de Contrato Atingida*) exibem um mini-aviso discreto no topo por 3 segundos e ficam registrados no painel.
+
+## **2\. Categorias, Gatilhos e Ações Rápidas**
+
+Cada notificação pode carregar um **botão de atalho direto** para economizar cliques e melhorar a fluidez no celular:
+
+| Categoria | Gatilhos do Jogo | Conteúdo Exibido | Botão de Ação Rápida |
+| :---- | :---- | :---- | :---- |
+| **Trabalho (Idle)** | • Fim das 6 horas máximas • Parada antecipada por Mana 0  • Cancelamento manual | Resumo expansível: total de itens coletados (+15% se *O Trabalhador*), XP ganho, Mana gasta e lista dos mini-eventos de Sorte que tiraram HP/Mana. | Ir para Taverna *(se HP \< 50%)* ou Ver Inventário |
+| **Personagem & Idade** | • **Aniversário Semanal** (\+1 ano) • **Alertas de Velhice** (80, 85 e 89 anos — ou 110, 115 e 119 no Nv. 100\) • **Subida de Nível** | Aviso da nova idade e tempo estimado de vida restante; ao subir de nível, informa \+1 ponto de atributo livre e novas cartas desbloqueadas. | Distribuir Pontos ou Editar Deck |
+| **Guilda & Contratos** | • Objetivo de contrato concluído • Novo **Exame de Promoção** liberado • Rotação do Mural (a cada 6h) | Nome do contrato finalizado e prévia das recompensas (Ouro, XP, PMG e Selos). | Resgatar na Guilda |
+| **Combate & Sobrevivência** | • Derrota em caçada e renascimento em **Verena**  • Alerta preventivo ao tentar caçar com \< 25% HP | Registro de quem derrotou o personagem, cidade onde ocorreu e confirmação de retorno ao Templo da Deusa com 1 HP. | Ir para Hospedaria |
+| **Efeitos Ativos** | • Buff temporário expirado (Tônicos da Guilda ou Talismãs fabricados) | Informa qual bônus acabou (ex.: *Tônico de Foco Marcial \+3% ATK*). | Abrir Inventário |
+| **Sistema & PWA** | • Nova versão do jogo baixada em segundo plano • Backup do save recomendado | Aviso de atualização automática pronta para aplicar sem perder progresso. | Atualizar Agora |
+
+## **3\. Níveis de Prioridade Visual**
+
+Para o jogador bater o olho e saber o que exige atenção imediata:
+
+* **Nível 1 — Informativo (Borda Neutra):** Rotação do mural da Guilda, fim de efeito ativo simples, atualização do PWA.  
+* **Nível 2 — Progresso & Recompensa (Borda Dourada):** Trabalho de 6h concluído sem ferimentos graves, contrato da Guilda pronto para entrega, Level Up, aniversário semanal.  
+* **Nível 3 — Crítico / Atenção (Borda Vermelha):** Trabalho interrompido por falta de Mana, personagem ferido por acidentes de trabalho (`HP < 30%`), morte em combate, e **contagem regressiva de velhice** (últimos 5 anos antes dos 90 ou 120 anos).
+
+## **4\. Arquitetura Multi-Língua**
+
+Para respeitar o requisito de preparar o jogo para múltiplos idiomas sem quebrar o histórico salvo quando o jogador trocar o idioma nas **Ajustes**, o sistema **nunca salva texto pronto no banco de dados**. Ele salva apenas a **chave de tradução** e os **parâmetros numéricos**.
+
+Assim, se o jogador jogar em **PT-BR** hoje e mudar para **EN-US** amanhã, todas as 50 notificações antigas são traduzidas na hora automaticamente. 
+
