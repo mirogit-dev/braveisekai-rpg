@@ -40,7 +40,7 @@
     "name": "Poção de Mana",
     "level": 2,
     "mana": 0,
-    "effect": "Restaura 80 + 6% da Mana Máxima imediatamente *(máximo de 2 usos por batalha)*.",
+    "effect": "Restaura 80 + 6% da Mana Máxima imediatamente (máximo de 2 usos por batalha).",
     "class": "basic",
     "number": 5
   },
@@ -130,7 +130,7 @@
     "name": "Fumaça de Fuga",
     "level": 18,
     "mana": 50,
-    "effect": "Concede +30% de chance extra de fugir neste turno (soma com a *Sorte*, até o teto de 90%) e reduz o dano sofrido em 20% se a fuga falhar.",
+    "effect": "Concede +30% de chance extra de fugir neste turno (soma com a Sorte, até o teto de 90%) e reduz o dano sofrido em 20% se a fuga falhar.",
     "class": "basic",
     "number": 15
   },
@@ -139,7 +139,7 @@
     "name": "Faísca Arcana",
     "level": 0,
     "mana": 20,
-    "effect": "Causa 75 + (Poder × 10\\) de dano mágico rápido.",
+    "effect": "Causa 75 + (Poder × 10) de dano mágico rápido.",
     "class": "magical",
     "number": 1
   },
@@ -148,7 +148,7 @@
     "name": "Projétil de Água",
     "level": 3,
     "mana": 35,
-    "effect": "Causa 105 + (Poder × 10\\) de dano mágico concentrado.",
+    "effect": "Causa 105 + (Poder × 10) de dano mágico concentrado.",
     "class": "magical",
     "number": 2
   },
@@ -157,7 +157,7 @@
     "name": "Lâmina de Vento",
     "level": 6,
     "mana": 50,
-    "effect": "Causa 130 + (Poder × 10\\) de dano mágico com +15% de chance de crítico.",
+    "effect": "Causa 130 + (Poder × 10) de dano mágico com +15% de chance de crítico.",
     "class": "magical",
     "number": 3
   },
@@ -166,7 +166,7 @@
     "name": "Estaca de Pedra",
     "level": 10,
     "mana": 70,
-    "effect": "Causa 175 + (Poder × 10\\) de dano mágico e ignora 15% da defesa do alvo.",
+    "effect": "Causa 175 + (Poder × 10) de dano mágico e ignora 15% da defesa do alvo.",
     "class": "magical",
     "number": 4
   },
@@ -175,7 +175,7 @@
     "name": "Bola de Fogo",
     "level": 14,
     "mana": 95,
-    "effect": "Causa 220 + (Poder × 10\\) de dano mágico e aplica *Queimadura* (40 de dano/turno por 2 turnos).",
+    "effect": "Causa 220 + (Poder × 10) de dano mágico e aplica Queimadura (40 de dano/turno por 2 turnos).",
     "class": "magical",
     "number": 5
   },
@@ -184,7 +184,7 @@
     "name": "Lança de Gelo",
     "level": 18,
     "mana": 115,
-    "effect": "Causa 260 + (Poder × 10\\) de dano mágico e reduz o Poder do alvo em 10% por 1 turno.",
+    "effect": "Causa 260 + (Poder × 10) de dano mágico e reduz o Poder do alvo em 10% por 1 turno.",
     "class": "magical",
     "number": 6
   },
@@ -193,7 +193,7 @@
     "name": "Seta de Mana Pura",
     "level": 22,
     "mana": 140,
-    "effect": "Causa 310 + (Poder × 10\\) de dano mágico neutro (ignora resistências elementais).",
+    "effect": "Causa 310 + (Poder × 10) de dano mágico neutro (ignora resistências elementais).",
     "class": "magical",
     "number": 7
   },
@@ -202,7 +202,7 @@
     "name": "Arco Voltaico",
     "level": 26,
     "mana": 165,
-    "effect": "Causa 350 + (Poder × 10\\) de dano mágico com +20% de chance de crítico.",
+    "effect": "Causa 350 + (Poder × 10) de dano mágico com +20% de chance de crítico.",
     "class": "magical",
     "number": 8
   },
@@ -211,7 +211,7 @@
     "name": "Onda Flamejante",
     "level": 30,
     "mana": 195,
-    "effect": "Causa 410 + (Poder × 10\\) de dano mágico e aplica *Queimadura* (85 de dano/turno por 2 turnos).",
+    "effect": "Causa 410 + (Poder × 10) de dano mágico e aplica Queimadura (85 de dano/turno por 2 turnos).",
     "class": "magical",
     "number": 9
   },
@@ -220,7 +220,7 @@
     "name": "Nova Gélida",
     "level": 34,
     "mana": 220,
-    "effect": "Causa 440 + (Poder × 10\\) de dano mágico e reduz a Resistência do alvo em 15% por 2 turnos.",
+    "effect": "Causa 440 + (Poder × 10) de dano mágico e reduz a Resistência do alvo em 15% por 2 turnos.",
     "class": "magical",
     "number": 10
   },
@@ -229,7 +229,7 @@
     "name": "Rajada Arcana",
     "level": 38,
     "mana": 250,
-    "effect": "Dispara 3 projéteis de 165 + (Poder × 4\\) de dano mágico cada (rola crítico individualmente).",
+    "effect": "Dispara 3 projéteis de 165 + (Poder × 4) de dano mágico cada (rola crítico individualmente).",
     "class": "magical",
     "number": 11
   },
@@ -238,7 +238,7 @@
     "name": "Vendaval Cortante",
     "level": 42,
     "mana": 280,
-    "effect": "Causa 560 + (Poder × 10\\) de dano mágico; causa +25% de dano se o alvo não tiver barreira ativa.",
+    "effect": "Causa 560 + (Poder × 10) de dano mágico; causa +25% de dano se o alvo não tiver barreira ativa.",
     "class": "magical",
     "number": 12
   },
@@ -247,7 +247,7 @@
     "name": "Erupção de Magma",
     "level": 45,
     "mana": 320,
-    "effect": "Causa 640 + (Poder × 10\\) de dano mágico e destrói até 300 pontos de escudo/barreira do alvo.",
+    "effect": "Causa 640 + (Poder × 10) de dano mágico e destrói até 300 pontos de escudo/barreira do alvo.",
     "class": "magical",
     "number": 13
   },
@@ -256,7 +256,7 @@
     "name": "Relâmpago Celeste",
     "level": 50,
     "mana": 360,
-    "effect": "Causa 720 + (Poder × 10\\) de dano mágico com chance igual a Sorte × 0,35% de atordoar por 1 turno.",
+    "effect": "Causa 720 + (Poder × 10) de dano mágico com chance igual a Sorte × 0,35% de atordoar por 1 turno.",
     "class": "magical",
     "number": 14
   },
@@ -265,7 +265,7 @@
     "name": "Perfuração do Vazio",
     "level": 54,
     "mana": 400,
-    "effect": "Causa 790 + (Poder × 10\\) de dano mágico e ignora 35% da defesa mágica do alvo.",
+    "effect": "Causa 790 + (Poder × 10) de dano mágico e ignora 35% da defesa mágica do alvo.",
     "class": "magical",
     "number": 15
   },
@@ -274,7 +274,7 @@
     "name": "Nevasca Absoluta",
     "level": 58,
     "mana": 440,
-    "effect": "Causa 860 + (Poder × 10\\) de dano mágico e reduz o Poder e a Resistência do alvo em 15% por 2 turnos.",
+    "effect": "Causa 860 + (Poder × 10) de dano mágico e reduz o Poder e a Resistência do alvo em 15% por 2 turnos.",
     "class": "magical",
     "number": 16
   },
@@ -283,7 +283,7 @@
     "name": "Sobrecarga Etérea",
     "level": 62,
     "mana": 480,
-    "effect": "Causa 950 + (Poder × 10\\) de dano mágico, mas reduz sua própria Resistência em 15% por 1 turno.",
+    "effect": "Causa 950 + (Poder × 10) de dano mágico, mas reduz sua própria Resistência em 15% por 1 turno.",
     "class": "magical",
     "number": 17
   },
@@ -292,7 +292,7 @@
     "name": "Pilar Infernal",
     "level": 66,
     "mana": 520,
-    "effect": "Causa 1.040 + (Poder × 10\\) de dano mágico e aplica *Queimadura Intensa* (180 de dano/turno por 2 turnos).",
+    "effect": "Causa 1.040 + (Poder × 10) de dano mágico e aplica Queimadura Intensa (180 de dano/turno por 2 turnos).",
     "class": "magical",
     "number": 18
   },
@@ -301,7 +301,7 @@
     "name": "Esmagamento Gravitacional",
     "level": 70,
     "mana": 560,
-    "effect": "Causa 1.120 + (Poder × 10\\) de dano mágico mais 8% do HP atual do alvo (teto de 800 contra chefes).",
+    "effect": "Causa 1.120 + (Poder × 10) de dano mágico mais 8% do HP atual do alvo (teto de 800 contra chefes).",
     "class": "magical",
     "number": 19
   },
@@ -310,7 +310,7 @@
     "name": "Tempestade em Cadeia",
     "level": 73,
     "mana": 600,
-    "effect": "Causa 1.200 + (Poder × 10\\) de dano mágico; se causar crítico, recupera 150 de Mana.",
+    "effect": "Causa 1.200 + (Poder × 10) de dano mágico; se causar crítico, recupera 150 de Mana.",
     "class": "magical",
     "number": 20
   },
@@ -319,7 +319,7 @@
     "name": "Lança Espiritual",
     "level": 75,
     "mana": 640,
-    "effect": "Causa 1.280 + (Poder × 10\\) de dano mágico puro (ignora 50% da defesa mágica).",
+    "effect": "Causa 1.280 + (Poder × 10) de dano mágico puro (ignora 50% da defesa mágica).",
     "class": "magical",
     "number": 21
   },
@@ -328,7 +328,7 @@
     "name": "Cometa Carmesim",
     "level": 78,
     "mana": 690,
-    "effect": "Causa 1.420 + (Poder × 10\\) de dano mágico com +25% de dano crítico adicional.",
+    "effect": "Causa 1.420 + (Poder × 10) de dano mágico com +25% de dano crítico adicional.",
     "class": "magical",
     "number": 22
   },
@@ -337,7 +337,7 @@
     "name": "Zero Absoluto",
     "level": 81,
     "mana": 740,
-    "effect": "Causa 1.520 + (Poder × 10\\) de dano mágico e reduz o dano do próximo ataque inimigo em 30%.",
+    "effect": "Causa 1.520 + (Poder × 10) de dano mágico e reduz o dano do próximo ataque inimigo em 30%.",
     "class": "magical",
     "number": 23
   },
@@ -346,7 +346,7 @@
     "name": "Chuva Estelar",
     "level": 85,
     "mana": 790,
-    "effect": "Invoca 4 meteoros de 410 + (Poder × 3\\) de dano mágico cada.",
+    "effect": "Invoca 4 meteoros de 410 + (Poder × 3) de dano mágico cada.",
     "class": "magical",
     "number": 24
   },
@@ -355,7 +355,7 @@
     "name": "Fenda Dimensional",
     "level": 88,
     "mana": 840,
-    "effect": "Causa 1.780 + (Poder × 10\\) de dano mágico e remove 1 buff ativo do inimigo.",
+    "effect": "Causa 1.780 + (Poder × 10) de dano mágico e remove 1 buff ativo do inimigo.",
     "class": "magical",
     "number": 25
   },
@@ -364,7 +364,7 @@
     "name": "Chama da Fênix",
     "level": 91,
     "mana": 890,
-    "effect": "Causa 1.920 + (Poder × 10\\) de dano mágico e restaura 10% do HP Máximo do conjurador.",
+    "effect": "Causa 1.920 + (Poder × 10) de dano mágico e restaura 10% do HP Máximo do conjurador.",
     "class": "magical",
     "number": 26
   },
@@ -373,7 +373,7 @@
     "name": "Desintegração Arcana",
     "level": 94,
     "mana": 930,
-    "effect": "Causa 2.100 + (Poder × 10\\) de dano mágico; causa +40% de dano se o alvo estiver abaixo de 35% de HP.",
+    "effect": "Causa 2.100 + (Poder × 10) de dano mágico; causa +40% de dano se o alvo estiver abaixo de 35% de HP.",
     "class": "magical",
     "number": 27
   },
@@ -382,7 +382,7 @@
     "name": "Supernova",
     "level": 97,
     "mana": 960,
-    "effect": "Causa 2.350 + (Poder × 10\\) de dano mágico explosivo e aplica *Queimadura* (300 de dano/turno por 2 turnos).",
+    "effect": "Causa 2.350 + (Poder × 10) de dano mágico explosivo e aplica Queimadura (300 de dano/turno por 2 turnos).",
     "class": "magical",
     "number": 28
   },
@@ -391,7 +391,7 @@
     "name": "Singularidade Abissal",
     "level": 99,
     "mana": 985,
-    "effect": "Causa 2.550 + (Poder × 10\\) de dano mágico que ignora 60% de toda defesa e barreira.",
+    "effect": "Causa 2.550 + (Poder × 10) de dano mágico que ignora 60% de toda defesa e barreira.",
     "class": "magical",
     "number": 29
   },
@@ -400,7 +400,7 @@
     "name": "Cataclismo Supremo",
     "level": 100,
     "mana": 1,
-    "effect": "Magia de rank máximo: causa 3.000 + (Poder × 10\\) de dano mágico absoluto com +30% de chance de crítico.",
+    "effect": "Magia de rank máximo: causa 3.000 + (Poder × 10) de dano mágico absoluto com +30% de chance de crítico.",
     "class": "magical",
     "number": 30
   },
@@ -409,7 +409,7 @@
     "name": "Véu de Mana",
     "level": 0,
     "mana": 25,
-    "effect": "Absorve até 55 + (Resistência × 10\\) de dano recebido no turno.",
+    "effect": "Absorve até 55 + (Resistência × 10) de dano recebido no turno.",
     "class": "magical",
     "number": 31
   },
@@ -418,7 +418,7 @@
     "name": "Armadura Gélida",
     "level": 8,
     "mana": 45,
-    "effect": "Concede 80 + (Resistência × 10\\) de defesa e reduz o Poder do atacante em 10% se atingir você.",
+    "effect": "Concede 80 + (Resistência × 10) de defesa e reduz o Poder do atacante em 10% se atingir você.",
     "class": "magical",
     "number": 32
   },
@@ -427,7 +427,7 @@
     "name": "Imagem Espelhada",
     "level": 15,
     "mana": 70,
-    "effect": "Concede 15% + (Sorte × 0,4%) de esquiva no turno; se falhar, bloqueia 95 + (Resistência × 10\\).",
+    "effect": "Concede 15% + (Sorte × 0,4%) de esquiva no turno; se falhar, bloqueia 95 + (Resistência × 10).",
     "class": "magical",
     "number": 33
   },
@@ -436,7 +436,7 @@
     "name": "Manto Flamejante",
     "level": 22,
     "mana": 95,
-    "effect": "Absorve 130 + (Resistência × 10\\) de dano e devolve 60 + (Poder × 3\\) de dano mágico ao atacante.",
+    "effect": "Absorve 130 + (Resistência × 10) de dano e devolve 60 + (Poder × 3) de dano mágico ao atacante.",
     "class": "magical",
     "number": 34
   },
@@ -445,7 +445,7 @@
     "name": "Proteção Arcana",
     "level": 28,
     "mana": 125,
-    "effect": "Absorve até 190 + (Resistência × 10\\) de dano mágico (ou 50% desse valor contra ataques físicos).",
+    "effect": "Absorve até 190 + (Resistência × 10) de dano mágico (ou 50% desse valor contra ataques físicos).",
     "class": "magical",
     "number": 35
   },
@@ -454,7 +454,7 @@
     "name": "Escudo Etéreo",
     "level": 35,
     "mana": 150,
-    "effect": "Por 2 turnos, converte até 260 + (Resistência × 10\\) de dano recebido em perda de Mana (1 Mana por 1,5 de dano).",
+    "effect": "Por 2 turnos, converte até 260 + (Resistência × 10) de dano recebido em perda de Mana (1 Mana por 1,5 de dano).",
     "class": "magical",
     "number": 36
   },
@@ -463,7 +463,7 @@
     "name": "Barreira de Vento",
     "level": 42,
     "mana": 185,
-    "effect": "Bloqueia 240 + (Resistência × 10\\) de dano e aumenta a chance de fuga neste turno em +20%.",
+    "effect": "Bloqueia 240 + (Resistência × 10) de dano e aumenta a chance de fuga neste turno em +20%.",
     "class": "magical",
     "number": 37
   },
@@ -472,7 +472,7 @@
     "name": "Parede de Cristal",
     "level": 49,
     "mana": 225,
-    "effect": "Concede 310 + (Resistência × 10\\) de defesa no turno e reflete 25% do dano mágico bloqueado.",
+    "effect": "Concede 310 + (Resistência × 10) de defesa no turno e reflete 25% do dano mágico bloqueado.",
     "class": "magical",
     "number": 38
   },
@@ -481,7 +481,7 @@
     "name": "Salto Dimensional",
     "level": 56,
     "mana": 270,
-    "effect": "Concede 25% + (Sorte × 0,4%) de anular totalmente o próximo ataque; se atingir, reduz 330 + (Resistência × 10\\).",
+    "effect": "Concede 25% + (Sorte × 0,4%) de anular totalmente o próximo ataque; se atingir, reduz 330 + (Resistência × 10).",
     "class": "magical",
     "number": 39
   },
@@ -490,7 +490,7 @@
     "name": "Égide Elemental",
     "level": 64,
     "mana": 320,
-    "effect": "Bloqueia 420 + (Resistência × 10\\) de dano e concede imunidade a *Queimadura* e *Congelamento* por 2 turnos.",
+    "effect": "Bloqueia 420 + (Resistência × 10) de dano e concede imunidade a Queimadura e Congelamento por 2 turnos.",
     "class": "magical",
     "number": 40
   },
@@ -499,7 +499,7 @@
     "name": "Absorvedor de Feitiços",
     "level": 72,
     "mana": 370,
-    "effect": "Bloqueia 480 + (Resistência × 10\\) de dano e converte 40% do valor bloqueado em Mana recuperada.",
+    "effect": "Bloqueia 480 + (Resistência × 10) de dano e converte 40% do valor bloqueado em Mana recuperada.",
     "class": "magical",
     "number": 41
   },
@@ -508,7 +508,7 @@
     "name": "Fortaleza Rúnica",
     "level": 79,
     "mana": 430,
-    "effect": "Concede 560 + (Resistência × 10\\) de defesa por 2 turnos, mas reduz seu Poder em 10% enquanto ativa.",
+    "effect": "Concede 560 + (Resistência × 10) de defesa por 2 turnos, mas reduz seu Poder em 10% enquanto ativa.",
     "class": "magical",
     "number": 42
   },
@@ -517,7 +517,7 @@
     "name": "Santuário do Vazio",
     "level": 86,
     "mana": 500,
-    "effect": "Bloqueia 680 + (Resistência × 10\\) de dano e purifica 1 efeito negativo ativo no conjurador.",
+    "effect": "Bloqueia 680 + (Resistência × 10) de dano e purifica 1 efeito negativo ativo no conjurador.",
     "class": "magical",
     "number": 43
   },
@@ -526,7 +526,7 @@
     "name": "Casulo Astral",
     "level": 93,
     "mana": 580,
-    "effect": "Bloqueia 820 + (Resistência × 10\\) de dano no turno e reduz dano crítico recebido em +25% adicionais.",
+    "effect": "Bloqueia 820 + (Resistência × 10) de dano no turno e reduz dano crítico recebido em +25% adicionais.",
     "class": "magical",
     "number": 44
   },
@@ -535,7 +535,7 @@
     "name": "Bastião do Arquimago",
     "level": 100,
     "mana": 680,
-    "effect": "Barreira suprema do mago: bloqueia 1.000 + (Resistência × 10\\) de qualquer dano e reflete 35% ao atacante.",
+    "effect": "Barreira suprema do mago: bloqueia 1.000 + (Resistência × 10) de qualquer dano e reflete 35% ao atacante.",
     "class": "magical",
     "number": 45
   },
@@ -544,7 +544,7 @@
     "name": "Corte Pesado",
     "level": 0,
     "mana": 0,
-    "effect": "Causa 55 + (Poder × 10\\) de dano físico direto.",
+    "effect": "Causa 55 + (Poder × 10) de dano físico direto.",
     "class": "physical",
     "number": 1
   },
@@ -553,7 +553,7 @@
     "name": "Golpe de Escudo",
     "level": 5,
     "mana": 15,
-    "effect": "Causa 85 + (Poder × 10\\) de dano físico e adiciona 40 + (Resistência × 3\\) de bloqueio no turno.",
+    "effect": "Causa 85 + (Poder × 10) de dano físico e adiciona 40 + (Resistência × 3) de bloqueio no turno.",
     "class": "physical",
     "number": 2
   },
@@ -562,7 +562,7 @@
     "name": "Coronhada Precisa",
     "level": 10,
     "mana": 25,
-    "effect": "Causa 120 + (Poder × 10\\) de dano físico com +20% de chance de crítico.",
+    "effect": "Causa 120 + (Poder × 10) de dano físico com +20% de chance de crítico.",
     "class": "physical",
     "number": 3
   },
@@ -571,7 +571,7 @@
     "name": "Cutilada Ampla",
     "level": 16,
     "mana": 40,
-    "effect": "Causa 175 + (Poder × 10\\) de dano físico bruto.",
+    "effect": "Causa 175 + (Poder × 10) de dano físico bruto.",
     "class": "physical",
     "number": 4
   },
@@ -580,7 +580,7 @@
     "name": "Estocada Perfurante",
     "level": 22,
     "mana": 55,
-    "effect": "Causa 230 + (Poder × 10\\) de dano físico e ignora 25% da defesa física do alvo.",
+    "effect": "Causa 230 + (Poder × 10) de dano físico e ignora 25% da defesa física do alvo.",
     "class": "physical",
     "number": 5
   },
@@ -589,7 +589,7 @@
     "name": "Golpe Giratório",
     "level": 28,
     "mana": 75,
-    "effect": "Desfere 2 golpes de 150 + (Poder × 5\\) de dano físico cada (rola crítico separadamente).",
+    "effect": "Desfere 2 golpes de 150 + (Poder × 5) de dano físico cada (rola crítico separadamente).",
     "class": "physical",
     "number": 6
   },
@@ -598,7 +598,7 @@
     "name": "Impacto Esmagador",
     "level": 35,
     "mana": 95,
-    "effect": "Causa 360 + (Poder × 10\\) de dano físico e reduz a Resistência do alvo em 15% por 2 turnos.",
+    "effect": "Causa 360 + (Poder × 10) de dano físico e reduz a Resistência do alvo em 15% por 2 turnos.",
     "class": "physical",
     "number": 7
   },
@@ -607,7 +607,7 @@
     "name": "Golpe de Vingança",
     "level": 42,
     "mana": 115,
-    "effect": "Causa 420 + (Poder × 10\\) de dano físico; causa +35% de dano se o usuário estiver abaixo de 50% de HP.",
+    "effect": "Causa 420 + (Poder × 10) de dano físico; causa +35% de dano se o usuário estiver abaixo de 50% de HP.",
     "class": "physical",
     "number": 8
   },
@@ -616,7 +616,7 @@
     "name": "Quebra-Armadura",
     "level": 50,
     "mana": 140,
-    "effect": "Causa 510 + (Poder × 10\\) de dano físico e destrói até 500 pontos de escudo do alvo.",
+    "effect": "Causa 510 + (Poder × 10) de dano físico e destrói até 500 pontos de escudo do alvo.",
     "class": "physical",
     "number": 9
   },
@@ -625,7 +625,7 @@
     "name": "Investida do Leão",
     "level": 58,
     "mana": 170,
-    "effect": "Causa 620 + (Poder × 10\\) de dano físico com chance igual a Sorte × 0,35% de atordoar por 1 turno.",
+    "effect": "Causa 620 + (Poder × 10) de dano físico com chance igual a Sorte × 0,35% de atordoar por 1 turno.",
     "class": "physical",
     "number": 10
   },
@@ -634,7 +634,7 @@
     "name": "Tempestade de Lâminas",
     "level": 66,
     "mana": 205,
-    "effect": "Desfere 3 cortes rápidos de 260 + (Poder × 4\\) de dano físico cada.",
+    "effect": "Desfere 3 cortes rápidos de 260 + (Poder × 4) de dano físico cada.",
     "class": "physical",
     "number": 11
   },
@@ -643,7 +643,7 @@
     "name": "Fenda Terrestre",
     "level": 75,
     "mana": 245,
-    "effect": "Causa 860 + (Poder × 10\\) de dano físico e reduz o Poder do inimigo em 15% por 2 turnos.",
+    "effect": "Causa 860 + (Poder × 10) de dano físico e reduz o Poder do inimigo em 15% por 2 turnos.",
     "class": "physical",
     "number": 12
   },
@@ -652,7 +652,7 @@
     "name": "Presa do Dragão",
     "level": 84,
     "mana": 290,
-    "effect": "Causa 1.040 + (Poder × 10\\) de dano físico e ignora 45% da defesa física.",
+    "effect": "Causa 1.040 + (Poder × 10) de dano físico e ignora 45% da defesa física.",
     "class": "physical",
     "number": 13
   },
@@ -661,7 +661,7 @@
     "name": "Execução do Titã",
     "level": 92,
     "mana": 340,
-    "effect": "Causa 1.220 + (Poder × 10\\) de dano físico; causa +40% de dano se o alvo estiver abaixo de 40% de HP.",
+    "effect": "Causa 1.220 + (Poder × 10) de dano físico; causa +40% de dano se o alvo estiver abaixo de 40% de HP.",
     "class": "physical",
     "number": 14
   },
@@ -670,7 +670,7 @@
     "name": "Ruptura Continental",
     "level": 100,
     "mana": 400,
-    "effect": "Técnica marcial suprema: causa 1.450 + (Poder × 10\\) de dano físico com +30% de dano crítico.",
+    "effect": "Técnica marcial suprema: causa 1.450 + (Poder × 10) de dano físico com +30% de dano crítico.",
     "class": "physical",
     "number": 15
   },
@@ -679,7 +679,7 @@
     "name": "Guarda de Ferro",
     "level": 0,
     "mana": 0,
-    "effect": "Bloqueia até 75 + (Resistência × 10\\) de dano físico recebido no turno.",
+    "effect": "Bloqueia até 75 + (Resistência × 10) de dano físico recebido no turno.",
     "class": "physical",
     "number": 16
   },
@@ -688,7 +688,7 @@
     "name": "Firmar Base",
     "level": 3,
     "mana": 10,
-    "effect": "Concede 105 + (Resistência × 10\\) de defesa mista no turno.",
+    "effect": "Concede 105 + (Resistência × 10) de defesa mista no turno.",
     "class": "physical",
     "number": 17
   },
@@ -697,7 +697,7 @@
     "name": "Aparar Golpe",
     "level": 6,
     "mana": 15,
-    "effect": "Bloqueia 130 + (Resistência × 10\\) de dano e devolve 25% do valor bloqueado ao atacante.",
+    "effect": "Bloqueia 130 + (Resistência × 10) de dano e devolve 25% do valor bloqueado ao atacante.",
     "class": "physical",
     "number": 18
   },
@@ -706,7 +706,7 @@
     "name": "Escudo Levantado",
     "level": 9,
     "mana": 20,
-    "effect": "Concede 165 + (Resistência × 10\\) de bloqueio físico no turno.",
+    "effect": "Concede 165 + (Resistência × 10) de bloqueio físico no turno.",
     "class": "physical",
     "number": 19
   },
@@ -715,7 +715,7 @@
     "name": "Vigor de Ferro",
     "level": 12,
     "mana": 25,
-    "effect": "Concede 190 + (Resistência × 10\\) de defesa e reduz dano crítico sofrido em +15% no turno.",
+    "effect": "Concede 190 + (Resistência × 10) de defesa e reduz dano crítico sofrido em +15% no turno.",
     "class": "physical",
     "number": 20
   },
@@ -724,7 +724,7 @@
     "name": "Ripostar",
     "level": 15,
     "mana": 35,
-    "effect": "Bloqueia 225 + (Resistência × 10\\) de dano físico e causa 90 + (Poder × 4\\) de contra-ataque.",
+    "effect": "Bloqueia 225 + (Resistência × 10) de dano físico e causa 90 + (Poder × 4) de contra-ataque.",
     "class": "physical",
     "number": 21
   },
@@ -733,7 +733,7 @@
     "name": "Desvio Rúnico",
     "level": 19,
     "mana": 45,
-    "effect": "Concede 260 + (Resistência × 10\\) de defesa contra ataques mágicos no turno.",
+    "effect": "Concede 260 + (Resistência × 10) de defesa contra ataques mágicos no turno.",
     "class": "physical",
     "number": 22
   },
@@ -742,7 +742,7 @@
     "name": "Postura de Aço",
     "level": 23,
     "mana": 55,
-    "effect": "Concede 310 + (Resistência × 10\\) de defesa mista e +10% de Resistência por 2 turnos.",
+    "effect": "Concede 310 + (Resistência × 10) de defesa mista e +10% de Resistência por 2 turnos.",
     "class": "physical",
     "number": 23
   },
@@ -751,7 +751,7 @@
     "name": "Provocação Defensiva",
     "level": 27,
     "mana": 65,
-    "effect": "Bloqueia 365 + (Resistência × 10\\) de dano e reduz o Poder do alvo em 10% por 1 turno.",
+    "effect": "Bloqueia 365 + (Resistência × 10) de dano e reduz o Poder do alvo em 10% por 1 turno.",
     "class": "physical",
     "number": 24
   },
@@ -760,7 +760,7 @@
     "name": "Armadura de Espinhos",
     "level": 31,
     "mana": 75,
-    "effect": "Concede 420 + (Resistência × 10\\) de defesa e devolve 35% do dano bloqueado.",
+    "effect": "Concede 420 + (Resistência × 10) de defesa e devolve 35% do dano bloqueado.",
     "class": "physical",
     "number": 25
   },
@@ -769,7 +769,7 @@
     "name": "Formação Falange",
     "level": 35,
     "mana": 85,
-    "effect": "Bloqueia até 490 + (Resistência × 10\\) de dano físico no turno.",
+    "effect": "Bloqueia até 490 + (Resistência × 10) de dano físico no turno.",
     "class": "physical",
     "number": 26
   },
@@ -778,7 +778,7 @@
     "name": "Fôlego de Combate",
     "level": 39,
     "mana": 95,
-    "effect": "Concede 520 + (Resistência × 10\\) de defesa e restaura 4% do HP Máximo.",
+    "effect": "Concede 520 + (Resistência × 10) de defesa e restaura 4% do HP Máximo.",
     "class": "physical",
     "number": 27
   },
@@ -787,7 +787,7 @@
     "name": "Vontade Inabalável",
     "level": 43,
     "mana": 110,
-    "effect": "Bloqueia 590 + (Resistência × 10\\) de dano e concede imunidade a *Atordoamento* por 2 turnos.",
+    "effect": "Bloqueia 590 + (Resistência × 10) de dano e concede imunidade a Atordoamento por 2 turnos.",
     "class": "physical",
     "number": 28
   },
@@ -796,7 +796,7 @@
     "name": "Bastião de Guerra",
     "level": 47,
     "mana": 125,
-    "effect": "Concede 670 + (Resistência × 10\\) de defesa mista no turno.",
+    "effect": "Concede 670 + (Resistência × 10) de defesa mista no turno.",
     "class": "physical",
     "number": 29
   },
@@ -805,7 +805,7 @@
     "name": "Postura de Contra-Ataque",
     "level": 51,
     "mana": 140,
-    "effect": "Bloqueia 740 + (Resistência × 10\\) de dano e devolve 220 + (Poder × 5\\) ao atacante.",
+    "effect": "Bloqueia 740 + (Resistência × 10) de dano e devolve 220 + (Poder × 5) ao atacante.",
     "class": "physical",
     "number": 30
   },
@@ -814,7 +814,7 @@
     "name": "Corpo de Rocha",
     "level": 55,
     "mana": 155,
-    "effect": "Concede 830 + (Resistência × 10\\) de defesa e reduz em 20% o dano de efeitos contínuos por 2 turnos.",
+    "effect": "Concede 830 + (Resistência × 10) de defesa e reduz em 20% o dano de efeitos contínuos por 2 turnos.",
     "class": "physical",
     "number": 31
   },
@@ -823,7 +823,7 @@
     "name": "Escudo Torre",
     "level": 59,
     "mana": 170,
-    "effect": "Bloqueia até 940 + (Resistência × 10\\) de qualquer tipo de dano no turno.",
+    "effect": "Bloqueia até 940 + (Resistência × 10) de qualquer tipo de dano no turno.",
     "class": "physical",
     "number": 32
   },
@@ -832,7 +832,7 @@
     "name": "Guarda do Gladiador",
     "level": 63,
     "mana": 185,
-    "effect": "Concede 1.030 + (Resistência × 10\\) de defesa e aumenta o Poder em +12% por 2 turnos.",
+    "effect": "Concede 1.030 + (Resistência × 10) de defesa e aumenta o Poder em +12% por 2 turnos.",
     "class": "physical",
     "number": 33
   },
@@ -841,7 +841,7 @@
     "name": "Quebra-Feitiços",
     "level": 67,
     "mana": 200,
-    "effect": "Bloqueia 1.120 + (Resistência × 10\\) de dano mágico e recupera 80 de Mana se bloquear magia.",
+    "effect": "Bloqueia 1.120 + (Resistência × 10) de dano mágico e recupera 80 de Mana se bloquear magia.",
     "class": "physical",
     "number": 34
   },
@@ -850,7 +850,7 @@
     "name": "Muralha de Adamantina",
     "level": 71,
     "mana": 220,
-    "effect": "Concede 1.250 + (Resistência × 10\\) de defesa física no turno.",
+    "effect": "Concede 1.250 + (Resistência × 10) de defesa física no turno.",
     "class": "physical",
     "number": 35
   },
@@ -859,7 +859,7 @@
     "name": "Inquebrável",
     "level": 75,
     "mana": 240,
-    "effect": "Bloqueia 1.380 + (Resistência × 10\\) de dano e purifica 1 efeito negativo (*Sangramento* ou *Veneno*).",
+    "effect": "Bloqueia 1.380 + (Resistência × 10) de dano e purifica 1 efeito negativo (Sangramento ou Veneno).",
     "class": "physical",
     "number": 36
   },
@@ -868,7 +868,7 @@
     "name": "Marcha do Colosso",
     "level": 79,
     "mana": 260,
-    "effect": "Concede 1.520 + (Resistência × 10\\) de defesa e causa 300 + (Resistência × 4\\) de dano de impacto.",
+    "effect": "Concede 1.520 + (Resistência × 10) de defesa e causa 300 + (Resistência × 4) de dano de impacto.",
     "class": "physical",
     "number": 37
   },
@@ -877,7 +877,7 @@
     "name": "Escudo Espelhado",
     "level": 83,
     "mana": 285,
-    "effect": "Bloqueia 1.680 + (Resistência × 10\\) de dano e reflete 40% do dano bloqueado ao inimigo.",
+    "effect": "Bloqueia 1.680 + (Resistência × 10) de dano e reflete 40% do dano bloqueado ao inimigo.",
     "class": "physical",
     "number": 38
   },
@@ -886,7 +886,7 @@
     "name": "Postura da Montanha",
     "level": 86,
     "mana": 310,
-    "effect": "Concede 1.860 + (Resistência × 10\\) de defesa mista no turno.",
+    "effect": "Concede 1.860 + (Resistência × 10) de defesa mista no turno.",
     "class": "physical",
     "number": 39
   },
@@ -895,7 +895,7 @@
     "name": "Couraça Titânica",
     "level": 89,
     "mana": 335,
-    "effect": "Bloqueia 2.050 + (Resistência × 10\\) de dano e reduz dano crítico sofrido em +30% no turno.",
+    "effect": "Bloqueia 2.050 + (Resistência × 10) de dano e reduz dano crítico sofrido em +30% no turno.",
     "class": "physical",
     "number": 40
   },
@@ -904,7 +904,7 @@
     "name": "Escama de Dragão",
     "level": 92,
     "mana": 360,
-    "effect": "Concede 2.250 + (Resistência × 10\\) de defesa contra ataques físicos e mágicos.",
+    "effect": "Concede 2.250 + (Resistência × 10) de defesa contra ataques físicos e mágicos.",
     "class": "physical",
     "number": 41
   },
@@ -913,7 +913,7 @@
     "name": "Égide do Senhor da Guerra",
     "level": 95,
     "mana": 385,
-    "effect": "Bloqueia 2.480 + (Resistência × 10\\) de dano e restaura 6% do HP Máximo.",
+    "effect": "Bloqueia 2.480 + (Resistência × 10) de dano e restaura 6% do HP Máximo.",
     "class": "physical",
     "number": 42
   },
@@ -922,7 +922,7 @@
     "name": "Baluarte Imortal",
     "level": 97,
     "mana": 410,
-    "effect": "Concede 2.700 + (Resistência × 10\\) de defesa e devolve 50% do valor bloqueado.",
+    "effect": "Concede 2.700 + (Resistência × 10) de defesa e devolve 50% do valor bloqueado.",
     "class": "physical",
     "number": 43
   },
@@ -931,7 +931,7 @@
     "name": "Fortaleza Inexpugnável",
     "level": 99,
     "mana": 430,
-    "effect": "Bloqueia 2.850 + (Resistência × 10\\) de qualquer dano no turno.",
+    "effect": "Bloqueia 2.850 + (Resistência × 10) de qualquer dano no turno.",
     "class": "physical",
     "number": 44
   },
@@ -940,7 +940,7 @@
     "name": "Cidadela Absoluta",
     "level": 100,
     "mana": 450,
-    "effect": "Defesa suprema do guerreiro: bloqueia 3.000 + (Resistência × 10\\) de dano e concede +15% de Resistência por 2 turnos.",
+    "effect": "Defesa suprema do guerreiro: bloqueia 3.000 + (Resistência × 10) de dano e concede +15% de Resistência por 2 turnos.",
     "class": "physical",
     "number": 45
   },
@@ -949,7 +949,7 @@
     "name": "Golpe Consagrado",
     "level": 0,
     "mana": 20,
-    "effect": "Causa 65 + (Poder × 10\\) de dano sagrado.",
+    "effect": "Causa 65 + (Poder × 10) de dano sagrado.",
     "class": "blessed",
     "number": 1
   },
@@ -958,7 +958,7 @@
     "name": "Raio de Luz",
     "level": 6,
     "mana": 40,
-    "effect": "Causa 110 + (Poder × 10\\) de dano mágico sagrado e reduz o Poder do alvo em 8% por 1 turno.",
+    "effect": "Causa 110 + (Poder × 10) de dano mágico sagrado e reduz o Poder do alvo em 8% por 1 turno.",
     "class": "blessed",
     "number": 2
   },
@@ -967,7 +967,7 @@
     "name": "Corte Radiante",
     "level": 12,
     "mana": 65,
-    "effect": "Causa 165 + (Poder × 10\\) de dano e restaura 60 + (Resistência × 2\\) de HP ao usuário.",
+    "effect": "Causa 165 + (Poder × 10) de dano e restaura 60 + (Resistência × 2) de HP ao usuário.",
     "class": "blessed",
     "number": 3
   },
@@ -976,7 +976,7 @@
     "name": "Lança Sagrada",
     "level": 19,
     "mana": 95,
-    "effect": "Causa 235 + (Poder × 10\\) de dano e ignora 20% da defesa do alvo.",
+    "effect": "Causa 235 + (Poder × 10) de dano e ignora 20% da defesa do alvo.",
     "class": "blessed",
     "number": 4
   },
@@ -985,7 +985,7 @@
     "name": "Chama Purificadora",
     "level": 26,
     "mana": 130,
-    "effect": "Causa 310 + (Poder × 10\\) de dano e remove 1 buff simples do inimigo.",
+    "effect": "Causa 310 + (Poder × 10) de dano e remove 1 buff simples do inimigo.",
     "class": "blessed",
     "number": 5
   },
@@ -994,7 +994,7 @@
     "name": "Clarão Solar",
     "level": 33,
     "mana": 170,
-    "effect": "Causa 400 + (Poder × 10\\) de dano e reduz a Sorte do inimigo em 15% por 2 turnos.",
+    "effect": "Causa 400 + (Poder × 10) de dano e reduz a Sorte do inimigo em 15% por 2 turnos.",
     "class": "blessed",
     "number": 6
   },
@@ -1003,7 +1003,7 @@
     "name": "Golpe do Cruzado",
     "level": 40,
     "mana": 215,
-    "effect": "Causa 495 + (Poder × 10\\) de dano; causa +25% de dano se o usuário tiver algum buff ativo.",
+    "effect": "Causa 495 + (Poder × 10) de dano; causa +25% de dano se o usuário tiver algum buff ativo.",
     "class": "blessed",
     "number": 7
   },
@@ -1012,7 +1012,7 @@
     "name": "Martelo Divino",
     "level": 48,
     "mana": 265,
-    "effect": "Causa 610 + (Poder × 10\\) de dano com chance igual a Sorte × 0,35% de atordoar por 1 turno.",
+    "effect": "Causa 610 + (Poder × 10) de dano com chance igual a Sorte × 0,35% de atordoar por 1 turno.",
     "class": "blessed",
     "number": 8
   },
@@ -1021,7 +1021,7 @@
     "name": "Feixe Celestial",
     "level": 56,
     "mana": 320,
-    "effect": "Causa 740 + (Poder × 10\\) de dano sagrado puro (ignora 30% das defesas).",
+    "effect": "Causa 740 + (Poder × 10) de dano sagrado puro (ignora 30% das defesas).",
     "class": "blessed",
     "number": 9
   },
@@ -1030,7 +1030,7 @@
     "name": "Retribuição Divina",
     "level": 64,
     "mana": 380,
-    "effect": "Causa 880 + (Poder × 10\\) de dano mais 15% do dano sofrido no turno anterior.",
+    "effect": "Causa 880 + (Poder × 10) de dano mais 15% do dano sofrido no turno anterior.",
     "class": "blessed",
     "number": 10
   },
@@ -1039,7 +1039,7 @@
     "name": "Lâmina Angelical",
     "level": 72,
     "mana": 450,
-    "effect": "Causa 1.040 + (Poder × 10\\) de dano e restaura 5% do HP Máximo.",
+    "effect": "Causa 1.040 + (Poder × 10) de dano e restaura 5% do HP Máximo.",
     "class": "blessed",
     "number": 11
   },
@@ -1048,7 +1048,7 @@
     "name": "Veredito Estelar",
     "level": 80,
     "mana": 530,
-    "effect": "Causa 1.220 + (Poder × 10\\) de dano com +25% de chance de crítico.",
+    "effect": "Causa 1.220 + (Poder × 10) de dano com +25% de chance de crítico.",
     "class": "blessed",
     "number": 12
   },
@@ -1057,7 +1057,7 @@
     "name": "Nova Sagrada",
     "level": 88,
     "mana": 620,
-    "effect": "Causa 1.420 + (Poder × 10\\) de dano ao inimigo e cura 500 + (Resistência × 4\\) de HP.",
+    "effect": "Causa 1.420 + (Poder × 10) de dano ao inimigo e cura 500 + (Resistência × 4) de HP.",
     "class": "blessed",
     "number": 13
   },
@@ -1066,7 +1066,7 @@
     "name": "Ira do Serafim",
     "level": 94,
     "mana": 720,
-    "effect": "Causa 1.620 + (Poder × 10\\) de dano e ignora 45% de escudos e barreiras.",
+    "effect": "Causa 1.620 + (Poder × 10) de dano e ignora 45% de escudos e barreiras.",
     "class": "blessed",
     "number": 14
   },
@@ -1075,7 +1075,7 @@
     "name": "Julgamento da Deusa",
     "level": 100,
     "mana": 850,
-    "effect": "Golpe sagrado supremo: causa 1.850 + (Poder × 10\\) de dano real (ignora defesas) e restaura 8% do HP Máximo.",
+    "effect": "Golpe sagrado supremo: causa 1.850 + (Poder × 10) de dano real (ignora defesas) e restaura 8% do HP Máximo.",
     "class": "blessed",
     "number": 15
   },
@@ -1084,7 +1084,7 @@
     "name": "Cura Menor",
     "level": 0,
     "mana": 20,
-    "effect": "Restaura 140 + (Resistência × 5\\) de HP imediatamente.",
+    "effect": "Restaura 140 + (Resistência × 5) de HP imediatamente.",
     "class": "blessed",
     "number": 16
   },
@@ -1093,7 +1093,7 @@
     "name": "Luz Reconfortante",
     "level": 5,
     "mana": 35,
-    "effect": "Restaura 110 + (Resistência × 3\\) de HP por turno durante 2 turnos.",
+    "effect": "Restaura 110 + (Resistência × 3) de HP por turno durante 2 turnos.",
     "class": "blessed",
     "number": 17
   },
@@ -1102,7 +1102,7 @@
     "name": "Purificação",
     "level": 10,
     "mana": 45,
-    "effect": "Remove 1 efeito negativo (*Veneno*, *Sangramento* ou *Maldição*) e cura 160 + (Resistência × 4\\) de HP.",
+    "effect": "Remove 1 efeito negativo (Veneno, Sangramento ou Maldição) e cura 160 + (Resistência × 4) de HP.",
     "class": "blessed",
     "number": 18
   },
@@ -1111,7 +1111,7 @@
     "name": "Água Benta",
     "level": 17,
     "mana": 75,
-    "effect": "Restaura 280 + (Resistência × 6\\) de HP imediatamente.",
+    "effect": "Restaura 280 + (Resistência × 6) de HP imediatamente.",
     "class": "blessed",
     "number": 19
   },
@@ -1120,7 +1120,7 @@
     "name": "Prece da Vida",
     "level": 24,
     "mana": 110,
-    "effect": "Restaura 390 + (Resistência × 7\\) de HP; cura +25% a mais se o HP estiver abaixo de 40%.",
+    "effect": "Restaura 390 + (Resistência × 7) de HP; cura +25% a mais se o HP estiver abaixo de 40%.",
     "class": "blessed",
     "number": 20
   },
@@ -1129,7 +1129,7 @@
     "name": "Aura Purificadora",
     "level": 31,
     "mana": 145,
-    "effect": "Remove todos os efeitos negativos simples e restaura 450 + (Resistência × 6\\) de HP.",
+    "effect": "Remove todos os efeitos negativos simples e restaura 450 + (Resistência × 6) de HP.",
     "class": "blessed",
     "number": 21
   },
@@ -1138,7 +1138,7 @@
     "name": "Regeneração Sagrada",
     "level": 38,
     "mana": 185,
-    "effect": "Restaura 240 + (Resistência × 4\\) de HP por turno durante 3 turnos.",
+    "effect": "Restaura 240 + (Resistência × 4) de HP por turno durante 3 turnos.",
     "class": "blessed",
     "number": 22
   },
@@ -1147,7 +1147,7 @@
     "name": "Restauração do Santuário",
     "level": 45,
     "mana": 230,
-    "effect": "Restaura 680 + (Resistência × 8\\) de HP imediatamente.",
+    "effect": "Restaura 680 + (Resistência × 8) de HP imediatamente.",
     "class": "blessed",
     "number": 23
   },
@@ -1156,7 +1156,7 @@
     "name": "Fonte de Mana Benta",
     "level": 52,
     "mana": 0,
-    "effect": "Restaura 14% da Mana Máxima imediatamente *(máximo de 2 usos por batalha)*.",
+    "effect": "Restaura 14% da Mana Máxima imediatamente (máximo de 2 usos por batalha).",
     "class": "blessed",
     "number": 24
   },
@@ -1165,7 +1165,7 @@
     "name": "Graça Divina",
     "level": 60,
     "mana": 310,
-    "effect": "Restaura 960 + (Resistência × 9\\) de HP e concede +10% de Resistência por 2 turnos.",
+    "effect": "Restaura 960 + (Resistência × 9) de HP e concede +10% de Resistência por 2 turnos.",
     "class": "blessed",
     "number": 25
   },
@@ -1174,7 +1174,7 @@
     "name": "Fonte Sagrada",
     "level": 68,
     "mana": 380,
-    "effect": "Restaura 1.220 + (Resistência × 10\\) de HP imediatamente.",
+    "effect": "Restaura 1.220 + (Resistência × 10) de HP imediatamente.",
     "class": "blessed",
     "number": 26
   },
@@ -1183,7 +1183,7 @@
     "name": "Toque Milagroso",
     "level": 76,
     "mana": 460,
-    "effect": "Restaura 1.500 + (Resistência × 10\\) de HP e purifica qualquer maldição ativa.",
+    "effect": "Restaura 1.500 + (Resistência × 10) de HP e purifica qualquer maldição ativa.",
     "class": "blessed",
     "number": 27
   },
@@ -1192,7 +1192,7 @@
     "name": "Coro Angelical",
     "level": 84,
     "mana": 540,
-    "effect": "Restaura 620 + (Resistência × 5\\) de HP por turno durante 3 turnos.",
+    "effect": "Restaura 620 + (Resistência × 5) de HP por turno durante 3 turnos.",
     "class": "blessed",
     "number": 28
   },
@@ -1201,7 +1201,7 @@
     "name": "Lágrima da Deusa",
     "level": 92,
     "mana": 640,
-    "effect": "Restaura 2.050 + (Resistência × 10\\) de HP e recupera 200 de Mana.",
+    "effect": "Restaura 2.050 + (Resistência × 10) de HP e recupera 200 de Mana.",
     "class": "blessed",
     "number": 29
   },
@@ -1210,7 +1210,7 @@
     "name": "Milagre Supremo",
     "level": 99,
     "mana": 780,
-    "effect": "Restaura 2.500 + (Resistência × 10\\) de HP e concede imunidade a debuffs por 2 turnos.",
+    "effect": "Restaura 2.500 + (Resistência × 10) de HP e concede imunidade a debuffs por 2 turnos.",
     "class": "blessed",
     "number": 30
   },
@@ -1219,7 +1219,7 @@
     "name": "Escudo Sagrado",
     "level": 2,
     "mana": 25,
-    "effect": "Absorve até 75 + (Resistência × 10\\) de dano no turno.",
+    "effect": "Absorve até 75 + (Resistência × 10) de dano no turno.",
     "class": "blessed",
     "number": 31
   },
@@ -1255,7 +1255,7 @@
     "name": "Barreira do Santuário",
     "level": 28,
     "mana": 110,
-    "effect": "Absorve 240 + (Resistência × 10\\) de dano e reduz o dano de maldições em 30% por 2 turnos.",
+    "effect": "Absorve 240 + (Resistência × 10) de dano e reduz o dano de maldições em 30% por 2 turnos.",
     "class": "blessed",
     "number": 35
   },
@@ -1273,7 +1273,7 @@
     "name": "Anjo da Guarda",
     "level": 43,
     "mana": 200,
-    "effect": "Bloqueia 450 + (Resistência × 10\\) de dano no turno; se o escudo quebrar, cura 250 de HP.",
+    "effect": "Bloqueia 450 + (Resistência × 10) de dano no turno; se o escudo quebrar, cura 250 de HP.",
     "class": "blessed",
     "number": 37
   },
@@ -1291,7 +1291,7 @@
     "name": "Manto de Luz",
     "level": 58,
     "mana": 300,
-    "effect": "Absorve 680 + (Resistência × 10\\) de dano e reflete 25% ao atacante.",
+    "effect": "Absorve 680 + (Resistência × 10) de dano e reflete 25% ao atacante.",
     "class": "blessed",
     "number": 39
   },
@@ -1309,7 +1309,7 @@
     "name": "Baluarte Divino",
     "level": 74,
     "mana": 420,
-    "effect": "Bloqueia 980 + (Resistência × 10\\) de dano no turno e reduz dano crítico sofrido em +25%.",
+    "effect": "Bloqueia 980 + (Resistência × 10) de dano no turno e reduz dano crítico sofrido em +25%.",
     "class": "blessed",
     "number": 41
   },
@@ -1327,7 +1327,7 @@
     "name": "Proteção do Arcanjo",
     "level": 89,
     "mana": 570,
-    "effect": "Absorve 1.350 + (Resistência × 10\\) de dano e cura 400 de HP.",
+    "effect": "Absorve 1.350 + (Resistência × 10) de dano e cura 400 de HP.",
     "class": "blessed",
     "number": 43
   },
@@ -1345,7 +1345,7 @@
     "name": "Égide Suprema da Deusa",
     "level": 100,
     "mana": 760,
-    "effect": "Absorve 1.700 + (Resistência × 10\\) de qualquer dano, purifica debuffs e concede +25% de Poder por 2 turnos.",
+    "effect": "Absorve 1.700 + (Resistência × 10) de qualquer dano, purifica debuffs e concede +25% de Poder por 2 turnos.",
     "class": "blessed",
     "number": 45
   },
@@ -1354,7 +1354,7 @@
     "name": "Corte Serrilhado",
     "level": 0,
     "mana": 20,
-    "effect": "Causa 60 + (Poder × 10\\) de dano físico e aplica *Sangramento* (30 de dano/turno por 2 turnos).",
+    "effect": "Causa 60 + (Poder × 10) de dano físico e aplica Sangramento (30 de dano/turno por 2 turnos).",
     "class": "renegade",
     "number": 1
   },
@@ -1363,7 +1363,7 @@
     "name": "Punhalada Sombria",
     "level": 6,
     "mana": 40,
-    "effect": "Causa 105 + (Poder × 10\\) de dano com +20% de chance de crítico.",
+    "effect": "Causa 105 + (Poder × 10) de dano com +20% de chance de crítico.",
     "class": "renegade",
     "number": 2
   },
@@ -1372,7 +1372,7 @@
     "name": "Drenar Sangue",
     "level": 12,
     "mana": 65,
-    "effect": "Causa 150 + (Poder × 10\\) de dano e cura 35% do dano causado como HP.",
+    "effect": "Causa 150 + (Poder × 10) de dano e cura 35% do dano causado como HP.",
     "class": "renegade",
     "number": 3
   },
@@ -1381,7 +1381,7 @@
     "name": "Corte Arterial",
     "level": 19,
     "mana": 95,
-    "effect": "Causa 210 + (Poder × 10\\) de dano e aplica *Sangramento* (75 de dano/turno por 3 turnos).",
+    "effect": "Causa 210 + (Poder × 10) de dano e aplica Sangramento (75 de dano/turno por 3 turnos).",
     "class": "renegade",
     "number": 4
   },
@@ -1390,7 +1390,7 @@
     "name": "Presa Sombria",
     "level": 26,
     "mana": 130,
-    "effect": "Causa 290 + (Poder × 10\\) de dano; causa +30% de dano se o alvo já estiver sangrando.",
+    "effect": "Causa 290 + (Poder × 10) de dano; causa +30% de dano se o alvo já estiver sangrando.",
     "class": "renegade",
     "number": 5
   },
@@ -1399,7 +1399,7 @@
     "name": "Chicote Carmesim",
     "level": 33,
     "mana": 170,
-    "effect": "Causa 370 + (Poder × 10\\) de dano e aplica *Sangramento* (120 de dano/turno por 3 turnos).",
+    "effect": "Causa 370 + (Poder × 10) de dano e aplica Sangramento (120 de dano/turno por 3 turnos).",
     "class": "renegade",
     "number": 6
   },
@@ -1408,7 +1408,7 @@
     "name": "Mordida Vampírica",
     "level": 41,
     "mana": 220,
-    "effect": "Causa 480 + (Poder × 10\\) de dano e restaura 45% do dano causado em HP.",
+    "effect": "Causa 480 + (Poder × 10) de dano e restaura 45% do dano causado em HP.",
     "class": "renegade",
     "number": 7
   },
@@ -1417,7 +1417,7 @@
     "name": "Hemorragia Grave",
     "level": 49,
     "mana": 275,
-    "effect": "Causa 580 + (Poder × 10\\) de dano e dobra o dano atual de *Sangramento* ativo no alvo.",
+    "effect": "Causa 580 + (Poder × 10) de dano e dobra o dano atual de Sangramento ativo no alvo.",
     "class": "renegade",
     "number": 8
   },
@@ -1426,7 +1426,7 @@
     "name": "Garra Abissal",
     "level": 57,
     "mana": 330,
-    "effect": "Causa 710 + (Poder × 10\\) de dano sombrio e ignora 30% da defesa física e mágica.",
+    "effect": "Causa 710 + (Poder × 10) de dano sombrio e ignora 30% da defesa física e mágica.",
     "class": "renegade",
     "number": 9
   },
@@ -1435,7 +1435,7 @@
     "name": "Ceifador de Almas",
     "level": 65,
     "mana": 395,
-    "effect": "Causa 850 + (Poder × 10\\) de dano; se o alvo estiver abaixo de 35% de HP, causa +40% de dano.",
+    "effect": "Causa 850 + (Poder × 10) de dano; se o alvo estiver abaixo de 35% de HP, causa +40% de dano.",
     "class": "renegade",
     "number": 10
   },
@@ -1444,7 +1444,7 @@
     "name": "Explosão Sanguínea",
     "level": 73,
     "mana": 465,
-    "effect": "Causa 1.000 + (Poder × 10\\) de dano e aplica *Sangramento* (240 de dano/turno por 3 turnos).",
+    "effect": "Causa 1.000 + (Poder × 10) de dano e aplica Sangramento (240 de dano/turno por 3 turnos).",
     "class": "renegade",
     "number": 11
   },
@@ -1453,7 +1453,7 @@
     "name": "Corte do Pesadelo",
     "level": 81,
     "mana": 545,
-    "effect": "Causa 1.180 + (Poder × 10\\) de dano com +25% de dano crítico adicional.",
+    "effect": "Causa 1.180 + (Poder × 10) de dano com +25% de dano crítico adicional.",
     "class": "renegade",
     "number": 12
   },
@@ -1462,7 +1462,7 @@
     "name": "Banquete Carmesim",
     "level": 88,
     "mana": 630,
-    "effect": "Causa 1.360 + (Poder × 10\\) de dano e restaura 50% do dano causado como HP.",
+    "effect": "Causa 1.360 + (Poder × 10) de dano e restaura 50% do dano causado como HP.",
     "class": "renegade",
     "number": 13
   },
@@ -1471,7 +1471,7 @@
     "name": "Execução Herege",
     "level": 94,
     "mana": 730,
-    "effect": "Causa 1.580 + (Poder × 10\\) de dano mais 120 de dano bônus para cada debuff ativo no inimigo.",
+    "effect": "Causa 1.580 + (Poder × 10) de dano mais 120 de dano bônus para cada debuff ativo no inimigo.",
     "class": "renegade",
     "number": 14
   },
@@ -1480,7 +1480,7 @@
     "name": "Eclipse Sanguinário",
     "level": 100,
     "mana": 850,
-    "effect": "Golpe supremo do renegado: causa 1.800 + (Poder × 10\\) de dano, aplica *Sangramento* (400/turno por 3 turnos) e cura 30% do dano.",
+    "effect": "Golpe supremo do renegado: causa 1.800 + (Poder × 10) de dano, aplica Sangramento (400/turno por 3 turnos) e cura 30% do dano.",
     "class": "renegade",
     "number": 15
   },
@@ -1489,7 +1489,7 @@
     "name": "Dardo Envenenado",
     "level": 2,
     "mana": 20,
-    "effect": "Causa 45 + (Poder × 10\\) de dano e aplica *Envenenamento* (35/turno por 3 turnos, ignora defesa).",
+    "effect": "Causa 45 + (Poder × 10) de dano e aplica Envenenamento (35/turno por 3 turnos, ignora defesa).",
     "class": "renegade",
     "number": 16
   },
@@ -1498,7 +1498,7 @@
     "name": "Lâmina Tóxica",
     "level": 7,
     "mana": 45,
-    "effect": "Causa 90 + (Poder × 10\\) de dano e aplica *Envenenamento* (55/turno por 3 turnos).",
+    "effect": "Causa 90 + (Poder × 10) de dano e aplica Envenenamento (55/turno por 3 turnos).",
     "class": "renegade",
     "number": 17
   },
@@ -1507,7 +1507,7 @@
     "name": "Nuvem Tóxica",
     "level": 14,
     "mana": 70,
-    "effect": "Aplica *Envenenamento* (90/turno por 3 turnos) e reduz a Resistência do alvo em 10%.",
+    "effect": "Aplica Envenenamento (90/turno por 3 turnos) e reduz a Resistência do alvo em 10%.",
     "class": "renegade",
     "number": 18
   },
@@ -1516,7 +1516,7 @@
     "name": "Picada da Víbora",
     "level": 21,
     "mana": 100,
-    "effect": "Causa 195 + (Poder × 10\\) de dano e aplica *Envenenamento* (115/turno por 3 turnos).",
+    "effect": "Causa 195 + (Poder × 10) de dano e aplica Envenenamento (115/turno por 3 turnos).",
     "class": "renegade",
     "number": 19
   },
@@ -1525,7 +1525,7 @@
     "name": "Toxina Corrosiva",
     "level": 28,
     "mana": 135,
-    "effect": "Causa 260 + (Poder × 10\\) de dano, destrói até 250 de escudo e aplica *Envenenamento* (130/turno).",
+    "effect": "Causa 260 + (Poder × 10) de dano, destrói até 250 de escudo e aplica Envenenamento (130/turno).",
     "class": "renegade",
     "number": 20
   },
@@ -1534,7 +1534,7 @@
     "name": "Veneno Paralisante",
     "level": 35,
     "mana": 175,
-    "effect": "Aplica *Envenenamento* (160/turno por 3 turnos) e reduz o Poder do inimigo em 15% por 2 turnos.",
+    "effect": "Aplica Envenenamento (160/turno por 3 turnos) e reduz o Poder do inimigo em 15% por 2 turnos.",
     "class": "renegade",
     "number": 21
   },
@@ -1543,7 +1543,7 @@
     "name": "Miasma Pútrido",
     "level": 42,
     "mana": 215,
-    "effect": "Causa 380 + (Poder × 10\\) de dano e aplica 2 cargas de *Envenenamento* (130/turno cada por 3 turnos).",
+    "effect": "Causa 380 + (Poder × 10) de dano e aplica 2 cargas de Envenenamento (130/turno cada por 3 turnos).",
     "class": "renegade",
     "number": 22
   },
@@ -1552,7 +1552,7 @@
     "name": "Detonação Tóxica",
     "level": 50,
     "mana": 265,
-    "effect": "Causa 520 + (Poder × 10\\) de dano; causa +35% de dano se o alvo estiver envenenado.",
+    "effect": "Causa 520 + (Poder × 10) de dano; causa +35% de dano se o alvo estiver envenenado.",
     "class": "renegade",
     "number": 23
   },
@@ -1561,7 +1561,7 @@
     "name": "Peçonha da Viúva",
     "level": 58,
     "mana": 320,
-    "effect": "Causa 640 + (Poder × 10\\) de dano e aplica *Envenenamento* (230/turno por 3 turnos).",
+    "effect": "Causa 640 + (Poder × 10) de dano e aplica Envenenamento (230/turno por 3 turnos).",
     "class": "renegade",
     "number": 24
   },
@@ -1570,7 +1570,7 @@
     "name": "Bile Necrótica",
     "level": 66,
     "mana": 380,
-    "effect": "Causa 760 + (Poder × 10\\) de dano e reduz qualquer cura recebida pelo inimigo em 50% por 3 turnos.",
+    "effect": "Causa 760 + (Poder × 10) de dano e reduz qualquer cura recebida pelo inimigo em 50% por 3 turnos.",
     "class": "renegade",
     "number": 25
   },
@@ -1579,7 +1579,7 @@
     "name": "Vento da Peste",
     "level": 74,
     "mana": 445,
-    "effect": "Aplica *Envenenamento* (310/turno por 3 turnos) e reduz Poder e Resistência do alvo em 15%.",
+    "effect": "Aplica Envenenamento (310/turno por 3 turnos) e reduz Poder e Resistência do alvo em 15%.",
     "class": "renegade",
     "number": 26
   },
@@ -1588,7 +1588,7 @@
     "name": "Veneno de Hidra",
     "level": 82,
     "mana": 520,
-    "effect": "Causa 1.020 + (Poder × 10\\) de dano e aplica *Envenenamento* (360/turno por 3 turnos).",
+    "effect": "Causa 1.020 + (Poder × 10) de dano e aplica Envenenamento (360/turno por 3 turnos).",
     "class": "renegade",
     "number": 27
   },
@@ -1597,7 +1597,7 @@
     "name": "Podridão da Alma",
     "level": 89,
     "mana": 600,
-    "effect": "Causa 1.180 + (Poder × 10\\) de dano e drena 150 de Mana do inimigo.",
+    "effect": "Causa 1.180 + (Poder × 10) de dano e drena 150 de Mana do inimigo.",
     "class": "renegade",
     "number": 28
   },
@@ -1606,7 +1606,7 @@
     "name": "Pandemia Abissal",
     "level": 95,
     "mana": 690,
-    "effect": "Causa 1.350 + (Poder × 10\\) de dano e aplica 2 cargas de *Envenenamento* (260/turno cada por 3 turnos).",
+    "effect": "Causa 1.350 + (Poder × 10) de dano e aplica 2 cargas de Envenenamento (260/turno cada por 3 turnos).",
     "class": "renegade",
     "number": 29
   },
@@ -1615,7 +1615,7 @@
     "name": "Toxina do Esquecimento",
     "level": 99,
     "mana": 790,
-    "effect": "Causa 1.550 + (Poder × 10\\) de dano e aplica *Envenenamento Letal* (480/turno por 3 turnos, ignora imunidades).",
+    "effect": "Causa 1.550 + (Poder × 10) de dano e aplica Envenenamento Letal (480/turno por 3 turnos, ignora imunidades).",
     "class": "renegade",
     "number": 30
   },
@@ -1624,7 +1624,7 @@
     "name": "Manto das Sombras",
     "level": 0,
     "mana": 25,
-    "effect": "Absorve 65 + (Resistência × 10\\) de dano e concede +12% de esquiva no turno.",
+    "effect": "Absorve 65 + (Resistência × 10) de dano e concede +12% de esquiva no turno.",
     "class": "renegade",
     "number": 31
   },
@@ -1660,7 +1660,7 @@
     "name": "Véu de Fumaça Negra",
     "level": 29,
     "mana": 115,
-    "effect": "Concede 22% + (Sorte × 0,4%) de esquiva no turno; se falhar, bloqueia 210 + (Resistência × 10\\).",
+    "effect": "Concede 22% + (Sorte × 0,4%) de esquiva no turno; se falhar, bloqueia 210 + (Resistência × 10).",
     "class": "renegade",
     "number": 35
   },
@@ -1678,7 +1678,7 @@
     "name": "Maldição da Agonia",
     "level": 44,
     "mana": 195,
-    "effect": "Por 3 turnos, o inimigo sofre 110 + (Poder × 3\\) de dano sombrio toda vez que usar uma carta de ataque.",
+    "effect": "Por 3 turnos, o inimigo sofre 110 + (Poder × 3) de dano sombrio toda vez que usar uma carta de ataque.",
     "class": "renegade",
     "number": 37
   },
@@ -1687,7 +1687,7 @@
     "name": "Barreira Profana",
     "level": 51,
     "mana": 245,
-    "effect": "Absorve 480 + (Resistência × 10\\) de dano e aplica *Sangramento* (90/turno) se o inimigo atacar.",
+    "effect": "Absorve 480 + (Resistência × 10) de dano e aplica Sangramento (90/turno) se o inimigo atacar.",
     "class": "renegade",
     "number": 38
   },
@@ -1705,7 +1705,7 @@
     "name": "Passo Fantasma",
     "level": 67,
     "mana": 360,
-    "effect": "Concede 30% + (Sorte × 0,4%) de anular o próximo ataque; se atingir, reduz 650 + (Resistência × 10\\).",
+    "effect": "Concede 30% + (Sorte × 0,4%) de anular o próximo ataque; se atingir, reduz 650 + (Resistência × 10).",
     "class": "renegade",
     "number": 40
   },
@@ -1723,7 +1723,7 @@
     "name": "Mortalha Abissal",
     "level": 83,
     "mana": 495,
-    "effect": "Absorve 980 + (Resistência × 10\\) de dano e drena 200 de Mana do atacante.",
+    "effect": "Absorve 980 + (Resistência × 10) de dano e drena 200 de Mana do atacante.",
     "class": "renegade",
     "number": 42
   },
@@ -1732,7 +1732,7 @@
     "name": "Grilhões da Alma",
     "level": 90,
     "mana": 575,
-    "effect": "Impede o inimigo de usar cartas de Cura ou Escudo por 2 turnos e causa 400 + (Poder × 5\\) de dano.",
+    "effect": "Impede o inimigo de usar cartas de Cura ou Escudo por 2 turnos e causa 400 + (Poder × 5) de dano.",
     "class": "renegade",
     "number": 43
   },
@@ -1750,7 +1750,7 @@
     "name": "Maldição do Abismo Eterno",
     "level": 100,
     "mana": 780,
-    "effect": "Absorve 1.500 + (Resistência × 10\\) de dano e reduz Poder, Resistência e Sorte do inimigo em 25% por 3 turnos.",
+    "effect": "Absorve 1.500 + (Resistência × 10) de dano e reduz Poder, Resistência e Sorte do inimigo em 25% por 3 turnos.",
     "class": "renegade",
     "number": 45
   }

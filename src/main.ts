@@ -1,41 +1,156 @@
 import './style.css';
-import world from './data/world.json';
-import {ALL_CARDS,CLASS_LABELS,GODDESS,createCharacter,getCardsForClass,addCardToDeck,removeCardFromDeck,spendAttributePoint,addXp,xpToNext,addGold,notice} from './core/rules';
-import {loadSave,saveCharacter,deleteSave} from './core/save';
-import type {Character,GameClass,GoddessBonus} from './core/types';
-const app=document.querySelector<HTMLDivElement>('#app')!;
-let character:Character|null=loadSave()?.character??null; let page='inicio'; let dark=false; let toast=''; let modal=''; let selectedRegion=0; let combatLog:string[]=[]; let enemy:any=null; let filter='Todas';
-const esc=(s:string)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
-const fmt=(n:number)=>Math.floor(n).toLocaleString('pt-BR');
-function persist(){if(character)saveCharacter(character)}
-function ping(s:string){toast=s;render();setTimeout(()=>{toast='';render()},2800)}
-function addNotice(key:string,category:string,priority:1|2|3,params?:Record<string,string|number>){if(character)character=notice(character,key,category,priority,params)}
-function credit(n:number,label:string){if(!character)return;character=addGold(character,n,label);addNotice('wallet.income','Sistema',2,{amount:n,label});persist()}
-function debit(n:number,label:string){if(!character||character.gold<n)throw Error('Ouro insuficiente.');character=addGold(character,-n,label);persist()}
-function title(){return `<header class="topbar"><a class="brand" href="#" data-page="inicio"><span class="brand-mark">✦</span><span>BRAVE <b>ISEKAI</b><small>RPG · BETA 0.2</small></span></a><div class="top-actions"><button class="wallet" data-modal="wallet">◈ ${fmt(character?.gold??0)} Ouro</button><button class="icon-btn" data-modal="notices">♧${character?.notices.filter(n=>!n.read).length?`<sup>${character.notices.filter(n=>!n.read).length}</sup>`:''}</button><button class="icon-btn" data-action="theme">${dark?'☀':'☾'}</button><button class="icon-btn" data-modal="settings">⚙</button></div></header>`}
-const nav=[['personagem','♙','Personagem'],['deck','▤','Deck'],['inventario','▣','Inventário'],['cidade','⌂','Cidade'],['cacar','⚔','Caçar'],['trabalhar','✿','Trabalhar'],['guilda','⚑','Guilda']];
-function sidebar(){return `<nav class="sidebar">${nav.map(([id,ic,l])=>`<button class="nav-item ${page===id?'active':''}" data-page="${id}" ${!character?'disabled':''}><span>${ic}</span>${l}</button>`).join('')}</nav>`}
-function createView(){return `<section class="welcome"><div class="eyebrow">UMA NOVA VIDA EM OUTRO MUNDO</div><h1>Sua jornada<br><em>começa agora.</em></h1><p>Você foi transportado para um mundo desconhecido. Escolha quem deseja ser e escreva sua própria história.</p><div class="feature-row"><span>✦ Mundo persistente no navegador</span><span>✦ Progressão até o nível 100</span><span>✦ Quatro classes</span></div></section><section class="panel create-panel"><div class="section-heading"><div><div class="eyebrow">REGISTRO DE AVENTUREIRO</div><h2>Criar personagem</h2></div><span class="step">01 / 03</span></div><form id="create-form"><label>Nome do personagem<input name="name" maxlength="24" required placeholder="Como deseja ser chamado?"></label><div class="form-grid"><label>Sexo<select name="sex"><option>Masculino</option><option>Feminino</option><option>Outros</option></select></label><label>Avatar<select name="avatar"><option value="avatar_01">Aventureiro 01</option><option value="avatar_02">Aventureiro 02</option><option value="avatar_03">Aventureiro 03</option></select></label></div><label>Escolha sua classe</label><div class="class-grid">${(['magical','physical','blessed','renegade'] as GameClass[]).map((c,i)=>`<label class="choice-card"><input type="radio" name="gameClass" value="${c}" ${i===0?'checked':''}><span class="class-symbol">${['✧','⚔','✚','☽'][i]}</span><b>${CLASS_LABELS[c]}</b><small>${['Magias ofensivas poderosas e barreiras arcanas.','Ataque físico, posturas e defesa pesada.','Cura, bênçãos e suporte.','Maldições, sangramento e venenos.'][i]}</small></label>`).join('')}</div><label>Escolha o Bônus da Deusa</label><div class="bonus-grid">${Object.entries(GODDESS).map(([id,b],i)=>`<label class="bonus-card"><input type="radio" name="goddessBonus" value="${id}" ${i===0?'checked':''}><b>${b.name}</b><small>${b.description}</small></label>`).join('')}</div><button class="primary-btn" type="submit">Receber a bênção e iniciar jornada →</button></form></section>`}
-function pageHead(k:string,t:string,d:string){return `<section class="page-heading"><div class="eyebrow">${k}</div><h1>${t}</h1><p>${d}</p></section>`}
-function characterView(){const c=character!;return `${pageHead('FICHA DO AVENTUREIRO',`${esc(c.name)} · Nv. ${c.level}`,`${c.sex} · ${c.age} anos · ${CLASS_LABELS[c.gameClass]} · ${c.city}`)}<div class="stats-grid"><article class="stat-card"><small>HP</small><strong>${fmt(c.hp)} / ${fmt(c.maxHp)}</strong><div class="meter"><i style="width:${100*c.hp/c.maxHp}%"></i></div></article><article class="stat-card"><small>MANA</small><strong>${fmt(c.mana)} / ${fmt(c.maxMana)}</strong><div class="meter mana"><i style="width:${100*c.mana/c.maxMana}%"></i></div></article><article class="stat-card"><small>EXPERIÊNCIA</small><strong>${fmt(c.xp)} / ${fmt(xpToNext(c.level))} XP</strong><div class="meter xp"><i style="width:${Math.min(100,100*c.xp/xpToNext(c.level))}%"></i></div></article></div><section class="panel"><div class="section-heading"><h2>Atributos</h2><span class="tag">${c.freeAttributePoints} pontos livres</span></div><div class="attribute-grid">${([['Poder','power',c.power],['Resistência','resistance',c.resistance],['Sorte','luck',c.luck]] as const).map(([n,k,v])=>`<div class="attribute"><span>${n}</span><b>${v}</b><button class="add-btn" data-attribute="${k}" ${c.freeAttributePoints<=0||v>=Math.min(100,c.level+10)?'disabled':''}>+</button></div>`).join('')}</div><p class="muted">Limite por atributo: nível + 10 (máximo 100). Um ponto livre por nível.</p></section><section class="panel"><h2>Bônus da Deusa</h2><b>${GODDESS[c.goddessBonus].name}</b><p class="muted">${GODDESS[c.goddessBonus].description}</p><div class="inline-stats"><span>Ouro: <b>${fmt(c.gold)}</b></span><span>Rank: <b>${c.guildRank}</b></span><span>PMG: <b>${fmt(c.guildMerit)}</b></span><span>Selos: <b>${c.seals}</b></span></div></section><section class="panel"><h2>Efeitos Ativos</h2>${c.activeEffects.length?c.activeEffects.map(e=>`<p>${esc(e.name)} · ${e.value>0?'+':''}${e.value} ${esc(e.stat)} · termina ${new Date(e.endsAt).toLocaleString('pt-BR')}</p>`).join(''):'<p class="muted">Nenhum efeito temporário ativo.</p>'}</section>`}
-function deckView(){const c=character!,all=getCardsForClass(c.gameClass),owned=c.deck.map(id=>all.find(x=>x.id===id)).filter(Boolean) as typeof all;return `${pageHead('ARSENAL DE BATALHA','Seu Deck',`Monte de 1 a 20 cartas. Até 5 cópias de cada. As cartas ficam visíveis mesmo bloqueadas por nível.`)}<div class="deck-summary"><b>${c.deck.length} / 20 cartas</b><span>${all.length} cartas disponíveis para a classe</span></div><section class="panel"><h2>Cartas equipadas</h2>${owned.length?`<div class="card-list">${c.deck.map((id,i)=>{const x=all.find(a=>a.id===id)!;return `<div class="card-row"><div><b>${esc(x.name)}</b><small>Nv. ${x.level} · ${x.mana} Mana</small></div><button class="remove-btn" data-remove="${i}">Remover</button></div>`}).join('')}</div>`:'<p class="muted">Deck vazio. No nível 0 você já pode equipar as cartas iniciais de nível 0.</p>'}</section><section class="panel"><div class="section-heading"><h2>Biblioteca de cartas</h2><span class="tag">${all.length} cartas</span></div><div class="card-list">${all.slice().sort((a,b)=>a.level-b.level||a.number-b.number).map(x=>{const n=c.deck.filter(id=>id===x.id).length,locked=x.level>c.level;return `<div class="card-row"><div><b>${esc(x.name)}</b><small>Nv. ${x.level} · ${x.mana} Mana · ${esc(x.effect)}</small></div><button class="add-btn" data-add="${x.id}" ${locked||n>=5||c.deck.length>=20?'disabled':''}>${locked?`Nível ${x.level}`:n>=5?'Limite 5':`Adicionar ${n?`(${n}/5)`:'+'}`}</button></div>`}).join('')}</div></section>`}
-const cities=[{name:'Verena',min:0,max:35,desc:'Cidade do Santuário. Templo da Deusa, taverna, hospedaria, mercado e Guilda (Ranks F–D).',inn:'O Javali Dourado',hotel:'Descanso da Lua'},{name:'Kaelis',min:36,max:70,desc:'Metrópole das Torres Arcanas. Centro acadêmico e mercante; sem Templo da Deusa.',inn:'Cálice Congelado',hotel:'Torre Azul'},{name:'Zarik',min:71,max:100,desc:'Fortaleza da Fronteira Abissal. Bastião militar nas terras demoníacas.',inn:'Brasa Viva',hotel:'Refúgio de Ferro'}];
-function cityView(){const c=character!;return `${pageHead('MUNDO CONHECIDO','Cidades e serviços','Viaje conforme seu nível e acesse os serviços locais.') }<div class="city-grid">${cities.map(x=>`<article class="city-card"><div class="city-art">${x.name==='Verena'?'✧':x.name==='Kaelis'?'⌘':'♜'}</div><div class="eyebrow">Níveis ${x.min}–${x.max}</div><h2>${x.name}</h2><p>${x.desc}</p><span class="tag">${c.city===x.name?'Local atual':'Destino'}</span>${c.city!==x.name?`<button class="secondary-btn" data-travel="${x.name}" ${c.level<x.min?'disabled':''}>Viajar · 100 Ouro</button>`:''}</article>`).join('')}</div><section class="panel"><h2>Serviços de ${c.city}</h2><div class="action-grid"><button class="secondary-btn" data-action="meal">🍲 Refeição · 20 Ouro</button><button class="secondary-btn" data-action="sleep">🛏 Hospedaria · 50 Ouro</button><button class="secondary-btn" data-action="market">⚖ Mercado · vender itens</button><button class="secondary-btn" data-action="craft">⚗ Oficina · fabricar ração</button></div><p class="muted">A hospedaria restaura 100% de HP e Mana. A refeição restaura 35%.</p></section><section class="panel"><h2>Regiões de caça</h2>${(world as any[]).map((r,i)=>`<div class="region-row"><b>${esc(r.name)}</b><span>${r.city} · Nv. ${r.minLevel}–${r.maxLevel}</span><small>${r.monsters.join(' · ')}</small></div>`).join('')}</section>`}
-const regions=[{city:'Verena',name:'Campos Esmeralda',min:1,max:10,monsters:['Slime Azul','Coelho Chifrudo','Lobo Cinzento']},{city:'Verena',name:'Bosque das Sombras',min:11,max:22,monsters:['Goblin Batedor','Javali Blindado','Treant Jovem']},{city:'Verena',name:'Ruínas do Antigo Altar',min:23,max:35,monsters:['Esqueleto Guardião','Gárgula de Pedra','Minotauro de Pedra']},{city:'Kaelis',name:'Pinheiros Gélidos',min:36,max:47,monsters:['Lobo Invernal','Elemental de Gelo','Yeti das Neves']},{city:'Kaelis',name:'Desfiladeiro do Vento',min:48,max:59,monsters:['Harpia Tempestuosa','Bandido Renegado','Grifo Real']},{city:'Kaelis',name:'Mina Cristalina',min:60,max:70,monsters:['Golem de Mitril','Wyvern Glacial','Hidra Criogênica']},{city:'Zarik',name:'Planície de Cinzas',min:71,max:80,monsters:['Cão Infernal','Cavaleiro do Abismo','Quimera Ígnea']},{city:'Zarik',name:'Cratera de Drakkar',min:81,max:90,monsters:['Salamandra Gigante','Golem de Obsidiana','Dragão Vermelho Jovem']},{city:'Zarik',name:'Cidadela do Eclipse',min:91,max:100,monsters:['General Demônio','Arquilich Abissal','Ignis, Dragão Imperador']}];
-function fight(monster:string){const c=character!;if(c.deck.length===0)throw Error('Equipe pelo menos 1 carta antes de caçar.');if(c.hp<c.maxHp*.25)throw Error('HP abaixo de 25%. Descanse na hospedaria antes de caçar.');const level=Math.max(1,c.level,regions.find(r=>r.monsters.includes(monster))?.min??1);const boss=/Minotauro|Hidra|Ignis/.test(monster);let ehp= boss?1200+level*70:220+level*42,emax=ehp,ehit=30+level*9;let hp=c.hp,mana=c.mana,turn=0;combatLog=[];const deck=c.deck.map(id=>ALL_CARDS.find(x=>x.id===id)!).filter(Boolean);while(hp>0&&ehp>0&&turn<50){turn++;const card=deck[Math.floor(Math.random()*deck.length)];let damage=0,block=0;if(card.mana>mana){damage=15+c.power*5;combatLog.push(`T${turn}: ${card.name} falhou por falta de Mana; Golpe Exausto causou ${Math.floor(damage)}.`);}else{mana-=card.mana;const effect=card.effect;const base=Number((effect.match(/(?:Causa|causa|causar|causando|desfere|Bloqueia|bloqueia|Absorve|absorve|Concede|concede)[^\d]*(\d[\d.]*)/)||[])[1]?.replace('.','')||0);if(/dano|golpe|ataque|projétil|corte/i.test(effect))damage=base+c.power*10;else if(/defesa|bloque|absorve|barreira/i.test(effect))block=base+c.resistance*10;else if(/Restaura|restaura/i.test(effect)){const heal=Math.min(c.maxHp-hp,base+Math.floor(c.maxHp*.06));hp+=heal;combatLog.push(`T${turn}: ${card.name} restaurou ${heal} HP.`);}else damage=base+c.power*5;}
- if(damage>0){if(c.goddessBonus==='divine_power')damage*=boss?1.05:1.15;ehp-=Math.floor(damage);combatLog.push(`T${turn}: ${card.name} causou ${Math.floor(damage)} de dano.`);}if(ehp<=0)break;const incoming=Math.max(1,ehit+Math.floor(Math.random()*ehit*.4)-c.resistance*10-block);hp-=incoming;combatLog.push(`${monster} atacou e causou ${incoming} de dano.`);}
- c.hp=Math.max(1,Math.floor(hp));c.mana=Math.max(0,Math.floor(mana));if(ehp<=0){const gold=25+level*8+(boss?level*10:0);credit(gold,`Vitória contra ${monster}`);const res=addXp(character!,35+level*15);character=res.character;character=notice(character,'combat.victory','Guilda & Caça',2,{monster});const drop=monster.includes('Slime')?'Gel de Slime':monster.includes('Lobo')?'Presa de Lobo':`${monster} · Material`;const qty=1+(Math.random()<.3?1:0)+(c.goddessBonus==='wealth'&&Math.random()<.15?1:0);addItem(drop,'Drops de Monstros',qty,Math.max(3,level*2));if(res.levels)ping(`Subiu ${res.levels} nível(is)!`);combatLog.push(`Vitória em ${turn} turnos. +${gold} Ouro, XP e ${qty}x ${drop}.`);}else if(turn>=50){combatLog.push('Empate após 50 turnos.');}else{const lost=Math.floor(c.gold*.1);c.gold-=lost;c.hp=1;c.city='Verena';character=notice(c,'combat.death','Personagem',3,{monster});combatLog.push(`Derrota! Renascimento em Verena. Perdeu ${lost} Ouro.`);}persist();modal='combat';render();}
-function huntView(){const c=character!,available=regions.filter(r=>r.city===c.city);return `${pageHead('AVENTURA E COMBATE','Caçar','Escolha uma sub-região e um oponente. O combate por cartas é automático, com até 50 turnos.') }<section class="panel"><div class="inline-stats"><span>HP <b>${fmt(c.hp)}/${fmt(c.maxHp)}</b></span><span>Mana <b>${fmt(c.mana)}/${fmt(c.maxMana)}</b></span><span>Deck <b>${c.deck.length}/20</b></span></div>${c.deck.length===0?'<p class="warning">Equipe pelo menos uma carta no menu Deck.</p>':''}${c.hp<c.maxHp*.25?'<p class="warning">HP abaixo de 25%: a caçada está bloqueada.</p>':''}</section>${available.map((r,i)=>`<section class="panel"><div class="section-heading"><div><h2>${r.name}</h2><small>Níveis ${r.min}–${r.max}</small></div></div><div class="monster-grid">${r.monsters.map(m=>`<button class="secondary-btn" data-fight="${esc(m)}" ${c.level<Math.max(0,r.min-1)||!c.deck.length||c.hp<c.maxHp*.25?'disabled':''}>⚔ ${m}</button>`).join('')}</div></section>`).join('')||'<section class="panel">Não há regiões disponíveis nesta cidade.</section>'}`}
-const jobs=[['Flores','Flor-de-Orvalho'],['Minérios','Minério de Cobre'],['Agricultura','Trigo Dourado'],['Lenhador','Madeira de Carvalho'],['Algodão','Algodão Macio']];
-function workView(){const c=character!,idle=c.idle,elapsed=idle?Math.max(0,Date.now()-idle.startedAt):0,remain=idle?Math.max(0,idle.duration*60000-elapsed):0;return `${pageHead('PROFISSÕES E COLETA','Trabalhar','Envie seu personagem para uma atividade Idle. Ciclos de 15 minutos até 6 horas, com consumo de Mana e eventos de Sorte.') }<section class="panel">${idle?`<h2>Trabalhando: ${esc(idle.profession)}</h2><p>Tempo restante: <b>${Math.ceil(remain/60000)} min</b></p><p>Mana reservada: ${idle.manaSpent}</p><button class="primary-btn" data-action="claim-work" ${remain>0?'disabled':''}>Coletar resultado</button><button class="secondary-btn" data-action="cancel-work">Cancelar trabalho</button>`:`<h2>Escolha uma profissão</h2><div class="form-grid"><label>Profissão<select id="profession">${jobs.map(j=>`<option value="${j[0]}">${j[0]} · ${j[1]}</option>`).join('')}</select></label><label>Duração<select id="duration"><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option><option value="180">3 horas</option><option value="360">6 horas</option></select></label></div><p>Mana necessária: 10 por cada 15 minutos.</p><button class="primary-btn" data-action="start-work">Iniciar trabalho</button>`}</section><section class="panel"><h2>Regras da coleta</h2><p class="muted">A coleta rende itens e XP; o bônus O Trabalhador aumenta os itens em 15%. Eventos de Sorte podem causar pequenos ferimentos ou gastos extras de Mana. A coleta para se a Mana acabar.</p></section>`}
-function addItem(name:string,category:string,qty:number,value=5){if(!character)return;const x=character.inventory.find(i=>i.name===name);if(x)x.quantity+=qty;else character.inventory.push({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'_'),name,category,quantity:qty,value});}
-function inventoryView(){const c=character!;return `${pageHead('BOLSA INTERDIMENSIONAL','Inventário','Capacidade infinita, pilhas automáticas e venda direta no mercado.') }<section class="panel"><div class="section-heading"><h2>Itens armazenados</h2><span class="tag">${c.inventory.reduce((a,x)=>a+x.quantity,0)} unidades</span></div>${c.inventory.length?`<div class="card-list">${c.inventory.map(x=>`<div class="card-row"><div><b>${esc(x.name)} · x${x.quantity}</b><small>${esc(x.category)} · ${x.value} Ouro/unidade</small></div><div class="button-stack"><button class="add-btn" data-sell="${esc(x.id)}">Vender</button>${x.category==='Fabricados'?`<button class="remove-btn" data-use="${esc(x.id)}">Usar</button>`:''}</div></div>`).join('')}</div>`:'<p class="muted">Sua bolsa está vazia. Caçe ou trabalhe para obter itens.</p>'}</section>`}
-const contracts=[{name:'Praga nos Campos',goal:'Derrote 5 monstros nos Campos Esmeralda',gold:60,xp:40,merit:15,rank:'F'},{name:'Encomenda da Forja',goal:'Entregue 15 Minérios de Cobre',gold:140,xp:90,merit:30,rank:'F'},{name:'Ameaça nas Ruínas',goal:'Derrote o Minotauro de Pedra',gold:550,xp:420,merit:90,rank:'D'}];
-function guildView(){const c=character!;return `${pageHead('ORDEM DOS AVENTUREIROS','Guilda','Registre-se, conclua contratos e acumule Pontos de Mérito da Guilda (PMG).') }<section class="panel"><div class="inline-stats"><span>Rank <b>${c.guildRank}</b></span><span>PMG <b>${fmt(c.guildMerit)}</b></span><span>Selos <b>${c.seals}</b></span></div>${c.guildRank==='Sem registro'?'<button class="primary-btn" data-action="register-guild">Registrar gratuitamente em Verena</button>':'<p>Placa de aventureiro registrada. Contratos disponíveis abaixo.</p>'}</section>${contracts.map((x,i)=>`<section class="panel"><div class="section-heading"><h2>${x.name}</h2><span class="tag">Rank ${x.rank}</span></div><p>${x.goal}</p><p class="muted">Recompensa: ${x.gold} Ouro · ${x.xp} XP · ${x.merit} PMG</p><button class="secondary-btn" data-contract="${i}" ${c.guildRank==='Sem registro'||c.level<(i===2?22:0)?'disabled':''}>Aceitar e concluir (protótipo)</button></section>`).join('')}<section class="panel"><h2>Balcão de Selos</h2><div class="action-grid"><button class="secondary-btn" data-buybuff="atk">Tônico Marcial · 15 Selos</button><button class="secondary-btn" data-buybuff="xp">Pergaminho de Sabedoria · 20 Selos</button><button class="secondary-btn" data-buybuff="luck">Amuleto da Fortuna · 25 Selos</button></div></section>`}
-function modalView(){if(!modal)return '';if(modal==='wallet')return `<div class="modal-backdrop"><section class="modal"><button class="modal-close" data-close>×</button><h2>Carteira</h2><h1>${fmt(character!.gold)} Ouro</h1><p>Selos da Guilda: ${character!.seals}</p><h3>Últimas transações</h3>${character!.transactions.map(t=>`<p class="transaction">${esc(t.label)} <b class="${t.amount>=0?'positive':'negative'}">${t.amount>=0?'+':''}${fmt(t.amount)}</b><small>${new Date(t.at).toLocaleString('pt-BR')}</small></p>`).join('')}</section></div>`;if(modal==='notices')return `<div class="modal-backdrop"><section class="modal"><button class="modal-close" data-close>×</button><h2>Notificações</h2><div class="filter-row">${['Todas','Trabalho','Guilda & Caça','Personagem','Sistema'].map(x=>`<button data-filter="${x}" class="${filter===x?'active':''}">${x}</button>`).join('')}</div>${character!.notices.filter(n=>filter==='Todas'||n.category===filter).map(n=>`<article class="notice p${n.priority}"><b>${esc(n.key)}</b><small>${new Date(n.at).toLocaleString('pt-BR')}</small><button data-read="${n.id}">${n.read?'Lida':'Marcar lida'}</button></article>`).join('')||'<p class="muted">Nenhuma notificação.</p>'}<button class="secondary-btn" data-action="read-all">Marcar todas como lidas</button></section></div>`;if(modal==='settings')return `<div class="modal-backdrop"><section class="modal"><button class="modal-close" data-close>×</button><h2>Ajustes</h2><label>Tema<select id="theme-select"><option>Claro</option><option>Escuro</option></select></label><label>Idioma<select disabled><option>Português (Brasil)</option></select></label><p class="muted">A arquitetura de tradução está preparada; outros idiomas serão adicionados futuramente.</p><button class="secondary-btn" data-action="backup">Exportar backup do save</button><button class="danger-btn" data-action="reset">Apagar personagem local</button></section></div>`;if(modal==='combat')return `<div class="modal-backdrop"><section class="modal combat-modal"><button class="modal-close" data-close>×</button><h2>Relatório de combate</h2><div class="combat-log">${combatLog.map(x=>`<p>${esc(x)}</p>`).join('')}</div><button class="primary-btn" data-close>Continuar</button></section></div>`;return '';}
-function render(){document.documentElement.dataset.theme=dark?'dark':'light';app.innerHTML=`${title()}<div class="layout">${sidebar()}<main class="content">${!character?createView():page==='personagem'||page==='inicio'?characterView():page==='deck'?deckView():page==='cidade'?cityView():page==='cacar'?huntView():page==='trabalhar'?workView():page==='inventario'?inventoryView():page==='guilda'?guildView():createView()}${toast?`<div class="toast">${esc(toast)}</div>`:''}<footer>BRAVE ISEKAI RPG <span>·</span> BETA 0.2 <span>·</span> Progresso salvo neste navegador</footer></main></div><nav class="mobile-nav">${nav.map(([id,ic,l])=>`<button data-page="${id}" class="${page===id?'active':''}">${ic}<small>${l}</small></button>`).join('')}</nav>${modalView()}`;}
-app.addEventListener('click',e=>{const t=e.target as HTMLElement;const p=t.closest<HTMLElement>('[data-page]');if(p){page=p.dataset.page!;render();return;}if(t.closest('[data-close]')){modal='';render();return;}const m=t.closest<HTMLElement>('[data-modal]');if(m){modal=m.dataset.modal!;render();return;}const add=t.closest<HTMLElement>('[data-add]');if(add&&character){try{character.deck=addCardToDeck(character.deck,add.dataset.add!,character.level);persist();render();}catch(e){ping((e as Error).message)}return;}const rem=t.closest<HTMLElement>('[data-remove]');if(rem&&character){character.deck=removeCardFromDeck(character.deck,Number(rem.dataset.remove));persist();render();return;}const at=t.closest<HTMLElement>('[data-attribute]');if(at&&character){try{character=spendAttributePoint(character,at.dataset.attribute as any);persist();render()}catch(e){ping((e as Error).message)}return;}const f=t.closest<HTMLElement>('[data-fight]');if(f&&character){try{fight(f.dataset.fight!)}catch(e){ping((e as Error).message)}return;}const tr=t.closest<HTMLElement>('[data-travel]');if(tr&&character){try{debit(100,'Viagem para '+tr.dataset.travel);character.city=tr.dataset.travel!;persist();ping('Você chegou a '+character.city)}catch(e){ping((e as Error).message)}return;}const sell=t.closest<HTMLElement>('[data-sell]');if(sell&&character){const item=character.inventory.find(x=>x.id===sell.dataset.sell);if(item){const amount=item.quantity*item.value*(character.goddessBonus==='worker'?1.12:1);credit(Math.floor(amount),'Venda de '+item.name);character.inventory=character.inventory.filter(x=>x.id!==item.id);persist();render()}return;}const use=t.closest<HTMLElement>('[data-use]');if(use&&character){const item=character.inventory.find(x=>x.id===use.dataset.use);if(item){character.hp=Math.min(character.maxHp,character.hp+Math.floor(character.maxHp*.25));character.mana=Math.min(character.maxMana,character.mana+Math.floor(character.maxMana*.2));item.quantity--;character.inventory=character.inventory.filter(x=>x.quantity>0);persist();ping('Item utilizado. HP e Mana recuperados.')}return;}const con=t.closest<HTMLElement>('[data-contract]');if(con&&character){const x=contracts[Number(con.dataset.contract)];const gold=Math.floor(x.gold*(character.goddessBonus==='wealth'?1.12:1));credit(gold,'Contrato: '+x.name);const r=addXp(character,x.xp);character=r.character;character.guildMerit+=x.merit;character.seals+=x.rank==='D'?5:0;addNotice('guild.contract.completed','Guilda & Caça',2,{contract:x.name});persist();ping('Contrato concluído!');return;}const read=t.closest<HTMLElement>('[data-read]');if(read&&character){const n=character.notices.find(x=>x.id===read.dataset.read);if(n)n.read=true;persist();render();return;}const fl=t.closest<HTMLElement>('[data-filter]');if(fl){filter=fl.dataset.filter!;render();return;}const buff=t.closest<HTMLElement>('[data-buybuff]');if(buff&&character){const b=buff.dataset.buybuff!,cost=b==='atk'?15:b==='xp'?20:25;if(character.seals<cost){ping('Selos insuficientes.');return;}character.seals-=cost;character.activeEffects.push({name:b==='atk'?'Tônico de Foco Marcial':b==='xp'?'Pergaminho de Sabedoria':'Amuleto da Fortuna',stat:b==='atk'?'ATK':b==='xp'?'XP':'Sorte',value:b==='atk'?3:b==='xp'?2:5,endsAt:Date.now()+(b==='xp'?120:60)*60000});persist();ping('Efeito ativado!');return;}const action=t.closest<HTMLElement>('[data-action]')?.dataset.action;if(action&&character){try{if(action==='theme'){dark=!dark;render()}else if(action==='reset'){if(confirm('Apagar o personagem salvo neste navegador?')){deleteSave();character=null;page='inicio';modal='';render()}}else if(action==='meal'){debit(20,'Refeição na taverna');character.hp=Math.min(character.maxHp,character.hp+Math.floor(character.maxHp*.35));character.mana=Math.min(character.maxMana,character.mana+Math.floor(character.maxMana*.2));persist();ping('Refeição concluída.')}else if(action==='sleep'){debit(50,'Pernoite na hospedaria');character.hp=character.maxHp;character.mana=character.maxMana;persist();ping('HP e Mana restaurados.')}else if(action==='market'){page='inventario';modal='';render()}else if(action==='craft'){if(character.gold<10)throw Error('São necessários 10 Ouro para fabricar.');debit(10,'Taxa de fabricação');addItem('Ração de Viagem','Fabricados',1,20);persist();ping('Ração fabricada!')}else if(action==='register-guild'){character.guildRank='F';character.guildMerit=0;persist();ping('Registro na Guilda concluído!')}else if(action==='start-work'){const prof=(document.querySelector('#profession') as HTMLSelectElement).value,dur=Number((document.querySelector('#duration') as HTMLSelectElement).value),cost=dur/15*10;if(character.mana<cost)throw Error('Mana insuficiente para iniciar esse trabalho.');character.mana-=cost;character.idle={profession:prof,startedAt:Date.now(),duration:dur,manaSpent:cost};persist();render()}else if(action==='claim-work'){const idle=character.idle!;const elapsed=Math.max(0,Date.now()-idle.startedAt),ratio=Math.min(1,elapsed/(idle.duration*60000));const amount=Math.max(1,Math.floor(idle.duration/15*2*ratio*(character.goddessBonus==='worker'?1.15:1)));const names:Record<string,string>={'Flores':'Flor-de-Orvalho','Minérios':'Minério de Cobre','Agricultura':'Trigo Dourado','Lenhador':'Madeira de Carvalho','Algodão':'Algodão Macio'};const item=names[idle.profession];addItem(item,'Coletáveis',amount,5);const xp=addXp(character,Math.floor(amount*4));character=xp.character;character.idle=undefined;addNotice('work.completed','Trabalho',2,{item,amount});persist();ping(`Coleta concluída: ${amount}x ${item}.`)}else if(action==='cancel-work'){character.idle=undefined;persist();ping('Trabalho cancelado.')}else if(action==='read-all'){character.notices.forEach(n=>n.read=true);persist();render()}else if(action==='backup'){const blob=new Blob([JSON.stringify({version:2,character},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='brave-isekai-save.json';a.click();URL.revokeObjectURL(a.href)}}catch(e){ping((e as Error).message)}return;}});
-app.addEventListener('change',e=>{const t=e.target as HTMLSelectElement;if(t.id==='theme-select'){dark=t.value==='Escuro';render()}});
-app.addEventListener('submit',e=>{const f=e.target as HTMLFormElement;if(f.id!=='create-form')return;e.preventDefault();const d=new FormData(f);character=createCharacter({name:String(d.get('name')),sex:d.get('sex') as any,avatar:String(d.get('avatar')),gameClass:d.get('gameClass') as GameClass,goddessBonus:d.get('goddessBonus') as GoddessBonus});saveCharacter(character);page='personagem';ping('Personagem criado! Você começa com 50 Ouro e cartas de nível 0 liberadas.');});
-if('serviceWorker'in navigator&&import.meta.env.PROD)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'));
+import { page, workTimer, type UiState } from './ui/views';
+import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
+import { deleteSave, loadSave, migrate, saveCharacter } from './core/save';
+import { abandon, accept, buyScroll, claim, hunt, register } from './core/guild';
+import { finishWork, settleWork, startWork } from './core/work';
+import type { Character, City, Profession } from './core/types';
+
+const app = document.querySelector<HTMLDivElement>('#app')!;
+const readTheme = () => { try { return localStorage.getItem('brave-isekai-theme') === 'dark'; } catch { return false; } };
+let character: Character | null = loadSave()?.character ?? null;
+const ui: UiState = { page: 'personagem', dark: readTheme(), toast: '', modal: '', filter: 'Todas', report: { summary: [], log: [] } };
+let toastTimer = 0;
+
+function render() {
+  document.documentElement.dataset.theme = ui.dark ? 'dark' : 'light';
+  const modalScroll = app.querySelector('.modal')?.scrollTop ?? 0;
+  app.innerHTML = page(character, ui);
+  const modal = app.querySelector('.modal');
+  if (modal) modal.scrollTop = modalScroll;
+}
+function update(next: Character) { character = next; saveCharacter(next); }
+function ping(message: string) {
+  ui.toast = message;
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => { ui.toast = ''; app.querySelector('.toast')?.remove(); }, 3000);
+}
+/** Atualiza o que depende do relógio: fim do trabalho e efeitos expirados. */
+function tick() {
+  if (!character) return;
+  const next = expireEffects(settleWork(character));
+  if (next !== character) {
+    update(next);
+    ping('Há novidades nas Notificações.');
+    render();
+  } else {
+    const timer = app.querySelector('#work-timer');
+    if (timer) timer.innerHTML = workTimer(character);
+  }
+}
+function goTo(target: string) { ui.page = target; ui.modal = ''; window.scrollTo(0, 0); }
+
+function pay(c: Character, cost: number, label: string) {
+  if (c.gold < cost) throw Error('Ouro insuficiente.');
+  return addGold(c, -cost, label);
+}
+function handle(el: HTMLElement) {
+  const d = el.dataset;
+  if (d.page) return goTo(d.page);
+  if (d.close !== undefined) { ui.modal = ''; return; }
+  if (d.modal) { ui.modal = d.modal; return; }
+  if (d.filter) { ui.filter = d.filter; return; }
+  if (d.action === 'theme') {
+    ui.dark = !ui.dark;
+    try { localStorage.setItem('brave-isekai-theme', ui.dark ? 'dark' : 'light'); } catch { /* tema não é essencial */ }
+    return;
+  }
+  const c = character;
+  if (!c) return;
+  if (d.goto) { update({ ...c, notices: c.notices.map((n) => (n.id === d.notice ? { ...n, read: true } : n)) }); return goTo(d.goto); }
+  if (d.add) return update({ ...c, deck: addCardToDeck(c.deck, d.add, c.level) });
+  if (d.remove) return update({ ...c, deck: removeCardFromDeck(c.deck, Number(d.remove)) });
+  if (d.attribute) return update(spendAttributePoint(c, d.attribute as 'power' | 'resistance' | 'luck'));
+  if (d.fight || d.exam) {
+    const r = hunt(c, (d.fight ?? d.exam)!, !!d.exam);
+    update(r.character);
+    ui.report = { summary: r.summary, log: r.log };
+    ui.modal = 'combat';
+    return;
+  }
+  if (d.travel) {
+    const city = d.travel as City;
+    const why = travelBlock(c, city);
+    if (why) throw Error(why);
+    update({ ...pay(c, TRAVEL_COST, `Viagem para ${city}`), city });
+    return ping(`Você chegou a ${city}.`);
+  }
+  if (d.sell) return update(sellItem(c, d.sell, Number(d.qty)));
+  if (d.use) { update(consumeItem(c, d.use)); return ping(`${d.use} utilizado.`); }
+  if (d.discard) { if (confirm(`Descartar todo o estoque de ${d.discard}?`)) update(removeItem(c, d.discard, countItem(c, d.discard))); return; }
+  if (d.craft) { update(craft(c, d.craft)); return ping(`${d.craft} fabricado.`); }
+  if (d.accept) return update(accept(c, d.accept));
+  if (d.claim) { update(claim(c, d.claim)); return ping('Contrato entregue!'); }
+  if (d.abandon) return update(abandon(c, d.abandon));
+  if (d.scroll) { update(buyScroll(c, d.scroll)); return ping('Efeito ativado.'); }
+  if (d.read) return update({ ...c, notices: c.notices.map((n) => (n.id === d.read ? { ...n, read: true } : n)) });
+  switch (d.action) {
+    case 'read-all': return update({ ...c, notices: c.notices.map((n) => ({ ...n, read: true })) });
+    case 'clear-read': return update(clearReadNotices(c));
+    case 'register-guild': update(register(c)); return ping('Registro na Guilda concluído!');
+    case 'meal':
+    case 'sleep': {
+      if (c.idle) throw Error('Encerre o trabalho antes de descansar.');
+      const full = d.action === 'sleep';
+      const paid = pay(c, serviceCost(c, full ? 50 : 20), full ? 'Hospedaria' : 'Taverna');
+      update({ ...paid, hp: full ? c.maxHp : Math.min(c.maxHp, c.hp + Math.floor(c.maxHp * 0.35)), mana: full ? c.maxMana : Math.min(c.maxMana, c.mana + Math.floor(c.maxMana * 0.2)) });
+      return ping(full ? 'HP e Mana restaurados.' : 'Refeição concluída.');
+    }
+    case 'start-work':
+      return update(startWork(c, app.querySelector<HTMLSelectElement>('#profession')!.value as Profession, Number(app.querySelector<HTMLSelectElement>('#duration')!.value)));
+    case 'stop-work': { update(finishWork(c)); return ping('Trabalho encerrado. Veja o relatório nas Notificações.'); }
+    case 'backup': {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 3, character: c }, null, 2)], { type: 'application/json' }));
+      a.download = 'brave-isekai-save.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      return;
+    }
+    case 'reset':
+      if (confirm('Apagar o personagem salvo neste navegador?')) { deleteSave(); character = null; goTo('personagem'); }
+  }
+}
+
+app.addEventListener('click', (event) => {
+  const el = (event.target as HTMLElement).closest<HTMLElement>('button');
+  if (!el || el.getAttribute('type') === 'submit') return;
+  try {
+    // Fecha o trabalho vencido antes de qualquer ação que dependa dele.
+    if (character) update(settleWork(character));
+    handle(el);
+  } catch (e) { ping((e as Error).message); }
+  render();
+});
+app.addEventListener('change', async (event) => {
+  const input = event.target as HTMLInputElement;
+  if (input.id !== 'import-save' || !input.files?.[0]) return;
+  try {
+    const next = migrate(JSON.parse(await input.files[0].text())).character;
+    if (!character || confirm('Substituir o personagem atual pelo backup?')) { update(next); goTo('personagem'); ping('Backup importado.'); }
+  } catch { ping('Arquivo de save inválido.'); }
+  render();
+});
+app.addEventListener('submit', (event) => {
+  const form = event.target as HTMLFormElement;
+  if (form.id !== 'create-form') return;
+  event.preventDefault();
+  const d = new FormData(form);
+  const name = String(d.get('name')).trim();
+  if (!name) { ping('Informe um nome.'); return render(); }
+  update(createCharacter({ name, sex: d.get('sex') as Character['sex'], avatar: String(d.get('avatar')), gameClass: d.get('gameClass') as Character['gameClass'], goddessBonus: d.get('goddessBonus') as Character['goddessBonus'] }));
+  goTo('personagem');
+  ping('Personagem criado! Você começa com 50 Ouro.');
+  render();
+});
+
+// PWA: aplica automaticamente a nova versão assim que o novo service worker assume.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+  window.addEventListener('load', async () => (await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })).update());
+}
+tick();
 render();
+setInterval(tick, 1000);
