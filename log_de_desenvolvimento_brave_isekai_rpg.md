@@ -152,3 +152,11 @@ Aqui estão as respostas do questionário anterior:
 **Status:** branch `beta-0.5`, **aguardando aprovação para merge na `main`**.
 
 **Faltam para completar o GDD (proposta Beta 0.6):** talismãs e pacotes comerciais; atualização paga do mural, duelo/escolta, contrato da Hidra e títulos da Guilda; notificações restantes; estatísticas na ficha; multi-língua; efeitos de cartas simplificados; balanceamento; artes.
+
+---
+
+## ✅ Merge da Beta 0.5 na `main` (04/12/2026)
+
+* **Decisão (Desenvolvedor):** "pode fazer o merge".
+* A `beta-0.5` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
+* **Próximo update:** Beta 0.6 (funções do GDD que faltam).
