@@ -202,3 +202,11 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** 40 testes no Bun, checagem de tipos, simulação de combate de todas as classes contra todos os oponentes (sem erros) e percursos no navegador. Vite/Vitest não foram executados localmente.
 
 **Status:** branch `beta-0.6.1`, **aguardando aprovação para merge na `main`**.
+
+---
+
+## ✅ Merge da Beta 0.6.1 na `main` (05/12/2026)
+
+* **Decisão (Desenvolvedor):** "Pode fazer o Merge, vamos ver o sistema de cartas? Dar mais uma polida?"
+* A `beta-0.6.1` foi integrada à `main`.
+* **Próximo passo:** Beta 0.7, revisão e polimento do sistema de cartas.
