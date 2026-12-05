@@ -205,21 +205,42 @@ function draw(f: Fighter, rng: Rng) {
   return f.pile.splice(Math.floor(rng() * f.pile.length), 1)[0];
 }
 
+/** Um passo da luta, usado para reproduzir o combate na tela. */
+export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; }
+export interface Side { name: string; maxHp: number; maxMana: number; hp: number; mana: number; }
+
 export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random) {
   const log: string[] = [];
+  const frames: Frame[] = [];
+  const side = (f: Fighter): Side => ({ name: f.name, maxHp: f.maxHp, maxMana: f.maxMana, hp: f.hp, mana: f.mana });
+  const start: [Side, Side] = [side(player), side(enemy)];
   let turn = 0;
+  const record = (actor: Fighter, from: number, card?: string) => {
+    if (log.length === from) return;
+    frames.push({ turn, side: actor === player ? 'player' : 'enemy', card, text: log.slice(from).join(' '), hp: [Math.max(0, Math.floor(player.hp)), Math.max(0, Math.floor(enemy.hp))], mana: [Math.floor(player.mana), Math.floor(enemy.mana)] });
+  };
   const over = () => player.hp <= 0 || enemy.hp <= 0;
-  const end = (outcome: Outcome) => ({ outcome, turns: turn, log });
+  const end = (outcome: Outcome) => ({ outcome, turns: turn, log, frames, start });
   while (turn < 50) {
     turn++;
     for (const [self, foe] of [[player, enemy], [enemy, player]] as const) {
+      let mark = log.length;
       startTurn(self, turn, log);
+      record(self, mark);
       if (over()) break;
-      if (self.stunned) { self.stunned = false; log.push(`T${turn} ${self.name} está atordoado.`); continue; }
+      mark = log.length;
+      if (self.stunned) { self.stunned = false; log.push(`T${turn} ${self.name} está atordoado.`); record(self, mark); continue; }
       const card = draw(self, rng);
       foe.lastTaken = 0;
-      if (playCard(self, foe, card, turn, rng, log) === 'fled') return end('fled');
-      if (card.id === 'basic_14_ambush' && turn === 1 && !over()) playCard(self, foe, draw(self, rng), turn, rng, log);
+      const fled = playCard(self, foe, card, turn, rng, log) === 'fled';
+      record(self, mark, card.id);
+      if (fled) return end('fled');
+      if (card.id === 'basic_14_ambush' && turn === 1 && !over()) {
+        const extra = draw(self, rng);
+        mark = log.length;
+        playCard(self, foe, extra, turn, rng, log);
+        record(self, mark, extra.id);
+      }
       if (over()) break;
     }
     if (over()) return end(player.hp > 0 ? 'victory' : 'defeat');
@@ -276,5 +297,5 @@ export function fight(c: Character, monsterName: string, rng: Rng = Math.random)
     n = notice(n, 'combat.death', 'Guilda & Caça', 3, { monster: monster.name, city: c.city, gold: lost }, 'cidade');
     summary.push(`Derrota. Você renasceu no Templo da Deusa com 1 HP e perdeu ${lost} Ouro.`);
   } else summary.push(result.outcome === 'fled' ? 'Você fugiu da luta.' : 'Empate após 50 turnos.');
-  return { character: n, outcome: result.outcome, summary, log: result.log };
+  return { character: n, outcome: result.outcome, summary, log: result.log, frames: result.frames, start: result.start };
 }

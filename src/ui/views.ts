@@ -1,121 +1,190 @@
-import type { Character, GameClass } from '../core/types';
-import { CITIES, CLASS_LABELS, GODDESS, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, getCardsForClass, serviceCost, shortGold, travelBlock, xpToNext } from '../core/rules';
-import { REGIONS } from '../core/monsters';
-import { huntBlock } from '../core/combat';
+import type { Card, Character, GameClass, GoddessBonus } from '../core/types';
+import { CITIES, CLASS_LABELS, GODDESS, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, getCardsForClass, serviceCost, shortGold, slug, travelBlock, xpToNext } from '../core/rules';
+import { REGIONS, findMonster } from '../core/monsters';
+import { huntBlock, type Frame, type Outcome, type Side } from '../core/combat';
+import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, previewWork, summarizeEvents } from '../core/work';
-import { SCROLLS, board, contractLimit, nextPromotion, progressOf } from '../core/guild';
+import { SCROLLS, board, contractById, contractLimit, nextPromotion, progressOf } from '../core/guild';
 import { t } from '../core/i18n';
+import { ART_READY } from '../data/art';
+import { icon } from './icons';
 
-export interface UiState { page: string; dark: boolean; toast: string; modal: string; filter: string; report: { summary: string[]; log: string[] }; }
-export const VERSION = 'BETA 0.3';
+export interface Replay { monster: string; avatar: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; fast: boolean; }
+export interface UiState { page: string; dark: boolean; toast: string; modal: string; filter: string; deckFilter: string; replay?: Replay; }
+export const VERSION = 'BETA 0.4';
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString('pt-BR');
 const date = (n: number) => new Date(n).toLocaleString('pt-BR');
 const off = (reason: unknown) => (reason ? 'disabled' : '');
+const pct = (v: number, max: number) => Math.max(0, Math.min(100, (100 * v) / (max || 1)));
 
 export const AVATARS = [
   { id: 'avatar_01', label: 'Aventureiro', image: 'IMG_AVATAR_GALLERY_M01' },
   { id: 'avatar_02', label: 'Aventureira', image: 'IMG_AVATAR_GALLERY_F01' },
   { id: 'avatar_03', label: 'Andarilho', image: 'IMG_AVATAR_GALLERY_N01' },
 ];
-/** Espaço reservado para arte .webp, identificado pelo ID do LOG_images. */
-const art = (id: string, cls = '') => `<div class="art ${cls}" role="img" aria-label="${id}"><span>${id}</span></div>`;
+const avatarOf = (id: string) => AVATARS.find((a) => a.id === id) ?? AVATARS[0];
+export const monsterArt = (name: string) => `IMG_MONSTER_${slug(name).toUpperCase()}`;
+/** Espaço de arte: mostra o .webp quando entregue; antes disso, um quadro colorido com o ID. */
+function art(id: string, glyph: string, cls = '') {
+  const img = ART_READY.includes(id) ? `<img src="/art/${id}.webp" alt="">` : `${icon(glyph, 'art-glyph')}<small>${id.replace(/_/g, '_<wbr>')}</small>`;
+  return `<div class="art ${cls}">${img}</div>`;
+}
+const CLASS_INFO: Record<GameClass, { glyph: string; text: string }> = {
+  magical: { glyph: 'spark', text: 'Magias poderosas e barreiras arcanas.' },
+  physical: { glyph: 'sword', text: 'Golpes, posturas e defesa pesada.' },
+  blessed: { glyph: 'heart', text: 'Cura, bênçãos e suporte.' },
+  renegade: { glyph: 'skull', text: 'Maldições, sangramento e veneno.' },
+};
+const GODDESS_GLYPH: Record<GoddessBonus, string> = { wealth: 'coin', divine_power: 'swords', worker: 'leaf' };
 
-const NAV = [['personagem', '♙', 'Personagem'], ['deck', '▤', 'Deck'], ['inventario', '▣', 'Inventário'], ['cidade', '⌂', 'Cidade'], ['cacar', '⚔', 'Caçar'], ['trabalhar', '✿', 'Trabalhar'], ['guilda', '⚑', 'Guilda']];
+type CardKind = 'attack' | 'defense' | 'heal' | 'support';
+const KINDS: Record<CardKind, { label: string; glyph: string }> = { attack: { label: 'Ataque', glyph: 'sword' }, defense: { label: 'Defesa', glyph: 'shield' }, heal: { label: 'Cura', glyph: 'heart' }, support: { label: 'Efeito', glyph: 'spark' } };
+export function cardKind(card: Card): CardKind {
+  const e = parseEffect(card);
+  if (e.shield) return e.damage && !/Bloqueia|Concede|Absorve/.test(card.effect) ? 'attack' : 'defense';
+  if (e.damage || e.dot) return 'attack';
+  if (e.heal) return 'heal';
+  return e.dodge ? 'defense' : 'support';
+}
+function gameCard(card: Card, footer: string, cls = '') {
+  const kind = cardKind(card);
+  return `<article class="tcg ${kind} ${cls}"><header><span class="cost" title="Custo de Mana">${card.mana}</span><span class="lvl">Nv. ${card.level}</span></header><div class="tcg-art">${icon(KINDS[kind].glyph)}</div><b>${esc(card.name)}</b><em>${KINDS[kind].label}</em><p>${esc(card.effect)}</p>${footer ? `<footer>${footer}</footer>` : ''}</article>`;
+}
+
+const NAV = [['personagem', 'hero', 'Herói'], ['deck', 'cards', 'Deck'], ['inventario', 'bag', 'Bolsa'], ['cidade', 'city', 'Cidade'], ['cacar', 'swords', 'Caçar'], ['trabalhar', 'leaf', 'Trabalho'], ['guilda', 'flag', 'Guilda']];
+
+function bar(kind: 'hp' | 'mp' | 'xp', value: number, max: number) {
+  const label = { hp: 'HP', mp: 'MP', xp: 'XP' }[kind];
+  return `<div class="bar ${kind}"><span>${label}</span><div><i style="width:${pct(value, max)}%"></i><b>${fmt(value)} / ${fmt(max)}</b></div></div>`;
+}
+const vitals = (c: Character) => `<section class="vitals">${bar('hp', c.hp, c.maxHp)}${bar('mp', c.mana, c.maxMana)}${bar('xp', c.xp, xpToNext(c.level))}</section>`;
 
 function topbar(c: Character | null, ui: UiState) {
   const unread = c?.notices.filter((n) => !n.read) ?? [];
-  return `<header class="topbar"><button class="brand" data-page="personagem"><span class="brand-mark">✦</span><span>BRAVE <b>ISEKAI</b><small>RPG · ${VERSION}</small></span></button><div class="top-actions">
-  ${c ? `<button class="wallet" data-modal="wallet">◈ ${shortGold(c.gold)}</button><button class="icon-btn ${unread.some((n) => n.priority === 3) ? 'alert' : ''}" data-modal="notices" aria-label="Notificações">🔔${unread.length ? `<sup>${unread.length}</sup>` : ''}</button>` : ''}
-  <button class="icon-btn" data-action="theme" aria-label="Alternar tema">${ui.dark ? '☀' : '☾'}</button><button class="icon-btn" data-modal="settings" aria-label="Ajustes">⚙</button></div></header>`;
+  return `<header class="topbar"><button class="brand" data-page="personagem"><span class="brand-mark">${icon('spark')}</span><span><b>Brave Isekai</b><small>${VERSION}</small></span></button><div class="top-actions">
+  ${c ? `<button class="wallet" data-modal="wallet" aria-label="Carteira">${icon('coin')}<b>${shortGold(c.gold)}</b></button><button class="icon-btn ${unread.some((n) => n.priority === 3) ? 'alert' : ''}" data-modal="notices" aria-label="Notificações">${icon('bell')}${unread.length ? `<sup>${unread.length > 99 ? '99+' : unread.length}</sup>` : ''}</button>` : ''}
+  <button class="icon-btn" data-action="theme" aria-label="Alternar tema">${icon(ui.dark ? 'sun' : 'moon')}</button><button class="icon-btn" data-modal="settings" aria-label="Ajustes">${icon('gear')}</button></div></header>`;
 }
-const heading = (k: string, title: string, d: string) => `<section class="page-heading"><div class="eyebrow">${k}</div><h1>${title}</h1><p>${d}</p></section>`;
-const meter = (label: string, v: number, max: number, cls = '') => `<article class="stat-card"><small>${label}</small><strong>${fmt(v)} / ${fmt(max)}</strong><div class="meter ${cls}"><i style="width:${Math.min(100, (100 * v) / (max || 1))}%"></i></div></article>`;
-const vitals = (c: Character) => `<div class="stats-grid">${meter('HP', c.hp, c.maxHp)}${meter('MANA', c.mana, c.maxMana, 'mana')}${meter('EXPERIÊNCIA', c.xp, xpToNext(c.level), 'xp')}</div>`;
+const banner = (kicker: string, title: string, text: string, glyph: string, cls = '') => `<section class="banner ${cls}">${icon(glyph, 'banner-glyph')}<span class="kicker">${kicker}</span><h1>${title}</h1><p>${text}</p></section>`;
+const panel = (title: string, body: string, tag = '', cls = '') => `<section class="panel ${cls}"><div class="panel-head"><h2>${title}</h2>${tag ? `<span class="tag">${tag}</span>` : ''}</div>${body}</section>`;
 
 function createView() {
-  const classes = ['Magias ofensivas poderosas e barreiras arcanas.', 'Ataque físico, posturas e defesa pesada.', 'Cura, bênçãos e suporte.', 'Maldições, sangramento e venenos.'];
-  return `<section class="welcome"><div class="eyebrow">UMA NOVA VIDA EM OUTRO MUNDO</div><h1>Sua jornada<br><em>começa agora.</em></h1><p>Você foi transportado para um mundo desconhecido. Escolha quem deseja ser e escreva sua própria história.</p></section>
-  <section class="panel create-panel"><div class="eyebrow">REGISTRO DE AVENTUREIRO</div><h2>Criar personagem</h2><form id="create-form">
-  <label>Nome do personagem<input name="name" maxlength="24" required placeholder="Como deseja ser chamado?"></label>
-  <label>Sexo<select name="sex"><option>Masculino</option><option>Feminino</option><option>Outros</option></select></label>
-  <label>Avatar</label><div class="avatar-grid">${AVATARS.map((a, i) => `<label class="choice-card"><input type="radio" name="avatar" value="${a.id}" ${i ? '' : 'checked'}>${art(a.image, 'portrait')}<b>${a.label}</b></label>`).join('')}</div>
-  <label>Escolha sua classe</label><div class="class-grid">${(Object.keys(CLASS_LABELS) as GameClass[]).map((c, i) => `<label class="choice-card"><input type="radio" name="gameClass" value="${c}" ${i ? '' : 'checked'}><b>${CLASS_LABELS[c]}</b><small>${classes[i]}</small></label>`).join('')}</div>
-  <label>Escolha o Bônus da Deusa</label><div class="bonus-grid">${Object.entries(GODDESS).map(([id, b], i) => `<label class="bonus-card"><input type="radio" name="goddessBonus" value="${id}" ${i ? '' : 'checked'}><b>${b.name}</b><small>${b.description}</small></label>`).join('')}</div>
-  <button class="primary-btn" type="submit">Receber a bênção e iniciar jornada →</button></form></section>`;
+  return `${banner('Uma nova vida em outro mundo', 'Você foi invocado!', 'A Deusa aguarda. Escolha quem você será neste mundo.', 'spark', 'big')}
+  <form id="create-form">
+  ${panel('1. Quem é você?', `<div class="form-grid"><label>Nome<input name="name" maxlength="24" required placeholder="Como deseja ser chamado?"></label><label>Sexo<select name="sex"><option>Masculino</option><option>Feminino</option><option>Outros</option></select></label></div><div class="pick-grid three">${AVATARS.map((a, i) => `<label class="pick"><input type="radio" name="avatar" value="${a.id}" ${i ? '' : 'checked'}>${art(a.image, 'hero', 'portrait')}<b>${a.label}</b></label>`).join('')}</div>`)}
+  ${panel('2. Escolha sua classe', `<div class="pick-grid four">${(Object.keys(CLASS_LABELS) as GameClass[]).map((c, i) => `<label class="pick class-${c}"><input type="radio" name="gameClass" value="${c}" ${i ? '' : 'checked'}>${art(`IMG_CLASS_${c.toUpperCase()}`, CLASS_INFO[c].glyph, 'square')}<b>${CLASS_LABELS[c]}</b><small>${CLASS_INFO[c].text}</small></label>`).join('')}</div>`)}
+  ${panel('3. O Bônus da Deusa', `<div class="pick-grid three">${(Object.keys(GODDESS) as GoddessBonus[]).map((id, i) => `<label class="pick boon"><input type="radio" name="goddessBonus" value="${id}" ${i ? '' : 'checked'}><span class="medal">${icon(GODDESS_GLYPH[id])}</span><b>${GODDESS[id].name}</b><small>${GODDESS[id].description}</small></label>`).join('')}</div>`)}
+  <button class="btn primary huge" type="submit">${icon('spark')} Iniciar jornada</button></form>`;
 }
+
 function characterView(c: Character) {
-  const avatar = AVATARS.find((a) => a.id === c.avatar) ?? AVATARS[0];
-  const attrs = [['Poder', 'power', c.power, 'Dano das cartas de ataque e dano crítico'], ['Resistência', 'resistance', c.resistance, 'Defesa das cartas e proteção contra críticos'], ['Sorte', 'luck', c.luck, 'Chance de crítico, drops e fuga']] as const;
-  return `<div class="hero">${art(avatar.image, 'portrait')}${heading('FICHA DO AVENTUREIRO', `${esc(c.name)} · Nv. ${c.level}`, `${esc(c.sex)} · ${c.age} anos · ${CLASS_LABELS[c.gameClass]} · ${c.city}`)}</div>${vitals(c)}
-  ${c.deck.length ? '' : '<section class="panel callout"><b>Primeiro passo:</b> monte seu deck para poder caçar. <button class="add-btn" data-page="deck">Abrir Deck</button></section>'}
-  <section class="panel"><div class="section-heading"><h2>Atributos</h2><span class="tag">${c.freeAttributePoints} pontos livres</span></div><div class="attribute-grid">${attrs.map(([n, k, v, d]) => `<div class="attribute"><div><span>${n}</span><small>${d}</small></div><b>${v}</b><button class="add-btn" data-attribute="${k}" ${off(c.freeAttributePoints <= 0 || v >= attributeCap(c.level))}>+</button></div>`).join('')}</div><p class="muted">Limite atual por atributo: ${attributeCap(c.level)} (nível + 10, máximo 100).</p></section>
-  <section class="panel"><h2>Bônus da Deusa</h2><b>${GODDESS[c.goddessBonus].name}</b><p class="muted">${GODDESS[c.goddessBonus].description}</p><div class="inline-stats"><span>Ouro <b>${fmt(c.gold)}</b></span><span>Rank <b>${c.guildRank}</b></span><span>PMG <b>${fmt(c.guildMerit)}</b></span><span>Selos <b>${c.seals}</b></span></div></section>
-  <section class="panel"><h2>Efeitos Ativos</h2>${c.activeEffects.map((e) => `<p>${esc(e.name)} · +${e.value} ${e.stat} · termina ${date(e.endsAt)}</p>`).join('') || '<p class="muted">Nenhum efeito temporário ativo.</p>'}</section>`;
+  const attrs = [['Poder', 'power', c.power, 'swords', 'Dano de ataque e dano crítico'], ['Resistência', 'resistance', c.resistance, 'shield', 'Defesa e proteção contra críticos'], ['Sorte', 'luck', c.luck, 'star', 'Crítico, drops e fuga']] as const;
+  return `<section class="hero class-${c.gameClass}">${art(avatarOf(c.avatar).image, 'hero', 'portrait')}<div class="hero-info"><span class="kicker">${CLASS_LABELS[c.gameClass]} · ${c.city}</span><h1>${esc(c.name)}</h1><p>${esc(c.sex)} · ${c.age} anos</p><div class="chips"><span class="chip level">Nível ${c.level}</span><span class="chip">${c.guildRank === 'Sem registro' ? 'Sem Guilda' : `Rank ${c.guildRank}`}</span><span class="chip">${icon(GODDESS_GLYPH[c.goddessBonus])}${GODDESS[c.goddessBonus].name}</span></div></div></section>${vitals(c)}
+  ${c.deck.length ? '' : `<section class="panel callout"><div><b>Primeiro passo</b><p>Monte seu deck para poder caçar.</p></div><button class="btn primary" data-page="deck">Abrir Deck</button></section>`}
+  ${panel('Atributos', `<div class="attrs">${attrs.map(([n, k, v, g, d]) => `<div class="attr ${k}"><span class="medal">${icon(g)}</span><div><b>${n}</b><small>${d}</small><div class="pips"><i style="width:${pct(v, 100)}%"></i></div></div><strong>${v}</strong><button class="btn round" data-attribute="${k}" aria-label="Adicionar ponto em ${n}" ${off(c.freeAttributePoints <= 0 || v >= attributeCap(c.level))}>${icon('plus')}</button></div>`).join('')}</div><p class="hint">Limite atual por atributo: ${attributeCap(c.level)} (nível + 10, máximo 100).</p>`, `${c.freeAttributePoints} pontos livres`)}
+  ${panel('Bênção e patrimônio', `<p class="hint">${GODDESS[c.goddessBonus].description}</p><div class="stats"><span><small>Ouro</small>${fmt(c.gold)}</span><span><small>PMG</small>${fmt(c.guildMerit)}</span><span><small>Selos</small>${c.seals}</span><span><small>Cartas no deck</small>${c.deck.length}/20</span></div>`)}
+  ${panel('Efeitos ativos', c.activeEffects.map((e) => `<p class="effect">${icon('spark')}<b>${esc(e.name)}</b> +${e.value} ${e.stat} <small>até ${date(e.endsAt)}</small></p>`).join('') || '<p class="hint">Nenhum efeito temporário ativo.</p>')}`;
 }
-function deckView(c: Character) {
+
+function deckView(c: Character, ui: UiState) {
   const all = getCardsForClass(c.gameClass).slice().sort((a, b) => a.level - b.level || a.number - b.number);
-  const equipped = c.deck.map((id, i) => ({ card: CARD_BY_ID.get(id)!, i }));
-  return `${heading('ARSENAL DE BATALHA', 'Seu Deck', 'De 1 a 20 cartas, até 5 cópias de cada.')}<div class="deck-summary"><b>${c.deck.length} / 20 cartas</b><span>${all.length} cartas da sua classe</span></div>
-  <section class="panel"><h2>Cartas equipadas</h2><div class="card-list">${equipped.map(({ card, i }) => `<div class="card-row"><div><b>${esc(card.name)}</b><small>Nv. ${card.level} · ${card.mana} Mana · ${esc(card.effect)}</small></div><button class="remove-btn" data-remove="${i}">Remover</button></div>`).join('') || '<p class="muted">Deck vazio. No nível 0 você já pode equipar as cartas iniciais.</p>'}</div></section>
-  <section class="panel"><h2>Biblioteca de cartas</h2><div class="card-list">${all.map((x) => { const n = c.deck.filter((id) => id === x.id).length, locked = x.level > c.level; return `<div class="card-row ${locked ? 'locked' : ''}"><div><b>${esc(x.name)}</b><small>Nv. ${x.level} · ${x.mana} Mana · ${esc(x.effect)}</small></div><button class="add-btn" data-add="${x.id}" ${off(locked || n >= 5 || c.deck.length >= 20)}>${locked ? `Nível ${x.level}` : `+ (${n}/5)`}</button></div>`; }).join('')}</div></section>`;
+  const filters: [string, string][] = [['livres', 'Liberadas'], ['attack', 'Ataque'], ['defense', 'Defesa'], ['heal', 'Cura'], ['support', 'Efeito'], ['todas', 'Todas']];
+  const shown = all.filter((x) => (ui.deckFilter === 'todas' ? true : ui.deckFilter === 'livres' ? x.level <= c.level : cardKind(x) === ui.deckFilter));
+  const unique = [...new Set(c.deck)];
+  const cost = c.deck.length ? Math.round(c.deck.reduce((a, id) => a + CARD_BY_ID.get(id)!.mana, 0) / c.deck.length) : 0;
+  return `${banner('Arsenal de batalha', 'Seu Deck', 'De 1 a 20 cartas, com até 5 cópias de cada.', 'cards')}
+  ${panel('Cartas equipadas', `<div class="meter-line"><i style="width:${c.deck.length * 5}%"></i></div><p class="hint">Custo médio: ${cost} de Mana por carta. Toque para remover uma cópia.</p><div class="equipped">${unique.map((id) => { const x = CARD_BY_ID.get(id)!; const kind = cardKind(x); return `<button class="slot ${kind}" data-remove="${c.deck.lastIndexOf(id)}">${icon(KINDS[kind].glyph)}<span>${esc(x.name)}<small>${x.mana} Mana</small></span><b>×${c.deck.filter((d) => d === id).length}</b></button>`; }).join('') || '<p class="hint">Deck vazio. No nível 0 você já pode equipar as cartas iniciais.</p>'}</div>`, `${c.deck.length}/20`)}
+  <div class="tabs">${filters.map(([id, l]) => `<button data-deck-filter="${id}" class="${ui.deckFilter === id ? 'active' : ''}">${l}</button>`).join('')}</div>
+  <div class="card-grid">${shown.map((x) => { const n = c.deck.filter((id) => id === x.id).length, locked = x.level > c.level; return gameCard(x, `<button class="btn small ${locked ? '' : 'primary'}" data-add="${x.id}" ${off(locked || n >= 5 || c.deck.length >= 20)}>${locked ? `${icon('lock')} Nível ${x.level}` : `Equipar ${n}/5`}</button>`, locked ? 'locked' : n ? 'owned' : ''); }).join('') || '<p class="hint">Nenhuma carta neste filtro.</p>'}</div>`;
 }
+
+const ITEM_GLYPH: Record<string, string> = { 'Coletáveis': 'leaf', 'Drops de Monstros': 'skull', Fabricados: 'drop' };
 function inventoryView(c: Character) {
-  return `${heading('BOLSA INTERDIMENSIONAL', 'Inventário', 'Capacidade infinita e pilhas automáticas.')}<section class="panel"><div class="section-heading"><h2>Itens</h2><span class="tag">${fmt(c.inventory.reduce((a, x) => a + x.quantity, 0))} unidades</span></div><div class="card-list">${c.inventory.map((x) => `<div class="card-row"><div><b>${esc(x.name)} · x${x.quantity}</b><small>${esc(x.category)} · ${x.value} Ouro/unidade</small></div><div class="button-stack">${x.category === 'Fabricados' ? `<button class="add-btn" data-use="${esc(x.name)}">Usar</button>` : ''}<button class="add-btn" data-sell="${esc(x.id)}" data-qty="1">Vender 1</button><button class="add-btn" data-sell="${esc(x.id)}" data-qty="${x.quantity}">Vender tudo</button><button class="remove-btn" data-discard="${esc(x.name)}">Descartar</button></div></div>`).join('') || '<p class="muted">Sua bolsa está vazia. Cace ou trabalhe para obter itens.</p>'}</div></section>`;
+  return `${banner('Bolsa interdimensional', 'Inventário', `Itens guardados: ${fmt(c.inventory.reduce((a, x) => a + x.quantity, 0))}. Capacidade infinita.`, 'bag')}
+  <div class="item-grid">${c.inventory.map((x) => `<article class="item ${slug(x.category)}"><span class="medal">${icon(ITEM_GLYPH[x.category] ?? 'bag')}</span><div><b>${esc(x.name)}</b><small>${esc(x.category)} · ${x.value} Ouro</small></div><strong>×${fmt(x.quantity)}</strong><div class="row">${x.category === 'Fabricados' ? `<button class="btn small primary" data-use="${esc(x.name)}">Usar</button>` : ''}<button class="btn small" data-sell="${esc(x.id)}" data-qty="1">Vender 1</button><button class="btn small" data-sell="${esc(x.id)}" data-qty="${x.quantity}">Vender tudo</button><button class="btn small ghost" data-discard="${esc(x.name)}">Descartar</button></div></article>`).join('') || panel('Bolsa vazia', '<p class="hint">Cace monstros ou trabalhe para encher sua bolsa.</p>')}</div>`;
 }
+
 function cityView(c: Character) {
   const here = CITIES.find((x) => x.name === c.city)!;
-  return `${heading('MUNDO CONHECIDO', c.city, here.desc)}${vitals(c)}
-  <section class="panel"><h2>Serviços</h2><div class="action-grid"><button class="secondary-btn" data-action="meal">🍲 ${here.tavern} · ${serviceCost(c, 20)} Ouro</button><button class="secondary-btn" data-action="sleep">🛏 ${here.inn} · ${serviceCost(c, 50)} Ouro</button><button class="secondary-btn" data-page="inventario">⚖ Mercado · vender itens</button></div><p class="muted">A refeição recupera 35% de HP e 20% de Mana. A hospedaria restaura tudo.</p></section>
-  <section class="panel"><h2>Oficina</h2><div class="card-list">${RECIPES.map((r) => { const ok = r.needs.every(([n, q]) => countItem(c, n) >= q) && c.gold >= r.fee; return `<div class="card-row"><div><b>${r.name}</b><small>${r.text} Requer ${r.needs.map(([n, q]) => `${q}x ${n} (${countItem(c, n)})`).join(', ')} + ${r.fee} Ouro.</small></div><button class="add-btn" data-craft="${r.name}" ${off(!ok)}>Fabricar</button></div>`; }).join('')}</div></section>
-  <section class="panel"><h2>Viagens</h2><div class="city-grid">${CITIES.map((x) => { const why = x.name === c.city ? '' : travelBlock(c, x.name); return `<article class="city-card">${art(`IMG_CITY_${x.name.toUpperCase()}`, 'wide')}<div class="eyebrow">Níveis ${x.min}–${x.max}</div><h2>${x.name}</h2><p>${x.desc}</p>${x.name === c.city ? '<span class="tag">Local atual</span>' : `<button class="secondary-btn" data-travel="${x.name}" ${off(why)}>Viajar · ${TRAVEL_COST} Ouro</button><small class="muted">${why}</small>`}</article>`; }).join('')}</div></section>`;
+  const service = (glyph: string, title: string, text: string, attr: string) => `<button class="service" ${attr}><span class="medal">${icon(glyph)}</span><b>${title}</b><small>${text}</small></button>`;
+  return `<section class="scene city-${c.city.toLowerCase()}">${art(`IMG_CITY_${c.city.toUpperCase()}`, 'city', 'wide')}<div><span class="kicker">Você está em</span><h1>${c.city}</h1><p>${here.desc}</p></div></section>${vitals(c)}
+  <div class="services">${service('drop', here.tavern, `Refeição · ${serviceCost(c, 20)} Ouro · +35% HP e +20% Mana`, 'data-action="meal"')}${service('moon', here.inn, `Pernoite · ${serviceCost(c, 50)} Ouro · restaura tudo`, 'data-action="sleep"')}${service('coin', 'Mercado', 'Venda os itens da sua bolsa', 'data-page="inventario"')}</div>
+  ${panel('Oficina', `<div class="list">${RECIPES.map((r) => { const ok = r.needs.every(([n, q]) => countItem(c, n) >= q) && c.gold >= r.fee; return `<div class="line"><span class="medal">${icon('drop')}</span><div><b>${r.name}</b><small>${r.text} ${r.needs.map(([n, q]) => `${n} ${countItem(c, n)}/${q}`).join(' · ')} · ${r.fee} Ouro</small></div><button class="btn small primary" data-craft="${r.name}" ${off(!ok)}>Fabricar</button></div>`; }).join('')}</div>`)}
+  ${panel('Viagens', `<div class="travel">${CITIES.filter((x) => x.name !== c.city).map((x) => { const why = travelBlock(c, x.name); return `<article class="dest city-${x.name.toLowerCase()}">${art(`IMG_CITY_${x.name.toUpperCase()}`, 'city', 'wide')}<h3>${x.name}</h3><small>Níveis ${x.min}–${x.max}</small><button class="btn small primary" data-travel="${x.name}" ${off(why)}>${why ? `${icon('lock')} ${why}` : `Viajar · ${TRAVEL_COST} Ouro`}</button></article>`; }).join('')}</div>`)}`;
 }
+
 function huntView(c: Character) {
   const blocked = huntBlock(c);
-  return `${heading('AVENTURA E COMBATE', 'Caçar', 'Combate automático por cartas, até 50 turnos.')}${vitals(c)}${blocked ? `<p class="warning">${blocked}</p>` : ''}
-  ${REGIONS.filter((r) => r.city === c.city).map((r) => `<section class="panel"><div class="section-heading"><h2>${r.name}</h2><span class="tag">Nv. ${r.min}–${r.max}</span></div><div class="monster-grid">${r.monsters.map((m) => { const locked = c.level < r.min - 1; return `<button class="secondary-btn" data-fight="${esc(m.name)}" ${off(blocked || locked)}>${m.boss ? '♛' : '⚔'} ${m.name}<small>Nv. ${m.level}${locked ? ` · libera no ${r.min - 1}` : ''}</small></button>`; }).join('')}</div></section>`).join('')}`;
+  return `${banner(`Arredores de ${c.city}`, 'Caçar', 'Escolha seu alvo. A batalha de cartas é automática, com até 50 turnos.', 'swords', 'hunt')}${vitals(c)}${blocked ? `<p class="warning">${blocked}</p>` : ''}
+  ${REGIONS.filter((r) => r.city === c.city).map((r) => { const locked = c.level < r.min - 1; return panel(r.name, `<div class="monsters">${r.monsters.map((m) => `<button class="monster ${m.boss ? 'boss' : ''}" data-fight="${esc(m.name)}" ${off(blocked || locked)}>${art(monsterArt(m.name), m.boss ? 'crown' : 'skull', 'square')}<b>${m.name}</b><small>${m.boss ? 'Chefe · ' : ''}Nv. ${m.level}</small><span>${locked ? `${icon('lock')} Nível ${r.min - 1}` : `${icon('swords')} Lutar`}</span></button>`).join('')}</div>`, `Nv. ${r.min}–${r.max}`); }).join('')}`;
 }
+
 export function workTimer(c: Character) {
   if (!c.idle) return '';
   const r = previewWork(c);
-  const left = Math.max(0, c.idle.startedAt + c.idle.duration * 60_000 - Date.now());
+  const total = c.idle.duration * 60_000;
+  const left = Math.max(0, c.idle.startedAt + total - Date.now());
   const next = Math.max(0, c.idle.startedAt + (r.cycles + 1) * CYCLE_MS - Date.now());
-  const clock = (ms: number) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 3600)}h ${String(Math.floor(s / 60) % 60).padStart(2, '0')}m ${String(s % 60).padStart(2, '0')}s`; };
-  return `<p>Tempo restante: <b>${clock(left)}</b> · próximo ciclo em ${clock(next)}</p><p>Ciclos: <b>${r.cycles}/${r.total}</b> · Itens: <b>${r.items}x ${r.item}</b> · XP: <b>${r.xp}</b></p><p class="muted">Mana ${fmt(r.mana)} · HP ${fmt(r.hp)} · Eventos: ${summarizeEvents(r.events)}</p>`;
+  const clock = (ms: number) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  return `<div class="clock">${clock(left)}</div><div class="meter-line"><i style="width:${pct(total - left, total)}%"></i></div><p class="hint">Próximo ciclo em ${clock(next)}</p><div class="stats"><span><small>Ciclos</small>${r.cycles}/${r.total}</span><span><small>${r.item}</small>${r.items}</span><span><small>XP</small>${r.xp}</span><span><small>Mana</small>${fmt(r.mana)}</span><span><small>HP</small>${fmt(r.hp)}</span></div><p class="hint">Eventos: ${summarizeEvents(r.events)}</p>`;
 }
 function workView(c: Character) {
   const tier = TIERS[c.city];
-  return `${heading('PROFISSÕES E COLETA', 'Trabalhar', `Ciclos de 15 minutos, até 6 horas. Em ${c.city}: ${tier.mana} Mana, ${tier.items.join('–')} itens e ${tier.xp} XP por ciclo.`)}<section class="panel">${c.idle
-    ? `<h2>Trabalhando: ${c.idle.profession} (${c.idle.city})</h2><div id="work-timer">${workTimer(c)}</div><button class="primary-btn" data-action="stop-work">Encerrar trabalho agora</button><p class="muted">Você recebe o que foi produzido nos ciclos completos.</p>`
-    : `<h2>Escolha uma profissão</h2><div class="form-grid"><label>Profissão<select id="profession">${Object.entries(JOBS).map(([n, j]) => `<option value="${n}">${n} · ${j.items[c.city]}</option>`).join('')}</select></label><label>Duração<select id="duration"><option value="360">6 horas</option><option value="180">3 horas</option><option value="60">1 hora</option><option value="30">30 minutos</option><option value="15">15 minutos</option></select></label></div><button class="primary-btn" data-action="start-work">Iniciar trabalho</button>`}</section>`;
+  const jobs = Object.entries(JOBS);
+  return `${banner(`Profissões de ${c.city}`, 'Trabalhar', `Cada ciclo de 15 minutos custa ${tier.mana} de Mana e rende ${tier.items.join('–')} itens e ${tier.xp} XP.`, 'leaf', 'work')}${vitals(c)}
+  ${c.idle ? panel(`Trabalhando: ${c.idle.profession}`, `<div id="work-timer">${workTimer(c)}</div><button class="btn primary huge" data-action="stop-work">Encerrar trabalho agora</button><p class="hint">Você recebe o que foi produzido nos ciclos completos.</p>`, c.idle.city) : panel('Escolha uma profissão', `<div class="pick-grid five">${jobs.map(([n, j], i) => `<label class="pick boon"><input type="radio" name="profession" value="${n}" ${i ? '' : 'checked'}><span class="medal">${icon('leaf')}</span><b>${n}</b><small>${j.items[c.city]}</small></label>`).join('')}</div><label>Duração<select id="duration"><option value="360">6 horas</option><option value="180">3 horas</option><option value="60">1 hora</option><option value="30">30 minutos</option><option value="15">15 minutos</option></select></label><button class="btn primary huge" data-action="start-work">${icon('leaf')} Iniciar trabalho</button>`)}`;
 }
+
 function guildView(c: Character) {
-  if (c.guildRank === 'Sem registro') return `${heading('ORDEM DOS AVENTUREIROS', 'Guilda', 'Contratos, mérito e promoção de Rank.')}<section class="panel"><p>O registro é gratuito, em Verena, a partir do nível 1.</p><button class="primary-btn" data-action="register-guild" ${off(c.level < 1 || c.city !== 'Verena')}>Receber Placa de Aventureiro</button></section>`;
+  if (c.guildRank === 'Sem registro') return `${banner('Ordem dos Aventureiros', 'Guilda', 'Contratos, mérito e promoção de Rank.', 'flag', 'guild')}${panel('Registro', `<p class="hint">Gratuito, em Verena, a partir do nível 1.</p><button class="btn primary huge" data-action="register-guild" ${off(c.level < 1 || c.city !== 'Verena')}>Receber Placa de Aventureiro</button>`)}`;
   const p = nextPromotion(c);
   const entries = board(c);
   const elsewhere = c.contracts.filter((a) => !entries.some((e) => e.contract.id === a.id));
-  const all = [...entries, ...elsewhere.map((a) => ({ contract: undefined, id: a.id }))];
-  return `${heading('ORDEM DOS AVENTUREIROS', 'Guilda', `Contratos ativos: ${c.contracts.length}/${contractLimit(c)}. O mural renova a cada 6 horas.`)}
-  <section class="panel"><div class="inline-stats"><span>Rank <b>${c.guildRank}</b></span><span>PMG <b>${fmt(c.guildMerit)}</b></span><span>Selos <b>${c.seals}</b></span></div>${p ? `<h2>Exame para Rank ${p.rank}</h2><p class="muted">Requer nível ${p.level} e ${fmt(p.merit)} PMG. Adversário: ${p.exam}. Benefício: ${p.benefit}.</p><button class="secondary-btn" data-exam="${p.exam}" ${off(!p.ready || huntBlock(c))}>Fazer exame</button>` : '<p>Você alcançou o Rank máximo.</p>'}</section>
-  ${entries.map(({ contract: x, active, done }) => `<section class="panel"><div class="section-heading"><h2>${x.name}</h2><span class="tag">Rank ${x.rank}</span></div><p>${x.kind === 'kill' ? 'Derrotar' : 'Entregar'} ${x.amount}x ${x.target}${active ? ` · <b>${progressOf(c, x.id)}/${x.amount}</b>` : ''}</p><p class="muted">${x.gold} Ouro · ${x.xp} XP · ${x.merit} PMG${x.seals ? ` · ${x.seals} Selos` : ''}</p>${done ? '<span class="tag">Concluído nesta rotação</span>' : active ? `<div class="button-stack"><button class="remove-btn" data-abandon="${x.id}">Abandonar</button><button class="add-btn" data-claim="${x.id}" ${off(progressOf(c, x.id) < x.amount)}>Entregar</button></div>` : `<button class="secondary-btn" data-accept="${x.id}" ${off(c.contracts.length >= contractLimit(c))}>Aceitar contrato</button>`}</section>`).join('') || '<section class="panel">Não há contratos para o seu Rank nesta cidade.</section>'}
-  ${all.length > entries.length ? `<section class="panel"><h2>Contratos de outras cidades</h2>${elsewhere.map((a) => `<button class="remove-btn" data-abandon="${a.id}">Abandonar contrato (${a.id})</button>`).join(' ')}</section>` : ''}
-  <section class="panel"><h2>Balcão de Selos</h2><div class="action-grid">${SCROLLS.map((s) => `<button class="secondary-btn" data-scroll="${s.id}" ${off(c.seals < s.cost)}>${s.name}<small>${s.label} · ${s.cost} Selos</small></button>`).join('')}</div></section>`;
+  return `${banner('Ordem dos Aventureiros', 'Guilda', `Contratos ativos: ${c.contracts.length}/${contractLimit(c)}. O mural renova a cada 6 horas.`, 'flag', 'guild')}
+  <section class="plate rank-${c.guildRank}"><strong>${c.guildRank}</strong><div><span class="kicker">Placa de Aventureiro</span><h2>${esc(c.name)}</h2><p>${fmt(c.guildMerit)} PMG · ${c.seals} Selos</p>${p ? `<div class="meter-line"><i style="width:${pct(c.guildMerit, p.merit)}%"></i></div>` : ''}</div></section>
+  ${p ? panel(`Exame para Rank ${p.rank}`, `<p class="hint">Requer nível ${p.level} e ${fmt(p.merit)} PMG. Adversário: ${p.exam}. Benefício: ${p.benefit}.</p><button class="btn primary" data-exam="${p.exam}" ${off(!p.ready || huntBlock(c))}>${icon('swords')} Fazer exame</button>`) : ''}
+  <div class="quests">${entries.map(({ contract: x, active, done }) => `<article class="quest ${done ? 'done' : ''}"><header><span class="seal">${x.rank}</span><div><b>${x.name}</b><small>${x.kind === 'kill' ? 'Derrotar' : 'Entregar'} ${x.amount}× ${x.target}</small></div></header>${active ? `<div class="meter-line"><i style="width:${pct(progressOf(c, x.id), x.amount)}%"></i></div><small>${progressOf(c, x.id)}/${x.amount}</small>` : ''}<div class="chips"><span class="chip">${x.gold} Ouro</span><span class="chip">${x.xp} XP</span><span class="chip">${x.merit} PMG</span>${x.seals ? `<span class="chip">${x.seals} Selos</span>` : ''}</div><div class="row">${done ? '<span class="tag">Concluído nesta rotação</span>' : active ? `<button class="btn small ghost" data-abandon="${x.id}">Abandonar</button><button class="btn small primary" data-claim="${x.id}" ${off(progressOf(c, x.id) < x.amount)}>Entregar</button>` : `<button class="btn small primary" data-accept="${x.id}" ${off(c.contracts.length >= contractLimit(c))}>Aceitar</button>`}</div></article>`).join('') || panel('Mural vazio', '<p class="hint">Não há contratos para o seu Rank nesta cidade.</p>')}</div>
+  ${elsewhere.length ? panel('Contratos de outras cidades', elsewhere.map((a) => `<div class="line"><div><b>${contractById(a.id).name}</b><small>${contractById(a.id).city} · ${progressOf(c, a.id)}/${contractById(a.id).amount}</small></div><button class="btn small ghost" data-abandon="${a.id}">Abandonar</button></div>`).join('')) : ''}
+  ${panel('Balcão de Selos', `<div class="services">${SCROLLS.map((s) => `<button class="service" data-scroll="${s.id}" ${off(c.seals < s.cost)}><span class="medal">${icon('spark')}</span><b>${s.name}</b><small>${s.label} · ${s.cost} Selos</small></button>`).join('')}</div>`, `${c.seals} Selos`)}`;
 }
-const ACTION_LABEL: Record<string, string> = { inventario: 'Ver Inventário', cidade: 'Ir à Cidade', personagem: 'Distribuir pontos', deck: 'Editar Deck', guilda: 'Ir à Guilda' };
+
+/** Arena da luta no passo atual da reprodução. */
+export function arena(r: Replay) {
+  const frame = r.frames[r.step - 1];
+  const before = r.frames[r.step - 2];
+  const done = r.step >= r.frames.length;
+  const fighter = (i: 0 | 1, image: string, glyph: string) => {
+    const s = r.start[i];
+    const hp = frame ? frame.hp[i] : s.hp;
+    const delta = frame ? hp - (before ? before.hp[i] : s.hp) : 0;
+    const acting = frame && (frame.side === 'player' ? 0 : 1) === i;
+    return `<div class="fighter ${acting ? 'acting' : ''} ${delta < 0 ? 'hit' : ''}">${art(image, glyph, 'portrait')}${delta ? `<span class="float ${delta < 0 ? 'neg' : 'pos'}">${delta > 0 ? '+' : ''}${fmt(delta)}</span>` : ''}<b>${esc(s.name)}</b>${bar('hp', hp, s.maxHp)}${bar('mp', frame ? frame.mana[i] : s.mana, s.maxMana)}</div>`;
+  };
+  const card = frame?.card ? CARD_BY_ID.get(frame.card) : undefined;
+  const title = { victory: 'Vitória!', defeat: 'Derrota', draw: 'Empate', fled: 'Fuga!' }[r.outcome];
+  return `<div class="turn">Turno ${frame?.turn ?? 0}</div><div class="versus">${fighter(0, avatarOf(r.avatar).image, 'hero')}<span class="vs">VS</span>${fighter(1, monsterArt(r.monster), findMonster(r.monster).monster.boss ? 'crown' : 'skull')}</div>
+  <div class="play ${frame?.side ?? ''}">${done ? `<div class="result ${r.outcome}"><h2>${title}</h2>${r.summary.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : card ? gameCard(card, '', 'played') : ''}</div>
+  <p class="narration">${frame ? esc(frame.text) : 'A batalha vai começar...'}</p>
+  ${done ? `<details><summary>Registro completo</summary><div class="log">${r.frames.map((f) => `<p>${esc(f.text)}</p>`).join('')}</div></details><button class="btn primary huge" data-close>Continuar</button>` : `<div class="row center"><button class="btn small" data-replay="speed">${r.fast ? 'Velocidade 2×' : 'Velocidade 1×'}</button><button class="btn small primary" data-replay="skip">Pular</button></div>`}`;
+}
+
+const ACTION_LABEL: Record<string, string> = { inventario: 'Ver Bolsa', cidade: 'Ir à Cidade', personagem: 'Distribuir pontos', deck: 'Editar Deck', guilda: 'Ir à Guilda' };
 function modalView(c: Character | null, ui: UiState) {
   if (!ui.modal) return '';
-  const wrap = (body: string) => `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true"><button class="modal-close" data-close aria-label="Fechar">×</button>${body}</section></div>`;
-  if (ui.modal === 'settings') return wrap(`<h2>Ajustes</h2><label>Idioma<select disabled><option>Português (Brasil)</option></select></label><div class="action-grid">${c ? '<button class="secondary-btn" data-action="backup">Exportar backup</button>' : ''}<label class="secondary-btn file-btn">Importar backup<input type="file" id="import-save" accept=".json,application/json"></label></div>${c ? '<button class="danger-btn" data-action="reset">Apagar personagem local</button>' : ''}`);
+  const wrap = (body: string, cls = '') => `<div class="backdrop"><section class="modal ${cls}" role="dialog" aria-modal="true"><button class="modal-close" data-close aria-label="Fechar">×</button>${body}</section></div>`;
+  if (ui.modal === 'settings') return wrap(`<h2>Ajustes</h2><label>Idioma<select disabled><option>Português (Brasil)</option></select></label><div class="row">${c ? '<button class="btn" data-action="backup">Exportar backup</button>' : ''}<label class="btn file-btn">Importar backup<input type="file" id="import-save" accept=".json,application/json"></label></div>${c ? '<button class="btn ghost danger" data-action="reset">Apagar personagem</button>' : ''}`);
   if (!c) return '';
-  if (ui.modal === 'wallet') return wrap(`<h2>Carteira</h2><h1>${fmt(c.gold)} Ouro</h1><p>Selos da Guilda: ${c.seals}</p><h3>Últimas transações</h3>${c.transactions.map((x) => `<p class="transaction">${esc(x.label)} <b class="${x.amount >= 0 ? 'positive' : 'negative'}">${x.amount >= 0 ? '+' : ''}${fmt(x.amount)}</b><small>${date(x.at)}</small></p>`).join('')}`);
+  if (ui.modal === 'wallet') return wrap(`<h2>Carteira</h2><div class="purse">${icon('coin')}<strong>${fmt(c.gold)}</strong><small>Ouro · ${c.seals} Selos da Guilda</small></div><h3>Últimas transações</h3>${c.transactions.map((x) => `<div class="line"><div><b>${esc(x.label)}</b><small>${date(x.at)}</small></div><strong class="${x.amount >= 0 ? 'positive' : 'negative'}">${x.amount >= 0 ? '+' : ''}${fmt(x.amount)}</strong></div>`).join('')}`);
   if (ui.modal === 'notices') {
     const list = c.notices.filter((n) => ui.filter === 'Todas' || n.category === ui.filter);
-    return wrap(`<h2>Notificações</h2><div class="filter-row">${['Todas', 'Trabalho', 'Guilda & Caça', 'Personagem', 'Sistema'].map((x) => `<button data-filter="${x}" class="${ui.filter === x ? 'active' : ''}">${x}</button>`).join('')}</div><div class="button-stack"><button class="add-btn" data-action="read-all">Marcar todas como lidas</button><button class="add-btn" data-action="clear-read">Limpar lidas</button></div>${list.map((n) => `<article class="notice p${n.priority} ${n.read ? 'read' : ''}"><span>${esc(t(n.key, n.params))}</span><small>${date(n.at)}</small><div class="button-stack">${n.read ? '' : `<button class="add-btn" data-read="${n.id}">Marcar lida</button>`}${n.action ? `<button class="add-btn" data-goto="${n.action}" data-notice="${n.id}">${ACTION_LABEL[n.action]}</button>` : ''}</div></article>`).join('') || '<p class="muted">Nenhuma notificação.</p>'}`);
+    return wrap(`<h2>Notificações</h2><div class="tabs">${['Todas', 'Trabalho', 'Guilda & Caça', 'Personagem', 'Sistema'].map((x) => `<button data-filter="${x}" class="${ui.filter === x ? 'active' : ''}">${x}</button>`).join('')}</div><div class="row"><button class="btn small" data-action="read-all">Marcar todas como lidas</button><button class="btn small ghost" data-action="clear-read">Limpar lidas</button></div>${list.map((n) => `<article class="notice p${n.priority} ${n.read ? 'read' : ''}"><p>${esc(t(n.key, n.params))}</p><small>${date(n.at)}</small><div class="row">${n.read ? '' : `<button class="btn small ghost" data-read="${n.id}">Marcar lida</button>`}${n.action ? `<button class="btn small primary" data-goto="${n.action}" data-notice="${n.id}">${ACTION_LABEL[n.action]}</button>` : ''}</div></article>`).join('') || '<p class="hint">Nenhuma notificação.</p>'}`, 'drawer');
   }
-  return wrap(`<h2>Relatório de combate</h2>${ui.report.summary.map((x) => `<p><b>${esc(x)}</b></p>`).join('')}<div class="combat-log">${ui.report.log.map((x) => `<p>${esc(x)}</p>`).join('')}</div><button class="primary-btn" data-close>Continuar</button>`);
+  return ui.replay ? wrap(`<div id="arena">${arena(ui.replay)}</div>`, 'battle') : '';
 }
+
 export function page(c: Character | null, ui: UiState) {
-  const views: Record<string, (c: Character) => string> = { personagem: characterView, deck: deckView, inventario: inventoryView, cidade: cityView, cacar: huntView, trabalhar: workView, guilda: guildView };
-  const nav = (cls: string) => NAV.map(([id, ic, l]) => `<button class="${cls} ${ui.page === id ? 'active' : ''}" data-page="${id}" ${off(!c)}><span>${ic}</span><small>${l}</small></button>`).join('');
-  return `${topbar(c, ui)}<div class="layout"><nav class="sidebar">${nav('nav-item')}</nav><main class="content">${c ? (views[ui.page] ?? characterView)(c) : createView()}<footer>BRAVE ISEKAI RPG · ${VERSION} · Progresso salvo neste navegador</footer></main></div><nav class="mobile-nav">${nav('')}</nav>${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}${modalView(c, ui)}`;
+  const views: Record<string, (c: Character, ui: UiState) => string> = { personagem: characterView, deck: deckView, inventario: inventoryView, cidade: cityView, cacar: huntView, trabalhar: workView, guilda: guildView };
+  const nav = NAV.map(([id, g, l]) => `<button class="${ui.page === id ? 'active' : ''}" data-page="${id}">${icon(g)}<span>${l}</span></button>`).join('');
+  return `${topbar(c, ui)}<div class="layout ${c ? '' : 'solo'}">${c ? `<nav class="nav">${nav}</nav>` : ''}<main class="content">${c ? (views[ui.page] ?? characterView)(c, ui) : createView()}<footer>Brave Isekai RPG · ${VERSION} · Progresso salvo neste navegador</footer></main></div>${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}${modalView(c, ui)}`;
 }

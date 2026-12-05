@@ -1,5 +1,13 @@
 # Changelog
 
+## Beta 0.4 — Anime vibrante
+- Novo visual em todas as telas, temas claro e escuro, ícones SVG próprios e fontes Fredoka/Nunito.
+- Combate reproduzido turno a turno: arena, carta jogada, barras de HP/Mana, dano flutuante, velocidade e Pular.
+- Deck com cartas ilustradas por tipo (Ataque, Defesa, Cura, Efeito) e filtros.
+- Navegação inferior refeita no celular; layout verificado a partir de 320 px.
+- Espaços de arte com ID; entregar `public/art/<ID>.webp` e registrar em `src/data/art.ts`.
+- Regras de jogo e formato de save sem mudanças.
+
 ## Beta 0.3
 ### Correções
 - Cartas de defesa e várias de cura eram tratadas como ataque; golpes múltiplos causavam dano errado. Novo leitor de efeitos (`src/core/effects.ts`) e motor de combate.

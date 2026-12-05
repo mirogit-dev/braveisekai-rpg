@@ -1,13 +1,18 @@
-# Pendências e decisões — Beta 0.3 (GDD 0.2)
+# Pendências e decisões — Beta 0.4 (GDD 0.2)
+
+## Decididas pelo questionário (04/12/2026)
+- HP/Mana no nível 100: Mágica 3.500/10.000; Física 10.000/3.500.
+- Subir de nível restaura HP e Mana.
+- Duração do Trabalho escolhida pelo jogador (15 min a 6 h).
+- Contratos extras da Guilda mantidos.
+- Próximo update: idade, velhice e linhagem.
 
 ## Valores provisórios (o GDD não define)
 - Curva de XP.
-- HP no nível 100: Mágica 3.500; Física 10.000. Mana no nível 100: Mágica 10.000. (Abençoada, Renegada e Mana Física vêm do GDD.)
 - HP/Mana no nível 0.
 - Dano crítico base de 150%, somado a Poder e reduzido por Resistência.
 - Atributos, HP e Mana dos monstros e instrutores; Ouro, XP e chance de drop.
-- Receitas, preços de serviços/viagem e contratos extras.
-- Subir de nível restaura HP e Mana (mantido da base; o GDD diz que não há regeneração).
+- Receitas e preços de serviços/viagem.
 
 ## Efeitos de cartas simplificados
 - Escudo de Mana (mage_36) funciona como barreira comum; mage_41 não converte bloqueio em Mana.

@@ -105,3 +105,26 @@ Aqui estão as respostas do questionário anterior:
 5. [a ou b]
 ```
 
+
+
+---
+
+## 🎨 Beta 0.4 — Redesenho "Anime Vibrante" (04/12/2026, retomada às 23:20)
+
+**Pedido:** redesenhar todo o jogo na direção C e continuar de onde parou. O desenvolvedor criou este log no repositório.
+
+**Feito:**
+
+* Visual novo em todas as telas (claro e escuro), ícones SVG próprios, navegação mobile refeita.
+* Combate turno a turno com arena, carta jogada, barras de HP/Mana, dano flutuante, velocidade e Pular.
+* Deck em formato de cartas, com filtros por tipo.
+* Espaços de arte com ID; especificações dos monstros adicionadas ao `LOG_images.txt`.
+* Regras de jogo e formato de save não mudaram.
+
+**Respostas do questionário (marcadas neste log):** 1-a, 2-a, 3-a, 4-a, 5-a. O questionário acima deixa de estar pendente.
+
+**Testes:** 24 testes no Bun, checagem de tipos e percurso no navegador (1280, 375 e 320 px). Vite/Vitest não foram executados localmente (instalação de pacotes bloqueada).
+
+**Status:** código na branch `beta-0.4`; **aguardando aprovação para merge na `main`**.
+
+**Próximo update:** idade, velhice e linhagem (resposta 3-a).

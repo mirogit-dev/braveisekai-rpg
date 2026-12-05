@@ -1,5 +1,5 @@
 import './style.css';
-import { page, workTimer, type UiState } from './ui/views';
+import { arena, page, workTimer, type UiState } from './ui/views';
 import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
 import { deleteSave, loadSave, migrate, saveCharacter } from './core/save';
 import { abandon, accept, buyScroll, claim, hunt, register } from './core/guild';
@@ -9,7 +9,9 @@ import type { Character, City, Profession } from './core/types';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const readTheme = () => { try { return localStorage.getItem('brave-isekai-theme') === 'dark'; } catch { return false; } };
 let character: Character | null = loadSave()?.character ?? null;
-const ui: UiState = { page: 'personagem', dark: readTheme(), toast: '', modal: '', filter: 'Todas', report: { summary: [], log: [] } };
+const ui: UiState = { page: 'personagem', dark: readTheme(), toast: '', modal: '', filter: 'Todas', deckFilter: 'livres' };
+let replayTimer = 0;
+let fastReplay = false;
 let toastTimer = 0;
 
 function render() {
@@ -32,13 +34,26 @@ function tick() {
   if (next !== character) {
     update(next);
     ping('Há novidades nas Notificações.');
-    render();
+    if (ui.modal !== 'combat') render();
   } else {
     const timer = app.querySelector('#work-timer');
     if (timer) timer.innerHTML = workTimer(character);
   }
 }
-function goTo(target: string) { ui.page = target; ui.modal = ''; window.scrollTo(0, 0); }
+function goTo(target: string) { ui.page = target; closeModal(); window.scrollTo(0, 0); }
+function closeModal() { ui.modal = ''; ui.replay = undefined; clearTimeout(replayTimer); }
+/** Avança a luta um passo por vez, atualizando apenas a arena. */
+function playReplay() {
+  clearTimeout(replayTimer);
+  const r = ui.replay;
+  if (!r || r.step >= r.frames.length) return;
+  replayTimer = window.setTimeout(() => {
+    r.step++;
+    const box = app.querySelector('#arena');
+    if (box) box.innerHTML = arena(r);
+    playReplay();
+  }, r.fast ? 650 : 1300);
+}
 
 function pay(c: Character, cost: number, label: string) {
   if (c.gold < cost) throw Error('Ouro insuficiente.');
@@ -47,8 +62,14 @@ function pay(c: Character, cost: number, label: string) {
 function handle(el: HTMLElement) {
   const d = el.dataset;
   if (d.page) return goTo(d.page);
-  if (d.close !== undefined) { ui.modal = ''; return; }
-  if (d.modal) { ui.modal = d.modal; return; }
+  if (d.close !== undefined) return closeModal();
+  if (d.deckFilter) { ui.deckFilter = d.deckFilter; return; }
+  if (d.replay && ui.replay) {
+    if (d.replay === 'skip') ui.replay.step = ui.replay.frames.length;
+    else ui.replay.fast = fastReplay = !ui.replay.fast;
+    return playReplay();
+  }
+  if (d.modal) { closeModal(); ui.modal = d.modal; return; }
   if (d.filter) { ui.filter = d.filter; return; }
   if (d.action === 'theme') {
     ui.dark = !ui.dark;
@@ -64,9 +85,10 @@ function handle(el: HTMLElement) {
   if (d.fight || d.exam) {
     const r = hunt(c, (d.fight ?? d.exam)!, !!d.exam);
     update(r.character);
-    ui.report = { summary: r.summary, log: r.log };
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ui.replay = { monster: (d.fight ?? d.exam)!, avatar: c.avatar, summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0, fast: fastReplay };
     ui.modal = 'combat';
-    return;
+    return playReplay();
   }
   if (d.travel) {
     const city = d.travel as City;
@@ -97,7 +119,7 @@ function handle(el: HTMLElement) {
       return ping(full ? 'HP e Mana restaurados.' : 'Refeição concluída.');
     }
     case 'start-work':
-      return update(startWork(c, app.querySelector<HTMLSelectElement>('#profession')!.value as Profession, Number(app.querySelector<HTMLSelectElement>('#duration')!.value)));
+      return update(startWork(c, app.querySelector<HTMLInputElement>('input[name=profession]:checked')!.value as Profession, Number(app.querySelector<HTMLSelectElement>('#duration')!.value)));
     case 'stop-work': { update(finishWork(c)); return ping('Trabalho encerrado. Veja o relatório nas Notificações.'); }
     case 'backup': {
       const a = document.createElement('a');

@@ -55,3 +55,104 @@ Formato: vertical 2:3, 800x1200.
 Descrição: verso ornamental com círculo mágico central, filigranas discretas e símbolo original da estrela-espada, sem texto.
 
 Observação: estes são placeholders documentados. A interface funciona sem as artes finais; substituir os espaços pelos arquivos WebP correspondentes quando forem entregues.
+
+
+BETA 0.4 — ARTES DE MONSTROS E OPONENTES
+
+Como entregar: salve em public/art/<ID>.webp e inclua o ID em src/data/art.ts (ART_READY).
+Vale também para os IDs de avatar, classe e cidade acima.
+Formato: quadrado 1:1, 768x768. Na arena a arte é cortada em retrato 3:4: mantenha o personagem centralizado.
+Estilo comum: anime de fantasia isekai com cores vibrantes, criatura/personagem original, corpo inteiro, luz forte, fundo simples do ambiente da região, sem texto.
+
+IMG_MONSTER_SLIME_AZUL
+Uso: caçada e arena — Slime Azul.
+
+IMG_MONSTER_COELHO_CHIFRUDO
+Uso: caçada e arena — Coelho Chifrudo.
+
+IMG_MONSTER_LOBO_CINZENTO
+Uso: caçada e arena — Lobo Cinzento.
+
+IMG_MONSTER_GOBLIN_BATEDOR
+Uso: caçada e arena — Goblin Batedor.
+
+IMG_MONSTER_JAVALI_BLINDADO
+Uso: caçada e arena — Javali Blindado.
+
+IMG_MONSTER_TREANT_JOVEM
+Uso: caçada e arena — Treant Jovem.
+
+IMG_MONSTER_ESQUELETO_GUARDIAO
+Uso: caçada e arena — Esqueleto Guardião.
+
+IMG_MONSTER_GARGULA_DE_PEDRA
+Uso: caçada e arena — Gárgula de Pedra.
+
+IMG_MONSTER_MINOTAURO_DE_PEDRA
+Uso: caçada e arena — Minotauro de Pedra.
+
+IMG_MONSTER_LOBO_INVERNAL
+Uso: caçada e arena — Lobo Invernal.
+
+IMG_MONSTER_ELEMENTAL_DE_GELO
+Uso: caçada e arena — Elemental de Gelo.
+
+IMG_MONSTER_YETI_DAS_NEVES
+Uso: caçada e arena — Yeti das Neves.
+
+IMG_MONSTER_HARPIA_TEMPESTUOSA
+Uso: caçada e arena — Harpia Tempestuosa.
+
+IMG_MONSTER_BANDIDO_RENEGADO
+Uso: caçada e arena — Bandido Renegado.
+
+IMG_MONSTER_GRIFO_REAL
+Uso: caçada e arena — Grifo Real.
+
+IMG_MONSTER_GOLEM_DE_MITRIL
+Uso: caçada e arena — Golem de Mitril.
+
+IMG_MONSTER_WYVERN_GLACIAL
+Uso: caçada e arena — Wyvern Glacial.
+
+IMG_MONSTER_HIDRA_CRIOGENICA
+Uso: caçada e arena — Hidra Criogênica.
+
+IMG_MONSTER_CAO_INFERNAL
+Uso: caçada e arena — Cão Infernal.
+
+IMG_MONSTER_CAVALEIRO_DO_ABISMO
+Uso: caçada e arena — Cavaleiro do Abismo.
+
+IMG_MONSTER_QUIMERA_IGNEA
+Uso: caçada e arena — Quimera Ígnea.
+
+IMG_MONSTER_SALAMANDRA_GIGANTE
+Uso: caçada e arena — Salamandra Gigante.
+
+IMG_MONSTER_GOLEM_DE_OBSIDIANA
+Uso: caçada e arena — Golem de Obsidiana.
+
+IMG_MONSTER_DRAGAO_VERMELHO_JOVEM
+Uso: caçada e arena — Dragão Vermelho Jovem.
+
+IMG_MONSTER_GENERAL_DEMONIO
+Uso: caçada e arena — General Demônio.
+
+IMG_MONSTER_ARQUILICH_ABISSAL
+Uso: caçada e arena — Arquilich Abissal.
+
+IMG_MONSTER_IGNIS_DRAGAO_IMPERADOR
+Uso: caçada e arena — Ignis, Dragão Imperador.
+
+IMG_MONSTER_INSTRUTOR_NOVATO
+Uso: caçada e arena — Instrutor Novato.
+
+IMG_MONSTER_JAVALI_BLINDADO_ALFA
+Uso: caçada e arena — Javali Blindado Alfa.
+
+IMG_MONSTER_EXAMINADOR_DE_KAELIS
+Uso: caçada e arena — Examinador de Kaelis.
+
+IMG_MONSTER_COMANDANTE_DA_GUILDA
+Uso: caçada e arena — Comandante da Guilda.

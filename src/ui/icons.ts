@@ -1,0 +1,26 @@
+/** Ícones SVG próprios do jogo (traço único, herdam a cor do texto). */
+const P: Record<string, string> = {
+  hero: '<circle cx="12" cy="7.5" r="4"/><path d="M4 21c.6-4.6 3.9-7 8-7s7.4 2.4 8 7"/>',
+  cards: '<rect x="8" y="5" width="11" height="15" rx="2.5" transform="rotate(8 13.5 12.5)"/><path d="M8 17.5 4.4 7.6a2 2 0 0 1 1.2-2.5l5.6-2"/>',
+  bag: '<path d="M6 9h12l1.4 10a2 2 0 0 1-2 2.3H6.6a2 2 0 0 1-2-2.3Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2M9.5 14h5"/>',
+  city: '<path d="M3 21h18M5 21V10l4-3 4 3v11M13 21v-8h6v8M9 7V3l4 1.5L9 6M9 21v-4"/>',
+  swords: '<path d="m4 4 10 10M4 4v4l9 9M4 4h4l9 9M20 4 10 14M20 4v4l-9 9M20 4h-4l-9 9M5 15l4 4-3 2-3-3ZM19 15l-4 4 3 2 3-3Z"/>',
+  leaf: '<path d="M12 21V11M12 13C6 13 4 9 4 5c5 0 8 2 8 8ZM12 11c0-5 3-7 8-7 0 5-3 8-8 8M7 21h10"/>',
+  flag: '<path d="M5 22V3M5 4c5-3 8 3 14 0v10c-6 3-9-3-14 0"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4ZM10 21a2.2 2.2 0 0 0 4 0"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="m12 7 3.5 5-3.5 5-3.5-5Z"/>',
+  moon: '<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>',
+  sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.800 1.800M17.200 17.200 19 19M19 5l-1.800 1.800M6.800 17.200 5 19"/>',
+  gear: '<circle cx="12" cy="12" r="3.500"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900 7 7M17 17l2.100 2.100M19.100 4.900 17 7M7 17l-2.100 2.100"/><circle cx="12" cy="12" r="7"/>',
+  heart: '<path d="M12 21S3 15.500 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 6.500-9 12-9 12Z"/>',
+  drop: '<path d="M12 3s7 7.200 7 12a7 7 0 0 1-14 0c0-4.800 7-12 7-12Z"/>',
+  star: '<path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8Z"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.500 8 8 9.500 4.500-1.500 8-4.500 8-9.500V6Z"/>',
+  sword: '<path d="M20 3v5L10 18l-4-4L16 4ZM5 13l6 6M7 17l-4 4"/>',
+  plus: '<path d="M12 4v16M4 12h16"/>',
+  skull: '<path d="M5 15a8 8 0 1 1 14 0l-2 1v4H7v-4ZM10 20v-3M14 20v-3"/><circle cx="9" cy="11.500" r="1.500"/><circle cx="15" cy="11.500" r="1.500"/>',
+  crown: '<path d="m3 7 4.500 4L12 4l4.500 7L21 7l-2 12H5Z"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2.500"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  spark: '<path d="M12 2c1 6.500 3.500 9 10 10-6.500 1-9 3.500-10 10-1-6.500-3.500-9-10-10 6.500-1 9-3.500 10-10Z"/>',
+};
+export const icon = (name: string, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] ?? P.spark}</svg>`;
