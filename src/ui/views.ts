@@ -195,7 +195,7 @@ export function arena(r: Replay) {
   const card = frame?.card ? CARD_BY_ID.get(frame.card) : undefined;
   const title = { victory: 'Vitória!', defeat: 'Derrota', draw: 'Empate', fled: 'Fuga!' }[r.outcome];
   return `<div class="turn">Turno ${frame?.turn ?? 0}</div><div class="versus">${fighter(0, avatarOf(r.avatar).image, 'hero')}<span class="vs">VS</span>${fighter(1, monsterArt(r.monster), findMonster(r.monster).monster.boss ? 'crown' : 'skull')}</div>
-  <div class="play ${frame?.side ?? ''}">${done ? `<div class="result ${r.outcome}"><h2>${title}</h2>${r.summary.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : card ? gameCard(card, '', 'played') : ''}</div>
+  <div class="play ${frame?.side ?? ''}">${done ? `<div class="result ${r.outcome}"><h2>${title}</h2>${r.summary.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : card ? gameCard(card, '', 'played') : frame ? '' : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>
   <p class="narration">${frame ? esc(frame.text) : 'A batalha vai começar...'}</p>
   ${done ? `<details><summary>Registro completo</summary><div class="log">${r.frames.map((f) => `<p>${esc(f.text)}</p>`).join('')}</div></details><button class="btn primary huge" data-close>Continuar</button>` : `<div class="row center"><button class="btn small" data-replay="speed">${r.fast ? 'Velocidade 2×' : 'Velocidade 1×'}</button><button class="btn small primary" data-replay="skip">Pular</button></div>`}`;
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Beta 0.6.2 — Primeiras artes
+- 12 artes no jogo: 3 avatares, 4 classes, cidade de Verena, Slime Azul, Coelho Chifrudo, Lobo Cinzento e verso das cartas (na abertura da luta).
+- Imagens redimensionadas para `public/art/` e disponíveis offline.
+
 ## Beta 0.6.1 — Revisão e polimento
 ### Correções
 - Trabalho: efeito ativo no início se perdia ao expirar; efeito usado no meio valia para o período inteiro; gastar Sorte refazia os sorteios já feitos.
