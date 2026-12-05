@@ -197,3 +197,5 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .panel h3{margin:14px 0 0;font-size:15px;color:var(--pink)}.panel h3:first-of-type{margin-top:0}
 .quest header em{display:block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pink)}
 .notice details p{margin-top:6px}
+
+.art.card-back{aspect-ratio:2/3;width:110px;margin:0 auto;padding:0}

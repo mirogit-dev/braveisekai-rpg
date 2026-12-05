@@ -213,6 +213,16 @@ Aqui estão as respostas do questionário anterior:
 
 ---
 
+## ⏳ Beta 0.6.2 — Primeiras artes (05/12/2026)
+
+**Pedido (Desenvolvedor):** "Adicionei a pasta brave_isekai_rpg_imagens_PNG_WebP com algumas imagens do jogo".
+
+**Feito:** 12 artes redimensionadas a partir dos PNGs para `public/art/`, registradas em `src/data/art.ts` e no cache offline; verso das cartas exibido na abertura da luta. A pasta original foi mantida.
+
+**Status:** branch `beta-0.6.2-artes`, **aguardando aprovação para merge na `main`**. A Beta 0.7 (sistema de cartas) continua pendente.
+
+---
+
 ## ✅ Merge da Beta 0.6.2 na `main` (05/12/2026)
 
 * **Decisão (Desenvolvedor):** "pode fazer o merge".
