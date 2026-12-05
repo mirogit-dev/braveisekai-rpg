@@ -176,3 +176,11 @@ Aqui estão as respostas do questionário anterior:
 **Status:** branch `beta-0.6`, **aguardando aprovação para merge na `main`**.
 
 **Faltam para completar o GDD:** multi-língua; efeitos de cartas simplificados (proposta Beta 0.7, junto com a multi-língua); balanceamento de 4 a 8 meses (proposta Beta 0.8); botão "Atualizar Agora" no aviso de versão; artes.
+
+---
+
+## ✅ Merge da Beta 0.6 na `main` (05/12/2026)
+
+* **Decisão (Desenvolvedor):** "pode fazer o merge. Depois vamos checar tudo a procura de erros ou polir mais o que já temos."
+* A `beta-0.6` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
+* **Próximo passo:** revisão geral em busca de erros e polimento.
