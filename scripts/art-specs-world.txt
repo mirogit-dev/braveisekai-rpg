@@ -1,0 +1,90 @@
+MONSTER_SLIME_AZUL|slime gelatinoso azul translúcido, olhos determinados, campo verde ensolarado com ruínas ao longe
+MONSTER_COELHO_CHIFRUDO|coelho grande ruivo e branco com chifres curvos, postura agressiva, campo verde
+MONSTER_LOBO_CINZENTO|lobo cinzento robusto de olhos âmbar, campo verde com rochas
+MONSTER_GOBLIN_BATEDOR|goblin adulto pequeno e magro, pele verde-oliva, capuz de couro, adaga enferrujada, bosque sombrio
+MONSTER_JAVALI_BLINDADO|javali enorme com placas ósseas no dorso e presas longas, trilha de bosque
+MONSTER_TREANT_JOVEM|criatura-árvore jovem de casca viva, olhos verdes, brotos nos galhos, bosque nevoento
+MONSTER_ESQUELETO_GUARDIAO|esqueleto com armadura antiga, espada e escudo gastos, ruínas de altar
+MONSTER_GARGULA_DE_PEDRA|gárgula alada de pedra cinza com runas rachadas, sobre coluna quebrada
+MONSTER_MINOTAURO_DE_PEDRA|CHEFE: minotauro colossal de pedra com núcleo luminoso no peito, salão do altar, ângulo baixo
+MONSTER_LOBO_INVERNAL|lobo branco-azulado com juba de geada, floresta de pinheiros nevados
+MONSTER_ELEMENTAL_DE_GELO|ser humanoide de blocos de cristal de gelo flutuantes, núcleo ciano, pinheiros nevados
+MONSTER_YETI_DAS_NEVES|yeti gigante de pelo branco e garras escuras, nevasca
+MONSTER_HARPIA_TEMPESTUOSA|harpia adulta de plumagem azul-acinzentada, corpo coberto por penas e couro, desfiladeiro ventoso
+MONSTER_BANDIDO_RENEGADO|mercenário adulto de máscara de tecido, couro gasto e duas lâminas, desfiladeiro
+MONSTER_GRIFO_REAL|grifo majestoso dourado e branco de asas abertas, penhasco
+MONSTER_GOLEM_DE_MITRIL|golem de metal prateado-azulado com juntas luminosas, mina de cristais
+MONSTER_WYVERN_GLACIAL|wyvern de escamas azul-gelo e sopro congelante, caverna cristalina
+MONSTER_HIDRA_CRIOGENICA|CHEFE: hidra de várias cabeças azuis com cristais de gelo, lago congelado subterrâneo, ângulo baixo
+MONSTER_CAO_INFERNAL|cão enorme negro com fissuras de brasa e olhos vermelhos, planície de cinzas
+MONSTER_CAVALEIRO_DO_ABISMO|cavaleiro em armadura negra fechada com brilho púrpura e espada longa, planície de cinzas
+MONSTER_QUIMERA_IGNEA|quimera com corpo de leão, chifres de bode e cauda de serpente, chamas, planície queimada
+MONSTER_SALAMANDRA_GIGANTE|salamandra gigante vermelho-alaranjada com dorso incandescente, cratera vulcânica
+MONSTER_GOLEM_DE_OBSIDIANA|golem de obsidiana facetada com veios de lava, cratera
+MONSTER_DRAGAO_VERMELHO_JOVEM|dragão vermelho jovem, ágil, asas semiabertas, borda da cratera
+MONSTER_GENERAL_DEMONIO|general demônio adulto de chifres, armadura ornamentada e capa, cidadela sob eclipse
+MONSTER_ARQUILICH_ABISSAL|lich esquelético com coroa, manto rasgado e grimório flutuante, salão da cidadela
+MONSTER_IGNIS_DRAGAO_IMPERADOR|CHEFE FINAL: dragão imperador colossal vermelho e ouro com coroa de chifres e fogo, céu de eclipse, ângulo baixo
+MONSTER_INSTRUTOR_NOVATO|instrutor adulto veterano de sorriso confiante, espada de treino, pátio da Guilda
+MONSTER_JAVALI_BLINDADO_ALFA|javali blindado maior, com cicatrizes e placas escuras, clareira de prova
+MONSTER_EXAMINADOR_DE_KAELIS|examinadora ou examinador adulto arcano com óculos e cajado, torre de Kaelis
+MONSTER_COMANDANTE_DA_GUILDA|comandante adulto de armadura e manto com brasão original, salão da Guilda
+MONSTER_MERCENARIO_RIVAL|mercenário adulto de sorriso desafiador, espada no ombro, estrada
+MONSTER_LIDER_DOS_SALTEADORES|líder de salteadores adulto, casaco pesado, lâminas, acampamento no desfiladeiro
+MONSTER_CACADORA_DE_RECOMPENSAS|caçadora de recompensas adulta, armadura prática, grimório e arco arcano, fronteira vulcânica
+CITY_VERENA|cidade acolhedora em vale verdejante, grande templo branco, moinhos de água, muralhas claras, mercado, luz da manhã
+CITY_KAELIS|metrópole acadêmica de pedra cinza, torres arcanas, pontes elevadas, cristais, planícies frias, céu azul pálido
+CITY_ZARIK|fortaleza militar de rocha vulcânica e ferro negro na fronteira abissal, muralhas monumentais, céu alaranjado
+REGION_SUBMAP_01_EMERALD_FIELDS|Campos Esmeralda: colinas de capim vivo, flores brancas, rochas e ruínas distantes, dia claro
+REGION_SUBMAP_02_WHISPER_WOODS|Bosque das Sombras: árvores antigas e retorcidas, névoa, feixes de luz esverdeada
+REGION_SUBMAP_03_ANCIENT_RUINS|Ruínas do Antigo Altar: colunas quebradas, altar de pedra com runas, entardecer
+REGION_SUBMAP_04_FROST_PINES|Pinheiros Gélidos: floresta nevada, céu azul frio, rastros na neve
+REGION_SUBMAP_05_GALE_CANYON|Desfiladeiro do Vento: paredões ocres, pontes de corda, nuvens velozes
+REGION_SUBMAP_06_CRYSTAL_MINES|Mina Cristalina: galerias com cristais azuis enormes, trilhos antigos
+REGION_SUBMAP_07_CRIMSON_ASHLANDS|Planície de Cinzas: solo cinzento, brasas, céu vermelho
+REGION_SUBMAP_08_DRAKKAR_CRATER|Cratera de Drakkar: caldeira vulcânica, rios de lava, ossos gigantes de pedra
+REGION_SUBMAP_09_ECLIPSE_CITADEL|Cidadela do Eclipse: castelo negro sob eclipse, pontes sobre o abismo
+PLACE_TAVERN_VERENA|interior da taverna O Javali Dourado: madeira clara, lareira, mesas fartas, placa com javali sem texto
+PLACE_TAVERN_KAELIS|interior da taverna Cálice Congelado: pedra cinza, lustre de cristal frio, bebidas fumegantes
+PLACE_TAVERN_ZARIK|interior da taverna Brasa Viva: ferro negro, grande braseiro, soldados ao fundo
+PLACE_INN_VERENA|quarto da hospedaria Descanso da Lua: cama aconchegante, janela com luar
+PLACE_INN_KAELIS|quarto na hospedaria Torre Azul: sala circular em torre, tapeçaria azul, livros
+PLACE_INN_ZARIK|quarto na hospedaria Refúgio de Ferro: paredes fortificadas, peles, lamparina quente
+PLACE_MARKET|barraca de mercado de fantasia com mercadorias variadas, dia movimentado
+PLACE_WORKSHOP|bancada de oficina com ferramentas, frascos, tecidos e talismãs
+GODDESS_PORTRAIT|a Deusa invocadora, mulher adulta serena de cabelos longos claros, vestes brancas e douradas modestas, templo de luz
+BOON_WEALTH|bênção A Riqueza: mãos de luz oferecendo moedas e gemas
+BOON_DIVINE_POWER|bênção O Poder Divino: espada envolta em aura divina dourada
+BOON_WORKER|bênção O Trabalhador: ferramentas de coleta e cesta farta iluminadas
+JOB_FLORES|colheita de flores orvalhadas, cesta e tesoura de poda
+JOB_MINERIOS|picareta e veio de minério brilhante em rocha
+JOB_AGRICULTURA|campo de trigo dourado com foice e fardos
+JOB_LENHADOR|machado cravado em tronco, floresta ao fundo
+JOB_ALGODAO|campo de algodão macio com cesto cheio
+BANNER_SUMMON|círculo de invocação luminoso no piso do templo, pilar de luz, visto de frente
+BANNER_MEMORIAL|salão memorial do templo com velas e luar, tom sereno
+BANNER_DECK|mesa de aventureiro com cartas ornamentadas espalhadas em leque, sem texto
+BANNER_INVENTORY|bolsa interdimensional aberta revelando espaço estrelado com itens flutuando
+BANNER_HUNT|grupo de equipamentos de caça e trilha rumo a campos selvagens ao entardecer
+BANNER_WORK|trabalhadores adultos em campo produtivo de manhã
+BANNER_GUILD|salão da Ordem dos Aventureiros com mural de contratos sem texto legível e balcão
+EMBLEM_RANK_F|emblema de placa de aventureiro de madeira clara, uma estrela
+EMBLEM_RANK_E|emblema de placa de cobre
+EMBLEM_RANK_D|emblema de placa de ferro
+EMBLEM_RANK_C|emblema de placa de prata
+EMBLEM_RANK_B|emblema de placa de ouro
+EMBLEM_RANK_A|emblema de placa de mitril azul-prateado com asas
+EMBLEM_RANK_S|emblema lendário de adamantina escura com ouro e aura
+RESULT_VICTORY|cena de vitória: espada erguida contra céu dourado, confetes de luz
+RESULT_DEFEAT|cena de derrota: espada caída no chão sob chuva suave, sem gore
+RESULT_DRAW|cena de empate: duas lâminas cruzadas em equilíbrio
+RESULT_FLED|cena de fuga: pegadas e poeira numa trilha, capa ao vento
+UI_BRAND_EMBLEM|emblema original de estrela de invocação atravessada por espada fina, azul-marinho, ouro envelhecido e marfim
+AVATAR_GALLERY_M01|aventureiro adulto, cabelo castanho escuro, capa verde, couro e tecido, expressão determinada, fundo neutro claro
+AVATAR_GALLERY_F01|aventureira adulta, rabo de cavalo castanho com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro
+AVATAR_GALLERY_N01|aventureiro adulto andrógino, cabelo lilás-prateado, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro
+CLASS_MAGICAL|conjurador arcano adulto, manto violeta, círculo mágico na mão, moldura ornamental dourada
+CLASS_PHYSICAL|combatente adulto de armadura e capa vermelha, punho cerrado, castelo ao fundo, moldura ornamental dourada
+CLASS_BLESSED|guardião sagrado adulto de branco e dourado com livro luminoso, moldura ornamental dourada
+CLASS_RENEGADE|andarilho sombrio adulto encapuzado, noite de lua cheia e ruínas, moldura ornamental dourada
+CARD_BACK|verso ornamental de carta: estrela-espada em círculo mágico, filigranas douradas sobre azul-violeta

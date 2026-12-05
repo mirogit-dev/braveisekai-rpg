@@ -1,0 +1,55 @@
+Flor-de-Orvalho|flor azul-clara com gotas de orvalho
+Lótus Glacial|lótus branco-azulado de pétalas congeladas
+Orquídea de Sangue|orquídea vermelho-escura
+Minério de Cobre|pedaço de rocha com veios de cobre
+Minério de Mitril|minério prateado-azulado cintilante
+Minério de Orichalcum|minério alaranjado-dourado incandescente
+Trigo Dourado|feixe de trigo dourado amarrado
+Raiz-das-Neves|raiz branca coberta de geada
+Fruto Abissal|fruto roxo-escuro com brilho interno
+Madeira de Carvalho|toras de carvalho empilhadas
+Pinho Prateado|toras de casca prateada
+Ébano Vulcânico|tora negra com fissuras de brasa
+Algodão Macio|chumaços de algodão branco
+Lã-Flor Térmica|flor de lã creme-rosada com calor suave
+Seda Ignífuga|rolo de seda carmesim resistente ao fogo
+Gel de Slime|porção de gel azul em pote
+Couro Leve|pele de couro claro enrolada
+Presa de Lobo|presa curva de marfim
+Adaga Enferrujada|adaga curta enferrujada
+Presa de Javali|presa grossa de javali
+Casca Viva|placa de casca de árvore com broto verde
+Osso Antigo|osso amarelado com marcas rúnicas
+Fragmento Rúnico|lasca de pedra com runa brilhante
+Núcleo do Minotauro|núcleo de pedra pulsando em âmbar
+Pele Invernal|pele branca felpuda enrolada
+Cristal de Gelo|cristal de gelo facetado
+Garra de Yeti|garra escura com tufo branco
+Pena de Vento|pena azul-esverdeada com redemoinho
+Selo de Mercenário|medalhão metálico gasto sem texto
+Pluma de Grifo|pena grande dourada e branca
+Núcleo de Mitril|esfera metálica prateada luminosa
+Escama de Wyvern|escama azul-gelo
+Coração Glacial|cristal em forma de coração azul
+Cinza Demoníaca|montinho de cinza negra com brasas roxas
+Placa Abissal|placa de armadura negra com brilho púrpura
+Chifre de Quimera|chifre retorcido com ponta em brasa
+Escama Ígnea|escama vermelha incandescente
+Coração de Obsidiana|núcleo de obsidiana com lava interna
+Garra Dracônica|garra vermelha de dragão
+Essência Abissal|frasco com essência violeta rodopiante
+Grimório Sombrio|livro negro fechado com fecho de osso
+Coroa de Ignis|coroa de chifres dourados e rubis em chamas
+Pão de Viagem|pão rústico em pano
+Ração de Viagem|embrulho de ração com ervas
+Elixir de Mana|frasco ornamentado de líquido azul
+Banquete do Herói|prato farto de banquete
+Talismã da Fúria|talismã vermelho com pedra em chama
+Talismã do Saber|talismã azul com símbolo de livro
+Talismã da Fortuna|talismã verde-dourado com trevo
+Pacote Comercial de Verena|caixote de mercadorias com fita verde
+Pacote Comercial de Kaelis|caixote reforçado com fita azul
+Pacote Comercial de Zarik|caixote de ferro com fita vermelha
+Tônico de Foco Marcial|frasco pequeno de tônico alaranjado
+Pergaminho de Sabedoria|pergaminho enrolado com selo azul sem texto
+Amuleto da Fortuna|amuleto dourado em cordão

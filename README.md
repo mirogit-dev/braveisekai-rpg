@@ -1,4 +1,4 @@
-# Brave Isekai RPG — Beta 0.6.2
+# Brave Isekai RPG — Beta 0.6.3
 
 Evolução da base, seguindo **Brave Isekai RPG — Desenvolvimento v0.2**. Aplicação web/PWA em Vite + TypeScript, com interface responsiva e save local.
 
@@ -31,6 +31,7 @@ npm run preview
 - `src/core/` — regras, cartas, combate, monstros, trabalho, Guilda e save.
 - `src/ui/` — telas e ícones.
 - `public/art/` — artes `.webp` (registrar o ID em `src/data/art.ts`).
+- Todo elemento novo que pede imagem ganha um espaço em `src/data/art-slots.ts` e uma ficha em `scripts/art-specs-*.txt`; depois rodar `bun scripts/art-log.ts` (gera o `LOG_images.txt`).
 - `log_de_desenvolvimento_brave_isekai_rpg.md` — histórico e decisões; consultar antes e atualizar depois de cada tarefa.
 - `src/data/` — cartas e traduções.
 

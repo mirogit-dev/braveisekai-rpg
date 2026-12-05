@@ -1,5 +1,9 @@
 # Changelog
 
+## Beta 0.6.3 — Espaços de imagem
+- Espaços reservados para cartas, itens, regiões, tavernas, hospedarias, mercado, oficina, banners, Deusa e bênçãos, profissões, placas de Rank, resultado da luta e emblema.
+- `LOG_images.txt` reescrito: uma ficha com prompt completo para cada espaço.
+
 ## Beta 0.6.2 — Primeiras artes
 - 12 artes no jogo: 3 avatares, 4 classes, cidade de Verena, Slime Azul, Coelho Chifrudo, Lobo Cinzento e verso das cartas (na abertura da luta).
 - Imagens redimensionadas para `public/art/` e disponíveis offline.

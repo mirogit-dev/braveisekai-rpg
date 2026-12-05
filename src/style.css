@@ -199,3 +199,21 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .notice details p{margin-top:6px}
 
 .art.card-back{aspect-ratio:2/3;width:110px;margin:0 auto;padding:0}
+
+/* Espaços de arte (Beta 0.6.3) */
+.art.thumb{width:72px;height:72px;aspect-ratio:1;flex:none;border-radius:14px;padding:3px;gap:2px}
+.art.thumb .art-glyph{width:20px;height:20px}.art.thumb small{font-size:6px;padding:1px 2px}
+.art.tcg-art{aspect-ratio:4/3;height:auto;padding:4px}.art.tcg-art .art-glyph{width:30px;height:30px}.art.tcg-art small{font-size:7px}
+.tcg.locked .art.tcg-art{filter:grayscale(.85);opacity:.6}
+.art.region{aspect-ratio:8/3;margin-bottom:12px}
+.art.cover{max-width:420px;margin:0 auto 12px}
+.art.place{border-radius:12px}.service .art.place{grid-row:span 2}
+.art.goddess{max-width:220px;margin:0 auto 12px}
+.banner>:not(.backdrop-art):not(.banner-glyph):not(.art-tag){position:relative;z-index:1}
+.backdrop-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.art-tag{position:absolute;right:10px;top:8px;font:700 8px ui-monospace,monospace;color:#fff;background:#0007;border-radius:6px;padding:2px 5px}
+.brand-mark img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+@media(max-width:860px){.service .art.place{width:96px;align-self:center}}
+.art.region{max-height:180px}
+.art.cover{max-width:300px}
+.art.region .art-glyph,.art.cover .art-glyph{height:36%}
