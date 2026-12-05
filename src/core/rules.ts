@@ -74,7 +74,8 @@ export function addXp(c: Character, amount: number) {
   n.maxMana = maxManaFor(n.gameClass, n.level);
   n.hp = n.maxHp;
   n.mana = n.maxMana;
-  return { character: notice(n, 'level.up', 'Personagem', 2, { level: n.level, levels }, 'personagem'), levels };
+  const cards = getCardsForClass(n.gameClass).filter((x) => x.level > c.level && x.level <= n.level).length;
+  return { character: notice(n, 'level.up', 'Personagem', 2, { level: n.level, levels, cards }, 'personagem'), levels };
 }
 
 export function addGold(c: Character, amount: number, label: string): Character {
@@ -126,9 +127,9 @@ export function travelBlock(c: Character, city: City): string {
   if (city === 'Zarik' && c.guildRank !== 'A' && c.guildRank !== 'S') return 'Requer Rank A na Guilda.';
   return '';
 }
-export function serviceCost(c: Character, base: number) {
-  const discount = ['B', 'A', 'S'].includes(c.guildRank) ? 0.1 : ['E', 'D', 'C'].includes(c.guildRank) ? 0.05 : 0;
-  return Math.floor(base * (1 - discount));
+export function serviceCost(c: Character, base: number, inn = false) {
+  const rank = ['B', 'A', 'S'].includes(c.guildRank) ? 10 : ['E', 'D', 'C'].includes(c.guildRank) ? 5 : 0;
+  return Math.floor((base * (100 - rank - (inn && c.familyDiscount ? 5 : 0))) / 100);
 }
 
 export const RECIPES = [

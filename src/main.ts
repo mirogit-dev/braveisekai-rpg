@@ -1,7 +1,8 @@
 import './style.css';
 import { arena, page, workTimer, type UiState } from './ui/views';
 import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
-import { deleteSave, loadSave, migrate, saveCharacter } from './core/save';
+import { deleteSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
+import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, register } from './core/guild';
 import { finishWork, settleWork, startWork } from './core/work';
 import type { Character, City, Profession } from './core/types';
@@ -9,7 +10,7 @@ import type { Character, City, Profession } from './core/types';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const readTheme = () => { try { return localStorage.getItem('brave-isekai-theme') === 'dark'; } catch { return false; } };
 let character: Character | null = loadSave()?.character ?? null;
-const ui: UiState = { page: 'personagem', dark: readTheme(), toast: '', modal: '', filter: 'Todas', deckFilter: 'livres' };
+const ui: UiState = { lineage: loadLineage(), page: 'personagem', dark: readTheme(), toast: '', modal: '', filter: 'Todas', deckFilter: 'livres' };
 let replayTimer = 0;
 let fastReplay = false;
 let toastTimer = 0;
@@ -27,12 +28,29 @@ function ping(message: string) {
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => { ui.toast = ''; app.querySelector('.toast')?.remove(); }, 3000);
 }
-/** Atualiza o que depende do relógio: fim do trabalho e efeitos expirados. */
+/** Aplica idade, fim do trabalho e efeitos. Retorna true se o personagem morreu de velhice. */
+function passTime() {
+  if (!character) return false;
+  const passage = advanceTime(character);
+  if (passage.death) {
+    // Grava o Livro dos Heróis antes de remover o personagem.
+    ui.lineage = recordDeath(ui.lineage, passage.death);
+    saveLineage(ui.lineage);
+    deleteSave();
+    character = null;
+    goTo('personagem');
+    return true;
+  }
+  const next = expireEffects(settleWork(passage.character));
+  if (next !== character) update(next);
+  return false;
+}
+/** Atualiza o que depende do relógio. */
 function tick() {
   if (!character) return;
-  const next = expireEffects(settleWork(character));
-  if (next !== character) {
-    update(next);
+  const before = character;
+  if (passTime()) return render();
+  if (character !== before) {
     ping('Há novidades nas Notificações.');
     if (ui.modal !== 'combat') render();
   } else {
@@ -114,7 +132,7 @@ function handle(el: HTMLElement) {
     case 'sleep': {
       if (c.idle) throw Error('Encerre o trabalho antes de descansar.');
       const full = d.action === 'sleep';
-      const paid = pay(c, serviceCost(c, full ? 50 : 20), full ? 'Hospedaria' : 'Taverna');
+      const paid = pay(c, serviceCost(c, full ? 50 : 20, full), full ? 'Hospedaria' : 'Taverna');
       update({ ...paid, hp: full ? c.maxHp : Math.min(c.maxHp, c.hp + Math.floor(c.maxHp * 0.35)), mana: full ? c.maxMana : Math.min(c.maxMana, c.mana + Math.floor(c.maxMana * 0.2)) });
       return ping(full ? 'HP e Mana restaurados.' : 'Refeição concluída.');
     }
@@ -123,7 +141,7 @@ function handle(el: HTMLElement) {
     case 'stop-work': { update(finishWork(c)); return ping('Trabalho encerrado. Veja o relatório nas Notificações.'); }
     case 'backup': {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 3, character: c }, null, 2)], { type: 'application/json' }));
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 3, character: c, lineage: ui.lineage }, null, 2)], { type: 'application/json' }));
       a.download = 'brave-isekai-save.json';
       a.click();
       URL.revokeObjectURL(a.href);
@@ -138,9 +156,8 @@ app.addEventListener('click', (event) => {
   const el = (event.target as HTMLElement).closest<HTMLElement>('button');
   if (!el || el.getAttribute('type') === 'submit') return;
   try {
-    // Fecha o trabalho vencido antes de qualquer ação que dependa dele.
-    if (character) update(settleWork(character));
-    handle(el);
+    // Atualiza idade e trabalho antes de qualquer ação; se a vida acabou, a ação é descartada.
+    if (!passTime()) handle(el);
   } catch (e) { ping((e as Error).message); }
   render();
 });
@@ -148,8 +165,12 @@ app.addEventListener('change', async (event) => {
   const input = event.target as HTMLInputElement;
   if (input.id !== 'import-save' || !input.files?.[0]) return;
   try {
-    const next = migrate(JSON.parse(await input.files[0].text())).character;
-    if (!character || confirm('Substituir o personagem atual pelo backup?')) { update(next); goTo('personagem'); ping('Backup importado.'); }
+    const data = JSON.parse(await input.files[0].text());
+    const next = migrate(data).character;
+    if (!character || confirm('Substituir o personagem atual pelo backup?')) {
+      if (data.lineage) { ui.lineage = readLineage(data.lineage); saveLineage(ui.lineage); }
+      update(next); goTo('personagem'); passTime(); ping('Backup importado.');
+    }
   } catch { ping('Arquivo de save inválido.'); }
   render();
 });
@@ -160,9 +181,12 @@ app.addEventListener('submit', (event) => {
   const d = new FormData(form);
   const name = String(d.get('name')).trim();
   if (!name) { ping('Informe um nome.'); return render(); }
-  update(createCharacter({ name, sex: d.get('sex') as Character['sex'], avatar: String(d.get('avatar')), gameClass: d.get('gameClass') as Character['gameClass'], goddessBonus: d.get('goddessBonus') as Character['goddessBonus'] }));
+  const input = { name, sex: d.get('sex') as Character['sex'], avatar: String(d.get('avatar')), gameClass: d.get('gameClass') as Character['gameClass'], goddessBonus: d.get('goddessBonus') as Character['goddessBonus'] };
+  const ancestor = pendingAncestor(ui.lineage);
+  update(ancestor && d.get('heir') ? createSuccessor(input, ancestor) : createCharacter(input));
+  if (ancestor) { ui.lineage = { heroes: ui.lineage.heroes }; saveLineage(ui.lineage); }
   goTo('personagem');
-  ping('Personagem criado! Você começa com 50 Ouro.');
+  ping('Personagem criado!');
   render();
 });
 

@@ -190,3 +190,7 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .pick-grid>.pick,.form-grid>label{min-width:0}
 @media(max-width:380px){.pick-grid.five{grid-template-columns:repeat(2,minmax(0,1fr))}.pick-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.pick{padding:7px}.pick b{font-size:13px;overflow-wrap:anywhere}.kicker{letter-spacing:.06em}}
 @media(min-width:861px){.monster .art.square{aspect-ratio:4/3}.pick-grid.three .art.portrait{max-width:170px}}
+.banner.memorial{--a:#2b2358;--b:#6d5aa8}
+.check{display:flex;gap:10px;align-items:center;font-size:15px}.check input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;padding:0;accent-color:var(--pink)}
+.benefits{margin:12px 0 0;padding-left:20px}
+.meter-line.life i{background:linear-gradient(90deg,var(--green),var(--gold),var(--red));background-size:100% 100%}

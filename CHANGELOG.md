@@ -1,5 +1,13 @@
 # Changelog
 
+## Beta 0.5 — Idade, velhice e linhagem
+- +1 ano por semana real desde a criação, com aviso de aniversário e tempo de vida na ficha.
+- Alertas aos 80, 85 e 89 anos (110, 115 e 119 no nível 100).
+- Morte por velhice aos 90 (120 no nível 100): o personagem é removido e vai para o Livro dos Heróis.
+- Sucessor: título de linhagem, 50 Ouro + 25% da carteira; se o antecessor era Rank B ou superior, começa no Rank E com 150 PMG e ganha 5% de desconto na hospedaria.
+- Backup passa a incluir o Livro dos Heróis. Aviso de subida de nível informa pontos e cartas liberadas.
+- Atenção: personagens existentes passam a contar a idade desde a data em que foram criados.
+
 ## Beta 0.4 — Anime vibrante
 - Novo visual em todas as telas, temas claro e escuro, ícones SVG próprios e fontes Fredoka/Nunito.
 - Combate reproduzido turno a turno: arena, carta jogada, barras de HP/Mana, dano flutuante, velocidade e Pular.

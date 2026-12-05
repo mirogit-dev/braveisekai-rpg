@@ -1,4 +1,4 @@
-import type { Character, Profession, SaveData } from './types';
+import type { Character, Lineage, Profession, SaveData } from './types';
 import { CARD_BY_ID, CITIES, maxHpFor, maxManaFor } from './rules';
 import { JOBS } from './work';
 import { CONTRACTS, RANKS } from './guild';
@@ -13,7 +13,8 @@ export function migrate(data: any): SaveData {
   if (!old || typeof old.name !== 'string' || !['magical', 'physical', 'blessed', 'renegade'].includes(old.gameClass)) throw Error('Arquivo de save inválido.');
   const c: Character = {
     ...old,
-    level: num(old.level), xp: num(old.xp), gold: num(old.gold), seals: num(old.seals), age: num(old.age, 18),
+    level: num(old.level), xp: num(old.xp), gold: num(old.gold), seals: num(old.seals), age: num(old.age, 18), createdAt: num(old.createdAt, Date.now()),
+    title: typeof old.title === 'string' ? old.title : undefined, familyDiscount: old.familyDiscount === true,
     power: num(old.power), resistance: num(old.resistance), luck: num(old.luck), freeAttributePoints: num(old.freeAttributePoints),
     city: CITIES.some((x) => x.name === old.city) ? old.city : 'Verena',
     deck: (old.deck ?? []).filter((id: string) => CARD_BY_ID.has(id)).slice(0, 20),
@@ -49,3 +50,16 @@ export function loadSave(): SaveData | null {
 }
 export function saveCharacter(character: Character) { localStorage.setItem(KEY, JSON.stringify({ version: 3, character } satisfies SaveData)); }
 export function deleteSave() { localStorage.removeItem(KEY); }
+
+const LINEAGE_KEY = 'brave-isekai-lineage';
+/** Valida o Livro dos Heróis vindo do navegador ou de um backup. */
+export function readLineage(data: any): Lineage {
+  const heroes = (Array.isArray(data?.heroes) ? data.heroes : [])
+    .filter((h: any) => h && typeof h.id === 'string' && typeof h.name === 'string')
+    .map((h: any) => ({ ...h, level: num(h.level), age: num(h.age, 90), gold: num(h.gold), inheritance: num(h.inheritance), diedAt: num(h.diedAt), rank: RANKS.includes(h.rank) ? h.rank : 'Sem registro' }));
+  return { heroes, pending: heroes.some((h: { id: string }) => h.id === data?.pending) ? data.pending : undefined };
+}
+export function loadLineage(): Lineage {
+  try { return readLineage(JSON.parse(localStorage.getItem(LINEAGE_KEY) ?? 'null')); } catch { return { heroes: [] }; }
+}
+export function saveLineage(l: Lineage) { localStorage.setItem(LINEAGE_KEY, JSON.stringify(l)); }

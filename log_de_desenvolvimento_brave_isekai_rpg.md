@@ -136,3 +136,19 @@ Aqui estão as respostas do questionário anterior:
 * **Decisão (Desenvolvedor):** "pode fazer o merge".
 * A `beta-0.4` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
 * **Próximo update:** idade, velhice e linhagem.
+
+---
+
+## ⏳ Beta 0.5 — Idade, Velhice e Linhagem (04/12/2026)
+
+**Pedido (Desenvolvedor):** "Vamos ao beta 0.5". Informou que atualizará o GDD quando todas as funções do GDD atual estiverem funcionando.
+
+**Feito:** envelhecimento semanal, alertas, morte por velhice (90/120), Livro dos Heróis, sucessor com herança de 25% do ouro e benefícios de Rank B, backup incluindo a linhagem.
+
+**Decisões assumidas pelo Claude (GDD não define):** linhagem opcional na recriação; título conforme o sexo; desconto familiar soma com o de Rank.
+
+**Testes:** 28 testes no Bun, checagem de tipos e percurso no navegador simulando as datas.
+
+**Status:** branch `beta-0.5`, **aguardando aprovação para merge na `main`**.
+
+**Faltam para completar o GDD (proposta Beta 0.6):** talismãs e pacotes comerciais; atualização paga do mural, duelo/escolta, contrato da Hidra e títulos da Guilda; notificações restantes; estatísticas na ficha; multi-língua; efeitos de cartas simplificados; balanceamento; artes.

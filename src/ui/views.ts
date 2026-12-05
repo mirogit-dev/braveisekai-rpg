@@ -1,4 +1,4 @@
-import type { Card, Character, GameClass, GoddessBonus } from '../core/types';
+import type { Card, Character, GameClass, GoddessBonus, Lineage } from '../core/types';
 import { CITIES, CLASS_LABELS, GODDESS, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, getCardsForClass, serviceCost, shortGold, slug, travelBlock, xpToNext } from '../core/rules';
 import { REGIONS, findMonster } from '../core/monsters';
 import { huntBlock, type Frame, type Outcome, type Side } from '../core/combat';
@@ -6,12 +6,13 @@ import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, previewWork, summarizeEvents } from '../core/work';
 import { SCROLLS, board, contractById, contractLimit, nextPromotion, progressOf } from '../core/guild';
 import { t } from '../core/i18n';
+import { YEAR_MS, deathAt, heirBenefits, maxAge, pendingAncestor, warningAges } from '../core/lineage';
 import { ART_READY } from '../data/art';
 import { icon } from './icons';
 
 export interface Replay { monster: string; avatar: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; fast: boolean; }
-export interface UiState { page: string; dark: boolean; toast: string; modal: string; filter: string; deckFilter: string; replay?: Replay; }
-export const VERSION = 'BETA 0.4';
+export interface UiState { lineage: Lineage; page: string; dark: boolean; toast: string; modal: string; filter: string; deckFilter: string; replay?: Replay; }
+export const VERSION = 'BETA 0.5';
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString('pt-BR');
 const date = (n: number) => new Date(n).toLocaleString('pt-BR');
@@ -69,19 +70,37 @@ function topbar(c: Character | null, ui: UiState) {
 const banner = (kicker: string, title: string, text: string, glyph: string, cls = '') => `<section class="banner ${cls}">${icon(glyph, 'banner-glyph')}<span class="kicker">${kicker}</span><h1>${title}</h1><p>${text}</p></section>`;
 const panel = (title: string, body: string, tag = '', cls = '') => `<section class="panel ${cls}"><div class="panel-head"><h2>${title}</h2>${tag ? `<span class="tag">${tag}</span>` : ''}</div>${body}</section>`;
 
-function createView() {
-  return `${banner('Uma nova vida em outro mundo', 'Você foi invocado!', 'A Deusa aguarda. Escolha quem você será neste mundo.', 'spark', 'big')}
+function heroBook(l: Lineage) {
+  if (!l.heroes.length) return '';
+  return panel('Livro dos Heróis', `<div class="list">${l.heroes.map((h) => `<div class="line"><span class="medal">${icon('crown')}</span><div><b>${esc(h.name)}${h.title ? ` · ${esc(h.title)}` : ''}</b><small>${esc(CLASS_LABELS[h.gameClass] ?? '')} · Nível ${h.level} · ${h.rank === 'Sem registro' ? 'Sem Guilda' : `Rank ${h.rank}`} · viveu ${h.age} anos · ${date(h.diedAt)}</small></div></div>`).join('')}</div>`, `${l.heroes.length}`);
+}
+function createView(l: Lineage) {
+  const ancestor = pendingAncestor(l);
+  const intro = ancestor
+    ? `${banner('O fim de uma vida', `${esc(ancestor.name)} partiu`, `A velhice chegou aos ${ancestor.age} anos. No Templo da Deusa, uma nova geração desperta.`, 'moon', 'big memorial')}`
+    : banner('Uma nova vida em outro mundo', 'Você foi invocado!', 'A Deusa aguarda. Escolha quem você será neste mundo.', 'spark', 'big');
+  return `${intro}
   <form id="create-form">
+  ${ancestor ? panel('Linhagem', `<label class="check"><input type="checkbox" name="heir" checked> Criar um sucessor de ${esc(ancestor.name)}</label><ul class="benefits">${heirBenefits(ancestor).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="hint">Sem marcar, o novo personagem começa sem herança.</p>`) : ''}
   ${panel('1. Quem é você?', `<div class="form-grid"><label>Nome<input name="name" maxlength="24" required placeholder="Como deseja ser chamado?"></label><label>Sexo<select name="sex"><option>Masculino</option><option>Feminino</option><option>Outros</option></select></label></div><div class="pick-grid three">${AVATARS.map((a, i) => `<label class="pick"><input type="radio" name="avatar" value="${a.id}" ${i ? '' : 'checked'}>${art(a.image, 'hero', 'portrait')}<b>${a.label}</b></label>`).join('')}</div>`)}
   ${panel('2. Escolha sua classe', `<div class="pick-grid four">${(Object.keys(CLASS_LABELS) as GameClass[]).map((c, i) => `<label class="pick class-${c}"><input type="radio" name="gameClass" value="${c}" ${i ? '' : 'checked'}>${art(`IMG_CLASS_${c.toUpperCase()}`, CLASS_INFO[c].glyph, 'square')}<b>${CLASS_LABELS[c]}</b><small>${CLASS_INFO[c].text}</small></label>`).join('')}</div>`)}
   ${panel('3. O Bônus da Deusa', `<div class="pick-grid three">${(Object.keys(GODDESS) as GoddessBonus[]).map((id, i) => `<label class="pick boon"><input type="radio" name="goddessBonus" value="${id}" ${i ? '' : 'checked'}><span class="medal">${icon(GODDESS_GLYPH[id])}</span><b>${GODDESS[id].name}</b><small>${GODDESS[id].description}</small></label>`).join('')}</div>`)}
-  <button class="btn primary huge" type="submit">${icon('spark')} Iniciar jornada</button></form>`;
+  <button class="btn primary huge" type="submit">${icon('spark')} ${ancestor ? 'Continuar a história' : 'Iniciar jornada'}</button></form>${heroBook(l)}`;
 }
 
+function lifePanel(c: Character) {
+  const limit = maxAge(c.level);
+  const left = limit - c.age;
+  const nextBirthday = Math.max(0, c.createdAt + (c.age - 17) * YEAR_MS - Date.now());
+  const days = Math.ceil(nextBirthday / 86_400_000);
+  const old = c.age >= warningAges(c.level)[0];
+  return panel('Tempo de vida', `<div class="meter-line life"><i style="width:${pct(c.age - 18, limit - 18)}%"></i></div><div class="stats"><span><small>Idade</small>${c.age}</span><span><small>Limite</small>${limit}</span><span><small>Aniversário em</small>${days} d</span><span><small>Fim previsto</small>${new Date(deathAt(c)).toLocaleDateString('pt-BR')}</span></div><p class="${old ? 'warning' : 'hint'}">Cada semana real vale 1 ano. ${c.level < 100 ? 'No nível 100 o limite sobe de 90 para 120 anos.' : 'Nível máximo alcançado: limite de 120 anos.'}</p>`, `Anos restantes: ${left}`);
+}
 function characterView(c: Character) {
   const attrs = [['Poder', 'power', c.power, 'swords', 'Dano de ataque e dano crítico'], ['Resistência', 'resistance', c.resistance, 'shield', 'Defesa e proteção contra críticos'], ['Sorte', 'luck', c.luck, 'star', 'Crítico, drops e fuga']] as const;
-  return `<section class="hero class-${c.gameClass}">${art(avatarOf(c.avatar).image, 'hero', 'portrait')}<div class="hero-info"><span class="kicker">${CLASS_LABELS[c.gameClass]} · ${c.city}</span><h1>${esc(c.name)}</h1><p>${esc(c.sex)} · ${c.age} anos</p><div class="chips"><span class="chip level">Nível ${c.level}</span><span class="chip">${c.guildRank === 'Sem registro' ? 'Sem Guilda' : `Rank ${c.guildRank}`}</span><span class="chip">${icon(GODDESS_GLYPH[c.goddessBonus])}${GODDESS[c.goddessBonus].name}</span></div></div></section>${vitals(c)}
+  return `<section class="hero class-${c.gameClass}">${art(avatarOf(c.avatar).image, 'hero', 'portrait')}<div class="hero-info"><span class="kicker">${CLASS_LABELS[c.gameClass]} · ${c.city}</span><h1>${esc(c.name)}</h1><p>${esc(c.sex)} · ${c.age} anos${c.title ? ` · ${esc(c.title)}` : ''}</p><div class="chips"><span class="chip level">Nível ${c.level}</span><span class="chip">${c.guildRank === 'Sem registro' ? 'Sem Guilda' : `Rank ${c.guildRank}`}</span><span class="chip">${icon(GODDESS_GLYPH[c.goddessBonus])}${GODDESS[c.goddessBonus].name}</span></div></div></section>${vitals(c)}
   ${c.deck.length ? '' : `<section class="panel callout"><div><b>Primeiro passo</b><p>Monte seu deck para poder caçar.</p></div><button class="btn primary" data-page="deck">Abrir Deck</button></section>`}
+  ${lifePanel(c)}
   ${panel('Atributos', `<div class="attrs">${attrs.map(([n, k, v, g, d]) => `<div class="attr ${k}"><span class="medal">${icon(g)}</span><div><b>${n}</b><small>${d}</small><div class="pips"><i style="width:${pct(v, 100)}%"></i></div></div><strong>${v}</strong><button class="btn round" data-attribute="${k}" aria-label="Adicionar ponto em ${n}" ${off(c.freeAttributePoints <= 0 || v >= attributeCap(c.level))}>${icon('plus')}</button></div>`).join('')}</div><p class="hint">Limite atual por atributo: ${attributeCap(c.level)} (nível + 10, máximo 100).</p>`, `${c.freeAttributePoints} pontos livres`)}
   ${panel('Bênção e patrimônio', `<p class="hint">${GODDESS[c.goddessBonus].description}</p><div class="stats"><span><small>Ouro</small>${fmt(c.gold)}</span><span><small>PMG</small>${fmt(c.guildMerit)}</span><span><small>Selos</small>${c.seals}</span><span><small>Cartas no deck</small>${c.deck.length}/20</span></div>`)}
   ${panel('Efeitos ativos', c.activeEffects.map((e) => `<p class="effect">${icon('spark')}<b>${esc(e.name)}</b> +${e.value} ${e.stat} <small>até ${date(e.endsAt)}</small></p>`).join('') || '<p class="hint">Nenhum efeito temporário ativo.</p>')}`;
@@ -109,7 +128,7 @@ function cityView(c: Character) {
   const here = CITIES.find((x) => x.name === c.city)!;
   const service = (glyph: string, title: string, text: string, attr: string) => `<button class="service" ${attr}><span class="medal">${icon(glyph)}</span><b>${title}</b><small>${text}</small></button>`;
   return `<section class="scene city-${c.city.toLowerCase()}">${art(`IMG_CITY_${c.city.toUpperCase()}`, 'city', 'wide')}<div><span class="kicker">Você está em</span><h1>${c.city}</h1><p>${here.desc}</p></div></section>${vitals(c)}
-  <div class="services">${service('drop', here.tavern, `Refeição · ${serviceCost(c, 20)} Ouro · +35% HP e +20% Mana`, 'data-action="meal"')}${service('moon', here.inn, `Pernoite · ${serviceCost(c, 50)} Ouro · restaura tudo`, 'data-action="sleep"')}${service('coin', 'Mercado', 'Venda os itens da sua bolsa', 'data-page="inventario"')}</div>
+  <div class="services">${service('drop', here.tavern, `Refeição · ${serviceCost(c, 20)} Ouro · +35% HP e +20% Mana`, 'data-action="meal"')}${service('moon', here.inn, `Pernoite · ${serviceCost(c, 50, true)} Ouro · restaura tudo`, 'data-action="sleep"')}${service('coin', 'Mercado', 'Venda os itens da sua bolsa', 'data-page="inventario"')}</div>
   ${panel('Oficina', `<div class="list">${RECIPES.map((r) => { const ok = r.needs.every(([n, q]) => countItem(c, n) >= q) && c.gold >= r.fee; return `<div class="line"><span class="medal">${icon('drop')}</span><div><b>${r.name}</b><small>${r.text} ${r.needs.map(([n, q]) => `${n} ${countItem(c, n)}/${q}`).join(' · ')} · ${r.fee} Ouro</small></div><button class="btn small primary" data-craft="${r.name}" ${off(!ok)}>Fabricar</button></div>`; }).join('')}</div>`)}
   ${panel('Viagens', `<div class="travel">${CITIES.filter((x) => x.name !== c.city).map((x) => { const why = travelBlock(c, x.name); return `<article class="dest city-${x.name.toLowerCase()}">${art(`IMG_CITY_${x.name.toUpperCase()}`, 'city', 'wide')}<h3>${x.name}</h3><small>Níveis ${x.min}–${x.max}</small><button class="btn small primary" data-travel="${x.name}" ${off(why)}>${why ? `${icon('lock')} ${why}` : `Viajar · ${TRAVEL_COST} Ouro`}</button></article>`; }).join('')}</div>`)}`;
 }
@@ -136,8 +155,8 @@ function workView(c: Character) {
   ${c.idle ? panel(`Trabalhando: ${c.idle.profession}`, `<div id="work-timer">${workTimer(c)}</div><button class="btn primary huge" data-action="stop-work">Encerrar trabalho agora</button><p class="hint">Você recebe o que foi produzido nos ciclos completos.</p>`, c.idle.city) : panel('Escolha uma profissão', `<div class="pick-grid five">${jobs.map(([n, j], i) => `<label class="pick boon"><input type="radio" name="profession" value="${n}" ${i ? '' : 'checked'}><span class="medal">${icon('leaf')}</span><b>${n}</b><small>${j.items[c.city]}</small></label>`).join('')}</div><label>Duração<select id="duration"><option value="360">6 horas</option><option value="180">3 horas</option><option value="60">1 hora</option><option value="30">30 minutos</option><option value="15">15 minutos</option></select></label><button class="btn primary huge" data-action="start-work">${icon('leaf')} Iniciar trabalho</button>`)}`;
 }
 
-function guildView(c: Character) {
-  if (c.guildRank === 'Sem registro') return `${banner('Ordem dos Aventureiros', 'Guilda', 'Contratos, mérito e promoção de Rank.', 'flag', 'guild')}${panel('Registro', `<p class="hint">Gratuito, em Verena, a partir do nível 1.</p><button class="btn primary huge" data-action="register-guild" ${off(c.level < 1 || c.city !== 'Verena')}>Receber Placa de Aventureiro</button>`)}`;
+function guildView(c: Character, ui: UiState) {
+  if (c.guildRank === 'Sem registro') return `${banner('Ordem dos Aventureiros', 'Guilda', 'Contratos, mérito e promoção de Rank.', 'flag', 'guild')}${panel('Registro', `<p class="hint">Gratuito, em Verena, a partir do nível 1.</p><button class="btn primary huge" data-action="register-guild" ${off(c.level < 1 || c.city !== 'Verena')}>Receber Placa de Aventureiro</button>`)}${heroBook(ui.lineage)}`;
   const p = nextPromotion(c);
   const entries = board(c);
   const elsewhere = c.contracts.filter((a) => !entries.some((e) => e.contract.id === a.id));
@@ -146,7 +165,8 @@ function guildView(c: Character) {
   ${p ? panel(`Exame para Rank ${p.rank}`, `<p class="hint">Requer nível ${p.level} e ${fmt(p.merit)} PMG. Adversário: ${p.exam}. Benefício: ${p.benefit}.</p><button class="btn primary" data-exam="${p.exam}" ${off(!p.ready || huntBlock(c))}>${icon('swords')} Fazer exame</button>`) : ''}
   <div class="quests">${entries.map(({ contract: x, active, done }) => `<article class="quest ${done ? 'done' : ''}"><header><span class="seal">${x.rank}</span><div><b>${x.name}</b><small>${x.kind === 'kill' ? 'Derrotar' : 'Entregar'} ${x.amount}× ${x.target}</small></div></header>${active ? `<div class="meter-line"><i style="width:${pct(progressOf(c, x.id), x.amount)}%"></i></div><small>${progressOf(c, x.id)}/${x.amount}</small>` : ''}<div class="chips"><span class="chip">${x.gold} Ouro</span><span class="chip">${x.xp} XP</span><span class="chip">${x.merit} PMG</span>${x.seals ? `<span class="chip">${x.seals} Selos</span>` : ''}</div><div class="row">${done ? '<span class="tag">Concluído nesta rotação</span>' : active ? `<button class="btn small ghost" data-abandon="${x.id}">Abandonar</button><button class="btn small primary" data-claim="${x.id}" ${off(progressOf(c, x.id) < x.amount)}>Entregar</button>` : `<button class="btn small primary" data-accept="${x.id}" ${off(c.contracts.length >= contractLimit(c))}>Aceitar</button>`}</div></article>`).join('') || panel('Mural vazio', '<p class="hint">Não há contratos para o seu Rank nesta cidade.</p>')}</div>
   ${elsewhere.length ? panel('Contratos de outras cidades', elsewhere.map((a) => `<div class="line"><div><b>${contractById(a.id).name}</b><small>${contractById(a.id).city} · ${progressOf(c, a.id)}/${contractById(a.id).amount}</small></div><button class="btn small ghost" data-abandon="${a.id}">Abandonar</button></div>`).join('')) : ''}
-  ${panel('Balcão de Selos', `<div class="services">${SCROLLS.map((s) => `<button class="service" data-scroll="${s.id}" ${off(c.seals < s.cost)}><span class="medal">${icon('spark')}</span><b>${s.name}</b><small>${s.label} · ${s.cost} Selos</small></button>`).join('')}</div>`, `${c.seals} Selos`)}`;
+  ${panel('Balcão de Selos', `<div class="services">${SCROLLS.map((s) => `<button class="service" data-scroll="${s.id}" ${off(c.seals < s.cost)}><span class="medal">${icon('spark')}</span><b>${s.name}</b><small>${s.label} · ${s.cost} Selos</small></button>`).join('')}</div>`, `${c.seals} Selos`)}
+  ${heroBook(ui.lineage)}`;
 }
 
 /** Arena da luta no passo atual da reprodução. */
@@ -186,5 +206,5 @@ function modalView(c: Character | null, ui: UiState) {
 export function page(c: Character | null, ui: UiState) {
   const views: Record<string, (c: Character, ui: UiState) => string> = { personagem: characterView, deck: deckView, inventario: inventoryView, cidade: cityView, cacar: huntView, trabalhar: workView, guilda: guildView };
   const nav = NAV.map(([id, g, l]) => `<button class="${ui.page === id ? 'active' : ''}" data-page="${id}">${icon(g)}<span>${l}</span></button>`).join('');
-  return `${topbar(c, ui)}<div class="layout ${c ? '' : 'solo'}">${c ? `<nav class="nav">${nav}</nav>` : ''}<main class="content">${c ? (views[ui.page] ?? characterView)(c, ui) : createView()}<footer>Brave Isekai RPG · ${VERSION} · Progresso salvo neste navegador</footer></main></div>${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}${modalView(c, ui)}`;
+  return `${topbar(c, ui)}<div class="layout ${c ? '' : 'solo'}">${c ? `<nav class="nav">${nav}</nav>` : ''}<main class="content">${c ? (views[ui.page] ?? characterView)(c, ui) : createView(ui.lineage)}<footer>Brave Isekai RPG · ${VERSION} · Progresso salvo neste navegador</footer></main></div>${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}${modalView(c, ui)}`;
 }

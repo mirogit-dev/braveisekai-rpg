@@ -24,6 +24,10 @@ export interface Character {
   inventory: ItemStack[]; notices: Notice[]; transactions: Transaction[];
   guildRank: Rank; guildMerit: number; contracts: ActiveContract[];
   contractsDone: Record<string, number>;
+  title?: string; familyDiscount?: boolean;
   idle?: IdleJob; activeEffects: ActiveEffect[];
 }
+export interface Hero { id: string; name: string; title?: string; sex: Character['sex']; avatar: string; gameClass: GameClass; level: number; age: number; rank: Rank; gold: number; inheritance: number; diedAt: number; }
+/** Sobrevive à morte do personagem. `pending` é o antecessor que ainda pode deixar sucessor. */
+export interface Lineage { heroes: Hero[]; pending?: string; }
 export interface SaveData { version: 3; character: Character; }

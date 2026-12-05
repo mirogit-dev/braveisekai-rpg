@@ -5,7 +5,9 @@ import { buildMonster, fight, makeFighter, playCard } from './combat';
 import { findMonster, REGIONS } from './monsters';
 import { CYCLE_MS, finishWork, previewWork, seeded, startWork } from './work';
 import { accept, claim, recordKill, register } from './guild';
-import { migrate } from './save';
+import { migrate, readLineage } from './save';
+import { advanceTime, createSuccessor, pendingAncestor, recordDeath, YEAR_MS } from './lineage';
+import { serviceCost } from './rules';
 
 const hero = () => createCharacter({ name: 'Teste', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
 const effect = (id: string) => parseEffect(CARD_BY_ID.get(id)!);
@@ -124,4 +126,32 @@ describe('save e personagem', () => {
   it('HP e Mana seguem a classe no nível 100', () => { expect(addXp(hero(), 1e9).character).toMatchObject({ level: 100, maxHp: 10000, maxMana: 3500 }); });
   it('limpar lidas mantém não lidas', () => { expect(clearReadNotices(notice(hero(), 'x', 'Sistema', 3)).notices).toHaveLength(1); });
   it('abrevia o ouro', () => { expect([shortGold(1500), shortGold(12400), shortGold(1200000)]).toEqual(['1.500', '12,4k', '1,2M']); });
+});
+
+describe('idade e linhagem', () => {
+  const born = () => ({ ...hero(), createdAt: 0 });
+  it('envelhece um ano por semana e avisa', () => {
+    const r = advanceTime(born(), YEAR_MS * 2 + 5).character!;
+    expect(r.age).toBe(20);
+    expect(r.notices[0]).toMatchObject({ key: 'age.birthday', params: { age: 20, left: 70 } });
+    expect(advanceTime(r, YEAR_MS * 2 + 9).character).toBe(r);
+  });
+  it('alerta aos 80 e vira crítico a partir de 85', () => {
+    expect(advanceTime(born(), YEAR_MS * 62).character!.notices[0]).toMatchObject({ key: 'age.warning', priority: 2 });
+    expect(advanceTime(born(), YEAR_MS * 71).character!.notices[0]).toMatchObject({ key: 'age.warning', priority: 3, params: { left: 1 } });
+  });
+  it('morre aos 90, mas vive até 120 no nível 100', () => {
+    expect(advanceTime(born(), YEAR_MS * 72 - 1).death).toBeUndefined();
+    expect(advanceTime({ ...born(), gold: 1001 }, YEAR_MS * 72).death).toMatchObject({ age: 90, inheritance: 250 });
+    expect(advanceTime({ ...born(), level: 100 }, YEAR_MS * 72).death).toBeUndefined();
+    expect(advanceTime({ ...born(), level: 100 }, YEAR_MS * 102).death).toMatchObject({ age: 120 });
+  });
+  it('sucessor herda ouro; Rank B dá Rank E e desconto', () => {
+    const hall = recordDeath({ heroes: [] }, advanceTime({ ...born(), gold: 1000, guildRank: 'B' }, YEAR_MS * 80).death!);
+    const heir = createSuccessor({ name: 'Lia', sex: 'Feminino', avatar: 'avatar_02', gameClass: 'blessed', goddessBonus: 'wealth' }, pendingAncestor(hall)!);
+    expect(heir).toMatchObject({ gold: 300, guildRank: 'E', guildMerit: 150, title: 'Filha de Teste', age: 18, level: 0 });
+    expect(serviceCost(heir, 100, true)).toBe(90);
+    expect(serviceCost(heir, 100)).toBe(95);
+    expect(readLineage(JSON.parse(JSON.stringify(hall)))).toEqual(hall);
+  });
 });

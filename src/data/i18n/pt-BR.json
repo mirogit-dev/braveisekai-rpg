@@ -1,6 +1,9 @@
 {
   "app.title": "Brave Isekai RPG",
-  "level.up": "Subiu para o nível {level}! Você tem novo(s) ponto(s) de atributo.",
+  "level.up": "Subiu para o nível {level}! Pontos de atributo ganhos: {levels}. Novas cartas liberadas: {cards}.",
+  "age.birthday": "Feliz aniversário! Idade: {age}. Anos de vida restantes (semanas reais): {left}.",
+  "age.warning": "Alerta de velhice: {age} anos. Anos restantes (semanas reais) até o limite de {limit}: {left}.",
+  "lineage.heir": "A linhagem continua. Herança de {name}: {gold} Ouro.",
   "effect.expired": "O efeito {name} terminou.",
   "combat.victory": "Vitória contra {monster}.",
   "combat.death": "{monster} derrotou você em {city}. Você renasceu em Verena com 1 HP e perdeu {gold} Ouro.",
