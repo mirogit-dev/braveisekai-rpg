@@ -160,3 +160,19 @@ Aqui estão as respostas do questionário anterior:
 * **Decisão (Desenvolvedor):** "pode fazer o merge".
 * A `beta-0.5` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
 * **Próximo update:** Beta 0.6 (funções do GDD que faltam).
+
+---
+
+## ⏳ Beta 0.6 — Oficina, Guilda, Notificações e Estatísticas (04–05/12/2026)
+
+**Pedido (Desenvolvedor):** "vamos à 0.6".
+
+**Feito:** Talismãs temporários e Pacotes Comerciais na Oficina; mural com seleção por rotação, categorias e atualização paga; contratos de Duelo & Escolta (3 NPCs) e da Hidra Criogênica; títulos Veterano, Mestre de Armas e Lenda Viva; notificações de exame, rotação, nova versão e backup; resumo de trabalho expansível; confirmação antes de caçar com menos de 25% de HP; estatísticas na ficha.
+
+**Valores provisórios assumidos pelo Claude (GDD não define):** listados em `GDD_GAPS.md`, seção "Decisões da Beta 0.6". Aguardam revisão do desenvolvedor.
+
+**Testes:** 34 testes no Bun, checagem de tipos e percurso no navegador (1280, 375 e 320 px). Vite/Vitest não foram executados localmente (instalação de pacotes bloqueada).
+
+**Status:** branch `beta-0.6`, **aguardando aprovação para merge na `main`**.
+
+**Faltam para completar o GDD:** multi-língua; efeitos de cartas simplificados (proposta Beta 0.7, junto com a multi-língua); balanceamento de 4 a 8 meses (proposta Beta 0.8); botão "Atualizar Agora" no aviso de versão; artes.

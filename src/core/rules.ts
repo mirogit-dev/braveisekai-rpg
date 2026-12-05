@@ -1,4 +1,5 @@
-import type { Card, Character, City, GameClass, GoddessBonus, NoticeAction, NoticeCategory, Params } from './types';
+import type { ActiveEffect, Card, Character, City, GameClass, GoddessBonus, NoticeAction, NoticeCategory, Params, Stats } from './types';
+import { VERSION } from './version';
 import cards from '../data/cards.json';
 
 export const CLASS_LABELS: Record<GameClass, string> = { magical: 'Mágica', physical: 'Física', blessed: 'Abençoada', renegade: 'Renegada' };
@@ -26,6 +27,14 @@ export const ALL_CARDS = cards as Card[];
 export const CARD_BY_ID = new Map(ALL_CARDS.map((c) => [c.id, c]));
 export const getCardsForClass = (c: GameClass) => ALL_CARDS.filter((x) => x.class === 'basic' || x.class === c);
 
+export const emptyStats = (): Stats => ({ fights: 0, wins: 0, losses: 0, draws: 0, fled: 0, bosses: 0, contracts: 0, workCycles: 0, itemsGathered: 0, crafted: 0, goldEarned: 0 });
+export const countStats = (c: Character, add: Partial<Stats>): Character => {
+  const stats = { ...emptyStats(), ...c.stats };
+  for (const k of Object.keys(add) as (keyof Stats)[]) stats[k] += add[k]!;
+  return { ...c, stats };
+};
+export const rankTitle = (rank: Character['guildRank']) => (rank === 'S' ? 'Lenda Viva' : rank === 'A' ? 'Mestre de Armas' : rank === 'C' || rank === 'B' ? 'Veterano' : '');
+
 export function createCharacter(i: { name: string; sex: Character['sex']; avatar: string; gameClass: GameClass; goddessBonus: GoddessBonus }): Character {
   const hp = maxHpFor(i.gameClass, 0);
   const mana = maxManaFor(i.gameClass, 0);
@@ -36,6 +45,7 @@ export function createCharacter(i: { name: string; sex: Character['sex']; avatar
     gameClass: i.gameClass, goddessBonus: i.goddessBonus, deck: [], createdAt: Date.now(), city: 'Verena',
     inventory: [], notices: [], transactions: [{ label: 'Bênção inicial', amount: 50, at: Date.now() }],
     guildRank: 'Sem registro', guildMerit: 0, contracts: [], contractsDone: {}, activeEffects: [],
+    stats: emptyStats(), seenVersion: VERSION,
   };
 }
 
@@ -79,7 +89,8 @@ export function addXp(c: Character, amount: number) {
 }
 
 export function addGold(c: Character, amount: number, label: string): Character {
-  return { ...c, gold: Math.max(0, c.gold + amount), transactions: [{ label, amount, at: Date.now() }, ...c.transactions].slice(0, 20) };
+  const next = { ...c, gold: Math.max(0, c.gold + amount), transactions: [{ label, amount, at: Date.now() }, ...c.transactions].slice(0, 20) };
+  return amount > 0 ? countStats(next, { goldEarned: amount }) : next;
 }
 
 /** Guarda somente chave e parâmetros (exigência multi-língua do GDD). Mantém as 50 mais recentes. */
@@ -132,23 +143,42 @@ export function serviceCost(c: Character, base: number, inn = false) {
   return Math.floor((base * (100 - rank - (inn && c.familyDiscount ? 5 : 0))) / 100);
 }
 
-export const RECIPES = [
-  { name: 'Pão de Viagem', fee: 5, needs: [['Trigo Dourado', 3]] as [string, number][], hp: 0.2, mana: 0, value: 18, text: 'Recupera 20% do HP.' },
-  { name: 'Ração de Viagem', fee: 10, needs: [['Flor-de-Orvalho', 2], ['Gel de Slime', 1]] as [string, number][], hp: 0.25, mana: 0.2, value: 30, text: 'Recupera 25% do HP e 20% da Mana.' },
-  { name: 'Elixir de Mana', fee: 25, needs: [['Lótus Glacial', 3]] as [string, number][], hp: 0, mana: 0.35, value: 90, text: 'Recupera 35% da Mana.' },
-  { name: 'Banquete do Herói', fee: 60, needs: [['Fruto Abissal', 3]] as [string, number][], hp: 0.6, mana: 0.6, value: 260, text: 'Recupera 60% do HP e da Mana.' },
+export interface Recipe { name: string; kind: 'food' | 'talisman' | 'package'; fee: number; needs: [string, number][]; value: number; text: string; hp?: number; mana?: number; effect?: { stat: ActiveEffect['stat']; value: number; minutes: number }; }
+const food = (name: string, fee: number, needs: [string, number][], hp: number, mana: number, value: number, text: string): Recipe => ({ name, kind: 'food', fee, needs, hp, mana, value, text });
+const talisman = (name: string, fee: number, needs: [string, number][], stat: ActiveEffect['stat'], v: number, minutes: number, value: number): Recipe => ({ name, kind: 'talisman', fee, needs, value, effect: { stat, value: v, minutes }, text: `+${v}${stat === 'Sorte' ? ' de' : '%'} ${stat} por ${minutes} min.` });
+const pack = (name: string, fee: number, needs: [string, number][], value: number): Recipe => ({ name, kind: 'package', fee, needs, value, text: `Mercadoria de alto valor (${value} Ouro).` });
+export const RECIPES: Recipe[] = [
+  food('Pão de Viagem', 5, [['Trigo Dourado', 3]], 0.2, 0, 18, 'Recupera 20% do HP.'),
+  food('Ração de Viagem', 10, [['Flor-de-Orvalho', 2], ['Gel de Slime', 1]], 0.25, 0.2, 30, 'Recupera 25% do HP e 20% da Mana.'),
+  food('Elixir de Mana', 25, [['Lótus Glacial', 3]], 0, 0.35, 90, 'Recupera 35% da Mana.'),
+  food('Banquete do Herói', 60, [['Fruto Abissal', 3]], 0.6, 0.6, 260, 'Recupera 60% do HP e da Mana.'),
+  talisman('Talismã da Fúria', 40, [['Presa de Lobo', 2], ['Minério de Cobre', 5]], 'ATK', 5, 30, 70),
+  talisman('Talismã do Saber', 40, [['Couro Leve', 2], ['Algodão Macio', 5]], 'XP', 3, 60, 70),
+  talisman('Talismã da Fortuna', 40, [['Gel de Slime', 3], ['Flor-de-Orvalho', 5]], 'Sorte', 5, 30, 60),
+  pack('Pacote Comercial de Verena', 30, [['Madeira de Carvalho', 10], ['Algodão Macio', 10], ['Couro Leve', 2]], 220),
+  pack('Pacote Comercial de Kaelis', 100, [['Pinho Prateado', 10], ['Lã-Flor Térmica', 10], ['Pele Invernal', 2]], 950),
+  pack('Pacote Comercial de Zarik', 300, [['Ébano Vulcânico', 10], ['Seda Ignífuga', 10], ['Cinza Demoníaca', 2]], 2400),
 ];
+export const recipeOf = (name: string) => RECIPES.find((x) => x.name === name);
+export const isUsable = (name: string) => recipeOf(name)?.kind !== 'package';
 export function craft(c: Character, name: string): Character {
-  const r = RECIPES.find((x) => x.name === name)!;
+  const r = recipeOf(name)!;
   if (c.gold < r.fee) throw Error('Ouro insuficiente.');
   let n = c;
   for (const [item, qty] of r.needs) n = removeItem(n, item, qty);
-  return addItem(addGold(n, -r.fee, `Oficina: ${r.name}`), r.name, 'Fabricados', 1, r.value);
+  return countStats(addItem(addGold(n, -r.fee, `Oficina: ${r.name}`), r.name, 'Fabricados', 1, r.value), { crafted: 1 });
 }
-export function consumeItem(c: Character, name: string): Character {
-  const r = RECIPES.find((x) => x.name === name) ?? { hp: 0.25, mana: 0.2 };
+/** Ativa um efeito temporário; repetir o mesmo item renova o tempo em vez de acumular. */
+export function addEffect(c: Character, name: string, stat: ActiveEffect['stat'], value: number, minutes: number, now = Date.now()): Character {
+  return { ...c, activeEffects: [...c.activeEffects.filter((e) => e.name !== name), { name, stat, value, endsAt: now + minutes * 60_000 }] };
+}
+export function consumeItem(c: Character, name: string, now = Date.now()): Character {
+  if (!isUsable(name)) throw Error('Este item serve apenas para venda ou entrega.');
+  const r = recipeOf(name);
   const n = removeItem(c, name, 1);
-  return { ...n, hp: Math.min(n.maxHp, n.hp + Math.floor(n.maxHp * r.hp)), mana: Math.min(n.maxMana, n.mana + Math.floor(n.maxMana * r.mana)) };
+  if (r?.effect) return addEffect(n, r.name, r.effect.stat, r.effect.value, r.effect.minutes, now);
+  const hp = r?.hp ?? 0.25, mana = r?.mana ?? 0.2;
+  return { ...n, hp: Math.min(n.maxHp, n.hp + Math.floor(n.maxHp * hp)), mana: Math.min(n.maxMana, n.mana + Math.floor(n.maxMana * mana)) };
 }
 export function sellItem(c: Character, id: string, qty: number): Character {
   const item = c.inventory.find((x) => x.id === id);

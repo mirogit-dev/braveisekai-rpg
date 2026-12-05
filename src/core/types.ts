@@ -4,7 +4,7 @@ export type City = 'Verena' | 'Kaelis' | 'Zarik';
 export type Rank = 'Sem registro' | 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
 export type Profession = 'Flores' | 'Minérios' | 'Agricultura' | 'Lenhador' | 'Algodão';
 export type NoticeCategory = 'Trabalho' | 'Guilda & Caça' | 'Personagem' | 'Sistema';
-export type NoticeAction = 'inventario' | 'cidade' | 'personagem' | 'deck' | 'guilda';
+export type NoticeAction = 'inventario' | 'cidade' | 'personagem' | 'deck' | 'guilda' | 'ajustes';
 export type Params = Record<string, string | number>;
 
 export interface Card { id: string; name: string; level: number; mana: number; effect: string; class: string; number: number; }
@@ -14,6 +14,8 @@ export interface Transaction { label: string; amount: number; at: number; }
 export interface ActiveEffect { name: string; stat: 'ATK' | 'XP' | 'Sorte'; value: number; endsAt: number; }
 export interface IdleJob { profession: Profession; city: City; startedAt: number; duration: number; }
 export interface ActiveContract { id: string; progress: number; }
+
+export interface Stats { fights: number; wins: number; losses: number; draws: number; fled: number; bosses: number; contracts: number; workCycles: number; itemsGathered: number; crafted: number; goldEarned: number; }
 
 export interface Character {
   id: string; name: string; sex: 'Masculino' | 'Feminino' | 'Outros'; avatar: string; age: number;
@@ -25,6 +27,8 @@ export interface Character {
   guildRank: Rank; guildMerit: number; contracts: ActiveContract[];
   contractsDone: Record<string, number>;
   title?: string; familyDiscount?: boolean;
+  stats: Stats; boardRefresh?: { window: number; count: number };
+  examNotified?: Rank; boardWindow?: number; seenVersion?: string; lastBackup?: number; backupReminder?: number;
   idle?: IdleJob; activeEffects: ActiveEffect[];
 }
 export interface Hero { id: string; name: string; title?: string; sex: Character['sex']; avatar: string; gameClass: GameClass; level: number; age: number; rank: Rank; gold: number; inheritance: number; diedAt: number; }

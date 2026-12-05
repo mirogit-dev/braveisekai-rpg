@@ -156,3 +156,12 @@ Uso: caçada e arena — Examinador de Kaelis.
 
 IMG_MONSTER_COMANDANTE_DA_GUILDA
 Uso: caçada e arena — Comandante da Guilda.
+
+IMG_MONSTER_MERCENARIO_RIVAL
+Uso: duelo da Guilda e arena — Mercenário Rival (personagem adulto).
+
+IMG_MONSTER_LIDER_DOS_SALTEADORES
+Uso: duelo da Guilda e arena — Líder dos Salteadores (personagem adulto).
+
+IMG_MONSTER_CACADORA_DE_RECOMPENSAS
+Uso: duelo da Guilda e arena — Caçadora de Recompensas (personagem adulto).

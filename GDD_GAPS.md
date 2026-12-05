@@ -7,15 +7,26 @@
 - Contratos extras da Guilda mantidos.
 - Idade, velhice e linhagem: implementados na Beta 0.5.
 
-## Funções do GDD que ainda faltam (proposta para a Beta 0.6)
-- Oficina: Talismãs Temporários e Pacotes Comerciais.
-- Guilda: atualização paga do mural; contratos de Duelo & Escolta; contrato de chefe da Hidra; títulos Veterano, Mestre de Armas e Lenda Viva.
-- Notificações: exame liberado, rotação do mural, nova versão instalada e backup recomendado; resumo de trabalho expansível.
-- Ficha: estatísticas do personagem.
+## Funções do GDD que ainda faltam
 - Multi-língua: textos da interface e do extrato da carteira ainda não usam chaves de tradução.
 - Efeitos de cartas simplificados (lista abaixo).
 - Balanceamento da progressão de 4 a 8 meses.
+- Notificação de nova versão com botão "Atualizar Agora": hoje o PWA atualiza sozinho e apenas avisa.
 - Artes finais.
+
+## Decisões da Beta 0.6 (o GDD não define; aguardando revisão)
+- Talismã da Fúria: 2 Presa de Lobo + 5 Minério de Cobre + 40 Ouro; +5% ATK por 30 min.
+- Talismã do Saber: 2 Couro Leve + 5 Algodão Macio + 40 Ouro; +3% XP por 60 min.
+- Talismã da Fortuna: 3 Gel de Slime + 5 Flor-de-Orvalho + 40 Ouro; +5 Sorte por 30 min.
+- Usar o mesmo talismã ou pergaminho renova o tempo, sem acumular.
+- Pacote de Verena: 10 Madeira de Carvalho, 10 Algodão Macio, 2 Couro Leve + 30 Ouro; vale 220.
+- Pacote de Kaelis: 10 Pinho Prateado, 10 Lã-Flor Térmica, 2 Pele Invernal + 100 Ouro; vale 950.
+- Pacote de Zarik: 10 Ébano Vulcânico, 10 Seda Ignífuga, 2 Cinza Demoníaca + 300 Ouro; vale 2400.
+- Mural: 5 contratos por rotação (além dos aceitos); atualização custa 30/150/600 Ouro (Verena/Kaelis/Zarik) vezes o número da atualização na rotação; contratos já resgatados continuam concluídos até a rotação.
+- Novos contratos: Escolta da Caravana (Verena, E), Procurado: Salteadores (Kaelis, C), Coração sob o Gelo (Kaelis, B), Duelo na Fronteira (Zarik, S).
+- Duelistas: Mercenário Rival (Nv. 14), Líder dos Salteadores (Nv. 48), Caçadora de Recompensas (Nv. 82); exigem o contrato ativo.
+- Título "Veterano" vale para os Ranks C e B.
+- Backup recomendado a cada 7 dias sem exportação.
 
 ## Decisões da Beta 0.5
 - O GDD não define: a linhagem é opcional na recriação; títulos "Filho/Filha/Cria de Nome" conforme o sexo; o desconto familiar soma com o desconto de Rank.

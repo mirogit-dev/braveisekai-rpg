@@ -4,7 +4,9 @@ import { parseEffect } from './effects';
 import { buildMonster, fight, makeFighter, playCard } from './combat';
 import { findMonster, REGIONS } from './monsters';
 import { CYCLE_MS, finishWork, previewWork, seeded, startWork } from './work';
-import { accept, claim, recordKill, register } from './guild';
+import { accept, board, categoryOf, claim, hunt, recordKill, refreshBoard, refreshFee, register, BOARD_SIZE, ROTATION_MS } from './guild';
+import { milestones } from './events';
+import { consumeItem, craft, addItem, rankTitle } from './rules';
 import { migrate, readLineage } from './save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath, YEAR_MS } from './lineage';
 import { serviceCost } from './rules';
@@ -107,12 +109,14 @@ describe('trabalho idle', () => {
 
 describe('guilda', () => {
   it('contrato exige objetivo e só paga uma vez por rotação', () => {
-    let c = accept(register({ ...hero(), level: 1 }), 'slimes', 0);
-    expect(() => claim(c, 'slimes', 0)).toThrow('Objetivo');
+    const base = register({ ...hero(), level: 1 });
+    const at = Array.from({ length: 60 }, (_, i) => i * ROTATION_MS).find((now) => board(base, now).some((e) => e.contract.id === 'slimes'))!;
+    let c = accept(base, 'slimes', at);
+    expect(() => claim(c, 'slimes', at)).toThrow('Objetivo');
     for (let i = 0; i < 5; i++) c = recordKill(c, 'Slime Azul');
-    c = claim(c, 'slimes', 0);
+    c = claim(c, 'slimes', at);
     expect(c.gold).toBe(110);
-    expect(() => accept(c, 'slimes', 0)).toThrow('rotação');
+    expect(() => accept(c, 'slimes', at)).toThrow('rotação');
   });
 });
 
@@ -154,4 +158,39 @@ describe('idade e linhagem', () => {
     expect(serviceCost(heir, 100)).toBe(95);
     expect(readLineage(JSON.parse(JSON.stringify(hall)))).toEqual(hall);
   });
+});
+
+describe('beta 0.6', () => {
+  const member = () => ({ ...register({ ...hero(), level: 20 }), guildRank: 'E' as const, gold: 1000 });
+  it('fabrica talismã, ativa o efeito e não deixa usar pacote', () => {
+    let c = addItem(addItem({ ...hero(), gold: 100 }, 'Presa de Lobo', 'Drops de Monstros', 2, 16), 'Minério de Cobre', 'Coletáveis', 5, 5);
+    c = consumeItem(craft(c, 'Talismã da Fúria'), 'Talismã da Fúria', 0);
+    expect(c.activeEffects).toEqual([{ name: 'Talismã da Fúria', stat: 'ATK', value: 5, endsAt: 30 * 60_000 }]);
+    expect(c.stats.crafted).toBe(1);
+    expect(() => consumeItem(c, 'Pacote Comercial de Verena')).toThrow('venda');
+  });
+  it('mural tem tamanho limitado, variedade e atualização paga crescente', () => {
+    const c = member();
+    const list = board(c, 0);
+    expect(list.length).toBeLessThanOrEqual(BOARD_SIZE);
+    expect(new Set(list.map((e) => categoryOf(e.contract))).size).toBe(4);
+    const r = refreshBoard({ ...c, contractsDone: { slimes: 0 } }, 0);
+    expect(r).toMatchObject({ gold: 970, contractsDone: { slimes: 0 } });
+    expect(refreshFee(r, 0)).toBe(60);
+    expect(refreshFee(r, ROTATION_MS)).toBe(30);
+  });
+  it('duelo exige contrato ativo', () => {
+    expect(() => hunt({ ...member(), deck: ['basic_01_strike'] }, 'Mercenário Rival')).toThrow('contrato');
+  });
+  it('conta estatísticas de luta', () => {
+    const r = hunt({ ...hero(), power: 10, deck: ['basic_01_strike'] }, 'Slime Azul', false, seeded(3));
+    expect(r.character.stats.fights).toBe(1);
+  });
+  it('avisa exame, rotação, versão e backup uma única vez', () => {
+    const c = { ...member(), level: 22, guildMerit: 600, createdAt: 0, boardWindow: 0, seenVersion: 'x' };
+    const n = milestones(c, 8 * 24 * 3600_000);
+    expect(n.notices.map((x) => x.key).sort()).toEqual(['guild.exam', 'guild.rotation', 'system.backup', 'system.updated']);
+    expect(milestones(n, 8 * 24 * 3600_000)).toBe(n);
+  });
+  it('títulos de Rank', () => { expect(['E', 'C', 'A', 'S'].map((r) => rankTitle(r as 'E'))).toEqual(['', 'Veterano', 'Mestre de Armas', 'Lenda Viva']); });
 });

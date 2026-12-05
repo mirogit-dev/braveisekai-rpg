@@ -1,7 +1,9 @@
 /** Guilda dos Aventureiros: registro, mural, contratos rastreados, exames de rank e selos. */
 import type { Character, City, Rank } from './types';
-import { addGold, addXp, countItem, notice, removeItem } from './rules';
+import { addEffect, addGold, addXp, countItem, countStats, notice, removeItem } from './rules';
+import { DUELISTS, findMonster } from './monsters';
 import { fight, type Rng } from './combat';
+import { seeded } from './work';
 
 export const RANKS: Rank[] = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
 export const PROMOTIONS: Record<string, { level: number; merit: number; exam: string; benefit: string }> = {
@@ -14,6 +16,12 @@ export const PROMOTIONS: Record<string, { level: number; merit: number; exam: st
 };
 export interface Contract { id: string; name: string; city: City; rank: Rank; kind: 'kill' | 'deliver'; target: string; amount: number; gold: number; xp: number; merit: number; seals: number; }
 const k = (id: string, name: string, city: City, rank: Rank, kind: Contract['kind'], target: string, amount: number, gold: number, xp: number, merit: number, seals = 0): Contract => ({ id, name, city, rank, kind, target, amount, gold, xp, merit, seals });
+export type Category = 'Subjugação' | 'Suprimentos' | 'Duelo & Escolta' | 'Caçada de Elite';
+export function categoryOf(x: Contract): Category {
+  if (x.kind === 'deliver') return 'Suprimentos';
+  if (DUELISTS.some((d) => d.name === x.target)) return 'Duelo & Escolta';
+  return findMonster(x.target).monster.boss ? 'Caçada de Elite' : 'Subjugação';
+}
 /** Os seis primeiros exemplos vêm do GDD; os demais completam o mural e são propostas. */
 export const CONTRACTS: Contract[] = [
   k('slimes', 'Praga nos Campos', 'Verena', 'F', 'kill', 'Slime Azul', 5, 60, 40, 15),
@@ -27,20 +35,41 @@ export const CONTRACTS: Contract[] = [
   k('goblins', 'Batedores no Bosque', 'Verena', 'E', 'kill', 'Goblin Batedor', 6, 260, 220, 55),
   k('yeti', 'Pegadas na Neve', 'Kaelis', 'C', 'kill', 'Yeti das Neves', 4, 900, 800, 150, 10),
   k('hounds', 'Cinzas Inquietas', 'Zarik', 'S', 'kill', 'Cão Infernal', 8, 4200, 3800, 400, 30),
+  k('hydra', 'Coração sob o Gelo', 'Kaelis', 'B', 'kill', 'Hidra Criogênica', 1, 3200, 2600, 380, 30),
+  k('rival', 'Escolta da Caravana', 'Verena', 'E', 'kill', 'Mercenário Rival', 1, 220, 200, 60),
+  k('raiders', 'Procurado: Salteadores', 'Kaelis', 'C', 'kill', 'Líder dos Salteadores', 1, 1100, 900, 170, 12),
+  k('bounty', 'Duelo na Fronteira', 'Zarik', 'S', 'kill', 'Caçadora de Recompensas', 1, 5200, 4500, 450, 35),
 ];
 export const ROTATION_MS = 6 * 3600_000;
-const window6h = (now: number) => Math.floor(now / ROTATION_MS);
+export const window6h = (now: number) => Math.floor(now / ROTATION_MS);
 const rankIndex = (r: Rank) => RANKS.indexOf(r);
 export const contractLimit = (c: Character) => (rankIndex(c.guildRank) >= rankIndex('D') ? 3 : 2);
 export const contractById = (id: string) => CONTRACTS.find((x) => x.id === id)!;
 
+export const BOARD_SIZE = 5;
+const REFRESH_FEE: Record<City, number> = { Verena: 30, Kaelis: 150, Zarik: 600 };
+const refreshCount = (c: Character, now: number) => (c.boardRefresh?.window === window6h(now) ? c.boardRefresh.count : 0);
+/** A taxa sobe a cada atualização dentro da mesma rotação. */
+export const refreshFee = (c: Character, now = Date.now()) => REFRESH_FEE[c.city] * (refreshCount(c, now) + 1);
+
+/** Mural da cidade: contratos aceitos e uma seleção da rotação atual, com variedade de categorias. */
 export function board(c: Character, now = Date.now()) {
   if (c.guildRank === 'Sem registro') return [];
-  return CONTRACTS.filter((x) => x.city === c.city && rankIndex(x.rank) <= rankIndex(c.guildRank) + 1).map((contract) => ({
-    contract,
-    active: c.contracts.find((a) => a.id === contract.id),
-    done: c.contractsDone[contract.id] === window6h(now),
-  }));
+  const eligible = CONTRACTS.filter((x) => x.city === c.city && rankIndex(x.rank) <= rankIndex(c.guildRank) + 1);
+  const rng = seeded(window6h(now) * 31 + refreshCount(c, now) * 7919 + c.city.length);
+  const shuffled = eligible.map((x) => ({ x, order: rng() })).sort((a, b) => a.order - b.order).map((a) => a.x);
+  const varied = shuffled.filter((x, i) => shuffled.findIndex((y) => categoryOf(y) === categoryOf(x)) === i);
+  const picked = new Set([...varied, ...shuffled.filter((x) => !varied.includes(x))].slice(0, BOARD_SIZE).map((x) => x.id));
+  return eligible
+    .filter((x) => picked.has(x.id) || c.contracts.some((a) => a.id === x.id))
+    .map((contract) => ({ contract, active: c.contracts.find((a) => a.id === contract.id), done: c.contractsDone[contract.id] === window6h(now) }));
+}
+export function refreshBoard(c: Character, now = Date.now()): Character {
+  if (c.guildRank === 'Sem registro') throw Error('Registre-se na Guilda primeiro.');
+  const fee = refreshFee(c, now);
+  if (c.gold < fee) throw Error('Ouro insuficiente.');
+  // Contratos já resgatados continuam concluídos até a rotação: atualizar troca a seleção, não repete recompensas.
+  return { ...addGold(c, -fee, 'Atualização do mural'), boardRefresh: { window: window6h(now), count: refreshCount(c, now) + 1 } };
 }
 export function register(c: Character): Character {
   if (c.city !== 'Verena') throw Error('O registro é feito em Verena.');
@@ -64,7 +93,7 @@ export function recordKill(c: Character, monster: string): Character {
   const contracts = c.contracts.map((a) => {
     const x = contractById(a.id);
     if (x.kind !== 'kill' || x.target !== monster || a.progress >= x.amount) return a;
-    if (a.progress + 1 === x.amount) n = notice(n, 'guild.ready', 'Guilda & Caça', 2, { contract: x.name }, 'guilda');
+    if (a.progress + 1 === x.amount) n = notice(n, 'guild.ready', 'Guilda & Caça', 2, { contract: x.name, gold: x.gold, xp: x.xp, merit: x.merit, seals: x.seals }, 'guilda');
     return { ...a, progress: a.progress + 1 };
   });
   return { ...n, contracts };
@@ -78,7 +107,7 @@ export function claim(c: Character, id: string, now = Date.now()): Character {
   const merit = Math.floor(x.merit * (c.guildRank === 'S' ? 1.1 : 1));
   n = addGold(n, gold, `Contrato: ${x.name}`);
   n = { ...abandon(n, id), guildMerit: n.guildMerit + merit, seals: n.seals + x.seals, contractsDone: { ...n.contractsDone, [id]: window6h(now) } };
-  n = addXp(n, x.xp).character;
+  n = countStats(addXp(n, x.xp).character, { contracts: 1 });
   return notice(n, 'guild.completed', 'Guilda & Caça', 2, { contract: x.name, gold, xp: x.xp, merit });
 }
 export function nextPromotion(c: Character) {
@@ -91,6 +120,8 @@ export function nextPromotion(c: Character) {
 export function hunt(c: Character, monster: string, exam = false, rng: Rng = Math.random) {
   const p = exam ? nextPromotion(c) : undefined;
   if (exam && (!p?.ready || p.exam !== monster)) throw Error('Exame ainda não liberado.');
+  const foe = findMonster(monster).monster;
+  if (foe.duel && !c.contracts.some((a) => contractById(a.id).target === monster && contractById(a.id).city === c.city)) throw Error('Este duelo exige o contrato ativo nesta cidade.');
   const r = fight(c, monster, rng);
   if (r.outcome !== 'victory') return r;
   let n = recordKill(r.character, monster);
@@ -108,7 +139,5 @@ export const SCROLLS = [
 export function buyScroll(c: Character, id: string, now = Date.now()): Character {
   const s = SCROLLS.find((x) => x.id === id)!;
   if (c.seals < s.cost) throw Error('Selos insuficientes.');
-  // Comprar de novo renova o tempo em vez de acumular o bônus.
-  const others = c.activeEffects.filter((e) => e.name !== s.name);
-  return { ...c, seals: c.seals - s.cost, activeEffects: [...others, { name: s.name, stat: s.stat, value: s.value, endsAt: now + s.minutes * 60_000 }] };
+  return addEffect({ ...c, seals: c.seals - s.cost }, s.name, s.stat, s.value, s.minutes, now);
 }

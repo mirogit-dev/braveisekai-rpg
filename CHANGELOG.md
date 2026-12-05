@@ -1,5 +1,13 @@
 # Changelog
 
+## Beta 0.6 — Oficina, Guilda, notificações e estatísticas
+- Oficina agrupada em Mantimentos, Talismãs temporários (ATK, XP, Sorte) e Pacotes Comerciais (um por cidade, para venda).
+- Mural da Guilda mostra uma seleção de 5 contratos por rotação, com categorias, e pode ser atualizado pagando uma taxa crescente.
+- Contratos de Duelo & Escolta contra três NPCs com deck de classe; contrato de chefe da Hidra Criogênica.
+- Títulos Veterano, Mestre de Armas e Lenda Viva.
+- Novas notificações: exame liberado, rotação do mural, nova versão instalada e backup recomendado; resumo de trabalho expansível; prévia da recompensa no contrato concluído; confirmação antes de caçar com menos de 25% de HP.
+- Ficha com estatísticas do personagem (contadas a partir desta versão).
+
 ## Beta 0.5 — Idade, velhice e linhagem
 - +1 ano por semana real desde a criação, com aviso de aniversário e tempo de vida na ficha.
 - Alertas aos 80, 85 e 89 anos (110, 115 e 119 no nível 100).

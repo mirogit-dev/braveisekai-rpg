@@ -1,6 +1,6 @@
 /** Combate automático por cartas (GDD 0.2): turnos alternados, sorteio sem reposição, até 50 turnos. */
 import type { Card, Character } from './types';
-import { ALL_CARDS, CARD_BY_ID, addGold, addItem, addXp, effectBonus, notice } from './rules';
+import { ALL_CARDS, CARD_BY_ID, addGold, addItem, addXp, countStats, effectBonus, notice } from './rules';
 import { parseEffect, type Dot, type Mod, type Stat } from './effects';
 import { findMonster, type Monster, type Region } from './monsters';
 
@@ -23,7 +23,7 @@ export function buildMonster(monster: Monster, region: Region | undefined, deckS
   const L = monster.level;
   const points = 8 + L;
   const boss = !!monster.boss;
-  const classes = region?.classes ?? ['basic', 'physical'];
+  const classes = monster.classes ?? region?.classes ?? ['basic', 'physical'];
   const usable = ALL_CARDS.filter((c) => classes.includes(c.class) && c.level <= L && c.mana <= 40 + L * 7);
   const attacks = usable.filter((c) => parseEffect(c).damage).sort((a, b) => b.level - a.level);
   const others = usable.filter((c) => !parseEffect(c).damage && c.id !== 'basic_15_smoke_bomb' && c.id !== 'basic_05_mana_pot').sort((a, b) => b.level - a.level);
@@ -297,5 +297,8 @@ export function fight(c: Character, monsterName: string, rng: Rng = Math.random)
     n = notice(n, 'combat.death', 'Guilda & Caça', 3, { monster: monster.name, city: c.city, gold: lost }, 'cidade');
     summary.push(`Derrota. Você renasceu no Templo da Deusa com 1 HP e perdeu ${lost} Ouro.`);
   } else summary.push(result.outcome === 'fled' ? 'Você fugiu da luta.' : 'Empate após 50 turnos.');
+  const won = result.outcome === 'victory';
+  n = countStats(n, { fights: 1, wins: won ? 1 : 0, losses: result.outcome === 'defeat' ? 1 : 0, draws: result.outcome === 'draw' ? 1 : 0, fled: result.outcome === 'fled' ? 1 : 0, bosses: won && monster.boss ? 1 : 0 });
+  if (result.outcome !== 'defeat' && n.hp < n.maxHp * 0.25) n = notice(n, 'combat.lowhp', 'Guilda & Caça', 3, { hp: n.hp }, 'cidade');
   return { character: n, outcome: result.outcome, summary, log: result.log, frames: result.frames, start: result.start };
 }

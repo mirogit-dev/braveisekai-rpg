@@ -1,9 +1,11 @@
 import './style.css';
 import { arena, page, workTimer, type UiState } from './ui/views';
 import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
+import { milestones } from './core/events';
+import { t } from './core/i18n';
 import { deleteSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
-import { abandon, accept, buyScroll, claim, hunt, register } from './core/guild';
+import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
 import { finishWork, settleWork, startWork } from './core/work';
 import type { Character, City, Profession } from './core/types';
 
@@ -41,7 +43,7 @@ function passTime() {
     goTo('personagem');
     return true;
   }
-  const next = expireEffects(settleWork(passage.character));
+  const next = milestones(expireEffects(settleWork(passage.character)));
   if (next !== character) update(next);
   return false;
 }
@@ -51,12 +53,18 @@ function tick() {
   const before = character;
   if (passTime()) return render();
   if (character !== before) {
-    ping('Há novidades nas Notificações.');
+    ping(freshNotice(before, character!) || 'Há novidades nas Notificações.');
     if (ui.modal !== 'combat') render();
   } else {
     const timer = app.querySelector('#work-timer');
     if (timer) timer.innerHTML = workTimer(character);
   }
+}
+/** Texto do aviso mais recente criado entre dois estados, para o toast. */
+function freshNotice(before: Character, after: Character, keys?: string[]) {
+  const known = new Set(before.notices.map((n) => n.id));
+  const n = after.notices.find((x) => !known.has(x.id) && (!keys || keys.includes(x.key)));
+  return n ? t(n.key, n.params) : '';
 }
 function goTo(target: string) { ui.page = target; closeModal(); window.scrollTo(0, 0); }
 function closeModal() { ui.modal = ''; ui.replay = undefined; clearTimeout(replayTimer); }
@@ -96,15 +104,18 @@ function handle(el: HTMLElement) {
   }
   const c = character;
   if (!c) return;
-  if (d.goto) { update({ ...c, notices: c.notices.map((n) => (n.id === d.notice ? { ...n, read: true } : n)) }); return goTo(d.goto); }
+  if (d.goto) { update({ ...c, notices: c.notices.map((n) => (n.id === d.notice ? { ...n, read: true } : n)) }); if (d.goto === 'ajustes') { closeModal(); ui.modal = 'settings'; return; }
+    return goTo(d.goto); }
   if (d.add) return update({ ...c, deck: addCardToDeck(c.deck, d.add, c.level) });
   if (d.remove) return update({ ...c, deck: removeCardFromDeck(c.deck, Number(d.remove)) });
   if (d.attribute) return update(spendAttributePoint(c, d.attribute as 'power' | 'resistance' | 'luck'));
-  if (d.fight || d.exam) {
-    const r = hunt(c, (d.fight ?? d.exam)!, !!d.exam);
+  if (d.fight || d.exam || d.duel) {
+    const target = (d.fight ?? d.exam ?? d.duel)!;
+    if (c.hp < c.maxHp * 0.25 && !confirm('Seu HP está abaixo de 25%. Caçar mesmo assim?')) return;
+    const r = hunt(c, target, !!d.exam);
     update(r.character);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    ui.replay = { monster: (d.fight ?? d.exam)!, avatar: c.avatar, summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0, fast: fastReplay };
+    ui.replay = { monster: target, avatar: c.avatar, summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0, fast: fastReplay };
     ui.modal = 'combat';
     return playReplay();
   }
@@ -127,6 +138,7 @@ function handle(el: HTMLElement) {
   switch (d.action) {
     case 'read-all': return update({ ...c, notices: c.notices.map((n) => ({ ...n, read: true })) });
     case 'clear-read': return update(clearReadNotices(c));
+    case 'refresh-board': { update(refreshBoard(c)); return ping('Mural atualizado.'); }
     case 'register-guild': update(register(c)); return ping('Registro na Guilda concluído!');
     case 'meal':
     case 'sleep': {
@@ -145,7 +157,7 @@ function handle(el: HTMLElement) {
       a.download = 'brave-isekai-save.json';
       a.click();
       URL.revokeObjectURL(a.href);
-      return;
+      return update({ ...c, lastBackup: Date.now() });
     }
     case 'reset':
       if (confirm('Apagar o personagem salvo neste navegador?')) { deleteSave(); character = null; goTo('personagem'); }
@@ -157,7 +169,12 @@ app.addEventListener('click', (event) => {
   if (!el || el.getAttribute('type') === 'submit') return;
   try {
     // Atualiza idade e trabalho antes de qualquer ação; se a vida acabou, a ação é descartada.
-    if (!passTime()) handle(el);
+    if (!passTime()) {
+      const before = character;
+      handle(el);
+      const news = before && character && freshNotice(before, character, ['level.up', 'guild.ready']);
+      if (news) ping(news);
+    }
   } catch (e) { ping((e as Error).message); }
   render();
 });

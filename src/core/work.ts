@@ -1,6 +1,6 @@
 /** Trabalho Idle (GDD 0.2): ciclos de 15 min por horário real, até 6 h, com mini-eventos de Sorte. */
 import type { Character, City, Profession } from './types';
-import { addItem, addXp, effectBonus, notice } from './rules';
+import { addItem, addXp, countStats, effectBonus, notice } from './rules';
 
 export const CYCLE_MS = 15 * 60_000;
 export const TIERS: Record<City, { mana: number; items: [number, number]; xp: number; value: number }> = {
@@ -71,7 +71,7 @@ export function finishWork(c: Character, now = Date.now()): Character {
   const { profession } = c.idle!;
   const spent = c.mana - r.mana;
   const lostHp = c.hp - r.hp;
-  let n: Character = { ...c, idle: undefined, mana: r.mana, hp: r.hp };
+  let n: Character = countStats({ ...c, idle: undefined, mana: r.mana, hp: r.hp }, { workCycles: r.cycles, itemsGathered: r.items });
   if (r.items) n = addItem(n, r.item, 'Coletáveis', r.items, r.value);
   if (r.xp) n = addXp(n, r.xp).character;
   const hurt = r.hp < n.maxHp * 0.3 && lostHp > 0;

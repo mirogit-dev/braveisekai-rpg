@@ -1,6 +1,6 @@
 /** Regiões, monstros e drops conforme GDD 0.2. Atributos numéricos são provisórios (o GDD não os define). */
 import type { City } from './types';
-export interface Monster { name: string; level: number; drop: string; boss?: boolean; npc?: boolean; }
+export interface Monster { name: string; level: number; drop: string; boss?: boolean; npc?: boolean; duel?: boolean; classes?: string[]; }
 export interface Region { id: string; name: string; city: City; min: number; max: number; classes: string[]; monsters: Monster[]; }
 const m = (name: string, level: number, drop: string, extra: Partial<Monster> = {}): Monster => ({ name, level, drop, ...extra });
 
@@ -19,12 +19,15 @@ export const EXAMINERS: Monster[] = [
   m('Instrutor Novato', 10, '', { npc: true }), m('Javali Blindado Alfa', 22, ''), m('Examinador de Kaelis', 36, '', { npc: true }),
   m('Comandante da Guilda', 65, '', { npc: true }),
 ];
+/** Rivais dos contratos de Duelo & Escolta: NPCs com decks completos de classe. */
+const duelist = (name: string, level: number, gameClass: string) => m(name, level, '', { npc: true, duel: true, classes: ['basic', gameClass] });
+export const DUELISTS: Monster[] = [duelist('Mercenário Rival', 14, 'physical'), duelist('Líder dos Salteadores', 48, 'renegade'), duelist('Caçadora de Recompensas', 82, 'magical')];
 export function findMonster(name: string): { monster: Monster; region?: Region } {
   for (const region of REGIONS) {
     const monster = region.monsters.find((x) => x.name === name);
     if (monster) return { monster, region };
   }
-  const monster = EXAMINERS.find((x) => x.name === name);
+  const monster = [...EXAMINERS, ...DUELISTS].find((x) => x.name === name);
   if (!monster) throw Error('Oponente desconhecido.');
   return { monster };
 }

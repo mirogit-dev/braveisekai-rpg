@@ -1,5 +1,5 @@
 import type { Character, Lineage, Profession, SaveData } from './types';
-import { CARD_BY_ID, CITIES, maxHpFor, maxManaFor } from './rules';
+import { CARD_BY_ID, CITIES, emptyStats, maxHpFor, maxManaFor } from './rules';
 import { JOBS } from './work';
 import { CONTRACTS, RANKS } from './guild';
 const KEY = 'brave-isekai-save';
@@ -19,6 +19,7 @@ export function migrate(data: any): SaveData {
     city: CITIES.some((x) => x.name === old.city) ? old.city : 'Verena',
     deck: (old.deck ?? []).filter((id: string) => CARD_BY_ID.has(id)).slice(0, 20),
     inventory: old.inventory ?? [], notices: old.notices ?? [], transactions: old.transactions ?? [], activeEffects: old.activeEffects ?? [],
+    stats: Object.fromEntries(Object.entries(emptyStats()).map(([k]) => [k, num(old.stats?.[k])])) as unknown as Character['stats'],
     guildRank: RANKS.includes(old.guildRank) ? old.guildRank : 'Sem registro', guildMerit: num(old.guildMerit),
     contracts: (old.contracts ?? []).filter((a: { id: string }) => CONTRACTS.some((x) => x.id === a.id)), contractsDone: old.contractsDone ?? {},
   };

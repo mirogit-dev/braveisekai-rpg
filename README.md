@@ -1,4 +1,4 @@
-# Brave Isekai RPG — Beta 0.5
+# Brave Isekai RPG — Beta 0.6
 
 Evolução da base, seguindo **Brave Isekai RPG — Desenvolvimento v0.2**. Aplicação web/PWA em Vite + TypeScript, com interface responsiva e save local.
 
