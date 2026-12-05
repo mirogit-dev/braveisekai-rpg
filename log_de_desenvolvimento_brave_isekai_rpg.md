@@ -228,3 +228,15 @@ Aqui estão as respostas do questionário anterior:
 * **Decisão (Desenvolvedor):** "pode fazer o merge".
 * A `beta-0.6.2-artes` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
 * **Próximo passo:** Beta 0.7, revisão e polimento do sistema de cartas.
+
+---
+
+## ⏳ Beta 0.6.3 — Espaços e fichas de imagem (05/12/2026)
+
+**Diretriz permanente (Desenvolvedor):** "a importância de deixar as lacunas para as imagens que são tão importantes para o jogo e a importância de registrar os dados da imagem em nosso arquivo para outra IA gerar certinho. É algo que você não pode deixar de explorar."
+
+**Regra para qualquer IA:** todo elemento novo que possa ter imagem ganha espaço em `src/data/art-slots.ts`, ficha em `scripts/art-specs-*.txt` e o `LOG_images.txt` é regerado com `bun scripts/art-log.ts`.
+
+**Feito:** espaços novos na interface e fichas com prompt completo para todos.
+
+**Status:** branch `beta-0.6.3-artes`, **aguardando aprovação para merge na `main`**.

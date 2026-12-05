@@ -1,0 +1,195 @@
+basic_01_strike|mão enluvada desferindo um golpe direto com espada curta simples, rastro branco curto
+basic_02_guard|braços cruzados atrás de um pequeno escudo de madeira reforçada, pés firmes na terra
+basic_03_aura|cúpula translúcida azul-clara surgindo ao redor de um aventureiro visto de costas
+basic_04_heal_pot|frasco redondo com líquido vermelho brilhante sendo destampado, faíscas rosadas
+basic_05_mana_pot|frasco alongado com líquido azul luminoso e partículas subindo
+basic_06_bandage|mãos enrolando bandagem de linho em um antebraço, leve brilho verde
+basic_07_adrenaline|punho cerrado com veias de energia alaranjada e vapor de esforço
+basic_08_iron_skin|antebraço cuja pele ganha placas cinzentas como ferro polido
+basic_09_luck_charm|trevo dourado e moeda girando entre dedos, brilhos em estrela
+basic_10_armor_break|peitoral de armadura rachando sob um selo mágico violeta
+basic_11_weakness|silhueta de guerreiro curvado envolta em névoa roxa pálida, arma pendendo
+basic_12_jinx|dado rachado e fita negra torcida sobre um olho mágico apagado
+basic_13_trap|armadilha de mandíbulas e corda escondida entre folhas, brilho de aviso
+basic_14_ambush|vulto saltando de arbustos com lâmina erguida, vista de baixo
+basic_15_smoke_bomb|esfera de barro explodindo em fumaça cinza densa, silhueta escapando
+mage_01_spark|pequena faísca violeta saltando da ponta dos dedos
+mage_02_water_bullet|esfera de água comprimida disparada com anéis de respingo
+mage_03_wind_blade|lâmina curva de vento esverdeado cortando capim alto
+mage_04_earth_spike|estaca pontiaguda de rocha irrompendo do chão com estilhaços
+mage_05_fireball|bola de fogo girando na palma aberta, brasas voando
+mage_06_ice_lance|lança longa de gelo azul voando com rastro de geada
+mage_07_mana_bolt|seta de energia branco-azulada perfeitamente geométrica atravessando o ar
+mage_08_lightning_arc|arco de eletricidade saltando entre duas mãos
+mage_09_flame_wave|onda baixa e larga de chamas avançando por um campo
+mage_10_frost_nova|explosão circular de cristais de gelo a partir do centro, vista elevada
+mage_11_arcane_missile|três projéteis violetas em formação com trilhas curvas
+mage_12_gale_cutter|vários crescentes de ar cortando troncos e folhas
+mage_13_magma_burst|coluna de magma rompendo solo rachado
+mage_14_thunder_strike|raio dourado caindo do céu aberto sobre um círculo mágico
+mage_15_void_piercer|agulha de escuridão com borda púrpura perfurando o espaço
+mage_16_blizzard|tempestade de neve cerrada com lâminas de gelo e céu branco-azulado
+mage_17_mana_overload|corpo em silhueta transbordando energia ciano instável, rachaduras de luz
+mage_18_inferno_pillar|pilar vertical de fogo vermelho-alaranjado sob céu escurecido
+mage_19_gravity_crush|esfera escura achatando rochas, anéis de distorção
+mage_20_chain_storm|relâmpagos encadeados saltando entre vários pontos sob nuvens
+mage_21_soul_lance|lança etérea turquesa semitransparente com fios de espírito
+mage_22_crimson_comet|cometa carmesim com cauda longa descendo na diagonal
+mage_23_absolute_zero|paisagem congelada instantaneamente em silêncio, cristal gigante central
+mage_24_starfall|quatro meteoros brilhantes caindo de um céu estrelado
+mage_25_dimensional_rift|fenda irregular no ar revelando espaço estrelado
+mage_26_phoenix_flare|ave de chamas douradas abrindo as asas a partir das mãos do conjurador
+mage_27_disintegrate|feixe branco-violeta desfazendo uma rocha em partículas
+mage_28_supernova|explosão estelar radiante com anéis concêntricos
+mage_29_abyssal_singularity|buraco negro pequeno com disco roxo sugando destroços
+mage_30_apocalypse_nova|céu inteiro rompido por um selo mágico colossal e luz branca, mago minúsculo abaixo
+mage_31_mana_veil|véu fino e ondulante de energia azul à frente de uma mão
+mage_32_frost_armor|ombreira e peitoral formados de gelo facetado
+mage_33_mirror_image|três reflexos idênticos e translúcidos de um vulto encapuzado
+mage_34_flame_cloak|manto feito de labaredas envolvendo os ombros de um vulto
+mage_35_arcane_ward|disco rúnico violeta plano bloqueando um impacto
+mage_36_mana_shield|escudo etéreo ciano ligado ao peito por fios de mana
+mage_37_wind_barrier|redemoinho cilíndrico de vento protegendo o centro
+mage_38_crystal_wall|parede alta de cristais prismáticos refletindo um feitiço
+mage_39_phase_shift|vulto se dividindo em fragmentos geométricos ao saltar de lugar
+mage_40_elemental_aegis|escudo circular dividido em fogo, gelo, vento e terra
+mage_41_spell_absorber|orbe escuro engolindo um feitiço colorido e devolvendo luz azul
+mage_42_runic_fortress|muralha de blocos flutuantes gravados com runas douradas
+mage_43_void_sanctuary|esfera de vazio estrelado e calmo abrigando uma pequena figura
+mage_44_astral_shell|casulo de constelações entrelaçadas fechando-se
+mage_45_archmage_bastion|fortaleza de círculos mágicos sobrepostos em várias camadas, dourado e violeta
+phys_01_heavy_slash|espada larga descendo em corte pesado com faíscas
+phys_02_shield_bash|escudo de aço avançando em investida, onda de impacto
+phys_03_pommel_strike|pomo de espada atingindo com precisão um elmo
+phys_04_cleave|machado traçando um arco horizontal amplo
+phys_05_piercing_thrust|ponta de espada em estocada perfurando uma placa
+phys_06_whirlwind|guerreiro girando com duas voltas de rastro de lâmina
+phys_07_crushing_blow|martelo de guerra afundando no chão e rachando pedra
+phys_08_vengeance_strike|guerreiro ferido erguendo a lâmina envolta em brilho vermelho
+phys_09_armor_splitter|lâmina partindo um escudo ao meio
+phys_10_lion_roar|investida frontal com aura dourada em forma de juba de leão
+phys_11_bladestorm|três cortes cruzados prateados em sequência
+phys_12_earth_shatter|espada cravada abrindo uma fenda longa no solo
+phys_13_dragon_fang|lâmina com aura em forma de presa de dragão
+phys_14_titan_execution|golpe vertical gigantesco visto de baixo, céu ao fundo
+phys_15_world_breaker|impacto que levanta placas de terra e parte uma montanha distante
+phys_16_iron_guard|manoplas de ferro cruzadas bloqueando uma lâmina
+phys_17_brace|botas blindadas fincadas no chão levantando poeira
+phys_18_parry|duas espadas em choque com faísca no ponto de desvio
+phys_19_buckler_wall|broquel redondo erguido em primeiro plano
+phys_20_toughness|torso blindado com brilho de ferro quente
+phys_21_riposte|desvio seguido de contragolpe, dois rastros opostos
+phys_22_deflect_magic|lâmina rúnica rebatendo um projétil mágico
+phys_23_steel_stance|guerreiro em postura baixa com aura prateada
+phys_24_taunt_guard|guerreiro batendo a espada no escudo e chamando o oponente
+phys_25_thorn_plate|armadura coberta de espinhos metálicos
+phys_26_phalanx|fileira de escudos alinhados e lanças à frente
+phys_27_second_wind|guerreiro respirando fundo com vento verde revigorante
+phys_28_iron_will|olhar determinado em close, aura dourada firme
+phys_29_heavy_fortress|escudo enorme fincado como torre de guerra
+phys_30_counter_stance|guerreiro imóvel com lâmina embainhada pronta para sacar
+phys_31_stone_body|braço e ombro transformados em rocha rachada
+phys_32_tower_shield|escudo torre retangular cobrindo o corpo inteiro
+phys_33_gladiator_guard|elmo de gladiador e escudo em arena ensolarada
+phys_34_spell_breaker|punho blindado estilhaçando um círculo mágico
+phys_35_adamant_wall|muralha de metal verde-azulado maciço
+phys_36_unyielding|guerreiro de pé contra tempestade, correntes se rompendo
+phys_37_juggernaut|figura blindada colossal avançando e rachando o piso
+phys_38_mirror_shield|escudo espelhado refletindo um raio de volta
+phys_39_mountain_stance|silhueta de guerreiro sobreposta à de uma montanha
+phys_40_titan_skin|couraça maciça com veios de luz âmbar
+phys_41_dragon_scale|escudo formado de escamas vermelhas de dragão
+phys_42_warlord_aegis|escudo de comando com estandarte rasgado e brilho curativo
+phys_43_immortal_bulwark|bastião dourado intacto em meio a ruínas
+phys_44_fortress_god|fortaleza impenetrável de luz e aço em torno do guerreiro
+phys_45_absolute_citadel|cidadela colossal surgindo atrás de um guerreiro com escudo erguido
+bless_01_smite|maça envolta em luz dourada golpeando
+bless_02_light_ray|feixe fino de luz branca vindo do alto
+bless_03_radiant_strike|corte luminoso em arco com penas de luz
+bless_04_holy_lance|lança dourada ornamentada atravessando sombras
+bless_05_purifying_flame|chama branco-dourada queimando névoa escura
+bless_06_sun_burst|clarão solar circular ofuscante
+bless_07_crusader_blow|golpe de espada com cruz de luz estilizada de fantasia
+bless_08_divine_hammer|martelo gigante de luz descendo do céu
+bless_09_solar_beam|coluna larga de luz solar atravessando nuvens
+bless_10_retribution|balança de luz e lâmina respondendo a um ataque
+bless_11_angelic_slash|lâmina com asa de luz acompanhando o corte
+bless_12_starlight_judgment|constelação formando uma espada apontada para baixo
+bless_13_holy_nova|explosão radial de luz quente que fere sombras e acolhe aliados
+bless_14_seraph_wrath|serafim de luz com seis asas em silhueta severa
+bless_15_divine_excalibur|espada sagrada original e monumental empunhada pela mão de luz da Deusa
+bless_16_minor_heal|pequena luz verde-dourada entre duas mãos
+bless_17_soothing_light|lanterna etérea emitindo ondas suaves
+bless_18_purify|gota cristalina lavando uma marca escura
+bless_19_holy_water|frasco ornamentado de água luminosa sendo vertido
+bless_20_prayer_life|mãos unidas em prece com broto de luz
+bless_21_cleanse_aura|anel branco expandindo e expulsando fumaça roxa
+bless_22_regeneration|vinhas luminosas floridas envolvendo um braço
+bless_23_sanctuary_mend|vitral de santuário projetando luz sobre um ferido
+bless_24_mana_spring|fonte de pedra jorrando água azul brilhante
+bless_25_divine_grace|plumas douradas caindo sobre ombros
+bless_26_sacred_fountain|fonte monumental em jardim sagrado
+bless_27_miracle_touch|dedo luminoso tocando uma testa, maldição se desfazendo
+bless_28_angelic_choir|três silhuetas angelicais cantando entre ondas de luz
+bless_29_goddess_tear|lágrima cristalina gigante com arco-íris interno
+bless_30_resurrection_light|figura caída sendo erguida por um pilar de luz
+bless_31_holy_shield|escudo dourado translúcido com emblema de estrela
+bless_32_blessing_might|punho iluminado com chamas douradas
+bless_33_blessing_iron|selo de luz em forma de escudo sobre o peito
+bless_34_blessing_fortune|chuva de pequenas estrelas e trevos de luz
+bless_35_sanctuary_wall|arcos de santuário formando barreira
+bless_36_zeal_aura|aura laranja-dourada fervorosa em volta de um vulto
+bless_37_guardian_angel|anjo translúcido cobrindo um aventureiro com as asas
+bless_38_sacred_oath|espada fincada e fita dourada selando um juramento
+bless_39_light_mantle|manto de luz tecida sobre os ombros
+bless_40_celestial_vigor|corpo envolto em espirais celestes azul e ouro
+bless_41_divine_bulwark|grande muralha de luz com ornamentos
+bless_42_halo_ascension|auréola dupla surgindo acima de um vulto que levita
+bless_43_archangel_ward|asas enormes cruzadas formando cúpula
+bless_44_avatar_light|ser inteiro de luz com contornos de armadura
+bless_45_goddess_aegis|silhueta serena da Deusa abrindo um escudo colossal
+reneg_01_serrated_cut|adaga serrilhada com rastro vermelho
+reneg_02_shadow_stab|lâmina surgindo de uma sombra
+reneg_03_blood_drain|filetes vermelhos de energia fluindo para uma mão, sem gore
+reneg_04_artery_slice|corte preciso em arco carmesim fino
+reneg_05_dark_fang|presa de energia negra e violeta mordendo o ar
+reneg_06_crimson_whip|chicote de energia carmesim estalando
+reneg_07_vampiric_bite|mandíbula espectral com presas e névoa vermelha
+reneg_08_hemorrhage|selo vermelho rachado pulsando
+reneg_09_abyssal_claw|garra gigante de sombra rasgando a tela
+reneg_10_soul_reaper|foice escura colhendo uma chama pálida
+reneg_11_blood_nova|explosão circular de cristais vermelhos
+reneg_12_nightmare_slash|corte negro com olhos de pesadelo na névoa
+reneg_13_crimson_feast|cálice escuro transbordando energia rubra
+reneg_14_abyss_execution|lâmina de carrasco cercada por selos de maldição
+reneg_15_eclipse_cataclysm|eclipse vermelho sobre ruínas, lâmina erguida
+reneg_16_poison_dart|dardo fino com gota verde
+reneg_17_venom_coat|adaga sendo untada com veneno verde
+reneg_18_toxic_cloud|nuvem verde-amarelada rasteira
+reneg_19_viper_fang|cabeça de víbora de energia dando o bote
+reneg_20_acid_spit|jato de ácido corroendo um escudo
+reneg_21_paralytic_poison|mão dormente envolta em teias de energia verde
+reneg_22_miasma|miasma denso com bolhas escuras
+reneg_23_venom_burst|bolha tóxica detonando
+reneg_24_black_widow|viúva-negra estilizada sobre teia violeta
+reneg_25_necrotic_bile|frasco rachado com bile escura fumegante
+reneg_26_plague_wind|vento doentio carregando folhas secas
+reneg_27_hydra_venom|várias cabeças serpentinas de veneno
+reneg_28_soul_rot|chama azul da alma murchando
+reneg_29_toxic_pandemic|névoa tóxica cobrindo um vale
+reneg_30_oblivion_toxin|gota negra apagando as cores ao redor
+reneg_31_shadow_cloak|manto escuro que se dissolve em sombra
+reneg_32_curse_frailty|boneco de pedra trincando sob um selo
+reneg_33_curse_lethargy|ampulheta pesada envolta em correntes de névoa
+reneg_34_hex_misfortune|gato de sombra e espelho quebrado
+reneg_35_smoke_veil|cortina de fumaça negra com olhos brilhantes
+reneg_36_mana_leech|criatura de sombra sugando um orbe azul
+reneg_37_curse_agony|selo de espinhos apertando um punho
+reneg_38_dark_barrier|parede de energia profana com espinhos
+reneg_39_silence_hex|selo sobre um grimório fechado por correntes
+reneg_40_shadow_step|pegadas fantasmagóricas e vulto desaparecendo
+reneg_41_curse_decay|flor e armadura envelhecendo em cinzas
+reneg_42_abyssal_shroud|mortalha escura ondulando com reflexos púrpura
+reneg_43_soul_shackle|grilhões luminosos violetas prendendo uma silhueta
+reneg_44_dark_pact|mão apertando mão de sombra sobre círculo vermelho
+reneg_45_lord_of_curses|trono do abismo com selo eterno gigante e vulto encapuzado

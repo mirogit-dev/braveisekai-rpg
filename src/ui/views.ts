@@ -9,6 +9,7 @@ import { t } from '../core/i18n';
 import { VERSION } from '../core/version';
 import { YEAR_MS, deathAt, heirBenefits, maxAge, pendingAncestor, warningAges } from '../core/lineage';
 import { ART_READY } from '../data/art';
+import { cardId, itemId, jobId, monsterId } from '../data/art-slots';
 import { icon } from './icons';
 
 export interface Replay { monster: string; avatar: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; fast: boolean; }
@@ -25,10 +26,10 @@ export const AVATARS = [
   { id: 'avatar_03', label: 'Andarilho', image: 'IMG_AVATAR_GALLERY_N01' },
 ];
 const avatarOf = (id: string) => AVATARS.find((a) => a.id === id) ?? AVATARS[0];
-export const monsterArt = (name: string) => `IMG_MONSTER_${slug(name).toUpperCase()}`;
+export const monsterArt = monsterId;
 /** Espaço de arte: mostra o .webp quando entregue; antes disso, um quadro colorido com o ID. */
 function art(id: string, glyph: string, cls = '') {
-  const img = ART_READY.includes(id) ? `<img src="/art/${id}.webp" alt="">` : `${icon(glyph, 'art-glyph')}<small>${id.replace(/_/g, '_<wbr>')}</small>`;
+  const img = ART_READY.includes(id) ? `<img src="/art/${id}.webp" alt="" loading="lazy">` : `${icon(glyph, 'art-glyph')}<small>${id.replace(/_/g, '_<wbr>')}</small>`;
   return `<div class="art ${cls}">${img}</div>`;
 }
 const CLASS_INFO: Record<GameClass, { glyph: string; text: string }> = {
@@ -50,7 +51,7 @@ export function cardKind(card: Card): CardKind {
 }
 function gameCard(card: Card, footer: string, cls = '') {
   const kind = cardKind(card);
-  return `<article class="tcg ${kind} ${cls}"><header><span class="cost" title="Custo de Mana">${card.mana}</span><span class="lvl">Nv. ${card.level}</span></header><div class="tcg-art">${icon(KINDS[kind].glyph)}</div><b>${esc(card.name)}</b><em>${KINDS[kind].label}</em><p>${esc(card.effect)}</p>${footer ? `<footer>${footer}</footer>` : ''}</article>`;
+  return `<article class="tcg ${kind} ${cls}"><header><span class="cost" title="Custo de Mana">${card.mana}</span><span class="lvl">Nv. ${card.level}</span></header>${art(cardId(card.id), KINDS[kind].glyph, 'tcg-art')}<b>${esc(card.name)}</b><em>${KINDS[kind].label}</em><p>${esc(card.effect)}</p>${footer ? `<footer>${footer}</footer>` : ''}</article>`;
 }
 
 const NAV = [['personagem', 'hero', 'Herói'], ['deck', 'cards', 'Deck'], ['inventario', 'bag', 'Bolsa'], ['cidade', 'city', 'Cidade'], ['cacar', 'swords', 'Caçar'], ['trabalhar', 'leaf', 'Trabalho'], ['guilda', 'flag', 'Guilda']];
@@ -63,11 +64,15 @@ const vitals = (c: Character) => `<section class="vitals">${bar('hp', c.hp, c.ma
 
 function topbar(c: Character | null, ui: UiState) {
   const unread = c?.notices.filter((n) => !n.read) ?? [];
-  return `<header class="topbar"><button class="brand" data-page="personagem"><span class="brand-mark">${icon('spark')}</span><span><b>Brave Isekai</b><small>${VERSION}</small></span></button><div class="top-actions">
+  return `<header class="topbar"><button class="brand" data-page="personagem"><span class="brand-mark">${ART_READY.includes('IMG_UI_BRAND_EMBLEM') ? '<img src="/art/IMG_UI_BRAND_EMBLEM.webp" alt="">' : icon('spark')}</span><span><b>Brave Isekai</b><small>${VERSION}</small></span></button><div class="top-actions">
   ${c ? `<button class="wallet" data-modal="wallet" aria-label="Carteira">${icon('coin')}<b>${shortGold(c.gold)}</b></button><button class="icon-btn ${unread.some((n) => n.priority === 3) ? 'alert' : ''}" data-modal="notices" aria-label="Notificações">${icon('bell')}${unread.length ? `<sup>${unread.length > 99 ? '99+' : unread.length}</sup>` : ''}</button>` : ''}
   <button class="icon-btn" data-action="theme" aria-label="Alternar tema">${icon(ui.dark ? 'sun' : 'moon')}</button><button class="icon-btn" data-modal="settings" aria-label="Ajustes">${icon('gear')}</button></div></header>`;
 }
-const banner = (kicker: string, title: string, text: string, glyph: string, cls = '') => `<section class="banner ${cls}">${icon(glyph, 'banner-glyph')}<span class="kicker">${kicker}</span><h1>${title}</h1><p>${text}</p></section>`;
+const banner = (artId: string, kicker: string, title: string, text: string, glyph: string, cls = '') => `<section class="banner ${cls}">${backdrop(artId)}${icon(glyph, 'banner-glyph')}<span class="kicker">${kicker}</span><h1>${title}</h1><p>${text}</p></section>`;
+/** Imagem de fundo de banner; sem a arte, só a etiqueta com o ID. */
+function backdrop(id: string) {
+  return ART_READY.includes(id) ? `<img class="backdrop-art" src="/art/${id}.webp" alt="">` : `<small class="art-tag">${id}</small>`;
+}
 const panel = (title: string, body: string, tag = '', cls = '') => `<section class="panel ${cls}"><div class="panel-head"><h2>${title}</h2>${tag ? `<span class="tag">${tag}</span>` : ''}</div>${body}</section>`;
 
 function heroBook(l: Lineage) {
@@ -77,14 +82,14 @@ function heroBook(l: Lineage) {
 function createView(l: Lineage) {
   const ancestor = pendingAncestor(l);
   const intro = ancestor
-    ? `${banner('O fim de uma vida', `${esc(ancestor.name)} partiu`, `A velhice chegou aos ${ancestor.age} anos. No Templo da Deusa, uma nova geração desperta.`, 'moon', 'big memorial')}`
-    : banner('Uma nova vida em outro mundo', 'Você foi invocado!', 'A Deusa aguarda. Escolha quem você será neste mundo.', 'spark', 'big');
+    ? `${banner('IMG_BANNER_MEMORIAL', 'O fim de uma vida', `${esc(ancestor.name)} partiu`, `A velhice chegou aos ${ancestor.age} anos. No Templo da Deusa, uma nova geração desperta.`, 'moon', 'big memorial')}`
+    : banner('IMG_BANNER_SUMMON', 'Uma nova vida em outro mundo', 'Você foi invocado!', 'A Deusa aguarda. Escolha quem você será neste mundo.', 'spark', 'big');
   return `${intro}
   <form id="create-form">
   ${ancestor ? panel('Linhagem', `<label class="check"><input type="checkbox" name="heir" checked> Criar um sucessor de ${esc(ancestor.name)}</label><ul class="benefits">${heirBenefits(ancestor).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="hint">Sem marcar, o novo personagem começa sem herança.</p>`) : ''}
   ${panel('1. Quem é você?', `<div class="form-grid"><label>Nome<input name="name" maxlength="24" required placeholder="Como deseja ser chamado?"></label><label>Sexo<select name="sex"><option>Masculino</option><option>Feminino</option><option>Outros</option></select></label></div><div class="pick-grid three">${AVATARS.map((a, i) => `<label class="pick"><input type="radio" name="avatar" value="${a.id}" ${i ? '' : 'checked'}>${art(a.image, 'hero', 'portrait')}<b>${a.label}</b></label>`).join('')}</div>`)}
   ${panel('2. Escolha sua classe', `<div class="pick-grid four">${(Object.keys(CLASS_LABELS) as GameClass[]).map((c, i) => `<label class="pick class-${c}"><input type="radio" name="gameClass" value="${c}" ${i ? '' : 'checked'}>${art(`IMG_CLASS_${c.toUpperCase()}`, CLASS_INFO[c].glyph, 'square')}<b>${CLASS_LABELS[c]}</b><small>${CLASS_INFO[c].text}</small></label>`).join('')}</div>`)}
-  ${panel('3. O Bônus da Deusa', `<div class="pick-grid three">${(Object.keys(GODDESS) as GoddessBonus[]).map((id, i) => `<label class="pick boon"><input type="radio" name="goddessBonus" value="${id}" ${i ? '' : 'checked'}><span class="medal">${icon(GODDESS_GLYPH[id])}</span><b>${GODDESS[id].name}</b><small>${GODDESS[id].description}</small></label>`).join('')}</div>`)}
+  ${panel('3. O Bônus da Deusa', `${art('IMG_GODDESS_PORTRAIT', 'spark', 'square goddess')}<div class="pick-grid three">${(Object.keys(GODDESS) as GoddessBonus[]).map((id, i) => `<label class="pick boon"><input type="radio" name="goddessBonus" value="${id}" ${i ? '' : 'checked'}>${art(`IMG_BOON_${id.toUpperCase()}`, GODDESS_GLYPH[id], 'thumb')}<b>${GODDESS[id].name}</b><small>${GODDESS[id].description}</small></label>`).join('')}</div>`)}
   <button class="btn primary huge" type="submit">${icon('spark')} ${ancestor ? 'Continuar a história' : 'Iniciar jornada'}</button></form>${heroBook(l)}`;
 }
 
@@ -118,7 +123,7 @@ function deckView(c: Character, ui: UiState) {
   const shown = all.filter((x) => (ui.deckFilter === 'todas' ? true : ui.deckFilter === 'livres' ? x.level <= c.level : cardKind(x) === ui.deckFilter));
   const unique = [...new Set(c.deck)];
   const cost = c.deck.length ? Math.round(c.deck.reduce((a, id) => a + CARD_BY_ID.get(id)!.mana, 0) / c.deck.length) : 0;
-  return `${banner('Arsenal de batalha', 'Seu Deck', 'De 1 a 20 cartas, com até 5 cópias de cada.', 'cards')}
+  return `${banner('IMG_BANNER_DECK', 'Arsenal de batalha', 'Seu Deck', 'De 1 a 20 cartas, com até 5 cópias de cada.', 'cards')}
   ${panel('Cartas equipadas', `<div class="meter-line"><i style="width:${c.deck.length * 5}%"></i></div><p class="hint">Custo médio: ${cost} de Mana por carta. Toque para remover uma cópia.</p><div class="equipped">${unique.map((id) => { const x = CARD_BY_ID.get(id)!; const kind = cardKind(x); return `<button class="slot ${kind}" data-remove="${c.deck.lastIndexOf(id)}">${icon(KINDS[kind].glyph)}<span>${esc(x.name)}<small>${x.mana} Mana</small></span><b>×${c.deck.filter((d) => d === id).length}</b></button>`; }).join('') || '<p class="hint">Deck vazio. No nível 0 você já pode equipar as cartas iniciais.</p>'}</div>`, `${c.deck.length}/20`)}
   <div class="tabs">${filters.map(([id, l]) => `<button data-deck-filter="${id}" class="${ui.deckFilter === id ? 'active' : ''}">${l}</button>`).join('')}</div>
   <div class="card-grid">${shown.map((x) => { const n = c.deck.filter((id) => id === x.id).length, locked = x.level > c.level; return gameCard(x, `<button class="btn small ${locked ? '' : 'primary'}" data-add="${x.id}" ${off(locked || n >= 5 || c.deck.length >= 20)}>${locked ? `${icon('lock')} Nível ${x.level}` : `Equipar ${n}/5`}</button>`, locked ? 'locked' : n ? 'owned' : ''); }).join('') || '<p class="hint">Nenhuma carta neste filtro.</p>'}</div>`;
@@ -126,27 +131,27 @@ function deckView(c: Character, ui: UiState) {
 
 const ITEM_GLYPH: Record<string, string> = { 'Coletáveis': 'leaf', 'Drops de Monstros': 'skull', Fabricados: 'drop' };
 function inventoryView(c: Character) {
-  return `${banner('Bolsa interdimensional', 'Inventário', `Itens guardados: ${fmt(c.inventory.reduce((a, x) => a + x.quantity, 0))}. Capacidade infinita.`, 'bag')}
-  <div class="item-grid">${c.inventory.map((x) => `<article class="item ${slug(x.category)}"><span class="medal">${icon(ITEM_GLYPH[x.category] ?? 'bag')}</span><div><b>${esc(x.name)}</b><small>${esc(x.category)} · ${x.value} Ouro</small></div><strong>×${fmt(x.quantity)}</strong><div class="row">${x.category === 'Fabricados' && isUsable(x.name) ? `<button class="btn small primary" data-use="${esc(x.name)}">Usar</button>` : ''}<button class="btn small" data-sell="${esc(x.id)}" data-qty="1">Vender 1</button><button class="btn small" data-sell="${esc(x.id)}" data-qty="${x.quantity}">Vender tudo</button><button class="btn small ghost" data-discard="${esc(x.name)}">Descartar</button></div></article>`).join('') || panel('Bolsa vazia', '<p class="hint">Cace monstros ou trabalhe para encher sua bolsa.</p>')}</div>`;
+  return `${banner('IMG_BANNER_INVENTORY', 'Bolsa interdimensional', 'Inventário', `Itens guardados: ${fmt(c.inventory.reduce((a, x) => a + x.quantity, 0))}. Capacidade infinita.`, 'bag')}
+  <div class="item-grid">${c.inventory.map((x) => `<article class="item ${slug(x.category)}">${art(itemId(x.name), ITEM_GLYPH[x.category] ?? 'bag', 'thumb')}<div><b>${esc(x.name)}</b><small>${esc(x.category)} · ${x.value} Ouro</small></div><strong>×${fmt(x.quantity)}</strong><div class="row">${x.category === 'Fabricados' && isUsable(x.name) ? `<button class="btn small primary" data-use="${esc(x.name)}">Usar</button>` : ''}<button class="btn small" data-sell="${esc(x.id)}" data-qty="1">Vender 1</button><button class="btn small" data-sell="${esc(x.id)}" data-qty="${x.quantity}">Vender tudo</button><button class="btn small ghost" data-discard="${esc(x.name)}">Descartar</button></div></article>`).join('') || panel('Bolsa vazia', '<p class="hint">Cace monstros ou trabalhe para encher sua bolsa.</p>')}</div>`;
 }
 
 function workshop(c: Character) {
   const groups = [['food', 'Mantimentos', 'drop'], ['talisman', 'Talismãs', 'spark'], ['package', 'Pacotes Comerciais', 'bag']] as const;
-  return panel('Oficina', groups.map(([kind, title, glyph]) => `<h3>${title}</h3><div class="list">${RECIPES.filter((r) => r.kind === kind).map((r) => { const ok = r.needs.every(([n, q]) => countItem(c, n) >= q) && c.gold >= r.fee; return `<div class="line"><span class="medal">${icon(glyph)}</span><div><b>${r.name}</b><small>${r.text} ${r.needs.map(([n, q]) => `${n} ${countItem(c, n)}/${q}`).join(' · ')} · ${r.fee} Ouro</small></div><button class="btn small primary" data-craft="${r.name}" ${off(!ok)}>Fabricar</button></div>`; }).join('')}</div>`).join(''));
+  return panel('Oficina', art('IMG_PLACE_WORKSHOP', 'spark', 'wide cover') + groups.map(([kind, title, glyph]) => `<h3>${title}</h3><div class="list">${RECIPES.filter((r) => r.kind === kind).map((r) => { const ok = r.needs.every(([n, q]) => countItem(c, n) >= q) && c.gold >= r.fee; return `<div class="line">${art(itemId(r.name), glyph, 'thumb')}<div><b>${r.name}</b><small>${r.text} ${r.needs.map(([n, q]) => `${n} ${countItem(c, n)}/${q}`).join(' · ')} · ${r.fee} Ouro</small></div><button class="btn small primary" data-craft="${r.name}" ${off(!ok)}>Fabricar</button></div>`; }).join('')}</div>`).join(''));
 }
 function cityView(c: Character) {
   const here = CITIES.find((x) => x.name === c.city)!;
-  const service = (glyph: string, title: string, text: string, attr: string) => `<button class="service" ${attr}><span class="medal">${icon(glyph)}</span><b>${title}</b><small>${text}</small></button>`;
+  const service = (artId: string, glyph: string, title: string, text: string, attr: string) => `<button class="service" ${attr}>${art(artId, glyph, 'wide place')}<b>${title}</b><small>${text}</small></button>`;
   return `<section class="scene city-${c.city.toLowerCase()}">${art(`IMG_CITY_${c.city.toUpperCase()}`, 'city', 'wide')}<div><span class="kicker">Você está em</span><h1>${c.city}</h1><p>${here.desc}</p></div></section>${vitals(c)}
-  <div class="services">${service('drop', here.tavern, `Refeição · ${serviceCost(c, 20)} Ouro · +35% HP e +20% Mana`, 'data-action="meal"')}${service('moon', here.inn, `Pernoite · ${serviceCost(c, 50, true)} Ouro · restaura tudo`, 'data-action="sleep"')}${service('coin', 'Mercado', 'Venda os itens da sua bolsa', 'data-page="inventario"')}</div>
+  <div class="services">${service(`IMG_PLACE_TAVERN_${c.city.toUpperCase()}`, 'drop', here.tavern, `Refeição · ${serviceCost(c, 20)} Ouro · +35% HP e +20% Mana`, 'data-action="meal"')}${service(`IMG_PLACE_INN_${c.city.toUpperCase()}`, 'moon', here.inn, `Pernoite · ${serviceCost(c, 50, true)} Ouro · restaura tudo`, 'data-action="sleep"')}${service('IMG_PLACE_MARKET', 'coin', 'Mercado', 'Venda os itens da sua bolsa', 'data-page="inventario"')}</div>
   ${workshop(c)}
   ${panel('Viagens', `<div class="travel">${CITIES.filter((x) => x.name !== c.city).map((x) => { const why = travelBlock(c, x.name); return `<article class="dest city-${x.name.toLowerCase()}">${art(`IMG_CITY_${x.name.toUpperCase()}`, 'city', 'wide')}<h3>${x.name}</h3><small>Níveis ${x.min}–${x.max}</small><button class="btn small primary" data-travel="${x.name}" ${off(why)}>${why ? `${icon('lock')} ${why}` : `Viajar · ${TRAVEL_COST} Ouro`}</button></article>`; }).join('')}</div>`)}`;
 }
 
 function huntView(c: Character) {
   const blocked = huntBlock(c);
-  return `${banner(`Arredores de ${c.city}`, 'Caçar', 'Escolha seu alvo. A batalha de cartas é automática, com até 50 turnos.', 'swords', 'hunt')}${vitals(c)}${blocked ? `<p class="warning">${blocked}</p>` : ''}
-  ${REGIONS.filter((r) => r.city === c.city).map((r) => { const locked = c.level < r.min - 1; return panel(r.name, `<div class="monsters">${r.monsters.map((m) => `<button class="monster ${m.boss ? 'boss' : ''}" data-fight="${esc(m.name)}" ${off(blocked || locked)}>${art(monsterArt(m.name), m.boss ? 'crown' : 'skull', 'square')}<b>${m.name}</b><small>${m.boss ? 'Chefe · ' : ''}Nv. ${m.level}</small><span>${locked ? `${icon('lock')} Nível ${r.min - 1}` : `${icon('swords')} Lutar`}</span></button>`).join('')}</div>`, `Nv. ${r.min}–${r.max}`); }).join('')}`;
+  return `${banner('IMG_BANNER_HUNT', `Arredores de ${c.city}`, 'Caçar', 'Escolha seu alvo. A batalha de cartas é automática, com até 50 turnos.', 'swords', 'hunt')}${vitals(c)}${blocked ? `<p class="warning">${blocked}</p>` : ''}
+  ${REGIONS.filter((r) => r.city === c.city).map((r) => { const locked = c.level < r.min - 1; return panel(r.name, `${art(`IMG_REGION_${r.id.toUpperCase()}`, 'swords', 'region')}<div class="monsters">${r.monsters.map((m) => `<button class="monster ${m.boss ? 'boss' : ''}" data-fight="${esc(m.name)}" ${off(blocked || locked)}>${art(monsterArt(m.name), m.boss ? 'crown' : 'skull', 'square')}<b>${m.name}</b><small>${m.boss ? 'Chefe · ' : ''}Nv. ${m.level}</small><span>${locked ? `${icon('lock')} Nível ${r.min - 1}` : `${icon('swords')} Lutar`}</span></button>`).join('')}</div>`, `Nv. ${r.min}–${r.max}`); }).join('')}`;
 }
 
 export function workTimer(c: Character) {
@@ -161,22 +166,22 @@ export function workTimer(c: Character) {
 function workView(c: Character) {
   const tier = TIERS[c.city];
   const jobs = Object.entries(JOBS);
-  return `${banner(`Profissões de ${c.city}`, 'Trabalhar', `Cada ciclo de 15 minutos custa ${tier.mana} de Mana e rende ${tier.items.join('–')} itens e ${tier.xp} XP.`, 'leaf', 'work')}${vitals(c)}
-  ${c.idle ? panel(`Trabalhando: ${c.idle.profession}`, `<div id="work-timer">${workTimer(c)}</div><button class="btn primary huge" data-action="stop-work">Encerrar trabalho agora</button><p class="hint">Você recebe o que foi produzido nos ciclos completos.</p>`, c.idle.city) : panel('Escolha uma profissão', `<div class="pick-grid five">${jobs.map(([n, j], i) => `<label class="pick boon"><input type="radio" name="profession" value="${n}" ${i ? '' : 'checked'}><span class="medal">${icon('leaf')}</span><b>${n}</b><small>${j.items[c.city]}</small></label>`).join('')}</div><label>Duração<select id="duration"><option value="360">6 horas</option><option value="180">3 horas</option><option value="60">1 hora</option><option value="30">30 minutos</option><option value="15">15 minutos</option></select></label><button class="btn primary huge" data-action="start-work">${icon('leaf')} Iniciar trabalho</button>`)}`;
+  return `${banner('IMG_BANNER_WORK', `Profissões de ${c.city}`, 'Trabalhar', `Cada ciclo de 15 minutos custa ${tier.mana} de Mana e rende ${tier.items.join('–')} itens e ${tier.xp} XP.`, 'leaf', 'work')}${vitals(c)}
+  ${c.idle ? panel(`Trabalhando: ${c.idle.profession}`, `<div id="work-timer">${workTimer(c)}</div><button class="btn primary huge" data-action="stop-work">Encerrar trabalho agora</button><p class="hint">Você recebe o que foi produzido nos ciclos completos.</p>`, c.idle.city) : panel('Escolha uma profissão', `<div class="pick-grid five">${jobs.map(([n, j], i) => `<label class="pick boon"><input type="radio" name="profession" value="${n}" ${i ? '' : 'checked'}>${art(jobId(n), 'leaf', 'thumb')}<b>${n}</b><small>${j.items[c.city]}</small></label>`).join('')}</div><label>Duração<select id="duration"><option value="360">6 horas</option><option value="180">3 horas</option><option value="60">1 hora</option><option value="30">30 minutos</option><option value="15">15 minutos</option></select></label><button class="btn primary huge" data-action="start-work">${icon('leaf')} Iniciar trabalho</button>`)}`;
 }
 
 function guildView(c: Character, ui: UiState) {
-  if (c.guildRank === 'Sem registro') return `${banner('Ordem dos Aventureiros', 'Guilda', 'Contratos, mérito e promoção de Rank.', 'flag', 'guild')}${panel('Registro', `<p class="hint">Gratuito, em Verena, a partir do nível 1.</p><button class="btn primary huge" data-action="register-guild" ${off(c.level < 1 || c.city !== 'Verena')}>Receber Placa de Aventureiro</button>`)}${heroBook(ui.lineage)}`;
+  if (c.guildRank === 'Sem registro') return `${banner('IMG_BANNER_GUILD', 'Ordem dos Aventureiros', 'Guilda', 'Contratos, mérito e promoção de Rank.', 'flag', 'guild')}${panel('Registro', `<p class="hint">Gratuito, em Verena, a partir do nível 1.</p><button class="btn primary huge" data-action="register-guild" ${off(c.level < 1 || c.city !== 'Verena')}>Receber Placa de Aventureiro</button>`)}${heroBook(ui.lineage)}`;
   const p = nextPromotion(c);
   const entries = board(c);
   const elsewhere = c.contracts.filter((a) => !entries.some((e) => e.contract.id === a.id));
-  return `${banner('Ordem dos Aventureiros', 'Guilda', `Contratos ativos: ${c.contracts.length}/${contractLimit(c)}. O mural renova a cada 6 horas.`, 'flag', 'guild')}
-  <section class="plate rank-${c.guildRank}"><strong>${c.guildRank}</strong><div><span class="kicker">Placa de Aventureiro</span><h2>${esc(c.name)}</h2><p>${fmt(c.guildMerit)} PMG · ${c.seals} Selos</p>${p ? `<div class="meter-line"><i style="width:${pct(c.guildMerit, p.merit)}%"></i></div>` : ''}</div></section>
+  return `${banner('IMG_BANNER_GUILD', 'Ordem dos Aventureiros', 'Guilda', `Contratos ativos: ${c.contracts.length}/${contractLimit(c)}. O mural renova a cada 6 horas.`, 'flag', 'guild')}
+  <section class="plate rank-${c.guildRank}"><strong>${c.guildRank}</strong>${art(`IMG_EMBLEM_RANK_${c.guildRank}`, 'flag', 'thumb')}<div><span class="kicker">Placa de Aventureiro</span><h2>${esc(c.name)}</h2><p>${fmt(c.guildMerit)} PMG · ${c.seals} Selos</p>${p ? `<div class="meter-line"><i style="width:${pct(c.guildMerit, p.merit)}%"></i></div>` : ''}</div></section>
   ${p ? panel(`Exame para Rank ${p.rank}`, `<p class="hint">Requer nível ${p.level} e ${fmt(p.merit)} PMG. Adversário: ${p.exam}. Benefício: ${p.benefit}.</p><button class="btn primary" data-exam="${p.exam}" ${off(!p.ready || huntBlock(c))}>${icon('swords')} Fazer exame</button>`) : ''}
   <div class="row"><button class="btn small" data-action="refresh-board" ${off(c.gold < refreshFee(c))}>${icon('coin')} Atualizar mural · ${refreshFee(c)} Ouro</button></div>
   <div class="quests">${entries.map(({ contract: x, active, done }) => `<article class="quest ${done ? 'done' : ''}"><header><span class="seal">${x.rank}</span><div><b>${x.name}</b><em>${categoryOf(x)}</em><small>${x.kind === 'kill' ? 'Derrotar' : 'Entregar'} ${x.amount}× ${x.target}</small></div></header>${active ? `<div class="meter-line"><i style="width:${pct(progressOf(c, x.id), x.amount)}%"></i></div><small>${progressOf(c, x.id)}/${x.amount}</small>` : ''}<div class="chips"><span class="chip">${x.gold} Ouro</span><span class="chip">${x.xp} XP</span><span class="chip">${x.merit} PMG</span>${x.seals ? `<span class="chip">${x.seals} Selos</span>` : ''}</div><div class="row">${done ? '<span class="tag">Concluído nesta rotação</span>' : active ? `<button class="btn small ghost" data-abandon="${x.id}">Abandonar</button><button class="btn small primary" data-claim="${x.id}" ${off(progressOf(c, x.id) < x.amount)}>Entregar</button>${categoryOf(x) === 'Duelo & Escolta' && progressOf(c, x.id) < x.amount ? `<button class="btn small primary" data-duel="${esc(x.target)}" ${off(huntBlock(c))}>${icon('swords')} Duelar</button>` : ''}` : `<button class="btn small primary" data-accept="${x.id}" ${off(c.contracts.length >= contractLimit(c))}>Aceitar</button>`}</div></article>`).join('') || panel('Mural vazio', '<p class="hint">Não há contratos para o seu Rank nesta cidade.</p>')}</div>
   ${elsewhere.length ? panel('Contratos de outras cidades', elsewhere.map((a) => `<div class="line"><div><b>${contractById(a.id).name}</b><small>${contractById(a.id).city} · ${progressOf(c, a.id)}/${contractById(a.id).amount}</small></div><button class="btn small ghost" data-abandon="${a.id}">Abandonar</button></div>`).join('')) : ''}
-  ${panel('Balcão de Selos', `<div class="services">${SCROLLS.map((s) => `<button class="service" data-scroll="${s.id}" ${off(c.seals < s.cost)}><span class="medal">${icon('spark')}</span><b>${s.name}</b><small>${s.label} · ${s.cost} Selos</small></button>`).join('')}</div>`, `${c.seals} Selos`)}
+  ${panel('Balcão de Selos', `<div class="services">${SCROLLS.map((s) => `<button class="service" data-scroll="${s.id}" ${off(c.seals < s.cost)}>${art(itemId(s.name), 'spark', 'thumb')}<b>${s.name}</b><small>${s.label} · ${s.cost} Selos</small></button>`).join('')}</div>`, `${c.seals} Selos`)}
   ${heroBook(ui.lineage)}`;
 }
 
@@ -195,7 +200,7 @@ export function arena(r: Replay) {
   const card = frame?.card ? CARD_BY_ID.get(frame.card) : undefined;
   const title = { victory: 'Vitória!', defeat: 'Derrota', draw: 'Empate', fled: 'Fuga!' }[r.outcome];
   return `<div class="turn">Turno ${frame?.turn ?? 0}</div><div class="versus">${fighter(0, avatarOf(r.avatar).image, 'hero')}<span class="vs">VS</span>${fighter(1, monsterArt(r.monster), findMonster(r.monster).monster.boss ? 'crown' : 'skull')}</div>
-  <div class="play ${frame?.side ?? ''}">${done ? `<div class="result ${r.outcome}"><h2>${title}</h2>${r.summary.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : card ? gameCard(card, '', 'played') : frame ? '' : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>
+  <div class="play ${frame?.side ?? ''}">${done ? `<div class="result ${r.outcome}">${art(`IMG_RESULT_${r.outcome.toUpperCase()}`, 'swords', 'wide cover')}<h2>${title}</h2>${r.summary.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : card ? gameCard(card, '', 'played') : frame ? '' : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>
   <p class="narration">${frame ? esc(frame.text) : 'A batalha vai começar...'}</p>
   ${done ? `<details><summary>Registro completo</summary><div class="log">${r.frames.map((f) => `<p>${esc(f.text)}</p>`).join('')}</div></details><button class="btn primary huge" data-close>Continuar</button>` : `<div class="row center"><button class="btn small" data-replay="speed">${r.fast ? 'Velocidade 2×' : 'Velocidade 1×'}</button><button class="btn small primary" data-replay="skip">Pular</button></div>`}`;
 }

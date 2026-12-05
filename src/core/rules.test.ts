@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { artSlots } from '../data/art-slots';
+import { ART_READY } from '../data/art';
 import { addEffect } from './rules';
 import { checkDeliveries } from './guild';
 import { describe, it, expect } from 'vitest';
@@ -195,6 +198,22 @@ describe('beta 0.6', () => {
     expect(milestones(n, 8 * 24 * 3600_000)).toBe(n);
   });
   it('títulos de Rank', () => { expect(['E', 'C', 'A', 'S'].map((r) => rankTitle(r as 'E'))).toEqual(['', 'Veterano', 'Mestre de Armas', 'Lenda Viva']); });
+});
+
+describe('artes', () => {
+  it('todo espaço tem ID único e ficha no LOG_images.txt', () => {
+    const log = readFileSync(new URL('../../LOG_images.txt', import.meta.url), 'utf8');
+    const ids = artSlots.all().map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(log).toContain(`ARQUIVO: ${id}.webp`);
+  });
+  it('toda arte marcada como entregue existe e tem espaço', () => {
+    const ids = new Set(artSlots.all().map((s) => s.id));
+    for (const id of ART_READY) {
+      expect(ids.has(id)).toBe(true);
+      expect(existsSync(new URL(`../../public/art/${id}.webp`, import.meta.url))).toBe(true);
+    }
+  });
 });
 
 describe('beta 0.6.1', () => {
