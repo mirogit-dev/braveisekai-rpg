@@ -128,3 +128,11 @@ Aqui estão as respostas do questionário anterior:
 **Status:** código na branch `beta-0.4`; **aguardando aprovação para merge na `main`**.
 
 **Próximo update:** idade, velhice e linhagem (resposta 3-a).
+
+---
+
+## ✅ Merge da Beta 0.4 na `main` (04/12/2026)
+
+* **Decisão (Desenvolvedor):** "pode fazer o merge".
+* A `beta-0.4` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
+* **Próximo update:** idade, velhice e linhagem.
