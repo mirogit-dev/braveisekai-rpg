@@ -1,0 +1,107 @@
+# 📜 Log de Desenvolvimento — Brave Isekai RPG
+
+⚠️ **DIRETRIZ OBRIGATÓRIA DE REGISTRO E CONSULTA (PARA IAs E DESENVOLVEDORES)**
+
+**É fundamental e estritamente obrigatório registrar todo o progresso do desenvolvimento neste arquivo.**
+
+Este documento serve como a **fonte oficial da verdade e memória persistente** do projeto. Ele existe para garantir que:
+
+* **Qualquer IA (Claude, ChatGPT, Gemini, etc.) consulte este arquivo antes de iniciar qualquer tarefa**, evitando perda de contexto entre sessões, chats ou limites de uso.  
+* **Exista uma linha do tempo clara e cronológica** de todos os updates, versões (Betas), merges e mudanças estruturais realizadas no código.  
+* **Todas as decisões, diretrizes e respostas dadas nos chats fiquem documentadas**, impedindo que mecânicas aprovadas sejam esquecidas ou desfeitas acidentalmente.
+
+*Instrução para a IA: Ao finalizar qualquer implementação, correção ou definição de regra em chat, atualize este log imediatamente com o resumo do que foi feito e o status atual.*
+
+**Data de Registro:** 04/12/2026  
+**Assistente de Desenvolvimento:** Claude AI  
+**Repositório / Deploy:** `braveisekai-idlerpg.pages.dev` (Cloudflare Pages)  
+**Link da Conversa Original:** [Claude Chat](https://claude.ai/chat/8d311d07-3910-45ff-b3c8-867631afb3ed)
+
+---
+
+## 📌 Resumo da Sessão (04/12/2026)
+
+### 1\. Direcionamento Inicial e Mudança de Escopo
+
+* **Pedido Inicial (Desenvolvedor):** Criar a versão **Beta 0.1** do zero a partir de um novo GDD básico (`Brave Isekai RPG - Desenvolvimento.md`), descartando mecânicas antigas.  
+* **Revisão de Escopo (Desenvolvedor):** Cancelamento da criação do zero. Orientação para utilizar a base já existente no GitHub (criada anteriormente com o ChatGPT e hospedada no Cloudflare) como ponto de partida, refinando o código e seguindo o GDD atualizado no repositório.
+
+---
+
+### 2\. Desenvolvimento e Correções — Beta 0.3
+
+O Claude analisou o `GDD 0.2` e o código-fonte, criando a branch `beta-0.3` (commit `d1d2c03`) com modularização de código e correções estruturais importantes.
+
+#### Principais Correções Aplicadas:
+
+| Sistema | Estado Anterior (Base 0.2) | Estado Atual (Beta 0.3) |
+| :---- | :---- | :---- |
+| **Combate** | Cartas de defesa e cura causavam dano. | Combate reconhece efeitos corretamente (alguns ainda simplificados). |
+| **Guilda** | Contratos pagavam sem cumprir objetivos e não tinham limite. | Progresso rastreado, limite de 2 a 3 contratos ativos e rotação de 6h. |
+| **Trabalho Idle** | Custos de Mana fora do GDD; cancelar perdia todo progresso. | Custos ajustados por cidade, eventos de Sorte e coleta de ciclos completos. |
+| **Notificações** | Exibiam códigos internos crus. | Textos traduzidos, atalhos, sistema de prioridade e botão *"Limpar lidas"*. |
+| **Cartas** | Exibiam caracteres de formatação indesejados (ex: `*`). | Textos limpos e formatados. |
+
+#### Outras Adições Técnicas:
+
+* Inclusão de monstros com decks próprios, regiões e drops conforme o GDD.  
+* Implementação de Exames de Rank, receitas na Oficina e sistema de importação/exportação de backup (com migração automática de saves da 0.2).  
+* Espaços reservados para futuras imagens.  
+* Remoção de arquivo duplicado (`docs/GDD_0.2.md`).  
+* Documentação de valores assumidos registrada em `GDD_GAPS.md`.  
+* **Testes:** 24 testes unitários aprovados no Bun \+ checagem de tipos TypeScript \+ testes manuais de responsividade (PC e Mobile).
+
+---
+
+### 3\. Merge para a `main` e Redefinição Visual (Beta 0.4)
+
+* **Decisão (Desenvolvedor):** Aprovado o merge da `beta-0.3` para a branch `main` (deploy concluído com sucesso no Cloudflare Pages).  
+* **Direção de Arte Escolhida para Beta 0.4:** **Opção C — Anime Vibrante** (cores fortes, destaque para artes de personagens, cidades e monstros, além de redesenho completo da navegação mobile, ficha, deck e combate turno a turno com barras de HP/Mana).  
+* **Status Atual:** O Claude iniciou a leitura do repositório para aplicar o redesenho da **Beta 0.4**, pausado temporariamente pelo limite de uso (reinício às 23:20).
+
+---
+
+## ❓ Questionário Pendente (Para Responder ao Claude)
+
+> *Nota: O Claude deixou as opções **A** como padrão provisório no código. Preencha suas escolhas abaixo para colar no próximo chat após a conclusão do visual da Beta 0.4.*
+
+**1\. HP e Mana no nível 100 (o GDD não informa todos os valores):**
+
+- [x] **a)** Mágica: 3.500 HP / 10.000 Mana e Física: 10.000 HP / 3.500 Mana *(Padrão atual)*  
+- [ ] **b)** Outros valores: `[Escreva aqui os valores desejados]`
+
+**2\. Comportamento ao subir de nível:**
+
+- [x] **a)** Restaura HP e Mana automaticamente *(Padrão atual)*  
+- [ ] **b)** Não restaura (apenas comendo ou dormindo)
+
+**3\. Foco do próximo update (após o visual da Beta 0.4):**
+
+- [x] **a)** Idade, velhice e linhagem *(Padrão atual)*  
+- [ ] **b)** Balanceamento da progressão (escala de 4 a 8 meses)  
+- [ ] **c)** Pacote de imagens e visual  
+- [ ] **d)** Efeitos de cartas que ficaram simplificados
+
+**4\. Duração do Trabalho Idle:**
+
+- [x] **a)** O jogador escolhe de 15 min a 6h *(Padrão atual)*  
+- [ ] **b)** Sempre até 6h, podendo encerrar antes para coletar
+
+**5\. Contratos extras criados para completar o mural da Guilda:**
+
+- [x] **a)** Manter os contratos extras *(Padrão atual)*  
+- [ ] **b)** Deixar apenas os seis exemplos do GDD
+
+---
+
+### 📋 Template Rápido para Copiar e Colar no Claude:
+
+```
+Aqui estão as respostas do questionário anterior:
+1. [a ou b + valores]
+2. [a ou b]
+3. [a, b, c ou d]
+4. [a ou b]
+5. [a ou b]
+```
+
