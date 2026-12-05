@@ -1,8 +1,13 @@
 {
   "app.title": "Brave Isekai RPG",
-  "notice.work.completed": "Trabalho concluído",
-  "notice.guild.contract.completed": "Contrato concluído",
-  "notice.combat.victory": "Vitória em combate",
-  "notice.combat.death": "Derrota em combate",
-  "wallet.income": "Entrada na carteira"
+  "level.up": "Subiu para o nível {level}! Você tem novo(s) ponto(s) de atributo.",
+  "effect.expired": "O efeito {name} terminou.",
+  "combat.victory": "Vitória contra {monster}.",
+  "combat.death": "{monster} derrotou você em {city}. Você renasceu em Verena com 1 HP e perdeu {gold} Ouro.",
+  "work.completed": "Trabalho concluído ({profession}): {amount}x {item} (+{bonus} de bônus), {xp} XP, -{mana} Mana, -{hp} HP. Eventos: {events}.",
+  "work.stopped": "Trabalho encerrado ({profession}): {amount}x {item} (+{bonus} de bônus), {xp} XP, -{mana} Mana, -{hp} HP. Eventos: {events}.",
+  "work.exhausted": "Parou por falta de Mana ({profession}): {amount}x {item} (+{bonus} de bônus), {xp} XP, -{mana} Mana, -{hp} HP. Eventos: {events}.",
+  "guild.ready": "Objetivo concluído: {contract}. Resgate a recompensa na Guilda.",
+  "guild.completed": "Contrato entregue: {contract} (+{gold} Ouro, +{xp} XP, +{merit} PMG).",
+  "guild.promoted": "Parabéns! Você alcançou o Rank {rank}."
 }

@@ -1,5 +1,23 @@
 # Changelog
 
+## Beta 0.3
+### Correções
+- Cartas de defesa e várias de cura eram tratadas como ataque; golpes múltiplos causavam dano errado. Novo leitor de efeitos (`src/core/effects.ts`) e motor de combate.
+- Contratos da Guilda podiam ser resgatados sem limite e sem cumprir objetivo.
+- Trabalho cobrava Mana fora da tabela do GDD e "Cancelar" perdia tudo.
+- Textos das cartas exibiam `\` e `*`; notificações exibiam chaves internas; botão de tema não funcionava na criação.
+
+### Conforme o GDD 0.2
+- Monstros com deck, atributos e Mana; sorteio sem reposição; Fumaça de Fuga, poções e Golpe Exausto.
+- Regiões, monstros e drops do GDD (substitui `world.json`).
+- Trabalho: custo, itens e XP por cidade, mini-eventos de Sorte, parada por exaustão, exclusividade com caça e viagem.
+- Guilda: contratos rastreados, limite 2/3, rotação de 6 h, exames de Rank, descontos e selos com efeito real.
+- Notificações com tradução por chave, ações rápidas, prioridade e "Limpar lidas".
+- Oficina com receitas, venda parcial, descarte, importação de backup, espaços de imagem com IDs, atualização automática do PWA.
+
+### Save
+- Formato v3. Saves 0.2 são convertidos automaticamente (cópia guardada em `brave-isekai-save-v2-backup`). Notificações antigas são descartadas.
+
 ## Beta 0.2
 - Atualizado conforme GDD Desenvolvimento v0.2.
 - Catálogo de cartas completo: 195 cartas, incluindo as 45 da classe Mágica e as novas exigências de nível 0.

@@ -1,12 +1,127 @@
-import {describe,it,expect} from "vitest";
-import {addCardToDeck,ALL_CARDS,getCardsForClass} from "./rules";
+import { describe, it, expect } from 'vitest';
+import { addCardToDeck, addXp, ALL_CARDS, CARD_BY_ID, createCharacter, getCardsForClass, notice, clearReadNotices, shortGold } from './rules';
+import { parseEffect } from './effects';
+import { buildMonster, fight, makeFighter, playCard } from './combat';
+import { findMonster, REGIONS } from './monsters';
+import { CYCLE_MS, finishWork, previewWork, seeded, startWork } from './work';
+import { accept, claim, recordKill, register } from './guild';
+import { migrate } from './save';
 
-describe("regras do deck v0.2",()=>{
- it("permite equipar carta básica de nível 0 no nível 0",()=>{expect(addCardToDeck([],"basic_01_strike",0)).toEqual(["basic_01_strike"])});
- it("permite equipar carta inicial mágica de nível 0",()=>{expect(addCardToDeck([],"mage_01_spark",0)).toEqual(["mage_01_spark"])});
- it("não permite mais de 20 cartas",()=>{const deck=Array.from({length:20},()=>"basic_01_strike");expect(()=>addCardToDeck(deck,"basic_02_guard",0)).toThrow("20 cartas")});
- it("não permite mais de 5 cópias",()=>{const deck=Array.from({length:5},()=>"basic_01_strike");expect(()=>addCardToDeck(deck,"basic_01_strike",0)).toThrow("5 cópias")});
- it("respeita nível mínimo da carta",()=>{expect(()=>addCardToDeck([],"phys_02_shield_bash",0)).toThrow("nível")});
- it("carrega 60 cartas por classe (15 básicas + 45 específicas)",()=>{for(const c of ["magical","physical","blessed","renegade"] as const)expect(getCardsForClass(c)).toHaveLength(60)});
- it("catálogo tem 195 cartas únicas",()=>{expect(ALL_CARDS).toHaveLength(195);expect(new Set(ALL_CARDS.map(c=>c.id)).size).toBe(195)});
+const hero = () => createCharacter({ name: 'Teste', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
+const effect = (id: string) => parseEffect(CARD_BY_ID.get(id)!);
+const dummy = () => makeFighter({ name: 'Alvo', hp: 5000, maxHp: 5000, mana: 5000, maxMana: 5000, power: 10, resistance: 0, luck: 0, deck: [] });
+
+describe('deck', () => {
+  it('aceita cartas de nível 0', () => { expect(addCardToDeck([], 'basic_01_strike', 0)).toEqual(['basic_01_strike']); });
+  it('limita a 20 cartas', () => { expect(() => addCardToDeck(Array(20).fill('basic_01_strike'), 'basic_02_guard', 0)).toThrow('20 cartas'); });
+  it('limita a 5 cópias', () => { expect(() => addCardToDeck(Array(5).fill('basic_01_strike'), 'basic_01_strike', 0)).toThrow('5 cópias'); });
+  it('respeita o nível da carta', () => { expect(() => addCardToDeck([], 'phys_02_shield_bash', 0)).toThrow('nível'); });
+  it('tem 195 cartas e 60 por classe', () => {
+    expect(new Set(ALL_CARDS.map((c) => c.id)).size).toBe(195);
+    for (const c of ['magical', 'physical', 'blessed', 'renegade'] as const) expect(getCardsForClass(c)).toHaveLength(60);
+  });
+});
+
+describe('leitura das cartas', () => {
+  it('toda carta produz algum efeito', () => {
+    const empty = ALL_CARDS.filter((c) => {
+      const e = parseEffect(c);
+      return c.id !== 'basic_15_smoke_bomb' && !(e.damage || e.shield || e.heal || e.mana || e.counter || e.agony || e.dot || e.dodge || e.drain || e.mods.length);
+    });
+    expect(empty.map((c) => c.id)).toEqual([]);
+  });
+  it('defesa não vira ataque', () => {
+    for (const id of ['basic_02_guard', 'phys_16_iron_guard', 'mage_31_mana_veil', 'bless_31_holy_shield']) {
+      expect(effect(id).damage).toBeUndefined();
+      expect(effect(id).shield).toBeDefined();
+    }
+  });
+  it('lê múltiplos golpes e milhares', () => {
+    expect(effect('phys_06_whirlwind').damage).toEqual({ base: 150, per: 5, scale: 'power', hits: 2 });
+    expect(effect('mage_24_starfall').damage?.hits).toBe(4);
+    expect(effect('mage_30_apocalypse_nova').damage?.base).toBe(3000);
+  });
+  it('reduz vários atributos de uma vez', () => { expect(effect('mage_16_blizzard').mods.map((m) => m.stat)).toEqual(['power', 'resistance']); });
+  it('separa cura, dano contínuo e modificadores', () => {
+    expect(effect('bless_16_minor_heal').heal).toMatchObject({ base: 140, perRes: 5 });
+    expect(effect('mage_05_fireball').dot).toMatchObject({ kind: 'burn', perTurn: 40, turns: 2 });
+    expect(effect('basic_10_armor_break').mods[0]).toMatchObject({ target: 'foe', stat: 'resistance', value: -15 });
+    expect(effect('basic_07_adrenaline').mods[0]).toMatchObject({ target: 'self', stat: 'power', value: 15 });
+    expect(effect('mage_17_mana_overload').mods[0]).toMatchObject({ target: 'self', value: -15 });
+    expect(effect('reneg_45_lord_of_curses').mods.map((m) => m.target)).toEqual(['foe', 'foe', 'foe']);
+  });
+});
+
+describe('combate', () => {
+  it('Golpe Básico usa 35 + Poder × 10', () => {
+    const a = dummy(), b = dummy();
+    playCard(a, b, CARD_BY_ID.get('basic_01_strike')!, 1, () => 0.99, []);
+    expect(b.hp).toBe(5000 - 135);
+  });
+  it('sem Mana vira Golpe Exausto', () => {
+    const a = { ...dummy(), mana: 0 }, b = dummy();
+    playCard(a, b, CARD_BY_ID.get('mage_01_spark')!, 1, () => 0.99, []);
+    expect(b.hp).toBe(5000 - 65);
+  });
+  it('monstro usa o mesmo tamanho de deck e cartas do seu nível', () => {
+    for (const region of REGIONS) for (const m of region.monsters) {
+      const f = buildMonster(m, region, 12, seeded(m.level));
+      expect(f.deck).toHaveLength(12);
+      expect(f.deck.every((c) => c && c.level <= m.level)).toBe(true);
+    }
+    expect(findMonster('Minotauro de Pedra').monster.boss).toBe(true);
+  });
+  it('herói inicial vence o Slime na maioria das lutas', () => {
+    const c = { ...hero(), power: 6, resistance: 4, deck: [...Array(5).fill('basic_01_strike'), ...Array(3).fill('phys_01_heavy_slash'), ...Array(2).fill('basic_02_guard')] };
+    const wins = Array.from({ length: 200 }, (_, i) => fight(c, 'Slime Azul', seeded(i))).filter((r) => r.outcome === 'victory').length;
+    expect(wins).toBeGreaterThan(180);
+  });
+  it('derrota tira 10% do ouro e devolve a Verena', () => {
+    const c = { ...hero(), gold: 200, hp: 400, deck: ['basic_02_guard'] };
+    const r = fight(c, 'Minotauro de Pedra', seeded(1));
+    expect(r.outcome).toBe('defeat');
+    expect(r.character).toMatchObject({ gold: 180, hp: 1, city: 'Verena' });
+  });
+});
+
+describe('trabalho idle', () => {
+  it('cobra 2 de Mana por ciclo em Verena e para em 6 h', () => {
+    const c = startWork({ ...hero(), luck: 100 }, 'Minérios', 360, 1000);
+    const r = previewWork(c, 1000 + CYCLE_MS * 100);
+    expect(r.cycles).toBe(24);
+    expect(c.mana - r.mana).toBeGreaterThanOrEqual(48);
+  });
+  it('resultado não muda ao recarregar e não mata', () => {
+    const c = startWork({ ...hero(), hp: 5 }, 'Minérios', 360, 7777);
+    const end = 7777 + CYCLE_MS * 24;
+    expect(previewWork(c, end)).toEqual(previewWork(c, end));
+    expect(finishWork(c, end).hp).toBeGreaterThanOrEqual(1);
+  });
+  it('encerrar cedo não dá itens de ciclo incompleto', () => {
+    const c = startWork(hero(), 'Flores', 360, 0);
+    expect(finishWork(c, CYCLE_MS - 1).inventory).toEqual([]);
+  });
+});
+
+describe('guilda', () => {
+  it('contrato exige objetivo e só paga uma vez por rotação', () => {
+    let c = accept(register({ ...hero(), level: 1 }), 'slimes', 0);
+    expect(() => claim(c, 'slimes', 0)).toThrow('Objetivo');
+    for (let i = 0; i < 5; i++) c = recordKill(c, 'Slime Azul');
+    c = claim(c, 'slimes', 0);
+    expect(c.gold).toBe(110);
+    expect(() => accept(c, 'slimes', 0)).toThrow('rotação');
+  });
+});
+
+describe('save e personagem', () => {
+  it('migra save 0.2 sem perder progresso e devolve a Mana do trabalho', () => {
+    const old = { ...hero(), gold: 999, hp: 500, maxHp: 1000, mana: 680, maxMana: 700, idle: { profession: 'Flores', startedAt: 5, duration: 30, manaSpent: 20 } };
+    const c = migrate({ version: 2, character: old }).character;
+    expect(c).toMatchObject({ gold: 999, hp: 600, mana: 300, idle: { city: 'Verena' } });
+  });
+  it('rejeita arquivo inválido', () => { expect(() => migrate({})).toThrow(); });
+  it('HP e Mana seguem a classe no nível 100', () => { expect(addXp(hero(), 1e9).character).toMatchObject({ level: 100, maxHp: 10000, maxMana: 3500 }); });
+  it('limpar lidas mantém não lidas', () => { expect(clearReadNotices(notice(hero(), 'x', 'Sistema', 3)).notices).toHaveLength(1); });
+  it('abrevia o ouro', () => { expect([shortGold(1500), shortGold(12400), shortGold(1200000)]).toEqual(['1.500', '12,4k', '1,2M']); });
 });
