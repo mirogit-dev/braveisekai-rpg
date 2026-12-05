@@ -88,12 +88,28 @@ export function progressOf(c: Character, id: string) {
   const x = contractById(id);
   return Math.min(x.amount, x.kind === 'deliver' ? countItem(c, x.target) : (c.contracts.find((a) => a.id === id)?.progress ?? 0));
 }
+const readyNotice = (c: Character, x: Contract) => notice(c, x.seals ? 'guild.ready.seals' : 'guild.ready', 'Guilda & Caça', 2, { contract: x.name, gold: x.gold, xp: x.xp, merit: x.merit, seals: x.seals }, 'guilda');
+/** Contratos de entrega ficam prontos quando os itens chegam à bolsa; avisa uma vez. */
+export function checkDeliveries(c: Character): Character {
+  let n = c;
+  let changed = false;
+  const contracts = c.contracts.map((a) => {
+    const x = contractById(a.id);
+    if (x.kind !== 'deliver') return a;
+    const ready = progressOf(c, a.id) >= x.amount;
+    if (ready === !!a.notified) return a;
+    changed = true;
+    if (ready) n = readyNotice(n, x);
+    return { ...a, notified: ready };
+  });
+  return changed ? { ...n, contracts } : c;
+}
 export function recordKill(c: Character, monster: string): Character {
   let n = c;
   const contracts = c.contracts.map((a) => {
     const x = contractById(a.id);
     if (x.kind !== 'kill' || x.target !== monster || a.progress >= x.amount) return a;
-    if (a.progress + 1 === x.amount) n = notice(n, 'guild.ready', 'Guilda & Caça', 2, { contract: x.name, gold: x.gold, xp: x.xp, merit: x.merit, seals: x.seals }, 'guilda');
+    if (a.progress + 1 === x.amount) n = readyNotice(n, x);
     return { ...a, progress: a.progress + 1 };
   });
   return { ...n, contracts };

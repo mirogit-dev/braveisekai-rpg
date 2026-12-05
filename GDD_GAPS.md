@@ -14,6 +14,10 @@
 - Notificação de nova versão com botão "Atualizar Agora": hoje o PWA atualiza sozinho e apenas avisa.
 - Artes finais.
 
+## Observações de balanceamento (para a revisão de progressão)
+- Em simulação com deck automático no mesmo nível do chefe, a Hidra Criogênica venceu quase sempre (0–2% de vitória nas quatro classes) e Ignis também (0–25%). O Minotauro varia muito por classe (3–73%).
+- Efeitos usados durante o trabalho valem a partir do próximo ciclo; os ativos no início valem até expirar.
+
 ## Decisões da Beta 0.6 (o GDD não define; aguardando revisão)
 - Talismã da Fúria: 2 Presa de Lobo + 5 Minério de Cobre + 40 Ouro; +5% ATK por 30 min.
 - Talismã do Saber: 2 Couro Leve + 5 Algodão Macio + 40 Ouro; +3% XP por 60 min.

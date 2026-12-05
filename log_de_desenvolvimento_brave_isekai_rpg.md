@@ -184,3 +184,21 @@ Aqui estão as respostas do questionário anterior:
 * **Decisão (Desenvolvedor):** "pode fazer o merge. Depois vamos checar tudo a procura de erros ou polir mais o que já temos."
 * A `beta-0.6` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
 * **Próximo passo:** revisão geral em busca de erros e polimento.
+
+---
+
+## ⏳ Beta 0.6.1 — Revisão Geral e Polimento (05/12/2026)
+
+**Pedido (Desenvolvedor):** checar tudo à procura de erros e polir o que já existe.
+
+**Corrigido:** bônus de efeitos durante o trabalho (perda ao expirar, valor retroativo e sorteio refeito ao gastar Sorte); formulários que apagavam ao redesenhar a tela; sobrescrita de progresso entre duas abas; validação de backup importado e aviso de save ilegível; comida/taverna/hospedaria sem utilidade; aviso de contrato de entrega pronto.
+
+**Correção sobre a Beta 0.6:** a confirmação "HP abaixo de 25%" registrada acima nunca aparecia (a caça já é bloqueada nesse caso) e foi removida.
+
+**Polimento:** sem notificação para vitória comum; confirmação em venda de várias unidades; Esc fecha janelas; XP no nível 100; texto de contrato sem Selos.
+
+**Observado e não alterado:** chefes Hidra Criogênica e Ignis quase invencíveis no mesmo nível em simulação (tratar no balanceamento).
+
+**Testes:** 40 testes no Bun, checagem de tipos, simulação de combate de todas as classes contra todos os oponentes (sem erros) e percursos no navegador. Vite/Vitest não foram executados localmente.
+
+**Status:** branch `beta-0.6.1`, **aguardando aprovação para merge na `main`**.

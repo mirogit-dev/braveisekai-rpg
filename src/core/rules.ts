@@ -170,11 +170,18 @@ export function craft(c: Character, name: string): Character {
 }
 /** Ativa um efeito temporário; repetir o mesmo item renova o tempo em vez de acumular. */
 export function addEffect(c: Character, name: string, stat: ActiveEffect['stat'], value: number, minutes: number, now = Date.now()): Character {
-  return { ...c, activeEffects: [...c.activeEffects.filter((e) => e.name !== name), { name, stat, value, endsAt: now + minutes * 60_000 }] };
+  const endsAt = now + minutes * 60_000;
+  // Durante o trabalho, o efeito vale só do momento do uso em diante.
+  const idle = c.idle?.buffs && { ...c.idle, buffs: [...c.idle.buffs.map((b) => (b.name === name ? { ...b, to: Math.min(b.to, now) } : b)), { name, stat, value, from: now, to: endsAt }] };
+  return { ...c, ...(idle ? { idle } : {}), activeEffects: [...c.activeEffects.filter((e) => e.name !== name), { name, stat, value, endsAt }] };
 }
 export function consumeItem(c: Character, name: string, now = Date.now()): Character {
   if (!isUsable(name)) throw Error('Este item serve apenas para venda ou entrega.');
   const r = recipeOf(name);
+  if (!r?.effect) {
+    if (c.idle) throw Error('Encerre o trabalho antes de comer.');
+    if (c.hp >= c.maxHp && c.mana >= c.maxMana) throw Error('HP e Mana já estão cheios.');
+  }
   const n = removeItem(c, name, 1);
   if (r?.effect) return addEffect(n, r.name, r.effect.stat, r.effect.value, r.effect.minutes, now);
   const hp = r?.hp ?? 0.25, mana = r?.mana ?? 0.2;

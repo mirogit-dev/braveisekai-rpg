@@ -1,6 +1,6 @@
 /** Trabalho Idle (GDD 0.2): ciclos de 15 min por horário real, até 6 h, com mini-eventos de Sorte. */
 import type { Character, City, Profession } from './types';
-import { addItem, addXp, countStats, effectBonus, notice } from './rules';
+import { addItem, addXp, countStats, notice } from './rules';
 
 export const CYCLE_MS = 15 * 60_000;
 export const TIERS: Record<City, { mana: number; items: [number, number]; xp: number; value: number }> = {
@@ -32,7 +32,8 @@ export function seeded(seed: number) {
 export function startWork(c: Character, profession: Profession, duration: number, now = Date.now()): Character {
   if (c.idle) throw Error('Você já está trabalhando.');
   if (c.mana < TIERS[c.city].mana) throw Error('Mana insuficiente para um ciclo de trabalho.');
-  return { ...c, idle: { profession, city: c.city, startedAt: now, duration: Math.min(360, duration) } };
+  const buffs = c.activeEffects.filter((e) => e.endsAt > now).map((e) => ({ name: e.name, stat: e.stat, value: e.value, from: now, to: e.endsAt }));
+  return { ...c, idle: { profession, city: c.city, startedAt: now, duration: Math.min(360, duration), luck: c.luck, buffs } };
 }
 export function previewWork(c: Character, now = Date.now()) {
   const idle = c.idle!;
@@ -41,11 +42,16 @@ export function previewWork(c: Character, now = Date.now()) {
   const total = Math.floor(idle.duration / 15);
   const elapsed = Math.min(total, Math.max(0, Math.floor((now - idle.startedAt) / CYCLE_MS)));
   const rng = seeded(idle.startedAt);
-  const odds = eventOdds(Math.min(100, c.luck + effectBonus(c, 'Sorte', idle.startedAt)));
-  let mana = c.mana, hp = c.hp, items = 0, cycles = 0, exhausted = false;
+  // Trabalhos iniciados antes da 0.6.1 não têm a fotografia dos efeitos.
+  const buffs = idle.buffs ?? c.activeEffects.map((e) => ({ ...e, from: 0, to: e.endsAt }));
+  const bonusAt = (stat: 'XP' | 'Sorte', at: number) => buffs.filter((b) => b.stat === stat && b.from <= at && at < b.to).reduce((a, b) => a + b.value, 0);
+  let mana = c.mana, hp = c.hp, items = 0, cycles = 0, exhausted = false, xp = 0;
   const events: string[] = [];
   while (cycles < elapsed && !exhausted) {
+    const at = idle.startedAt + cycles * CYCLE_MS;
+    const odds = eventOdds(Math.min(100, (idle.luck ?? c.luck) + bonusAt('Sorte', at)));
     cycles++;
+    xp += tier.xp * (1 + bonusAt('XP', at) / 100);
     items += tier.items[0] + Math.floor(rng() * (tier.items[1] - tier.items[0] + 1));
     mana -= tier.mana;
     const roll = rng();
@@ -61,7 +67,7 @@ export function previewWork(c: Character, now = Date.now()) {
     if (mana <= 0) { mana = 0; exhausted = true; }
   }
   const bonus = c.goddessBonus === 'worker' ? Math.ceil(items * 0.15) : 0;
-  return { cycles, total, items: items + bonus, bonus, mana, hp, events, exhausted, done: exhausted || elapsed >= total, item: job.items[idle.city], value: tier.value, xp: Math.floor(cycles * tier.xp * (1 + effectBonus(c, 'XP', idle.startedAt) / 100)) };
+  return { cycles, total, items: items + bonus, bonus, mana, hp, events, exhausted, done: exhausted || elapsed >= total, item: job.items[idle.city], value: tier.value, xp: Math.floor(xp + 1e-9) };
 }
 export const summarizeEvents = (events: string[]) =>
   [...new Set(events)].map((n) => `${events.filter((x) => x === n).length}x ${n}`).join(', ') || 'nenhum';

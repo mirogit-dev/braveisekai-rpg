@@ -1,3 +1,5 @@
+import { addEffect } from './rules';
+import { checkDeliveries } from './guild';
 import { describe, it, expect } from 'vitest';
 import { addCardToDeck, addXp, ALL_CARDS, CARD_BY_ID, createCharacter, getCardsForClass, notice, clearReadNotices, shortGold } from './rules';
 import { parseEffect } from './effects';
@@ -193,4 +195,39 @@ describe('beta 0.6', () => {
     expect(milestones(n, 8 * 24 * 3600_000)).toBe(n);
   });
   it('títulos de Rank', () => { expect(['E', 'C', 'A', 'S'].map((r) => rankTitle(r as 'E'))).toEqual(['', 'Veterano', 'Mestre de Armas', 'Lenda Viva']); });
+});
+
+describe('beta 0.6.1', () => {
+  const H = 3600_000;
+  const worker = () => ({ ...hero(), level: 20, mana: 400, maxMana: 400 });
+  it('efeito ativo no início do trabalho vale só enquanto dura, mesmo depois de expirar', () => {
+    const c = startWork(addEffect(worker(), 'Talismã do Saber', 'XP', 100, 60, 0), 'Flores', 120, 0);
+    const done = previewWork({ ...c, activeEffects: [] }, 2 * H);
+    expect(done.xp).toBe(4 * 30 + 4 * 15);
+  });
+  it('efeito usado no meio do trabalho não é retroativo', () => {
+    const c = addEffect(startWork(worker(), 'Flores', 120, 0), 'Talismã do Saber', 'XP', 100, 600, H);
+    expect(previewWork(c, 2 * H).xp).toBe(4 * 15 + 4 * 30);
+  });
+  it('gastar ponto de Sorte durante o trabalho não refaz os sorteios', () => {
+    const c = startWork(worker(), 'Minérios', 360, 5);
+    expect(previewWork({ ...c, luck: 100 }, 6 * H + 5)).toEqual(previewWork(c, 6 * H + 5));
+  });
+  it('não gasta comida durante o trabalho nem de barriga cheia', () => {
+    const c = addItem(hero(), 'Pão de Viagem', 'Fabricados', 1, 18);
+    expect(() => consumeItem(c, 'Pão de Viagem')).toThrow('cheios');
+    expect(() => consumeItem(startWork(c, 'Flores', 60, 0), 'Pão de Viagem')).toThrow('trabalho');
+  });
+  it('avisa uma vez quando um contrato de entrega fica pronto', () => {
+    const base = { ...register({ ...hero(), level: 5 }), contracts: [{ id: 'forge', progress: 0 }] };
+    const n = checkDeliveries(addItem(base, 'Minério de Cobre', 'Coletáveis', 15, 5));
+    expect(n.notices[0].key).toBe('guild.ready');
+    expect(checkDeliveries(n)).toBe(n);
+    expect(checkDeliveries(base)).toBe(base);
+  });
+  it('save importado com campos corrompidos não quebra o jogo', () => {
+    const { character: c } = migrate({ version: 3, character: { name: 'X', gameClass: 'physical', level: 999, inventory: 'oi', notices: [null, { key: 'a', id: '\"><b>' }], deck: 5, idle: { profession: 'toString' } } });
+    expect(c).toMatchObject({ level: 100, hp: 10000, maxHp: 10000, inventory: [], deck: [], goddessBonus: 'wealth', idle: undefined });
+    expect(c.notices[0].id).toMatch(/^[\w-]+$/);
+  });
 });

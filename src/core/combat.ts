@@ -289,7 +289,6 @@ export function fight(c: Character, monsterName: string, rng: Rng = Math.random)
       n = addItem(n, monster.drop, 'Drops de Monstros', qty, Math.max(3, monster.level * 2) * (monster.boss ? 5 : 1));
       summary.push(`Drop: ${qty}x ${monster.drop}.`);
     }
-    n = notice(n, 'combat.victory', 'Guilda & Caça', 1, { monster: monster.name });
   } else if (result.outcome === 'defeat') {
     const lost = c.gold < 10 ? 0 : Math.floor(c.gold * 0.1);
     if (lost) n = addGold(n, -lost, 'Penalidade por derrota');

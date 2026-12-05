@@ -57,9 +57,9 @@ const NAV = [['personagem', 'hero', 'Herói'], ['deck', 'cards', 'Deck'], ['inve
 
 function bar(kind: 'hp' | 'mp' | 'xp', value: number, max: number) {
   const label = { hp: 'HP', mp: 'MP', xp: 'XP' }[kind];
-  return `<div class="bar ${kind}"><span>${label}</span><div><i style="width:${pct(value, max)}%"></i><b>${fmt(value)} / ${fmt(max)}</b></div></div>`;
+  return `<div class="bar ${kind}"><span>${label}</span><div><i style="width:${kind === 'xp' && !max ? 100 : pct(value, max)}%"></i><b>${max ? `${fmt(value)} / ${fmt(max)}` : 'Nível máximo'}</b></div></div>`;
 }
-const vitals = (c: Character) => `<section class="vitals">${bar('hp', c.hp, c.maxHp)}${bar('mp', c.mana, c.maxMana)}${bar('xp', c.xp, xpToNext(c.level))}</section>`;
+const vitals = (c: Character) => `<section class="vitals">${bar('hp', c.hp, c.maxHp)}${bar('mp', c.mana, c.maxMana)}${bar('xp', c.xp, c.level >= 100 ? 0 : xpToNext(c.level))}</section>`;
 
 function topbar(c: Character | null, ui: UiState) {
   const unread = c?.notices.filter((n) => !n.read) ?? [];

@@ -12,8 +12,11 @@ export interface ItemStack { id: string; name: string; category: string; quantit
 export interface Notice { id: string; key: string; params?: Params; category: NoticeCategory; priority: 1 | 2 | 3; action?: NoticeAction; read: boolean; at: number; }
 export interface Transaction { label: string; amount: number; at: number; }
 export interface ActiveEffect { name: string; stat: 'ATK' | 'XP' | 'Sorte'; value: number; endsAt: number; }
-export interface IdleJob { profession: Profession; city: City; startedAt: number; duration: number; }
-export interface ActiveContract { id: string; progress: number; }
+/** Intervalo em que um efeito vale durante o trabalho. */
+export interface Buff { name: string; stat: ActiveEffect['stat']; value: number; from: number; to: number; }
+/** `luck` e `buffs` são fotografados para que ciclos já feitos não mudem depois. */
+export interface IdleJob { profession: Profession; city: City; startedAt: number; duration: number; luck?: number; buffs?: Buff[]; }
+export interface ActiveContract { id: string; progress: number; notified?: boolean; }
 
 export interface Stats { fights: number; wins: number; losses: number; draws: number; fled: number; bosses: number; contracts: number; workCycles: number; itemsGathered: number; crafted: number; goldEarned: number; }
 

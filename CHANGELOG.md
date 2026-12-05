@@ -1,11 +1,26 @@
 # Changelog
 
+## Beta 0.6.1 — Revisão e polimento
+### Correções
+- Trabalho: efeito ativo no início se perdia ao expirar; efeito usado no meio valia para o período inteiro; gastar Sorte refazia os sorteios já feitos.
+- Formulário de criação e escolha de profissão não apagam mais ao trocar o tema, abrir avisos ou Ajustes.
+- Duas abas abertas não sobrescrevem mais o progresso uma da outra.
+- Backup importado com campos inválidos não trava o jogo; save ilegível agora é informado.
+- Comida não pode ser gasta durante o trabalho nem com HP e Mana cheios; taverna e hospedaria não cobram nesse caso.
+- Contratos de entrega agora avisam quando ficam prontos.
+- Removida a confirmação de HP baixo citada na 0.6: nunca aparecia, pois a caça já é bloqueada abaixo de 25%.
+
+### Polimento
+- Vitórias comuns não geram mais notificação (o resultado aparece na arena; o GDD não lista esse aviso).
+- Confirmação ao vender mais de uma unidade; Esc fecha janelas; barra de XP mostra "Nível máximo".
+- Aviso de contrato pronto não mostra mais "0 Selos".
+
 ## Beta 0.6 — Oficina, Guilda, notificações e estatísticas
 - Oficina agrupada em Mantimentos, Talismãs temporários (ATK, XP, Sorte) e Pacotes Comerciais (um por cidade, para venda).
 - Mural da Guilda mostra uma seleção de 5 contratos por rotação, com categorias, e pode ser atualizado pagando uma taxa crescente.
 - Contratos de Duelo & Escolta contra três NPCs com deck de classe; contrato de chefe da Hidra Criogênica.
 - Títulos Veterano, Mestre de Armas e Lenda Viva.
-- Novas notificações: exame liberado, rotação do mural, nova versão instalada e backup recomendado; resumo de trabalho expansível; prévia da recompensa no contrato concluído; confirmação antes de caçar com menos de 25% de HP.
+- Novas notificações: exame liberado, rotação do mural, nova versão instalada e backup recomendado; resumo de trabalho expansível; prévia da recompensa no contrato concluído.
 - Ficha com estatísticas do personagem (contadas a partir desta versão).
 
 ## Beta 0.5 — Idade, velhice e linhagem

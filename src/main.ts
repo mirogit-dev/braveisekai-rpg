@@ -3,7 +3,7 @@ import { arena, page, workTimer, type UiState } from './ui/views';
 import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
 import { milestones } from './core/events';
 import { t } from './core/i18n';
-import { deleteSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
+import { SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
 import { finishWork, settleWork, startWork } from './core/work';
@@ -17,10 +17,24 @@ let replayTimer = 0;
 let fastReplay = false;
 let toastTimer = 0;
 
+/** O render recria o HTML; guarda o que o jogador já preencheu nos formulários. */
+const FIELDS = '#create-form input, #create-form select, input[name=profession], #duration';
+const fieldKey = (el: HTMLInputElement) => `${el.id || el.name}|${el.type === 'radio' ? el.value : ''}`;
+function keepFields() {
+  const kept = new Map([...app.querySelectorAll<HTMLInputElement>(FIELDS)].map((el) => [fieldKey(el), { value: el.value, checked: el.checked }]));
+  return () => app.querySelectorAll<HTMLInputElement>(FIELDS).forEach((el) => {
+    const old = kept.get(fieldKey(el));
+    if (!old) return;
+    if (el.type === 'radio' || el.type === 'checkbox') el.checked = old.checked;
+    else el.value = old.value;
+  });
+}
 function render() {
   document.documentElement.dataset.theme = ui.dark ? 'dark' : 'light';
   const modalScroll = app.querySelector('.modal')?.scrollTop ?? 0;
+  const restore = keepFields();
   app.innerHTML = page(character, ui);
+  restore();
   const modal = app.querySelector('.modal');
   if (modal) modal.scrollTop = modalScroll;
 }
@@ -111,7 +125,6 @@ function handle(el: HTMLElement) {
   if (d.attribute) return update(spendAttributePoint(c, d.attribute as 'power' | 'resistance' | 'luck'));
   if (d.fight || d.exam || d.duel) {
     const target = (d.fight ?? d.exam ?? d.duel)!;
-    if (c.hp < c.maxHp * 0.25 && !confirm('Seu HP está abaixo de 25%. Caçar mesmo assim?')) return;
     const r = hunt(c, target, !!d.exam);
     update(r.character);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -126,7 +139,12 @@ function handle(el: HTMLElement) {
     update({ ...pay(c, TRAVEL_COST, `Viagem para ${city}`), city });
     return ping(`Você chegou a ${city}.`);
   }
-  if (d.sell) return update(sellItem(c, d.sell, Number(d.qty)));
+  if (d.sell) {
+    const qty = Number(d.qty);
+    const item = c.inventory.find((x) => x.id === d.sell);
+    if (item && qty > 1 && !confirm(`Vender ${qty}x ${item.name}?`)) return;
+    return update(sellItem(c, d.sell, qty));
+  }
   if (d.use) { update(consumeItem(c, d.use)); return ping(`${d.use} utilizado.`); }
   if (d.discard) { if (confirm(`Descartar todo o estoque de ${d.discard}?`)) update(removeItem(c, d.discard, countItem(c, d.discard))); return; }
   if (d.craft) { update(craft(c, d.craft)); return ping(`${d.craft} fabricado.`); }
@@ -143,6 +161,7 @@ function handle(el: HTMLElement) {
     case 'meal':
     case 'sleep': {
       if (c.idle) throw Error('Encerre o trabalho antes de descansar.');
+      if (c.hp >= c.maxHp && c.mana >= c.maxMana) throw Error('HP e Mana já estão cheios.');
       const full = d.action === 'sleep';
       const paid = pay(c, serviceCost(c, full ? 50 : 20, full), full ? 'Hospedaria' : 'Taverna');
       update({ ...paid, hp: full ? c.maxHp : Math.min(c.maxHp, c.hp + Math.floor(c.maxHp * 0.35)), mana: full ? c.maxMana : Math.min(c.maxMana, c.mana + Math.floor(c.maxMana * 0.2)) });
@@ -156,7 +175,7 @@ function handle(el: HTMLElement) {
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 3, character: c, lineage: ui.lineage }, null, 2)], { type: 'application/json' }));
       a.download = 'brave-isekai-save.json';
       a.click();
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       return update({ ...c, lastBackup: Date.now() });
     }
     case 'reset':
@@ -172,7 +191,7 @@ app.addEventListener('click', (event) => {
     if (!passTime()) {
       const before = character;
       handle(el);
-      const news = before && character && freshNotice(before, character, ['level.up', 'guild.ready']);
+      const news = before && character && freshNotice(before, character, ['level.up', 'guild.ready', 'guild.ready.seals']);
       if (news) ping(news);
     }
   } catch (e) { ping((e as Error).message); }
@@ -207,6 +226,18 @@ app.addEventListener('submit', (event) => {
   render();
 });
 
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && ui.modal) { closeModal(); render(); }
+});
+// Outra aba salvou: recarrega para não sobrescrever o progresso dela.
+window.addEventListener('storage', (event) => {
+  if (event.key !== null && !SAVE_KEYS.includes(event.key)) return;
+  character = loadSave()?.character ?? null;
+  ui.lineage = loadLineage();
+  if (!character) { ui.page = 'personagem'; closeModal(); }
+  if (ui.modal !== 'combat') render();
+});
+
 // PWA: aplica automaticamente a nova versão assim que o novo service worker assume.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -214,6 +245,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
   window.addEventListener('load', async () => (await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })).update());
 }
+if (!character && hasUnreadableSave()) ping('Seu save não pôde ser aberto. Uma cópia foi preservada no navegador.');
 tick();
 render();
 setInterval(tick, 1000);
