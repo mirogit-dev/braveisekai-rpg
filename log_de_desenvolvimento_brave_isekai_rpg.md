@@ -248,3 +248,17 @@ Aqui estão as respostas do questionário anterior:
 * **Decisão (Desenvolvedor):** "pode fazer o merge".
 * A `beta-0.6.3-artes` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
 * **Próximo passo:** gerar as artes pendentes do `LOG_images.txt`; Beta 0.7, sistema de cartas.
+
+---
+
+## 📘 GDD 0.3 — Documentação passa a ser mantida pelo Claude (05/12/2026)
+
+* **Decisão (Desenvolvedor):** "Sim, pois aí fica melhor para desenvolver. Eu trago os Updates, melhorias, mudanças etcs e você vai mudando o GDD e especificando no log de desenvolvimento também. Documentar o projeto é algo importante para o futuro dele."
+* Isso substitui a nota da Beta 0.5 de que o desenvolvedor atualizaria o GDD.
+* **Regra para qualquer IA:** a cada update ou decisão, atualizar o GDD (subir a revisão e o Histórico de Revisões) e este log. Valores que o desenvolvedor não definiu entram como **Provisório**.
+
+**Feito:** GDD revisado para 0.3 sem apagar o texto original; blocos "Atualização 0.3", diretriz de imagens, valores provisórios e estado do projeto. README e `GDD_GAPS.md` ajustados. Nenhum código alterado.
+
+**Diferenças entre GDD e jogo, a decidir:** fuga geral pela Sorte não existe (só pela Fumaça de Fuga); caça é bloqueada abaixo de 25% de HP, enquanto o GDD cita um alerta preventivo.
+
+**Status:** branch `docs/gdd-0.3`, **aguardando aprovação para merge na `main`**.
