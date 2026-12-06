@@ -1,12 +1,39 @@
 # Brave Isekai RPG Desenvolvimento
 
-## **Versão 0.2**
+## **Versão 0.3**
+
+**Revisão:** 0.3 (05/12/2026) · **Jogo correspondente:** Beta 0.6.3
+
+> **Como ler este documento:** o texto original continua sendo a visão do jogo. Os blocos **Atualização 0.3** registram o que já foi decidido ou implementado. **Provisório** é um valor assumido pelo Claude que ainda aguarda aprovação. **Pendente** ainda não está no jogo.
+
+## **Histórico de Revisões**
+
+| Revisão | Data | O que mudou |
+| :---: | :---: | :---- |
+| 0.2 | — | Documento base escrito pelo desenvolvedor. |
+| 0.3 | 05/12/2026 | Respostas do questionário, funções das Betas 0.3 a 0.6.3, diretriz de imagens, valores provisórios e pendências. O Claude passa a manter o GDD. |
 
 * Jogo PWA atualizado automaticamente jogado direto do navegador ou instalável.  
 * Rodar bem e otimizado em PC, Navegador, Smartphones, navegador ou PWA e no futuro Steam\!  
 * Prepare o jogo para se multi-língua\! Mas agora vamos fazer só o PT BR, porém já com a base para traduções.  
 * Arquivo LOG\_images.txt: Junto ao projeto crie um arquivo para tratar de todas as imagens .webP do jogo. A idéia é que você ao criar o layout deixe os espaços das imagens, pode por um fundo branco ou preto mesmo com a identificação da imagem e no arquivo você deve identificar ela e criar toda a especificação de sua criação para o ChatGPT gerar ela e depois eu enviar a você os pacotes com as imagens criadas. Todas as imagens vão ser criadas no estilo anime seguindo o estilo de animes como: Mushoku Tensei: Jobless Reincarnation ou Tsukimichi: Moonlit Fantasy. Então a idéia é simples, você cria toda a especificação e identifica ela, eu passo ao ChatGPT e ele a faz para você depois adicionar no local certo dela.  
 * Lacunas: É claro que eu não vou conseguir pensar em tudo e vão ter sim muitas lacunas a serem preenchidas. Nesse caso por meios de sua sugestão, elas serão preenchidas por você, e caso tenha alguma dúvida ou queira entender melhor minha visão, você monta o questionário e me envia para eu responder.
+
+## **Regra de Documentação (Atualização 0.3)**
+
+* O desenvolvedor traz os updates, melhorias e mudanças; o Claude atualiza este GDD e registra no `log_de_desenvolvimento_brave_isekai_rpg.md`.
+* Toda mudança sobe o número da revisão e ganha uma linha no Histórico de Revisões.
+* Valores que o GDD não define entram como **Provisório** até aprovação do desenvolvedor.
+
+## **Diretriz de Imagens (Atualização 0.3, regra permanente)**
+
+As imagens são muito importantes para o jogo. Todo elemento novo que possa ter imagem deve:
+
+1. Ganhar um espaço reservado na interface (`src/data/art-slots.ts`).
+2. Ganhar uma ficha com prompt completo para a IA geradora (`scripts/art-specs-*.txt`).
+3. Entrar no `LOG_images.txt`, regerado com `bun scripts/art-log.ts`.
+
+Arte entregue: salvar em `public/art/<ID>.webp` e registrar o ID em `src/data/art.ts`. Situação na Beta 0.6.3: **340 espaços, 12 entregues e 328 pendentes**.
 
 # O Bônus da Deusa
 
@@ -113,6 +140,23 @@ Configura a chance de receber drops melhores ao derrotar um oponente.
 Configura a chance de fugir com sucesso de uma luta. Se tenho 100 pontos de sorte, terei 90% de chance de conseguir fugir de qualquer luta.
 
 Nota: Os atributos podem ser treinados até 100 pontos. Se recebe \+1 ponto a cada novo nível. Em um novo personagem ele recebe no nível 0 \+10 pontos para uma distribuição inicial. Você só pode adicionar até \+10 pontos a mais que o seu nível em um atributo. Exemplo: meu nível é 5, então eu posso adicionar até \+15 de poder, não podendo passar disso e tendo o \+100 como teto máximo.
+
+> **Atualização 0.3 — Ficha e progressão**
+>
+> * Subir de nível **restaura HP e Mana**.
+> * Idade: +1 ano por **semana real** desde a criação do personagem.
+> * A ficha mostra o tempo de vida e as estatísticas do personagem (contadas desde a Beta 0.6).
+> * Morte por velhice aos 90 anos (120 no nível 100): o personagem é removido e vai para o **Livro dos Heróis**.
+> * Sucessor (linhagem **opcional**, **Provisório**): título "Filho/Filha/Cria de Nome" conforme o sexo; começa com 50 Ouro + 25% da carteira do antecessor.
+>
+> | Classe | HP nível 0 → 100 | Mana nível 0 → 100 |
+> | :---- | :---: | :---: |
+> | Mágica | 900 → 3.500 | 600 → 10.000 |
+> | Física | 1.200 → 10.000 | 300 → 3.500 |
+> | Abençoada | 1.000 → 7.500 | 500 → 7.500 |
+> | Renegada | 1.000 → 7.000 | 500 → 7.000 |
+>
+> Os valores de nível 0 são **Provisórios**. O crescimento é linear entre os dois pontos.
 
 # Deck de Batalha
 
@@ -428,6 +472,19 @@ Nota 2: A batalha possui 50 turnos máximos, caso as cartas do deck acabem, o de
 
 Nota 3: A minha visão é essa, uma luta de cartas, mas automático e simples a cada turno alguém desce uma carta e a luta segue até termos um vencedor ou um empate.
 
+> **Atualização 0.3 — Batalhas**
+>
+> * O combate é automático e exibido turno a turno (arena, carta jogada, barras de HP/Mana, dano flutuante, velocidade e Pular). O jogador age primeiro.
+> * As cartas são sorteadas sem reposição; quando o deck acaba, ele volta completo.
+> * O monstro usa um deck do mesmo tamanho do deck do jogador.
+> * Só é possível caçar com **25% de HP ou mais** (o botão fica bloqueado abaixo disso).
+> * **Provisório:** dano crítico base de 150%, aumentado pelo Poder e reduzido pela Resistência do alvo.
+> * **Provisório:** HP do monstro = 230 + nível × 48 (chefes ×2); Mana = 250 + nível × 55 (chefes ×1,5).
+> * **Provisório:** vitória paga 8 + nível × 4 de Ouro (chefes ×5) e 35 + nível × 15 de XP (chefes ×4).
+> * **Provisório:** chance de drop de 45% + 0,3% por ponto de Sorte, +15 pontos percentuais com A Riqueza, teto de 95%. A Sorte também dá chance de drop em dobro (Sorte ÷ 200).
+> * **Pendente:** a fuga hoje só acontece pela carta Fumaça de Fuga (com menos de 30% de HP; chance de 30% + Sorte × 0,9, teto de 90%). A fuga geral pela Sorte, descrita em Atributos, ainda não existe.
+> * **Pendente:** alguns efeitos de cartas estão simplificados (lista no final do documento).
+
 ### Perda de HP, Perda de Mana e Morte
 
 Ao lutar o jogador perde HP e Mana, esses valores não regeneram sozinhos, ele irá precisar comer ou dormir para recuperar esses atributos parcialmente ou por completo. Se ele der mole e iniciar uma luta com pouco HP e morrer\! Ele irá renascer no Templo da Deusa na cidade inicial do jogo.
@@ -458,6 +515,23 @@ A bolsa do aventureiro possui **capacidade infinita**, empilha itens idênticos 
 | Fabricados  | Oficina / Alquimia nas Cidades (combina *Coletáveis* \+ *Drops de Monstros*).  | **Rações de Viagem** (recuperam HP/Mana sem voltar à Taverna), **Talismãs Temporários** (ex.: \+5% ATK por 30 min em *Efeitos Ativos*) e **Pacotes Comerciais** de alto valor.  |
 
 Nota: No caso de itens fabricados, é possível usá-los diretamente no inventário.
+
+> **Atualização 0.3 — Oficina (todos os valores de talismãs e pacotes são Provisórios)**
+>
+> | Item | Receita | Taxa (Ouro) | Resultado |
+> | :---- | :---- | :---: | :---- |
+> | Pão de Viagem | 3 Trigo Dourado | 5 | +20% HP |
+> | Ração de Viagem | 2 Flor-de-Orvalho + 1 Gel de Slime | 10 | +25% HP e +20% Mana |
+> | Elixir de Mana | 3 Lótus Glacial | 25 | +35% Mana |
+> | Banquete do Herói | 3 Fruto Abissal | 60 | +60% HP e Mana |
+> | Talismã da Fúria | 2 Presa de Lobo + 5 Minério de Cobre | 40 | +5% ATK por 30 min |
+> | Talismã do Saber | 2 Couro Leve + 5 Algodão Macio | 40 | +3% XP por 60 min |
+> | Talismã da Fortuna | 3 Gel de Slime + 5 Flor-de-Orvalho | 40 | +5 Sorte por 30 min |
+> | Pacote Comercial de Verena | 10 Madeira de Carvalho + 10 Algodão Macio + 2 Couro Leve | 30 | Venda: 220 |
+> | Pacote Comercial de Kaelis | 10 Pinho Prateado + 10 Lã-Flor Térmica + 2 Pele Invernal | 100 | Venda: 950 |
+> | Pacote Comercial de Zarik | 10 Ébano Vulcânico + 10 Seda Ignífuga + 2 Cinza Demoníaca | 300 | Venda: 2.400 |
+>
+> Usar de novo o mesmo talismã ou pergaminho renova o tempo, sem acumular. Comida não pode ser usada durante o trabalho nem com HP e Mana cheios. As receitas de comida também são **Provisórias**.
 
 ### Cidade
 
@@ -538,6 +612,12 @@ Nota: No caso de itens fabricados, é possível usá-los diretamente no inventá
 * **Tempo Máximo de 6 Horas (24 Ciclos de 15 min):** O trabalho é calculado por *timestamp* real (funciona normalmente mesmo com o navegador ou PWA fechado) e para automaticamente ao atingir **6 horas (360 minutos)**.  
 * **Escala por Cidade:** Os recursos obtidos dependem da cidade onde o jogador está no momento (**Verena**, **Kaelis** ou **Zarik**), divididos nas 5 profissões: **Flores**, **Minérios**, **Agricultura**, **Lenhador** e **Algodão**.  
 * **Relatório em Notificações:** Ao atingir 6 horas (ou ser interrompido por falta de Mana/cancelamento), um relatório completo é enviado para o ícone de **Notificações** na barra superior, detalhando itens obtidos, XP ganho, Mana gasta e todos os mini-eventos ocorridos durante o turno.
+
+> **Atualização 0.3 — Trabalho**
+>
+> * O jogador **escolhe a duração, de 15 min a 6 h**.
+> * Efeitos usados durante o trabalho valem a partir do próximo ciclo; os ativos no início valem até expirar.
+> * Os sorteios dos mini-eventos não mudam ao recarregar a página.
 
 ## **2\. Consumo de Mana, Rendimento e Trava de Exaustão**
 
@@ -639,9 +719,26 @@ O quadro de avisos de cada cidade exibe contratos alinhados ao Rank atual do jog
 | Kaelis  | B | Estrada Segura  | Derrotar 4x **Bandido Renegado** *(NPC)*  | 1.800 Ouro \+ 1.400 XP \+ 240 PMG \+ 18 Selos  |
 | Zarik  | S  | O Flagelo de Drakkar  | Derrotar 1x **Ignis, Dragão Imperador** *(Chefe)*  | 15.000 Ouro \+ 12.000 XP \+ 1.200 PMG \+ 80 Selos |
 
+> **Atualização 0.3 — Mural, contratos e títulos**
+>
+> * Registro na Guilda: em Verena, a partir do nível 1.
+> * Os contratos extras que completam o mural foram **aprovados**.
+> * **Provisório:** 5 contratos por rotação (além dos aceitos). A atualização paga custa 30 / 150 / 600 Ouro (Verena / Kaelis / Zarik) vezes o número da atualização na rotação. Contratos já resgatados continuam concluídos até a rotação.
+> * **Provisório:** contratos Escolta da Caravana (Verena, E), Procurado: Salteadores (Kaelis, C), Coração sob o Gelo (Kaelis, B, Hidra Criogênica) e Duelo na Fronteira (Zarik, S).
+> * **Provisório:** duelistas Mercenário Rival (Nv. 14), Líder dos Salteadores (Nv. 48) e Caçadora de Recompensas (Nv. 82), disponíveis apenas com o contrato ativo.
+> * O título *Veterano* vale para os Ranks C e B (**Provisório**).
+
 ## **5\. Legado da Guilda (Conexão com Morte por Velhice)**
 
 Quando um personagem atinge o fim da vida por velhice (**90 anos**, ou **120 anos** se alcançou o Nível 100\) e o jogador cria um sucessor no Templo da Deusa (ex.: *"Filho de \[Nome\]"*), a Guilda registra o antecessor no **Livro dos Heróis**. Se o personagem anterior alcançou pelo menos o **Rank B**, seu herdeiro já inicia a jornada diretamente no **Rank E** com `150 PMG` iniciais e recebe um desconto permanente de **5%** nas hospedarias como reconhecimento familiar.
+
+> **Atualização 0.3 — Serviços, viagem e linhagem**
+>
+> * **Provisório:** Taverna custa 20 Ouro (+35% HP e +20% Mana); Hospedaria custa 50 Ouro (recupera tudo). Descontos de Rank se aplicam.
+> * **Provisório:** viagem custa 100 Ouro. Kaelis exige nível 36; Zarik exige nível 71 e Rank A.
+> * O desconto familiar de 5% na hospedaria **soma** com o desconto de Rank (**Provisório**).
+
+# Notificações
 
 ## **1\. Experiência Visual e Comportamento (PC e Mobile PWA)**
 
@@ -655,6 +752,12 @@ A central de **Notificações** fica fixada na **Barra Superior** ao lado da Car
 * **Controles Rápidos:** Botões para **Marcar todas como lidas** e **Limpar lidas** (notificações críticas não lidas não são apagadas por engano).  
 * **Histórico Leve (Save Local):** Armazena automaticamente as **50 notificações mais recentes** (as mais antigas são descartadas conforme entram novas), evitando que o *save* do navegador cresça demais ao longo de meses.  
 * **Toasts Flutuantes (In-Game):** Eventos instantâneos enquanto você joga (como *Subiu de Nível* ou *Meta de Contrato Atingida*) exibem um mini-aviso discreto no topo por 3 segundos e ficam registrados no painel.
+
+> **Atualização 0.3 — Notificações**
+>
+> * Vitórias comuns não geram notificação; o resultado aparece na arena.
+> * Também há avisos de exame liberado, rotação do mural, nova versão instalada e backup recomendado (**Provisório:** a cada 7 dias sem exportar).
+> * **Pendente:** botão "Atualizar Agora". Hoje o PWA atualiza sozinho e apenas avisa.
 
 ## **2\. Categorias, Gatilhos e Ações Rápidas**
 
@@ -683,3 +786,28 @@ Para respeitar o requisito de preparar o jogo para múltiplos idiomas sem quebra
 
 Assim, se o jogador jogar em **PT-BR** hoje e mudar para **EN-US** amanhã, todas as 50 notificações antigas são traduzidas na hora automaticamente. 
 
+> **Atualização 0.3 — Multi-língua (Pendente):** as notificações usam chaves de tradução, mas os textos da interface e do extrato da carteira ainda não.
+
+# Estado do Projeto (Atualização 0.3)
+
+## **Já implementado (Beta 0.6.3)**
+
+Criação de personagem e Bênção da Deusa, carteira, deck, combate automático, inventário, três cidades, Trabalho Idle, Guilda com contratos e exames, Oficina, notificações, estatísticas, idade e linhagem, backup (exportar e importar), temas claro e escuro, PWA e espaços de imagem.
+
+## **Pendente**
+
+* Multi-língua completa (somente PT-BR por enquanto, com base preparada).
+* Efeitos de cartas simplificados.
+* Balanceamento da progressão para 4 a 8 meses. **Provisório:** XP para o próximo nível = 100 + nível² × 35 + nível × 120.
+* Equilíbrio dos chefes: em simulação no mesmo nível, com deck automático, a Hidra Criogênica venceu quase sempre (0–2% de vitória do jogador), Ignis também (0–25%) e o Minotauro varia muito por classe (3–73%).
+* Fuga geral pela Sorte.
+* Botão "Atualizar Agora".
+* Artes finais.
+
+## **Efeitos de cartas simplificados**
+
+* `mage_36` funciona como barreira comum; `mage_41` não converte bloqueio em Mana.
+* `mage_37` (bônus de fuga), `phys_31` e `bless_35` (redução de dano contínuo/maldição) aplicam só a barreira.
+* Imunidades específicas valem contra qualquer efeito negativo; `reneg_30` não ignora imunidades.
+* `reneg_38` aplica Sangramento ao ser jogada; `phys_34` recupera Mana sem exigir bloqueio de magia.
+* Armadilha (`basic_13`): reduz o dano do inimigo no turno seguinte.
