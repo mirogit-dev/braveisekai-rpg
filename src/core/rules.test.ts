@@ -280,4 +280,15 @@ describe('Indicador Flutuante de Atividade', () => {
     expect(clock(3_725_000)).toBe('1:02:05');
     expect(clock(65_000)).toBe('01:05');
   });
+
+  it('o aviso de Mana não revela sorteios futuros (igual para qualquer semente)', () => {
+    const c = createCharacter({ name: 'Ifa', sex: 'Masculino', avatar: 'x', gameClass: 'physical', goddessBonus: 'worker' });
+    const warns = new Set<string>();
+    for (let i = 0; i < 300; i++) {
+      const t0 = 1_700_000_000_000 + i * 977;
+      // No instante do início nenhum evento ocorreu ainda: o aviso depende só de Mana e custo por ciclo.
+      warns.add(JSON.stringify(ifaStatus(startWork({ ...c, mana: 20 }, 'Minérios', 360, t0), t0 + 1000).warn?.cycle));
+    }
+    expect(warns.size).toBe(1);
+  });
 });

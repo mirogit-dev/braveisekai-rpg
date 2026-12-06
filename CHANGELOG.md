@@ -5,6 +5,7 @@
 - Tocar no balão abre um painel com tempo decorrido/restante, ciclo, itens, XP, Mana, HP e a lista de mini eventos; botão "Abrir Trabalho".
 - Aviso rápido a cada mini evento enquanto o jogador está em outra tela.
 - Os números vêm do mesmo cálculo do relatório final; só os textos são atualizados a cada segundo.
+- O aviso de Mana usa só a Mana atual e o custo fixo por ciclo, sem simular eventos futuros (evita cancelar e recomeçar para escolher eventos).
 
 ## Beta 0.6.4 — Indicador Flutuante de Atividade
 - Balão fixo sobre todas as telas enquanto há trabalho em andamento; some, sem reservar espaço, quando termina ou é encerrado.

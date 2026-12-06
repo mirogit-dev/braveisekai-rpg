@@ -5,7 +5,7 @@
  * O único estado local é visual: painel aberto e quantos mini eventos já foram avisados.
  */
 import { icon } from './icons';
-import { CYCLE_MS, JOBS, previewWork } from '../core/work';
+import { CYCLE_MS, JOBS, TIERS, previewWork } from '../core/work';
 import type { Character, Profession } from '../core/types';
 
 const ACTIVITY: Record<Profession, { glyph: string; label: string; anim: string }> = {
@@ -34,19 +34,28 @@ export function eventText(profession: Profession, name: string) {
 }
 const isBad = (profession: Profession, name: string) => JOBS[profession].bad.some((x) => x.name === name);
 
+function lastCycle(c: Character, r: ReturnType<typeof previewWork>) {
+  if (r.done) return null;
+  const cost = TIERS[c.idle!.city].mana;
+  const stop = r.cycles + Math.ceil(r.mana / cost);
+  return stop < r.total ? { at: c.idle!.startedAt + stop * CYCLE_MS, cycle: stop, cycles: r.total } : null;
+}
+
 /** Situação do trabalho num instante, derivada do estado real (a mesma conta do relatório final). */
 export function ifaStatus(c: Character, now = Date.now()) {
   const idle = c.idle!;
   const total = idle.duration * 60_000;
   const r = previewWork(c, now);
-  const end = previewWork(c, idle.startedAt + total);
   const groups = [...new Set(r.events)].map((name) => ({ name, count: r.events.filter((x) => x === name).length, bad: isBad(idle.profession, name), text: eventText(idle.profession, name) }));
   return {
     elapsed: Math.min(total, Math.max(0, now - idle.startedAt)), left: Math.max(0, idle.startedAt + total - now), total,
     cycle: Math.min(r.total, r.cycles + 1), cycles: r.total, done: r.cycles, item: r.item, items: r.items, xp: r.xp, mana: r.mana, hp: r.hp, maxMana: c.maxMana, maxHp: c.maxHp,
     events: r.events, groups,
-    /** Se a Mana não dá para o tempo escolhido, quando o trabalho para por exaustão. */
-    warn: end.exhausted ? { at: idle.startedAt + end.cycles * CYCLE_MS, cycle: end.cycles, cycles: end.total } : null,
+    /**
+     * Se a Mana atual não cobre os ciclos restantes. Usa só o que já aconteceu (Mana de agora e custo fixo por ciclo):
+     * nunca simula sorteios futuros, para o aviso não revelar eventos que ainda vão ocorrer.
+     */
+    warn: lastCycle(c, r),
   };
 }
 
@@ -142,7 +151,7 @@ export function tickIfa(c: Character | null, now = Date.now()) {
   const warn = h.querySelector<HTMLElement>('[data-f="warn"]');
   if (warn) {
     warn.hidden = !s.warn;
-    if (s.warn) warn.textContent = `Mana insuficiente: o trabalho para por exaustão às ${new Date(s.warn.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} (ciclo ${s.warn.cycle} de ${s.warn.cycles}). Recupere Mana ou encerre antes.`;
+    if (s.warn) warn.textContent = `Mana insuficiente para o tempo restante: sem contar eventos futuros, o trabalho para por exaustão por volta das ${new Date(s.warn.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} (ciclo ${s.warn.cycle} de ${s.warn.cycles}). Recupere Mana ou encerre antes.`;
   }
   const list = h.querySelector<HTMLElement>('[data-f="events"]');
   const html = s.groups.length
