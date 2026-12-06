@@ -333,3 +333,10 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** 48 testes no Bun e checagem de tipos; navegador (390 px) na tela de Trabalho: Mana caiu de 196 para 179 ao fechar o ciclo com evento e o aviso mostrou "Picareta Presa: -15 Mana". Vite/Vitest não foram executados localmente.
 
 **Status:** branch `fix/mini-evento-na-hora`, **aguardando aprovação para merge na `main`**.
+
+---
+
+## ✅ Merge da Beta 0.6.6 na `main` (06/12/2026)
+
+* **Decisão (Desenvolvedor):** "Faça o Merge".
+* A `fix/mini-evento-na-hora` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
