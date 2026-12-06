@@ -1,7 +1,7 @@
 import './style.css';
 import { arena, page, workTimer, type UiState } from './ui/views';
 import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
-import { syncIfa } from './ui/ifa';
+import { closeIfa, setIfaEvents, syncIfa, tickIfa, toggleIfa } from './ui/ifa';
 import { milestones } from './core/events';
 import { t } from './core/i18n';
 import { SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
@@ -44,6 +44,10 @@ function update(next: Character) { character = next; saveCharacter(next); syncIf
 function ping(message: string) {
   ui.toast = message;
   clearTimeout(toastTimer);
+  // O toast também aparece sem redesenhar a tela (ex.: aviso de mini evento vindo do relógio).
+  const shownNow = app.querySelector('.toast');
+  if (shownNow) shownNow.textContent = message;
+  else if (character) app.insertAdjacentHTML('beforeend', '<div class="toast" role="status"></div>'), (app.querySelector('.toast') as HTMLElement).textContent = message;
   toastTimer = window.setTimeout(() => { ui.toast = ''; app.querySelector('.toast')?.remove(); }, 3000);
 }
 /** Aplica idade, fim do trabalho e efeitos. Retorna true se o personagem morreu de velhice. */
@@ -69,6 +73,7 @@ function tick() {
   if (!character) return;
   const before = character;
   if (passTime()) return render();
+  tickIfa(character);
   if (character !== before) {
     ping(freshNotice(before, character!) || 'Há novidades nas Notificações.');
     if (ui.modal !== 'combat') render();
@@ -186,10 +191,16 @@ function handle(el: HTMLElement) {
   }
 }
 
-document.querySelector('#ifa-host')?.addEventListener('click', () => {
-  // O IFA só leva à tela da atividade; iniciar ou encerrar continua na própria tela.
-  if (character?.idle) { goTo('trabalhar'); render(); }
+// Avisa os mini eventos enquanto o jogador está em outra tela (na de Trabalho eles já aparecem ali).
+setIfaEvents((message) => { if (ui.page !== 'trabalhar') ping(message); });
+document.querySelector('#ifa-host')?.addEventListener('click', (event) => {
+  // O IFA mostra detalhes e leva à tela da atividade; iniciar ou encerrar continua na própria tela.
+  const t = event.target as HTMLElement;
+  if (t.closest('[data-ifa-open]')) { closeIfa(); if (character?.idle) { goTo('trabalhar'); render(); } return; }
+  if (t.closest('.ifa')) toggleIfa();
 });
+document.addEventListener('click', (event) => { if (!(event.target as HTMLElement).closest('#ifa-host')) closeIfa(); });
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeIfa(); });
 app.addEventListener('click', (event) => {
   const el = (event.target as HTMLElement).closest<HTMLElement>('button');
   if (!el || el.getAttribute('type') === 'submit') return;

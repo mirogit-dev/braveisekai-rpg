@@ -6,7 +6,7 @@ import { checkDeliveries } from './guild';
 import { describe, it, expect } from 'vitest';
 import { addCardToDeck, addXp, ALL_CARDS, CARD_BY_ID, createCharacter, getCardsForClass, notice, clearReadNotices, shortGold } from './rules';
 import { parseEffect } from './effects';
-import { activityKey } from '../ui/ifa';
+import { activityKey, clock, ifaStatus } from '../ui/ifa';
 import { finishWork, startWork } from './work';
 import { buildMonster, fight, makeFighter, playCard } from './combat';
 import { findMonster, REGIONS } from './monsters';
@@ -261,5 +261,23 @@ describe('Indicador Flutuante de Atividade', () => {
     const working = startWork({ ...c, mana: 100 }, 'Minérios', 60);
     expect(activityKey(working)).toBe('work:Minérios');
     expect(activityKey(finishWork(working))).toBe('');
+  });
+
+  it('mostra tempo, ciclo e aviso de exaustão com os mesmos números do relatório', () => {
+    const c = createCharacter({ name: 'Ifa', sex: 'Masculino', avatar: 'x', gameClass: 'physical', goddessBonus: 'worker' });
+    const t0 = 1_700_000_000_000;
+    const ok = startWork({ ...c, mana: 500 }, 'Minérios', 60, t0);
+    const a = ifaStatus(ok, t0 + 20 * 60_000);
+    expect(a.elapsed).toBe(20 * 60_000);
+    expect(a.left).toBe(40 * 60_000);
+    expect(a.cycle).toBe(2);
+    expect(a.cycles).toBe(4);
+    expect(a.warn).toBeNull();
+    const low = startWork({ ...c, mana: 3 }, 'Minérios', 360, t0);
+    const b = ifaStatus(low, t0 + 5 * 60_000);
+    expect(b.warn).not.toBeNull();
+    expect(b.warn!.cycle).toBeLessThan(b.warn!.cycles);
+    expect(clock(3_725_000)).toBe('1:02:05');
+    expect(clock(65_000)).toBe('01:05');
   });
 });
