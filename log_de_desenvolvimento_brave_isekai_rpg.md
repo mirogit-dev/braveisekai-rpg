@@ -311,3 +311,11 @@ Aqui estão as respostas do questionário anterior:
 **Status:** branch `beta-0.6.5-ifa-detalhes`, **aguardando aprovação para merge na `main`**.
 
 **Correção na Beta 0.6.5 — revisão anti-manipulação (06/12/2026):** o Desenvolvedor questionou se mostrar os mini eventos permitiria cancelar e recomeçar para escolher eventos. Conferido: a lista só mostra eventos já ocorridos e encerrar mantém os ciclos concluídos, então ela é segura. Porém o aviso de Mana simulava o trabalho inteiro e **revelava eventos futuros**. Corrigido: o aviso usa só a Mana atual e o custo fixo por ciclo. **Regra permanente:** nenhuma tela pode mostrar, direta ou indiretamente, o resultado de sorteios que ainda não ocorreram. Teste novo garante que o aviso é igual para qualquer semente. GDD 0.5.1.
+
+---
+
+## ✅ Merge da Beta 0.6.5 na `main` (06/12/2026)
+
+* **Decisão (Desenvolvedor):** "Faça o Merge."
+* A `beta-0.6.5-ifa-detalhes` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
+* **Nota do Desenvolvedor:** o sistema de batalhas está fraco e pouco divertido. Será revisto e retrabalhado (rework) em um novo chat. Qualquer IA que for mexer em combate deve consultar este log e o GDD (seção Batalhas) antes, e registrar as decisões aqui.
