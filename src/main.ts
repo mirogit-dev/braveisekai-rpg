@@ -1,13 +1,13 @@
 import './style.css';
 import { arena, page, workTimer, type UiState } from './ui/views';
 import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
-import { closeIfa, setIfaEvents, syncIfa, tickIfa, toggleIfa } from './ui/ifa';
+import { closeIfa, syncIfa, tickIfa, toggleIfa } from './ui/ifa';
 import { milestones } from './core/events';
 import { t } from './core/i18n';
 import { SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
-import { finishWork, settleWork, startWork } from './core/work';
+import { finishWork, progressWork, settleWork, startWork } from './core/work';
 import type { Character, City, Profession } from './core/types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -64,7 +64,7 @@ function passTime() {
     goTo('personagem');
     return true;
   }
-  const next = milestones(expireEffects(settleWork(passage.character)));
+  const next = milestones(expireEffects(settleWork(progressWork(passage.character))));
   if (next !== character) update(next);
   return false;
 }
@@ -191,8 +191,6 @@ function handle(el: HTMLElement) {
   }
 }
 
-// Avisa os mini eventos enquanto o jogador está em outra tela (na de Trabalho eles já aparecem ali).
-setIfaEvents((message) => { if (ui.page !== 'trabalhar') ping(message); });
 document.querySelector('#ifa-host')?.addEventListener('click', (event) => {
   // O IFA mostra detalhes e leva à tela da atividade; iniciar ou encerrar continua na própria tela.
   const t = event.target as HTMLElement;

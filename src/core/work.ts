@@ -33,7 +33,7 @@ export function startWork(c: Character, profession: Profession, duration: number
   if (c.idle) throw Error('Você já está trabalhando.');
   if (c.mana < TIERS[c.city].mana) throw Error('Mana insuficiente para um ciclo de trabalho.');
   const buffs = c.activeEffects.filter((e) => e.endsAt > now).map((e) => ({ name: e.name, stat: e.stat, value: e.value, from: now, to: e.endsAt }));
-  return { ...c, idle: { profession, city: c.city, startedAt: now, duration: Math.min(360, duration), luck: c.luck, buffs } };
+  return { ...c, idle: { profession, city: c.city, startedAt: now, duration: Math.min(360, duration), luck: c.luck, buffs, baseHp: c.hp, baseMana: c.mana, notified: 0 } };
 }
 export function previewWork(c: Character, now = Date.now()) {
   const idle = c.idle!;
@@ -45,7 +45,8 @@ export function previewWork(c: Character, now = Date.now()) {
   // Trabalhos iniciados antes da 0.6.1 não têm a fotografia dos efeitos.
   const buffs = idle.buffs ?? c.activeEffects.map((e) => ({ ...e, from: 0, to: e.endsAt }));
   const bonusAt = (stat: 'XP' | 'Sorte', at: number) => buffs.filter((b) => b.stat === stat && b.from <= at && at < b.to).reduce((a, b) => a + b.value, 0);
-  let mana = c.mana, hp = c.hp, items = 0, cycles = 0, exhausted = false, xp = 0;
+  // HP e Mana de partida ficam guardados no trabalho, pois c.hp e c.mana passam a refletir cada ciclo na hora.
+  let mana = idle.baseMana ?? c.mana, hp = idle.baseHp ?? c.hp, items = 0, cycles = 0, exhausted = false, xp = 0;
   const events: string[] = [];
   while (cycles < elapsed && !exhausted) {
     const at = idle.startedAt + cycles * CYCLE_MS;
@@ -72,11 +73,39 @@ export function previewWork(c: Character, now = Date.now()) {
 export const summarizeEvents = (events: string[]) =>
   [...new Set(events)].map((n) => `${events.filter((x) => x === n).length}x ${n}`).join(', ') || 'nenhum';
 
+/** Texto de um mini evento com o efeito que ele teve ("Desmoronamento Leve: -7% HP, -8 Mana"). */
+export function eventLine(profession: Profession, name: string) {
+  const job = JOBS[profession];
+  const bad = job.bad.find((x) => x.name === name);
+  if (bad) return `${name}: ${[bad.hpPct && `-${bad.hpPct}% HP`, bad.mana && `-${bad.mana} Mana`].filter(Boolean).join(', ')}`;
+  return `${name}: +${job.good.extra} itens`;
+}
+
+/**
+ * Aplica na hora o que cada ciclo concluído já causou: HP e Mana do personagem acompanham o trabalho
+ * e cada mini evento novo vira uma notificação com os detalhes. É idempotente (o resultado vem sempre da
+ * mesma conta do relatório final) e devolve o próprio `c` quando nada mudou.
+ */
+export function progressWork(c: Character, now = Date.now()): Character {
+  if (!c.idle) return c;
+  const idle = { ...c.idle, baseHp: c.idle.baseHp ?? c.hp, baseMana: c.idle.baseMana ?? c.mana };
+  const r = previewWork({ ...c, idle }, now);
+  const seen = Math.min(idle.notified ?? 0, r.events.length);
+  const fresh = r.events.slice(seen);
+  if (!fresh.length && c.hp === r.hp && c.mana === r.mana && c.idle.baseHp !== undefined && c.idle.baseMana !== undefined && c.idle.notified === r.events.length) return c;
+  let n: Character = { ...c, hp: r.hp, mana: r.mana, idle: { ...idle, notified: r.events.length } };
+  for (const name of fresh) {
+    const bad = JOBS[idle.profession].bad.some((x) => x.name === name);
+    n = notice(n, 'work.event', 'Trabalho', bad ? 2 : 1, { profession: idle.profession, event: eventLine(idle.profession, name) });
+  }
+  return n;
+}
+
 export function finishWork(c: Character, now = Date.now()): Character {
   const r = previewWork(c, now);
   const { profession } = c.idle!;
-  const spent = c.mana - r.mana;
-  const lostHp = c.hp - r.hp;
+  const spent = (c.idle!.baseMana ?? c.mana) - r.mana;
+  const lostHp = (c.idle!.baseHp ?? c.hp) - r.hp;
   let n: Character = countStats({ ...c, idle: undefined, mana: r.mana, hp: r.hp }, { workCycles: r.cycles, itemsGathered: r.items });
   if (r.items) n = addItem(n, r.item, 'Coletáveis', r.items, r.value);
   if (r.xp) n = addXp(n, r.xp).character;

@@ -7,6 +7,7 @@
   "effect.expired": "O efeito {name} terminou.",
   "combat.victory": "Vitória contra {monster}.",
   "combat.death": "{monster} derrotou você em {city}. Você renasceu em Verena com 1 HP e perdeu {gold} Ouro.",
+  "work.event": "Mini evento ({profession}): {event}. HP e Mana já foram atualizados.",
   "work.completed": "Trabalho concluído ({profession}): {amount}x {item}.",
   "work.stopped": "Trabalho encerrado ({profession}): {amount}x {item}.",
   "work.exhausted": "Parou por falta de Mana ({profession}): {amount}x {item}.",

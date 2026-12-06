@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { addCardToDeck, addXp, ALL_CARDS, CARD_BY_ID, createCharacter, getCardsForClass, notice, clearReadNotices, shortGold } from './rules';
 import { parseEffect } from './effects';
 import { activityKey, clock, ifaStatus } from '../ui/ifa';
-import { finishWork, startWork } from './work';
+import { finishWork, previewWork, progressWork, startWork, CYCLE_MS } from './work';
 import { buildMonster, fight, makeFighter, playCard } from './combat';
 import { findMonster, REGIONS } from './monsters';
 import { CYCLE_MS, finishWork, previewWork, seeded, startWork } from './work';
@@ -290,5 +290,51 @@ describe('Indicador Flutuante de Atividade', () => {
       warns.add(JSON.stringify(ifaStatus(startWork({ ...c, mana: 20 }, 'Minérios', 360, t0), t0 + 1000).warn?.cycle));
     }
     expect(warns.size).toBe(1);
+  });
+});
+
+describe('Mini eventos aplicados na hora', () => {
+  const base = createCharacter({ name: 'Ev', sex: 'Masculino', avatar: 'x', gameClass: 'physical', goddessBonus: 'worker' });
+  const c0 = { ...base, mana: 200, luck: 0 };
+  // Procura um início cujo primeiro ciclo tenha evento ruim, para testar o efeito imediato.
+  const findStart = () => {
+    for (let i = 0; i < 5000; i++) {
+      const s = 1_700_000_000_000 + i;
+      const w = startWork(c0, 'Minérios', 120, s);
+      const r = previewWork(w, s + CYCLE_MS);
+      if (r.events.length === 1 && r.hp < c0.hp) return s;
+    }
+    throw Error('sem semente');
+  };
+  it('HP, Mana e notificação mudam assim que o ciclo com evento termina', () => {
+    const s = findStart();
+    const w = startWork(c0, 'Minérios', 120, s);
+    const before = progressWork(w, s + CYCLE_MS - 1000);
+    expect(before.mana).toBe(c0.mana);
+    expect(before.notices.length).toBe(c0.notices.length);
+    const after = progressWork(w, s + CYCLE_MS + 1000);
+    expect(after.hp).toBeLessThan(c0.hp);
+    expect(after.mana).toBeLessThan(c0.mana - 2);
+    const note = after.notices[0];
+    expect(note.key).toBe('work.event');
+    expect(String(note.params?.event)).toMatch(/Mana|HP/);
+  });
+  it('é idempotente e o relatório final bate com o que já foi aplicado', () => {
+    const s = findStart();
+    const once = progressWork(startWork(c0, 'Minérios', 120, s), s + 2 * CYCLE_MS + 5000);
+    expect(progressWork(once, s + 2 * CYCLE_MS + 6000)).toBe(once);
+    const done = finishWork(once, s + 2 * CYCLE_MS + 7000);
+    const direct = finishWork(startWork(c0, 'Minérios', 120, s), s + 2 * CYCLE_MS + 7000);
+    expect(done.hp).toBe(direct.hp);
+    expect(done.mana).toBe(direct.mana);
+    expect(done.idle).toBeUndefined();
+  });
+  it('trabalho antigo, sem HP/Mana de partida, é adotado sem perder nada', () => {
+    const s = findStart();
+    const legacy = { ...startWork(c0, 'Minérios', 120, s) };
+    legacy.idle = { ...legacy.idle!, baseHp: undefined, baseMana: undefined, notified: undefined };
+    const n = progressWork(legacy, s + CYCLE_MS + 1000);
+    expect(n.idle!.baseMana).toBe(c0.mana);
+    expect(n.mana).toBeLessThan(c0.mana);
   });
 });

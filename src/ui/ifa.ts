@@ -2,10 +2,10 @@
  * Indicador Flutuante de Atividade (IFA).
  * Vive fora do #app para não reiniciar a animação a cada redesenho, mas não guarda estado próprio
  * sobre a atividade: tudo vem de `character.idle` (syncIfa quando o personagem muda, tickIfa a cada segundo).
- * O único estado local é visual: painel aberto e quantos mini eventos já foram avisados.
+ * O único estado local é visual: painel aberto. Os avisos de mini evento vêm das notificações do jogo.
  */
 import { icon } from './icons';
-import { CYCLE_MS, JOBS, TIERS, previewWork } from '../core/work';
+import { CYCLE_MS, JOBS, TIERS, eventLine, previewWork } from '../core/work';
 import type { Character, Profession } from '../core/types';
 
 const ACTIVITY: Record<Profession, { glyph: string; label: string; anim: string }> = {
@@ -25,13 +25,7 @@ export const clock = (ms: number) => {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 };
 
-/** Descrição curta de um mini evento, com o efeito que ele teve. */
-export function eventText(profession: Profession, name: string) {
-  const job = JOBS[profession];
-  const bad = job.bad.find((x) => x.name === name);
-  if (bad) return `${name}: ${[bad.hpPct && `-${bad.hpPct}% HP`, bad.mana && `-${bad.mana} Mana`].filter(Boolean).join(', ')}`;
-  return `${name}: +${job.good.extra} itens`;
-}
+const eventText = eventLine;
 const isBad = (profession: Profession, name: string) => JOBS[profession].bad.some((x) => x.name === name);
 
 function lastCycle(c: Character, r: ReturnType<typeof previewWork>) {
@@ -62,11 +56,6 @@ export function ifaStatus(c: Character, now = Date.now()) {
 let shown = '';
 let leaving = 0;
 let open = false;
-let seen = { start: 0, count: 0 };
-let onEvents: (message: string) => void = () => {};
-/** Quem usa o IFA decide onde mostrar os avisos de mini eventos (ex.: só fora da tela de Trabalho). */
-export const setIfaEvents = (fn: (message: string) => void) => { onEvents = fn; };
-
 const host = () => document.querySelector<HTMLElement>('#ifa-host');
 const set = (root: ParentNode, field: string, text: string) => {
   const el = root.querySelector<HTMLElement>(`[data-f="${field}"]`);
@@ -159,12 +148,4 @@ export function tickIfa(c: Character | null, now = Date.now()) {
     : '<li class="none">Nenhum até agora (um sorteio a cada 15 min).</li>';
   if (list && list.innerHTML !== html) list.innerHTML = html;
 
-  // Avisos: só dos mini eventos novos desde que o jogo está aberto (o resto vai para o relatório).
-  const start = c.idle.startedAt;
-  if (seen.start !== start) { seen = { start, count: s.events.length }; return; }
-  if (s.events.length > seen.count) {
-    const fresh = s.events.slice(seen.count).map((name) => eventText(c.idle!.profession, name));
-    seen.count = s.events.length;
-    onEvents(fresh.join(' · '));
-  }
 }

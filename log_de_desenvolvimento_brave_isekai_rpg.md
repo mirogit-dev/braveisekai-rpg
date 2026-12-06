@@ -319,3 +319,24 @@ Aqui estão as respostas do questionário anterior:
 * **Decisão (Desenvolvedor):** "Faça o Merge."
 * A `beta-0.6.5-ifa-detalhes` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
 * **Nota do Desenvolvedor:** o sistema de batalhas está fraco e pouco divertido. Será revisto e retrabalhado (rework) em um novo chat. Qualquer IA que for mexer em combate deve consultar este log e o GDD (seção Batalhas) antes, e registrar as decisões aqui.
+
+---
+
+## 🔧 Beta 0.6.6 — Correção urgente: mini eventos na hora (06/12/2026)
+
+**Problema (Desenvolvedor):** ao acontecer um mini evento, HP e Mana continuavam cheios na tela; a notificação também não trazia o evento em detalhes na hora.
+
+**Causa:** HP e Mana só eram gravados no personagem ao encerrar o trabalho (`finishWork`); as barras liam o valor guardado. O aviso rápido só aparecia fora da tela de Trabalho e não havia notificação por evento.
+
+**Correção:** o trabalho guarda o HP/Mana de partida (`baseHp`, `baseMana`) e o novo `progressWork` aplica a cada tick o resultado dos ciclos concluídos (a mesma conta do relatório final, idempotente). Cada mini evento novo vira uma notificação "work.event" com o efeito, e o aviso rápido aparece em qualquer tela (o aviso próprio do IFA foi removido, agora vem da notificação). Saves antigos adotam o HP/Mana atual como partida. GDD 0.5.2.
+
+**Testes:** 48 testes no Bun e checagem de tipos; navegador (390 px) na tela de Trabalho: Mana caiu de 196 para 179 ao fechar o ciclo com evento e o aviso mostrou "Picareta Presa: -15 Mana". Vite/Vitest não foram executados localmente.
+
+**Status:** branch `fix/mini-evento-na-hora`, **aguardando aprovação para merge na `main`**.
+
+---
+
+## ✅ Merge da Beta 0.6.6 na `main` (06/12/2026)
+
+* **Decisão (Desenvolvedor):** "Faça o Merge".
+* A `fix/mini-evento-na-hora` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
