@@ -293,3 +293,29 @@ Aqui estão as respostas do questionário anterior:
 * **Decisão (Desenvolvedor):** "Faça o merge".
 * A `beta-0.6.4-ifa` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
 * **Pendente da 0.3:** decidir fuga geral pela Sorte e alerta de HP baixo (ver GDD 0.4, seção Batalhas).
+
+---
+
+## ⏳ Beta 0.6.5 — IFA com detalhes (06/12/2026)
+
+**Pedido (Desenvolvedor):** o IFA estava simples; sem tempo decorrido nem mini eventos. Aprovou a proposta do Claude (tempo, barra de progresso, painel com mini eventos) e os opcionais: aviso de perigo de Mana no balão e toast a cada mini evento fora da tela de Trabalho.
+
+**Feito:** balão com tempo restante e barra; painel de detalhes; aviso de Mana (previsão pelo mesmo cálculo do relatório); toast de mini eventos; fechamento do painel por toque fora e Esc. GDD na revisão 0.5.
+
+**Decisão assumida pelo Claude:** tocar no balão agora abre o painel (antes levava à tela de Trabalho); o atalho passou para o botão "Abrir Trabalho" do painel. Textos e cores dos avisos são provisórios.
+
+**Limites:** mini eventos só existem a cada ciclo de 15 min; eventos com o jogo fechado não geram toast (aparecem no relatório); uma atividade por vez.
+
+**Testes:** 44 testes no Bun e checagem de tipos; navegador (390 px): balão com tempo e barra, painel, aviso de Mana (cenário de Mana baixa), toast ao fechar um ciclo com outra tela aberta, botão "Abrir Trabalho". Vite/Vitest não foram executados localmente.
+
+**Status:** branch `beta-0.6.5-ifa-detalhes`, **aguardando aprovação para merge na `main`**.
+
+**Correção na Beta 0.6.5 — revisão anti-manipulação (06/12/2026):** o Desenvolvedor questionou se mostrar os mini eventos permitiria cancelar e recomeçar para escolher eventos. Conferido: a lista só mostra eventos já ocorridos e encerrar mantém os ciclos concluídos, então ela é segura. Porém o aviso de Mana simulava o trabalho inteiro e **revelava eventos futuros**. Corrigido: o aviso usa só a Mana atual e o custo fixo por ciclo. **Regra permanente:** nenhuma tela pode mostrar, direta ou indiretamente, o resultado de sorteios que ainda não ocorreram. Teste novo garante que o aviso é igual para qualquer semente. GDD 0.5.1.
+
+---
+
+## ✅ Merge da Beta 0.6.5 na `main` (06/12/2026)
+
+* **Decisão (Desenvolvedor):** "Faça o Merge."
+* A `beta-0.6.5-ifa-detalhes` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
+* **Nota do Desenvolvedor:** o sistema de batalhas está fraco e pouco divertido. Será revisto e retrabalhado (rework) em um novo chat. Qualquer IA que for mexer em combate deve consultar este log e o GDD (seção Batalhas) antes, e registrar as decisões aqui.

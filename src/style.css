@@ -238,3 +238,29 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 @keyframes ifa-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes ifa-dot{0%,20%{opacity:.15}50%{opacity:1}100%{opacity:.15}}
 @media(max-width:860px){#ifa-host{bottom:calc(82px + env(safe-area-inset-bottom))}}
+
+/* IFA com detalhes (Beta 0.6.5) */
+#ifa-host{flex-direction:column;align-items:flex-end;gap:8px}
+.ifa{position:relative;padding-bottom:12px}
+.ifa-body{display:flex;flex-direction:column;min-width:0;line-height:1.2;text-align:left}
+.ifa-time{font:600 11px Nunito,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ifa-bar{position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:3px;background:var(--soft);overflow:hidden}
+.ifa-bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--grad);transition:width 1s linear}
+.ifa.warn{border-color:#e5484d}.ifa.warn .ifa-time{color:#e5484d}
+.ifa-alert{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e5484d;color:#fff;font:700 12px Fredoka,sans-serif;font-style:normal}
+.ifa-alert[hidden]{display:none}
+.ifa-panel{pointer-events:auto;width:min(300px,calc(100vw - 32px));max-height:min(60vh,420px);overflow:auto;padding:14px;border:2px solid var(--gold);border-radius:20px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);font:600 13px Nunito,sans-serif;animation:ifa-in .25s ease-out both}
+.ifa-panel[hidden]{display:none}
+.ifa-panel h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:600 15px Fredoka,sans-serif}
+.ifa-panel h4 .ico{width:18px;height:18px}
+.ifa-panel h5{margin:12px 0 6px;font:600 13px Fredoka,sans-serif;color:var(--muted)}
+.ifa-panel dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:0}
+.ifa-panel dl div{display:flex;flex-direction:column}
+.ifa-panel dt{font-size:11px;color:var(--muted)}.ifa-panel dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ifa-warn{margin:10px 0 0;padding:8px 10px;border-radius:12px;background:#e5484d1f;color:#e5484d;font-size:12px}
+.ifa-warn[hidden]{display:none}
+.ifa-events{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px}
+.ifa-events li{padding:5px 8px;border-radius:10px;font-size:12px}
+.ifa-events .bad{background:#e5484d1f}.ifa-events .good{background:#2fb36a24}.ifa-events .none{color:var(--muted)}
+.ifa-panel .btn{width:100%}
+.ifa-text{overflow:visible;text-overflow:clip}.ifa-body{flex:0 1 auto}

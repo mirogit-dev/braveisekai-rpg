@@ -1,5 +1,12 @@
 # Changelog
 
+## Beta 0.6.5 — IFA com detalhes
+- Balão mostra tempo restante e barra de progresso; sinal vermelho "Mana acabando" quando a Mana não dura até o fim.
+- Tocar no balão abre um painel com tempo decorrido/restante, ciclo, itens, XP, Mana, HP e a lista de mini eventos; botão "Abrir Trabalho".
+- Aviso rápido a cada mini evento enquanto o jogador está em outra tela.
+- Os números vêm do mesmo cálculo do relatório final; só os textos são atualizados a cada segundo.
+- O aviso de Mana usa só a Mana atual e o custo fixo por ciclo, sem simular eventos futuros (evita cancelar e recomeçar para escolher eventos).
+
 ## Beta 0.6.4 — Indicador Flutuante de Atividade
 - Balão fixo sobre todas as telas enquanto há trabalho em andamento; some, sem reservar espaço, quando termina ou é encerrado.
 - Ícone e texto por profissão ("Minerando...", "Coletando Ervas..." etc.), animações leves de entrada, saída e do ícone.
