@@ -285,3 +285,11 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** 43 testes no Bun e checagem de tipos; percurso no navegador (390 px): aparece com trabalho em andamento, permanece ao trocar de tela, o toque abre Trabalho, some ao encerrar. Vite/Vitest não foram executados localmente.
 
 **Status:** branch `beta-0.6.4-ifa`, **aguardando aprovação para merge na `main`**.
+
+---
+
+## ✅ Merge da Beta 0.6.4 na `main` (06/12/2026)
+
+* **Decisão (Desenvolvedor):** "Faça o merge".
+* A `beta-0.6.4-ifa` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
+* **Pendente da 0.3:** decidir fuga geral pela Sorte e alerta de HP baixo (ver GDD 0.4, seção Batalhas).
