@@ -2,7 +2,7 @@
 
 ## **Versão 0.3**
 
-**Revisão:** 0.5.1 (06/12/2026) · **Jogo correspondente:** Beta 0.6.5
+**Revisão:** 0.5.2 (06/12/2026) · **Jogo correspondente:** Beta 0.6.6
 
 > **Como ler este documento:** o texto original continua sendo a visão do jogo. Os blocos **Atualização 0.3** registram o que já foi decidido ou implementado. **Provisório** é um valor assumido pelo Claude que ainda aguarda aprovação. **Pendente** ainda não está no jogo.
 
@@ -15,6 +15,7 @@
 | 0.4 | 05/12/2026 | Novo sistema: Indicador Flutuante de Atividade (IFA), implementado na Beta 0.6.4. |
 | 0.5 | 06/12/2026 | IFA com tempo, barra de progresso, painel de detalhes, mini eventos, aviso de Mana e avisos de eventos (Beta 0.6.5). |
 | 0.5.1 | 06/12/2026 | Regra anti-manipulação: o IFA nunca revela eventos futuros; aviso de Mana passa a usar só o estado atual. |
+| 0.5.2 | 06/12/2026 | Correção: mini eventos descontam HP e Mana na hora e geram notificação detalhada (Beta 0.6.6). |
 
 * Jogo PWA atualizado automaticamente jogado direto do navegador ou instalável.  
 * Rodar bem e otimizado em PC, Navegador, Smartphones, navegador ou PWA e no futuro Steam\!  
@@ -104,7 +105,7 @@ Elemento persistente da interface que informa qual atividade Idle está em andam
 
 * Os números do painel são os mesmos do relatório final (o trabalho usa sorteios fixos). Os mini eventos entram a cada ciclo de 15 min concluído.
 * **Regra anti-manipulação:** o IFA só mostra o que **já aconteceu**. Nada do que ainda vai acontecer pode aparecer na interface (nem indiretamente), para o jogador não cancelar e recomeçar até obter eventos favoráveis. Por isso o aviso de Mana usa apenas a Mana atual e o custo fixo por ciclo, sem simular eventos futuros: ele pode não avisar de uma exaustão causada por um evento que ainda vai ocorrer. Encerrar o trabalho mantém os ciclos concluídos, então cancelar não desfaz eventos já ocorridos.
-* **Avisos (toast):** a cada mini evento novo, enquanto o jogador está em outra tela, aparece um aviso rápido com o nome e o efeito (ex.: "Desmoronamento Leve: -7% HP, -8 Mana"). Na tela de Trabalho não aparece, pois o evento já é mostrado ali. Eventos ocorridos com o jogo fechado não geram aviso: vão para o relatório.
+* **Avisos:** a cada mini evento novo aparece o aviso rápido e a notificação com o nome e o efeito (ex.: "Desmoronamento Leve: -7% HP, -8 Mana"), em qualquer tela (revisão 0.5.2; antes o aviso rápido não aparecia na tela de Trabalho).
 
 | Atividade | Texto | Ícone / animação |
 | :---- | :---- | :---- |
@@ -674,6 +675,7 @@ Nota: No caso de itens fabricados, é possível usá-los diretamente no inventá
 > * O jogador **escolhe a duração, de 15 min a 6 h**.
 > * Efeitos usados durante o trabalho valem a partir do próximo ciclo; os ativos no início valem até expirar.
 > * Os sorteios dos mini-eventos não mudam ao recarregar a página.
+* **Efeito na hora (Revisão 0.5.2):** HP e Mana do personagem acompanham o trabalho ciclo a ciclo: o custo de cada ciclo e o efeito de cada mini evento são descontados assim que o ciclo termina, e as barras da interface mostram o valor atual. Cada mini evento novo gera uma **notificação com os detalhes** (ex.: "Mini evento (Minérios): Desmoronamento Leve: -7% HP, -8 Mana") e o aviso rápido na tela, em qualquer tela. O relatório final continua mostrando o total e usa a mesma conta, então os números batem. Eventos ocorridos com o jogo fechado são aplicados e notificados ao reabrir.
 
 ## **2\. Consumo de Mana, Rendimento e Trava de Exaustão**
 

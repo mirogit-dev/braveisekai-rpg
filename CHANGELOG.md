@@ -1,5 +1,10 @@
 # Changelog
 
+## Beta 0.6.6 — Correção: mini eventos na hora
+- HP e Mana agora são descontados assim que cada ciclo de trabalho termina (antes só no fim do trabalho).
+- Cada mini evento gera uma notificação com os detalhes e o aviso rápido, em qualquer tela.
+- O relatório final usa a mesma conta; saves de trabalhos em andamento são adotados sem perda.
+
 ## Beta 0.6.5 — IFA com detalhes
 - Balão mostra tempo restante e barra de progresso; sinal vermelho "Mana acabando" quando a Mana não dura até o fim.
 - Tocar no balão abre um painel com tempo decorrido/restante, ciclo, itens, XP, Mana, HP e a lista de mini eventos; botão "Abrir Trabalho".

@@ -18,7 +18,7 @@ const notices = (v: unknown) => list(v).filter((x) => typeof x.key === 'string')
 const effects = (v: unknown) => list(v).filter((x) => typeof x.name === 'string' && STATS.includes(x.stat)).map((x) => ({ name: x.name, stat: x.stat, value: num(x.value), endsAt: num(x.endsAt) }));
 function idleJob(v: any, city: Character['city']): Character['idle'] {
   if (!v || !Object.hasOwn(JOBS, v.profession) || !Number.isFinite(v.startedAt)) return undefined;
-  return { profession: v.profession, city: CITIES.some((x) => x.name === v.city) ? v.city : city, startedAt: v.startedAt, duration: Math.min(360, Math.max(15, num(v.duration, 15))), luck: Number.isFinite(v.luck) ? v.luck : undefined, buffs: Array.isArray(v.buffs) ? list(v.buffs).filter((b) => STATS.includes(b.stat)).map((b) => ({ name: text(b.name), stat: b.stat, value: num(b.value), from: num(b.from), to: num(b.to) })) : undefined };
+  return { profession: v.profession, city: CITIES.some((x) => x.name === v.city) ? v.city : city, startedAt: v.startedAt, duration: Math.min(360, Math.max(15, num(v.duration, 15))), luck: Number.isFinite(v.luck) ? v.luck : undefined, baseHp: Number.isFinite(v.baseHp) ? v.baseHp : undefined, baseMana: Number.isFinite(v.baseMana) ? v.baseMana : undefined, notified: Number.isFinite(v.notified) ? v.notified : undefined, buffs: Array.isArray(v.buffs) ? list(v.buffs).filter((b) => STATS.includes(b.stat)).map((b) => ({ name: text(b.name), stat: b.stat, value: num(b.value), from: num(b.from), to: num(b.to) })) : undefined };
 }
 
 /** Converte saves das versões 0.1/0.2 (e backups importados) para o formato atual. */
