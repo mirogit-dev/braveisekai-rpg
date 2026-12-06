@@ -21,6 +21,10 @@ const P: Record<string, string> = {
   skull: '<path d="M5 15a8 8 0 1 1 14 0l-2 1v4H7v-4ZM10 20v-3M14 20v-3"/><circle cx="9" cy="11.500" r="1.500"/><circle cx="15" cy="11.500" r="1.500"/>',
   crown: '<path d="m3 7 4.500 4L12 4l4.500 7L21 7l-2 12H5Z"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2.500"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  pick: '<path d="M4 8c4-4.500 11-4.500 16 0M12 6v15M9 21h6"/>',
+  wheat: '<path d="M12 21V8M12 8c-3 0-4-2.500-4-5 3 0 4 2 4 5ZM12 8c3 0 4-2.500 4-5-3 0-4 2-4 5ZM12 14c-3 0-4.500-2-4.500-4.500 3 0 4.500 1.800 4.500 4.500ZM12 14c3 0 4.500-2 4.500-4.500-3 0-4.500 1.800-4.500 4.500Z"/>',
+  axe: '<path d="M5 21 15 8M13 4c3-1.500 6 0 7 3-3 1-5.500 2-7 4-1.500-1.500-2-4.500 0-7Z"/>',
+  cotton: '<circle cx="9" cy="10" r="3.500"/><circle cx="15" cy="10" r="3.500"/><circle cx="12" cy="14" r="3.500"/><path d="M12 17.500V22"/>',
   spark: '<path d="M12 2c1 6.500 3.500 9 10 10-6.500 1-9 3.500-10 10-1-6.500-3.500-9-10-10 6.500-1 9-3.500 10-10Z"/>',
 };
 export const icon = (name: string, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] ?? P.spark}</svg>`;

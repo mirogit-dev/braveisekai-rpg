@@ -6,6 +6,8 @@ import { checkDeliveries } from './guild';
 import { describe, it, expect } from 'vitest';
 import { addCardToDeck, addXp, ALL_CARDS, CARD_BY_ID, createCharacter, getCardsForClass, notice, clearReadNotices, shortGold } from './rules';
 import { parseEffect } from './effects';
+import { activityKey } from '../ui/ifa';
+import { finishWork, startWork } from './work';
 import { buildMonster, fight, makeFighter, playCard } from './combat';
 import { findMonster, REGIONS } from './monsters';
 import { CYCLE_MS, finishWork, previewWork, seeded, startWork } from './work';
@@ -248,5 +250,16 @@ describe('beta 0.6.1', () => {
     const { character: c } = migrate({ version: 3, character: { name: 'X', gameClass: 'physical', level: 999, inventory: 'oi', notices: [null, { key: 'a', id: '\"><b>' }], deck: 5, idle: { profession: 'toString' } } });
     expect(c).toMatchObject({ level: 100, hp: 10000, maxHp: 10000, inventory: [], deck: [], goddessBonus: 'wealth', idle: undefined });
     expect(c.notices[0].id).toMatch(/^[\w-]+$/);
+  });
+});
+
+describe('Indicador Flutuante de Atividade', () => {
+  it('acompanha o estado real do trabalho', () => {
+    const c = createCharacter({ name: 'Ifa', sex: 'Masculino', avatar: 'x', gameClass: 'physical', goddessBonus: 'worker' });
+    expect(activityKey(null)).toBe('');
+    expect(activityKey(c)).toBe('');
+    const working = startWork({ ...c, mana: 100 }, 'Minérios', 60);
+    expect(activityKey(working)).toBe('work:Minérios');
+    expect(activityKey(finishWork(working))).toBe('');
   });
 });

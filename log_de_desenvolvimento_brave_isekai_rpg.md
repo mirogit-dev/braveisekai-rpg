@@ -262,3 +262,34 @@ Aqui estão as respostas do questionário anterior:
 **Diferenças entre GDD e jogo, a decidir:** fuga geral pela Sorte não existe (só pela Fumaça de Fuga); caça é bloqueada abaixo de 25% de HP, enquanto o GDD cita um alerta preventivo.
 
 **Status:** branch `docs/gdd-0.3`, **aguardando aprovação para merge na `main`**.
+
+---
+
+## ✅ Merge do GDD 0.3 na `main` (06/12/2026)
+
+* **Decisão (Desenvolvedor):** "Faz o Merge e em seguida vamos a esse update".
+* O branch `docs/gdd-0.3` foi integrado à `main`. Isso substitui o status "aguardando aprovação" acima.
+
+---
+
+## ⏳ Beta 0.6.4 — Indicador Flutuante de Atividade (IFA) (06/12/2026)
+
+**Pedido (Desenvolvedor):** especificação do IFA (data 05/12/2026): balão flutuante que mostra a atividade Idle em andamento, com ícone, texto curto, animações leves, atalho para a tela da atividade e sincronia automática com o estado real.
+
+**Feito:** `src/ui/ifa.ts`, estilos no `style.css` e ligação em `main.ts`. O balão vive fora do `#app` (não reinicia a animação a cada redesenho), é derivado de `character.idle` e não guarda estado próprio. GDD atualizado para a revisão 0.4 (seção "Indicador Flutuante de Atividade").
+
+**Decisões assumidas pelo Claude (aguardam revisão):** textos e ícones por profissão; posição no canto inferior direito (acima da barra de navegação no celular); janelas ficam por cima do balão.
+
+**Limites desta versão:** hoje só o Trabalho é Idle; "Caça Repetitiva" e "Produção Automática" não existem no jogo, então não há indicador para eles. O balão mostra uma atividade por vez.
+
+**Testes:** 43 testes no Bun e checagem de tipos; percurso no navegador (390 px): aparece com trabalho em andamento, permanece ao trocar de tela, o toque abre Trabalho, some ao encerrar. Vite/Vitest não foram executados localmente.
+
+**Status:** branch `beta-0.6.4-ifa`, **aguardando aprovação para merge na `main`**.
+
+---
+
+## ✅ Merge da Beta 0.6.4 na `main` (06/12/2026)
+
+* **Decisão (Desenvolvedor):** "Faça o merge".
+* A `beta-0.6.4-ifa` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
+* **Pendente da 0.3:** decidir fuga geral pela Sorte e alerta de HP baixo (ver GDD 0.4, seção Batalhas).

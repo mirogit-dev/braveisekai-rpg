@@ -1,5 +1,11 @@
 # Changelog
 
+## Beta 0.6.4 — Indicador Flutuante de Atividade
+- Balão fixo sobre todas as telas enquanto há trabalho em andamento; some, sem reservar espaço, quando termina ou é encerrado.
+- Ícone e texto por profissão ("Minerando...", "Coletando Ervas..." etc.), animações leves de entrada, saída e do ícone.
+- Tocar no balão abre a tela de Trabalho; ele não inicia nem encerra nada.
+- Acompanha o estado real do trabalho (sem estado próprio) e respeita as áreas seguras do celular.
+
 ## Beta 0.6.3 — Espaços de imagem
 - Espaços reservados para cartas, itens, regiões, tavernas, hospedarias, mercado, oficina, banners, Deusa e bênçãos, profissões, placas de Rank, resultado da luta e emblema.
 - `LOG_images.txt` reescrito: uma ficha com prompt completo para cada espaço.

@@ -217,3 +217,24 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .art.region{max-height:180px}
 .art.cover{max-width:300px}
 .art.region .art-glyph,.art.cover .art-glyph{height:36%}
+
+/* Indicador Flutuante de Atividade (IFA): fixo na janela, sem reservar espaço quando não há atividade. */
+#ifa-host{position:fixed;z-index:9;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:flex;pointer-events:none}
+.ifa{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:min(260px,calc(100vw - 32px));padding:8px 16px 8px 10px;border:2px solid var(--gold);border-radius:999px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);font:600 13px Fredoka,sans-serif;cursor:pointer;animation:ifa-in .35s ease-out both}
+.ifa.out{pointer-events:none;animation:ifa-out .25s ease-in both}
+.ifa.swap .ifa-ico,.ifa.swap .ifa-text{animation:ifa-fade .3s ease-out}
+.ifa-ico{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;flex:none}
+.ifa-ico .ico{width:18px;height:18px}
+.ifa-ico.swing{animation:ifa-swing 1.2s ease-in-out infinite;transform-origin:70% 80%}
+.ifa-ico.sway{animation:ifa-sway 2.4s ease-in-out infinite}
+.ifa-ico.bob{animation:ifa-bob 1.6s ease-in-out infinite}
+.ifa-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots b{font-weight:700;animation:ifa-dot 1.4s infinite both}.dots b:nth-child(2){animation-delay:.2s}.dots b:nth-child(3){animation-delay:.4s}
+@keyframes ifa-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ifa-out{to{opacity:0;transform:translateY(12px)}}
+@keyframes ifa-fade{from{opacity:0}to{opacity:1}}
+@keyframes ifa-swing{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes ifa-sway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes ifa-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes ifa-dot{0%,20%{opacity:.15}50%{opacity:1}100%{opacity:.15}}
+@media(max-width:860px){#ifa-host{bottom:calc(82px + env(safe-area-inset-bottom))}}
