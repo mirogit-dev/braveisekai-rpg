@@ -2,7 +2,7 @@
 
 ## **Versão 0.3**
 
-**Revisão:** 0.3 (05/12/2026) · **Jogo correspondente:** Beta 0.6.3
+**Revisão:** 0.4 (05/12/2026) · **Jogo correspondente:** Beta 0.6.4
 
 > **Como ler este documento:** o texto original continua sendo a visão do jogo. Os blocos **Atualização 0.3** registram o que já foi decidido ou implementado. **Provisório** é um valor assumido pelo Claude que ainda aguarda aprovação. **Pendente** ainda não está no jogo.
 
@@ -12,6 +12,7 @@
 | :---: | :---: | :---- |
 | 0.2 | — | Documento base escrito pelo desenvolvedor. |
 | 0.3 | 05/12/2026 | Respostas do questionário, funções das Betas 0.3 a 0.6.3, diretriz de imagens, valores provisórios e pendências. O Claude passa a manter o GDD. |
+| 0.4 | 05/12/2026 | Novo sistema: Indicador Flutuante de Atividade (IFA), implementado na Beta 0.6.4. |
 
 * Jogo PWA atualizado automaticamente jogado direto do navegador ou instalável.  
 * Rodar bem e otimizado em PC, Navegador, Smartphones, navegador ou PWA e no futuro Steam\!  
@@ -77,6 +78,53 @@ A moeda universal usada no jogo é o **Ouro** (valores sempre inteiros). Seu sal
 ## **Extrato Recente**
 
 Para evitar crescimento desnecessário do *save* local ao longo de meses, a Carteira armazena apenas as **20 últimas movimentações** usando chaves de tradução dinâmicas
+
+# Indicador Flutuante de Atividade (IFA)
+
+*Novo na revisão 0.4 · implementado na Beta 0.6.4.*
+
+## **Objetivo**
+
+Elemento persistente da interface que informa qual atividade Idle está em andamento, mantendo a sensação de continuidade enquanto o jogador navega por outras telas.
+
+## **Exibição**
+
+* Flutuante, fixo em relação à janela (não acompanha a rolagem) e visível sobre todas as telas.
+* Só existe quando há atividade Idle em andamento. Sem atividade, o elemento é removido por completo e não reserva espaço.
+* Não bloqueia a interface: ocupa apenas o próprio balão. No celular fica acima da barra de navegação e respeita as áreas seguras (recortes e barras do aparelho).
+* Janelas (Carteira, Notificações, Ajustes, combate) ficam por cima dele.
+
+## **Conteúdo**
+
+Ícone da atividade, nome curto com pontos animados e uma animação própria do ícone.
+
+| Atividade | Texto | Ícone / animação |
+| :---- | :---- | :---- |
+| Trabalho: Flores | Coletando Ervas... | Folha, balança |
+| Trabalho: Minérios | Minerando... | Picareta, golpeia |
+| Trabalho: Agricultura | Colhendo... | Trigo, balança |
+| Trabalho: Lenhador | Cortando Madeira... | Machado, golpeia |
+| Trabalho: Algodão | Colhendo Algodão... | Algodão, sobe e desce |
+
+**Provisório:** os textos e ícones acima. *Caça Repetitiva* e *Produção Automática* foram citados como exemplos, mas **ainda não existem no jogo** (hoje a única atividade Idle é o Trabalho); quando existirem, ganham ícone e texto próprios aqui.
+
+## **Animações**
+
+* Entrada com fade-in e pequeno deslocamento; saída curta (0,25 s) ao terminar a atividade.
+* Troca entre atividades com transição suave.
+* Apenas `opacity` e `transform`, para ficar leve. Quem desativa animações no aparelho vê o indicador sem movimento.
+
+## **Interação**
+
+* Tocar no balão leva à tela da atividade (Trabalho).
+* Não inicia, interrompe nem cancela nada: isso continua nas telas de gerenciamento.
+
+## **Integração**
+
+* O IFA não guarda estado próprio: é calculado a partir da atividade real do personagem (`idle`) a cada mudança.
+* Aparece ao iniciar o trabalho e some ao concluir, encerrar manualmente ou por falta de Mana; também some ao morrer de velhice e reaparece ao carregar um save ou importar backup com trabalho em andamento.
+* Atualiza sem recarregar a página.
+* **Pendente:** com mais de uma atividade Idle simultânea (hoje não existe), definir como o balão mostra várias.
 
 # Funções e Menus
 
@@ -790,9 +838,9 @@ Assim, se o jogador jogar em **PT-BR** hoje e mudar para **EN-US** amanhã, toda
 
 # Estado do Projeto (Atualização 0.3)
 
-## **Já implementado (Beta 0.6.3)**
+## **Já implementado (Beta 0.6.4)**
 
-Criação de personagem e Bênção da Deusa, carteira, deck, combate automático, inventário, três cidades, Trabalho Idle, Guilda com contratos e exames, Oficina, notificações, estatísticas, idade e linhagem, backup (exportar e importar), temas claro e escuro, PWA e espaços de imagem.
+Criação de personagem e Bênção da Deusa, carteira, deck, combate automático, inventário, três cidades, Trabalho Idle, Guilda com contratos e exames, Oficina, notificações, estatísticas, idade e linhagem, backup (exportar e importar), temas claro e escuro, PWA, espaços de imagem e Indicador Flutuante de Atividade.
 
 ## **Pendente**
 

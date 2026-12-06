@@ -1,6 +1,7 @@
 import './style.css';
 import { arena, page, workTimer, type UiState } from './ui/views';
 import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
+import { syncIfa } from './ui/ifa';
 import { milestones } from './core/events';
 import { t } from './core/i18n';
 import { SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
@@ -35,10 +36,11 @@ function render() {
   const restore = keepFields();
   app.innerHTML = page(character, ui);
   restore();
+  syncIfa(character);
   const modal = app.querySelector('.modal');
   if (modal) modal.scrollTop = modalScroll;
 }
-function update(next: Character) { character = next; saveCharacter(next); }
+function update(next: Character) { character = next; saveCharacter(next); syncIfa(next); }
 function ping(message: string) {
   ui.toast = message;
   clearTimeout(toastTimer);
@@ -54,6 +56,7 @@ function passTime() {
     saveLineage(ui.lineage);
     deleteSave();
     character = null;
+    syncIfa(null);
     goTo('personagem');
     return true;
   }
@@ -183,6 +186,10 @@ function handle(el: HTMLElement) {
   }
 }
 
+document.querySelector('#ifa-host')?.addEventListener('click', () => {
+  // O IFA só leva à tela da atividade; iniciar ou encerrar continua na própria tela.
+  if (character?.idle) { goTo('trabalhar'); render(); }
+});
 app.addEventListener('click', (event) => {
   const el = (event.target as HTMLElement).closest<HTMLElement>('button');
   if (!el || el.getAttribute('type') === 'submit') return;
