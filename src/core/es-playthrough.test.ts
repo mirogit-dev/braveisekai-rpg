@@ -4,7 +4,7 @@
 // da Fase 2.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { setLanguage, t } from './i18n';
-import { createCharacter, addCardToDeck } from './rules';
+import { createCharacter, addCardToDeck, addItem } from './rules';
 import { page, type UiState } from '../ui/views';
 import { fight } from './combat';
 import { startWork, finishWork } from './work';
@@ -133,6 +133,41 @@ describe('playthrough ES (Fase 3)', () => {
     const c2 = { ...c, transactions: [{ key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() }] } as any;
     const html = page(c2, ui('personagem', 'wallet'));
     expect(html).toContain('Victoria: Slime Azul');
+  });
+
+  it('lote 2: categorias e enums traduzidos em tela, classe CSS por ID neutro', () => {
+    let c = hero();
+    c = addItem(c, 'flor_de_orvalho', 'coletaveis', 2, 5);
+    c = addItem(c, 'gel_de_slime', 'drops', 3, 10);
+    c = addItem(c, 'pao_de_viagem', 'fabricados', 1, 20);
+    const inv = page(c, ui('inventario'));
+    for (const s of ['Coleccionables', 'Botines de Monstruos', 'Fabricados']) expect(inv).toContain(s);
+    for (const s of ['Coletáveis', 'Drops de Monstros']) expect(inv).not.toContain(s);
+    // A classe CSS do medalhão deriva do ID neutro da categoria, não do nome traduzido.
+    expect(inv).toContain('class="item drops"');
+    expect(inv).toContain('class="item coletaveis"');
+    expect(inv).toContain('class="item fabricados"');
+    // Criação: rótulos de classe e bênçãos da Deusa.
+    const create = page(null, ui('personagem'));
+    for (const s of ['Mágica', 'Física', 'Bendecida', 'Renegada']) expect(create).toContain(s);
+    for (const s of ['La Riqueza', 'El Poder Divino', 'El Trabajador']) expect(create).toContain(s);
+    expect(create).toContain('contratos del Gremio');
+    for (const s of ['Abençoada', 'A Riqueza', 'O Poder Divino']) expect(create).not.toContain(s);
+    // Ficha: título de rank e stat Sorte.
+    const ranked = { ...c, guildRank: 'S' as const, activeEffects: [{ effectId: 'amuleto_da_fortuna', value: 5, stat: 'luck' as const, endsAt: Date.now() + 1000 }] };
+    const heroHtml = page(ranked, ui('personagem'));
+    expect(heroHtml).toContain('Leyenda Viva');
+    expect(heroHtml).not.toContain('Lenda Viva');
+    expect(heroHtml).toContain('+5 Suerte');
+    expect(heroHtml).not.toContain('Sorte');
+    // Mural: categorias de contrato.
+    const g = register({ ...hero(), level: 1 });
+    const guildHtml = page(g, ui('guilda'));
+    expect(guildHtml).toMatch(/Subyugación|Suministros|Duelo y Escolta|Caza de Élite/);
+    expect(guildHtml).not.toContain('Subjugação');
+    expect(guildHtml).not.toContain('Suprimentos');
+    expect(guildHtml).not.toContain('Duelo & Escolta');
+    expect(guildHtml).not.toContain('Caçada de Elite');
   });
 
   it('backup round-trip em ES preserva idioma e personagem', () => {

@@ -106,14 +106,13 @@ describe('save v4 com ids', () => {
 });
 
 describe('identidade de render (nada visível muda)', () => {
-  it('os valores data.* são PT nos 3 idiomas neste lote', () => {
+  it('os valores data.* dos lotes 3–6 seguem em PT nos 3 idiomas', () => {
     for (const lang of ['pt-BR', 'en', 'es'] as const) {
       setLanguage(lang);
       expect(t('data.monster.slime_azul')).toBe('Slime Azul');
       expect(t('data.item.gel_de_slime')).toBe('Gel de Slime');
       expect(t('data.profession.flores')).toBe('Flores');
       expect(t('data.contract.slimes')).toBe('Praga nos Campos');
-      expect(t('data.goddess.wealth.name')).toBe('A Riqueza');
     }
     setLanguage('pt-BR');
   });
@@ -123,5 +122,58 @@ describe('identidade de render (nada visível muda)', () => {
     expect(count(pt)).toBe(183);
     expect(count(en)).toBe(183);
     expect(count(es)).toBe(183);
+  });
+});
+
+// Fase 4, lote 2 — categorias e enums de exibição traduzidos em EN/ES.
+describe('lote 2: categorias e enums por chave', () => {
+  it('categorias de item e de contrato traduzidas, pt-BR idêntico', () => {
+    setLanguage('pt-BR');
+    expect(t('data.item_category.coletaveis')).toBe('Coletáveis');
+    expect(t('data.item_category.drops')).toBe('Drops de Monstros');
+    expect(t('data.contract_category.duelo_escolta')).toBe('Duelo & Escolta');
+    expect(t('data.contract_category.cacada_elite')).toBe('Caçada de Elite');
+    setLanguage('en');
+    expect(t('data.item_category.coletaveis')).toBe('Collectibles');
+    expect(t('data.item_category.drops')).toBe('Monster Drops');
+    expect(t('data.item_category.fabricados')).toBe('Crafted');
+    expect(t('data.contract_category.subjugacao')).toBe('Subjugation');
+    expect(t('data.contract_category.suprimentos')).toBe('Supplies');
+    expect(t('data.contract_category.duelo_escolta')).toBe('Duel & Escort');
+    expect(t('data.contract_category.cacada_elite')).toBe('Elite Hunt');
+    setLanguage('es');
+    expect(t('data.item_category.coletaveis')).toBe('Coleccionables');
+    expect(t('data.item_category.drops')).toBe('Botines de Monstruos');
+    expect(t('data.contract_category.subjugacao')).toBe('Subyugación');
+    expect(t('data.contract_category.suprimentos')).toBe('Suministros');
+    expect(t('data.contract_category.duelo_escolta')).toBe('Duelo y Escolta');
+    expect(t('data.contract_category.cacada_elite')).toBe('Caza de Élite');
+    setLanguage('pt-BR');
+  });
+
+  it('títulos de rank, classes, bênçãos da Deusa e stat Sorte traduzidos', () => {
+    setLanguage('en');
+    expect(t('data.rank_title.s')).toBe('Living Legend');
+    expect(t('data.rank_title.a')).toBe('Weapons Master');
+    expect(t('data.rank_title.veteran')).toBe('Veteran');
+    expect(t('data.class.magical')).toBe('Magic');
+    expect(t('data.class.blessed')).toBe('Blessed');
+    expect(t('data.goddess.wealth.name')).toBe('Wealth');
+    expect(t('data.goddess.divine_power.name')).toBe('Divine Power');
+    expect(t('data.goddess.worker.name')).toBe('The Worker');
+    expect(t('data.goddess.wealth.description')).toContain('gold from Guild contracts');
+    expect(t('data.stat.luck')).toBe('Luck');
+    setLanguage('es');
+    expect(t('data.rank_title.s')).toBe('Leyenda Viva');
+    expect(t('data.rank_title.a')).toBe('Maestro de Armas');
+    expect(t('data.class.blessed')).toBe('Bendecida');
+    expect(t('data.goddess.wealth.name')).toBe('La Riqueza');
+    expect(t('data.goddess.divine_power.name')).toBe('El Poder Divino');
+    expect(t('data.goddess.worker.name')).toBe('El Trabajador');
+    expect(t('data.goddess.wealth.description')).toContain('oro en contratos del Gremio');
+    expect(t('data.stat.luck')).toBe('Suerte');
+    setLanguage('pt-BR');
+    expect(t('data.goddess.wealth.name')).toBe('A Riqueza');
+    expect(t('data.stat.luck')).toBe('Sorte');
   });
 });
