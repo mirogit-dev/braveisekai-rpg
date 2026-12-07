@@ -2,6 +2,7 @@
 import type { Card, Character } from './types';
 import { ALL_CARDS, CARD_BY_ID, addGold, addItem, addXp, countStats, effectBonus, notice } from './rules';
 import { parseEffect, type Dot, type Mod, type Stat } from './effects';
+import { t } from './i18n';
 import { findMonster, type Monster, type Region } from './monsters';
 
 export type Rng = () => number;
@@ -66,7 +67,7 @@ function hurt(target: Fighter, attacker: Fighter, amount: number, magic: boolean
   target.lastTaken += dealt;
   if (returned >= 1) {
     attacker.hp -= Math.floor(returned);
-    log.push(`${target.name} devolveu ${Math.floor(returned)} de dano.`);
+    log.push(t('core.combat.reflect', { name: target.name, damage: Math.floor(returned) }));
   }
   return dealt;
 }
@@ -77,31 +78,31 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
   const cost = Math.round(card.mana * (1 + stat(self, 'cost') / 100));
   if (cost > self.mana) {
     const dealt = hurt(foe, self, 15 + stat(self, 'power') * 5, false, 0, log);
-    log.push(`T${turn} ${self.name}: sem Mana para ${card.name}. Golpe Exausto causou ${dealt}.`);
+    log.push(t('core.combat.no_mana', { turn, name: self.name, card: card.name, damage: dealt }));
     return;
   }
   self.mana -= cost;
   const e = parseEffect(card);
   const notes: string[] = [];
-  if (self.mods.some((m) => m.stat === 'sealed') && !e.damage && (e.heal || e.shield)) { log.push(`T${turn} ${self.name}: ${card.name} bloqueada pelos Grilhões.`); return; }
+  if (self.mods.some((m) => m.stat === 'sealed') && !e.damage && (e.heal || e.shield)) { log.push(t('core.combat.sealed', { turn, name: self.name, card: card.name })); return; }
 
   if (card.id === 'basic_05_mana_pot' || card.id === 'bless_24_mana_spring') {
-    if (self.potions >= 2) { log.push(`T${turn} ${self.name}: ${card.name} sem usos restantes.`); return; }
+    if (self.potions >= 2) { log.push(t('core.combat.no_uses', { turn, name: self.name, card: card.name })); return; }
     self.potions++;
   }
   if ((card.id === 'basic_04_heal_pot' && self.hp >= self.maxHp) || (card.id === 'basic_05_mana_pot' && self.mana >= self.maxMana)) {
     self.shields.push({ value: 50, turns: 1, vs: 'all', reflect: 0, counter: 0, critGuard: 0 });
-    log.push(`T${turn} ${self.name}: ${card.name} virou um escudo de 50.`);
+    log.push(t('core.combat.pot_shield', { turn, name: self.name, card: card.name }));
     return;
   }
   if (card.id === 'basic_15_smoke_bomb') {
     if (self.hp < self.maxHp * 0.3) {
-      if (rng() * 100 < Math.min(90, stat(self, 'luck') * 0.9 + 30)) { log.push(`T${turn} ${self.name} usou ${card.name} e fugiu!`); return 'fled'; }
+      if (rng() * 100 < Math.min(90, stat(self, 'luck') * 0.9 + 30)) { log.push(t('core.combat.fled', { turn, name: self.name, card: card.name })); return 'fled'; }
       self.guard = 20;
-      log.push(`T${turn} ${self.name}: a fuga falhou, dano reduzido em 20%.`);
+      log.push(t('core.combat.flee_failed', { turn, name: self.name, card: card.name }));
     } else {
       self.dodge = 25;
-      log.push(`T${turn} ${self.name}: ${card.name} concedeu 25% de esquiva.`);
+      log.push(t('core.combat.smoke_dodge', { turn, name: self.name, card: card.name }));
     }
     return;
   }
@@ -130,7 +131,7 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
     const ambush = card.id === 'basic_14_ambush' && turn === 1 ? 35 : 0;
     let total = 0, crits = 0;
     for (let h = 0; h < e.damage.hits; h++) {
-      if (foe.dodge && rng() * 100 < foe.dodge) { notes.push('esquivado'); foe.dodge = 0; continue; }
+      if (foe.dodge && rng() * 100 < foe.dodge) { notes.push(t('core.combat.dodged')); foe.dodge = 0; continue; }
       let dmg = e.damage.base + stat(self, e.damage.scale) * e.damage.per;
       const b = e.bonus;
       if (b && ((b.when === 'foeLow' && foe.hp < (foe.maxHp * b.threshold) / 100) || (b.when === 'selfLow' && self.hp < (self.maxHp * b.threshold) / 100) ||
@@ -148,9 +149,9 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
       if (foe.guard) dmg *= 1 - foe.guard / 100;
       total += hurt(foe, self, dmg, isMagic(card), e.ignore, log);
     }
-    notes.push(`${total} de dano${crits ? ' (CRÍTICO)' : ''}`);
+    notes.push(crits ? t('core.combat.damage_note_crit', { total }) : t('core.combat.damage_note', { total }));
     if (e.lifesteal) self.hp = Math.min(self.maxHp, self.hp + Math.floor((total * e.lifesteal) / 100));
-    if (self.agony) { self.hp -= self.agony.damage; notes.push(`sofreu ${self.agony.damage} de Agonia`); }
+    if (self.agony) { self.hp -= self.agony.damage; notes.push(t('core.combat.agony', { damage: self.agony.damage })); }
     if (card.id === 'mage_20_chain_storm' && !crits) e.mana = undefined;
   }
   if (card.id === 'reneg_08_hemorrhage') for (const d of foe.dots) if (d.kind === 'bleed') d.perTurn *= 2;
@@ -159,8 +160,8 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
     const value = e.shield ? e.shield.base + stat(self, 'resistance') * e.shield.per : 0;
     const counter = e.counter ? e.counter.base + stat(self, e.counter.scale) * e.counter.per : 0;
     self.shields.push({ value, turns: e.shield?.turns ?? 1, vs: e.shield?.vs ?? 'all', reflect: e.reflect, counter, critGuard: e.critGuard, breakHeal: e.shield?.breakHeal });
-    if (value) notes.push(`barreira de ${Math.floor(value)}`);
-    if (counter) notes.push('contra-ataque preparado');
+    if (value) notes.push(t('core.combat.shield_note', { value: Math.floor(value) }));
+    if (counter) notes.push(t('core.combat.counter_note'));
   }
   if (e.dodge) self.dodge = e.dodge.base + stat(self, 'luck') * e.dodge.perLuck;
   if (e.heal) {
@@ -168,20 +169,20 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
     const done = Math.min(heal, self.maxHp - self.hp);
     self.hp += done;
     if (e.heal.turns > 1) self.hots.push({ hp: heal, mana: 0, turns: e.heal.turns - 1 });
-    notes.push(`curou ${done} HP`);
+    notes.push(t('core.combat.heal_note', { amount: done }));
   }
   if (e.mana) {
     const gain = Math.floor(e.mana.flat + (self.maxMana * e.mana.pctMax) / 100);
     self.mana = Math.min(self.maxMana, self.mana + gain);
     if (e.mana.turns > 1) self.hots.push({ hp: 0, mana: gain, turns: e.mana.turns - 1 });
-    notes.push(`+${gain} Mana`);
+    notes.push(t('core.combat.mana_note', { amount: gain }));
   }
-  if (e.drain) { const d = Math.min(foe.mana, e.drain); foe.mana -= d; self.mana = Math.min(self.maxMana, self.mana + d); notes.push(`drenou ${d} Mana`); }
+  if (e.drain) { const d = Math.min(foe.mana, e.drain); foe.mana -= d; self.mana = Math.min(self.maxMana, self.mana + d); notes.push(t('core.combat.drain_note', { amount: d })); }
   if (e.agony && !foe.immune) foe.agony = { damage: Math.floor(e.agony.base + stat(self, 'power') * e.agony.per), turns: e.agony.turns };
   if (e.dot && !foe.immune) for (let i = 0; i < e.dot.stacks; i++) foe.dots.push({ ...e.dot });
-  if (e.stun && !foe.immune && rng() * 100 < stat(self, 'luck') * 0.35) { foe.stunned = true; notes.push('atordoou'); }
-  if (e.mods.length) notes.push('efeitos de atributo aplicados');
-  log.push(`T${turn} ${self.name}: ${card.name}${notes.length ? ' — ' + notes.join(', ') : ''}.`);
+  if (e.stun && !foe.immune && rng() * 100 < stat(self, 'luck') * 0.35) { foe.stunned = true; notes.push(t('core.combat.stun_note')); }
+  if (e.mods.length) notes.push(t('core.combat.mods_note'));
+  log.push(t('core.combat.card_play', { turn, name: self.name, card: card.name, notes: notes.length ? ` — ${notes.join(', ')}` : '' }));
 }
 
 function startTurn(f: Fighter, turn: number, log: string[]) {
@@ -189,7 +190,7 @@ function startTurn(f: Fighter, turn: number, log: string[]) {
   f.shields = f.shields.filter((s) => s.turns > 0);
   f.dodge = 0; f.guard = 0;
   const dot = f.dots.reduce((a, d) => a + d.perTurn, 0);
-  if (dot) { f.hp -= dot; log.push(`T${turn} ${f.name} sofreu ${dot} de dano contínuo.`); }
+  if (dot) { f.hp -= dot; log.push(t('core.combat.dot', { turn, name: f.name, damage: dot })); }
   f.dots.forEach((d) => d.turns--);
   f.dots = f.dots.filter((d) => d.turns > 0);
   for (const h of f.hots) { f.hp = Math.min(f.maxHp, f.hp + (f.hp > 0 ? h.hp : 0)); f.mana = Math.min(f.maxMana, f.mana + h.mana); h.turns--; }
@@ -229,7 +230,7 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
       record(self, mark);
       if (over()) break;
       mark = log.length;
-      if (self.stunned) { self.stunned = false; log.push(`T${turn} ${self.name} está atordoado.`); record(self, mark); continue; }
+      if (self.stunned) { self.stunned = false; log.push(t('core.combat.stunned', { turn, name: self.name })); record(self, mark); continue; }
       const card = draw(self, rng);
       foe.lastTaken = 0;
       const fled = playCard(self, foe, card, turn, rng, log) === 'fled';
@@ -249,9 +250,9 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
 }
 
 export function huntBlock(c: Character) {
-  if (c.idle) return 'Encerre o trabalho antes de caçar.';
-  if (!c.deck.length) return 'Equipe pelo menos 1 carta no menu Deck.';
-  if (c.hp < c.maxHp * 0.25) return 'HP abaixo de 25%. Descanse antes de lutar.';
+  if (c.idle) return t('core.error.stop_work_hunt');
+  if (!c.deck.length) return t('core.error.no_deck');
+  if (c.hp < c.maxHp * 0.25) return t('core.error.low_hp_hunt');
   return '';
 }
 
@@ -280,22 +281,22 @@ export function fight(c: Character, monsterName: string, rng: Rng = Math.random)
   if (result.outcome === 'victory') {
     const gold = goldReward(monster);
     const xp = Math.floor(xpReward(monster) * (1 + effectBonus(c, 'XP') / 100));
-    n = addGold(n, gold, `Vitória: ${monster.name}`);
+    n = addGold(n, gold, { key: 'wallet.victory', params: { monster: monster.name } });
     n = addXp(n, xp).character;
-    summary.push(`Vitória em ${result.turns} turnos: +${gold} Ouro e +${xp} XP.`);
+    summary.push(t('core.combat.victory_summary', { turns: result.turns, gold, xp }));
     const chance = Math.min(0.95, 0.45 + player.luck * 0.003 + (c.goddessBonus === 'wealth' ? 0.15 : 0));
     if (monster.drop && rng() < chance) {
       const qty = rng() < player.luck / 200 ? 2 : 1;
       n = addItem(n, monster.drop, 'Drops de Monstros', qty, Math.max(3, monster.level * 2) * (monster.boss ? 5 : 1));
-      summary.push(`Drop: ${qty}x ${monster.drop}.`);
+      summary.push(t('core.combat.drop', { qty, item: monster.drop }));
     }
   } else if (result.outcome === 'defeat') {
     const lost = c.gold < 10 ? 0 : Math.floor(c.gold * 0.1);
-    if (lost) n = addGold(n, -lost, 'Penalidade por derrota');
+    if (lost) n = addGold(n, -lost, { key: 'wallet.defeat_penalty' });
     n = { ...n, hp: 1, city: 'Verena' };
     n = notice(n, 'combat.death', 'Guilda & Caça', 3, { monster: monster.name, city: c.city, gold: lost }, 'cidade');
-    summary.push(`Derrota. Você renasceu no Templo da Deusa com 1 HP e perdeu ${lost} Ouro.`);
-  } else summary.push(result.outcome === 'fled' ? 'Você fugiu da luta.' : 'Empate após 50 turnos.');
+    summary.push(t('core.combat.defeat_summary', { gold: lost }));
+  } else summary.push(result.outcome === 'fled' ? t('core.combat.fled_summary') : t('core.combat.draw_summary'));
   const won = result.outcome === 'victory';
   n = countStats(n, { fights: 1, wins: won ? 1 : 0, losses: result.outcome === 'defeat' ? 1 : 0, draws: result.outcome === 'draw' ? 1 : 0, fled: result.outcome === 'fled' ? 1 : 0, bosses: won && monster.boss ? 1 : 0 });
   if (result.outcome !== 'defeat' && n.hp < n.maxHp * 0.25) n = notice(n, 'combat.lowhp', 'Guilda & Caça', 3, { hp: n.hp }, 'cidade');

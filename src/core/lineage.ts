@@ -46,7 +46,7 @@ export const pendingAncestor = (l: Lineage) => l.heroes.find((h) => h.id === l.p
 
 export function createSuccessor(input: Parameters<typeof createCharacter>[0], ancestor: Hero): Character {
   let c: Character = { ...createCharacter(input), title: heirTitle(input.sex, ancestor.name) };
-  if (ancestor.inheritance > 0) c = addGold(c, ancestor.inheritance, `Herança de ${ancestor.name}`);
+  if (ancestor.inheritance > 0) c = addGold(c, ancestor.inheritance, { key: 'wallet.inheritance', params: { name: ancestor.name } });
   if (inheritedRank(ancestor.rank)) c = { ...c, guildRank: 'E', guildMerit: 150, familyDiscount: true };
   return notice(c, 'lineage.heir', 'Personagem', 2, { name: ancestor.name, gold: ancestor.inheritance }, 'personagem');
 }

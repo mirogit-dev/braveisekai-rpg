@@ -1,4 +1,5 @@
-import type { Character, Lineage, Profession, SaveData } from './types';
+import type { Character, Lineage, Params, Profession, SaveData } from './types';
+import { t } from './i18n';
 import { getLanguage, isLanguage } from './i18n';
 import { CARD_BY_ID, CITIES, GODDESS, emptyStats, maxHpFor, maxManaFor, slug } from './rules';
 import { JOBS } from './work';
@@ -22,10 +23,36 @@ function idleJob(v: any, city: Character['city']): Character['idle'] {
   return { profession: v.profession, city: CITIES.some((x) => x.name === v.city) ? v.city : city, startedAt: v.startedAt, duration: Math.min(360, Math.max(15, num(v.duration, 15))), luck: Number.isFinite(v.luck) ? v.luck : undefined, baseHp: Number.isFinite(v.baseHp) ? v.baseHp : undefined, baseMana: Number.isFinite(v.baseMana) ? v.baseMana : undefined, notified: Number.isFinite(v.notified) ? v.notified : undefined, buffs: Array.isArray(v.buffs) ? list(v.buffs).filter((b) => STATS.includes(b.stat)).map((b) => ({ name: text(b.name), stat: b.stat, value: num(b.value), from: num(b.from), to: num(b.to) })) : undefined };
 }
 
+/** Rótulos PT conhecidos do extrato → chave + parâmetros (Fase 1b).
+ * Transações já migradas (com `key`) passam direto; o que não mapear fica
+ * como texto legado (`label` apenas) e continua exibindo em pt-BR. */
+const TX_PATTERNS: [RegExp, string, (m: RegExpMatchArray) => Params][] = [
+  [/^Bênção inicial$/, 'wallet.initial', () => ({})],
+  [/^Vitória: (.+)$/, 'wallet.victory', (m) => ({ monster: m[1] })],
+  [/^Penalidade por derrota$/, 'wallet.defeat_penalty', () => ({})],
+  [/^Atualização do mural$/, 'wallet.board_refresh', () => ({})],
+  [/^Contrato: (.+)$/, 'wallet.contract', (m) => ({ name: m[1] })],
+  [/^Herança de (.+)$/, 'wallet.inheritance', (m) => ({ name: m[1] })],
+  [/^Oficina: (.+)$/, 'wallet.workshop', (m) => ({ name: m[1] })],
+  [/^Venda: (\d+)x (.+)$/, 'wallet.sale', (m) => ({ amount: Number(m[1]), item: m[2] })],
+  [/^Viagem para (.+)$/, 'wallet.travel', (m) => ({ city: m[1] })],
+  [/^Hospedaria$/, 'wallet.inn', () => ({})],
+  [/^Taverna$/, 'wallet.tavern', () => ({})],
+];
+const migrateTransaction = (x: any) => {
+  const label = text(x.label);
+  if (typeof x.key === 'string' && x.key) return { label, key: x.key, params: x.params, amount: num(x.amount), at: num(x.at) };
+  for (const [re, key, params] of TX_PATTERNS) {
+    const m = label.match(re);
+    if (m) return { label, key, params: params(m), amount: num(x.amount), at: num(x.at) };
+  }
+  return { label, amount: num(x.amount), at: num(x.at) };
+};
+
 /** Converte saves das versões 0.1/0.2 (e backups importados) para o formato atual. */
 export function migrate(data: any): SaveData {
   const old = data?.character;
-  if (!old || typeof old.name !== 'string' || !['magical', 'physical', 'blessed', 'renegade'].includes(old.gameClass)) throw Error('Arquivo de save inválido.');
+  if (!old || typeof old.name !== 'string' || !['magical', 'physical', 'blessed', 'renegade'].includes(old.gameClass)) throw Error(t('core.error.bad_save'));
   const level = Math.min(100, Math.max(0, Math.floor(num(old.level))));
   const city = CITIES.some((x) => x.name === old.city) ? old.city : 'Verena';
   const maxHp = maxHpFor(old.gameClass, level), maxMana = maxManaFor(old.gameClass, level);
@@ -40,7 +67,7 @@ export function migrate(data: any): SaveData {
     city,
     deck: (Array.isArray(old.deck) ? old.deck : []).filter((id: string) => CARD_BY_ID.has(id)).slice(0, 20),
     inventory: items(old.inventory), notices: notices(old.notices), activeEffects: effects(old.activeEffects),
-    transactions: list(old.transactions).slice(0, 20).map((x) => ({ label: text(x.label), amount: num(x.amount), at: num(x.at) })),
+    transactions: list(old.transactions).slice(0, 20).map((x) => migrateTransaction(x)),
     stats: Object.fromEntries(Object.entries(emptyStats()).map(([k]) => [k, num(old.stats?.[k])])) as unknown as Character['stats'],
     guildRank: RANKS.includes(old.guildRank) ? old.guildRank : 'Sem registro', guildMerit: num(old.guildMerit),
     contracts: list(old.contracts).filter((a) => CONTRACTS.some((x) => x.id === a.id)).map((a) => ({ id: a.id, progress: num(a.progress), notified: a.notified === true })),

@@ -1,6 +1,7 @@
 /** Trabalho Idle (GDD 0.2): ciclos de 15 min por horário real, até 6 h, com mini-eventos de Sorte. */
 import type { Character, City, Profession } from './types';
 import { addItem, addXp, countStats, notice } from './rules';
+import { t } from './i18n';
 
 export const CYCLE_MS = 15 * 60_000;
 export const TIERS: Record<City, { mana: number; items: [number, number]; xp: number; value: number }> = {
@@ -30,8 +31,8 @@ export function seeded(seed: number) {
   };
 }
 export function startWork(c: Character, profession: Profession, duration: number, now = Date.now()): Character {
-  if (c.idle) throw Error('Você já está trabalhando.');
-  if (c.mana < TIERS[c.city].mana) throw Error('Mana insuficiente para um ciclo de trabalho.');
+  if (c.idle) throw Error(t('core.error.already_working'));
+  if (c.mana < TIERS[c.city].mana) throw Error(t('core.error.work_mana'));
   const buffs = c.activeEffects.filter((e) => e.endsAt > now).map((e) => ({ name: e.name, stat: e.stat, value: e.value, from: now, to: e.endsAt }));
   return { ...c, idle: { profession, city: c.city, startedAt: now, duration: Math.min(360, duration), luck: c.luck, buffs, baseHp: c.hp, baseMana: c.mana, notified: 0 } };
 }
@@ -71,14 +72,17 @@ export function previewWork(c: Character, now = Date.now()) {
   return { cycles, total, items: items + bonus, bonus, mana, hp, events, exhausted, done: exhausted || elapsed >= total, item: job.items[idle.city], value: tier.value, xp: Math.floor(xp + 1e-9) };
 }
 export const summarizeEvents = (events: string[]) =>
-  [...new Set(events)].map((n) => `${events.filter((x) => x === n).length}x ${n}`).join(', ') || 'nenhum';
+  [...new Set(events)].map((n) => `${events.filter((x) => x === n).length}x ${n}`).join(', ') || t('core.work.no_events');
 
 /** Texto de um mini evento com o efeito que ele teve ("Desmoronamento Leve: -7% HP, -8 Mana"). */
 export function eventLine(profession: Profession, name: string) {
   const job = JOBS[profession];
   const bad = job.bad.find((x) => x.name === name);
-  if (bad) return `${name}: ${[bad.hpPct && `-${bad.hpPct}% HP`, bad.mana && `-${bad.mana} Mana`].filter(Boolean).join(', ')}`;
-  return `${name}: +${job.good.extra} itens`;
+  if (bad) {
+    const effects = [bad.hpPct && `-${bad.hpPct}% HP`, bad.mana && `-${bad.mana} Mana`].filter(Boolean).join(', ');
+    return t('core.work.event_bad', { name, effects });
+  }
+  return t('core.work.event_good', { name, extra: job.good.extra });
 }
 
 /**

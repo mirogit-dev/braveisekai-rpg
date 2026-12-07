@@ -1,5 +1,6 @@
 /** Regiões, monstros e drops conforme GDD 0.2. Atributos numéricos são provisórios (o GDD não os define). */
 import type { City } from './types';
+import { t } from './i18n';
 export interface Monster { name: string; level: number; drop: string; boss?: boolean; npc?: boolean; duel?: boolean; classes?: string[]; }
 export interface Region { id: string; name: string; city: City; min: number; max: number; classes: string[]; monsters: Monster[]; }
 const m = (name: string, level: number, drop: string, extra: Partial<Monster> = {}): Monster => ({ name, level, drop, ...extra });
@@ -28,6 +29,6 @@ export function findMonster(name: string): { monster: Monster; region?: Region }
     if (monster) return { monster, region };
   }
   const monster = [...EXAMINERS, ...DUELISTS].find((x) => x.name === name);
-  if (!monster) throw Error('Oponente desconhecido.');
+  if (!monster) throw Error(t('core.error.opponent_unknown'));
   return { monster };
 }

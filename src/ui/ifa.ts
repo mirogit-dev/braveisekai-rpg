@@ -5,16 +5,16 @@
  * O único estado local é visual: painel aberto. Os avisos de mini evento vêm das notificações do jogo.
  */
 import { icon } from './icons';
-import { locale } from '../core/i18n';
+import { locale, t } from '../core/i18n';
 import { CYCLE_MS, JOBS, TIERS, eventLine, previewWork } from '../core/work';
 import type { Character, Profession } from '../core/types';
 
-const ACTIVITY: Record<Profession, { glyph: string; label: string; anim: string }> = {
-  Flores: { glyph: 'leaf', label: 'Coletando Ervas', anim: 'sway' },
-  'Minérios': { glyph: 'pick', label: 'Minerando', anim: 'swing' },
-  Agricultura: { glyph: 'wheat', label: 'Colhendo', anim: 'sway' },
-  Lenhador: { glyph: 'axe', label: 'Cortando Madeira', anim: 'swing' },
-  'Algodão': { glyph: 'cotton', label: 'Colhendo Algodão', anim: 'bob' },
+const ACTIVITY: Record<Profession, { glyph: string; key: string; anim: string }> = {
+  Flores: { glyph: 'leaf', key: 'ui.ifa.activity.flores', anim: 'sway' },
+  'Minérios': { glyph: 'pick', key: 'ui.ifa.activity.minerios', anim: 'swing' },
+  Agricultura: { glyph: 'wheat', key: 'ui.ifa.activity.agricultura', anim: 'sway' },
+  Lenhador: { glyph: 'axe', key: 'ui.ifa.activity.lenhador', anim: 'swing' },
+  'Algodão': { glyph: 'cotton', key: 'ui.ifa.activity.algodao', anim: 'bob' },
 };
 /** Chave da atividade atual; vazia quando não há nada em andamento. */
 export const activityKey = (c: Character | null) => (c?.idle ? `work:${c.idle.profession}` : '');
@@ -106,13 +106,13 @@ export function syncIfa(c: Character | null) {
     h.append(el);
   }
   el.classList.remove('out');
-  el.setAttribute('aria-label', `${a.label}. Ver detalhes do trabalho.`);
-  el.innerHTML = `<span class="ifa-ico ${a.anim}">${icon(a.glyph)}</span><span class="ifa-body"><span class="ifa-text">${a.label}<i class="dots" aria-hidden="true"><b>.</b><b>.</b><b>.</b></i></span><small class="ifa-time" data-f="time"></small></span><i class="ifa-alert" hidden title="A Mana não dura até o fim do trabalho">!</i><span class="ifa-bar" aria-hidden="true"><i data-f="bar"></i></span>`;
-  panel.innerHTML = `<h4>${icon(a.glyph)}<span>Trabalho: ${c!.idle!.profession} · ${c!.idle!.city}</span></h4>
-    <dl><div><dt>Decorrido</dt><dd data-f="elapsed"></dd></div><div><dt>Restante</dt><dd data-f="left"></dd></div><div><dt>Ciclo</dt><dd data-f="cycle"></dd></div><div><dt>Coletado</dt><dd data-f="items"></dd></div><div><dt>XP</dt><dd data-f="xp"></dd></div><div><dt>Mana</dt><dd data-f="mana"></dd></div><div><dt>HP</dt><dd data-f="hp"></dd></div></dl>
+  el.setAttribute('aria-label', `${t(a.key)}. ${t('ui.ifa.details')}`);
+  el.innerHTML = `<span class="ifa-ico ${a.anim}">${icon(a.glyph)}</span><span class="ifa-body"><span class="ifa-text">${t(a.key)}<i class="dots" aria-hidden="true"><b>.</b><b>.</b><b>.</b></i></span><small class="ifa-time" data-f="time"></small></span><i class="ifa-alert" hidden title="${t('ui.ifa.mana_warn_title')}">!</i><span class="ifa-bar" aria-hidden="true"><i data-f="bar"></i></span>`;
+  panel.innerHTML = `<h4>${icon(a.glyph)}<span>${t('ui.ifa.panel_title', { profession: c!.idle!.profession, city: c!.idle!.city })}</span></h4>
+    <dl><div><dt>${t('ui.ifa.elapsed')}</dt><dd data-f="elapsed"></dd></div><div><dt>${t('ui.ifa.left')}</dt><dd data-f="left"></dd></div><div><dt>${t('ui.ifa.cycle')}</dt><dd data-f="cycle"></dd></div><div><dt>${t('ui.ifa.collected')}</dt><dd data-f="items"></dd></div><div><dt>XP</dt><dd data-f="xp"></dd></div><div><dt>Mana</dt><dd data-f="mana"></dd></div><div><dt>HP</dt><dd data-f="hp"></dd></div></dl>
     <p class="ifa-warn" data-f="warn" hidden></p>
-    <h5>Mini eventos</h5><ul class="ifa-events" data-f="events"></ul>
-    <button type="button" class="btn small primary" data-ifa-open>Abrir Trabalho</button>`;
+    <h5>${t('ui.ifa.events_title')}</h5><ul class="ifa-events" data-f="events"></ul>
+    <button type="button" class="btn small primary" data-ifa-open>${t('ui.ifa.open_work')}</button>`;
   panel.hidden = !open;
   el.setAttribute('aria-expanded', String(open));
   // Troca entre atividades: reinicia a transição suave sem piscar.
@@ -125,7 +125,7 @@ export function tickIfa(c: Character | null, now = Date.now()) {
   const h = host();
   if (!c?.idle || !h || !shown) return;
   const s = ifaStatus(c, now);
-  set(h, 'time', `${clock(s.left)}${s.warn ? ' · Mana acabando' : ''}`);
+  set(h, 'time', `${clock(s.left)}${s.warn ? ` · ${t('ui.ifa.mana_low')}` : ''}`);
   const bar = h.querySelector<HTMLElement>('[data-f="bar"]');
   if (bar) bar.style.width = `${Math.min(100, (s.elapsed / s.total) * 100).toFixed(1)}%`;
   h.querySelector('.ifa')?.classList.toggle('warn', !!s.warn);
@@ -141,12 +141,12 @@ export function tickIfa(c: Character | null, now = Date.now()) {
   const warn = h.querySelector<HTMLElement>('[data-f="warn"]');
   if (warn) {
     warn.hidden = !s.warn;
-    if (s.warn) warn.textContent = `Mana insuficiente para o tempo restante: sem contar eventos futuros, o trabalho para por exaustão por volta das ${new Date(s.warn.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })} (ciclo ${s.warn.cycle} de ${s.warn.cycles}). Recupere Mana ou encerre antes.`;
+    if (s.warn) warn.textContent = t('ui.ifa.mana_warn', { time: new Date(s.warn.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }), cycle: s.warn.cycle, cycles: s.warn.cycles });
   }
   const list = h.querySelector<HTMLElement>('[data-f="events"]');
   const html = s.groups.length
     ? s.groups.map((g) => `<li class="${g.bad ? 'bad' : 'good'}"><b>${g.count}x</b> ${g.text}</li>`).join('')
-    : '<li class="none">Nenhum até agora (um sorteio a cada 15 min).</li>';
+    : `<li class="none">${t('ui.ifa.no_events')}</li>`;
   if (list && list.innerHTML !== html) list.innerHTML = html;
 
 }

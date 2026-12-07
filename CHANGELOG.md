@@ -1,5 +1,13 @@
 # Changelog
 
+## Beta 0.7 (em desenvolvimento) — Fase 1: UI + core + dinâmicos da multi-língua
+- 317 chaves novas nos 3 arquivos de tradução (`pt-BR.json`, `en.json`, `es.json`: 22 → 339 chaves): 242 de UI, 64 de core e 11 da Carteira. Valores em EN/ES ainda em português; a tradução vem nas Fases 2 (EN) e 3 (ES).
+- UI: telas, navegação, botões, filtros, estatísticas, modais (Carteira, Notificações, Ajustes), arena, toasts e `confirm()` passam a usar `t()` (`src/ui/views.ts`, `src/ui/ifa.ts`, `src/main.ts`); a `meta description` da página também passa a ser traduzida.
+- Core: erros, bloqueios de caça/trabalho/viagem, log e resumos de combate (`src/core/combat.ts`, `rules.ts`, `guild.ts`, `work.ts`, `monsters.ts`, `save.ts`, `lineage.ts`); cada linha de log virou uma chave com placeholders nomeados (`{turn}`, `{name}`, `{card}`, `{damage}`).
+- Fase 1b — Carteira: `addGold()` agora aceita `{ key, params }` em vez de rótulo livre; a transação guarda chave + parâmetros e o extrato re-traduz na exibição. Transações antigas são migradas no `save.ts` (11 rótulos PT conhecidos mapeados; o que não mapear fica como texto legado).
+- Nenhum texto visível em pt-BR foi alterado (render das telas principais comparado byte a byte com a `main` f7ce090 — idêntico); cartas e o parser de efeitos (`src/core/effects.ts`) não foram tocados; sem alteração de arte (`LOG_images.txt` não alterado).
+- Testes: 4 testes novos da migração do extrato (`src/core/save.test.ts`); `npm test` 67 passando; `npm run build` OK.
+
 ## Beta 0.7 (em desenvolvimento) — Fase 0: fundação da multi-língua
 - `src/data/i18n/en.json` e `src/data/i18n/es.json` criados com as mesmas 22 chaves do `pt-BR.json` (valores ainda em português; a tradução vem nas Fases 2 e 3).
 - Novo carregador em `src/core/i18n.ts`: idioma ativo com fallback ativo → pt-BR → chave, suporte a plural (`one`/`other`) e aviso quando uma chave não tem tradução em nenhum idioma.

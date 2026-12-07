@@ -2,7 +2,7 @@
 
 ## **Versão 0.3**
 
-**Revisão:** 0.5.3 (07/12/2026) · **Jogo correspondente:** Beta 0.6.6
+**Revisão:** 0.5.5 (07/12/2026) · **Jogo correspondente:** Beta 0.6.6
 
 > **Como ler este documento:** o texto original continua sendo a visão do jogo. Os blocos **Atualização 0.3** registram o que já foi decidido ou implementado. **Provisório** é um valor assumido pelo Claude que ainda aguarda aprovação. **Pendente** ainda não está no jogo.
 
@@ -17,6 +17,8 @@
 | 0.5.1 | 06/12/2026 | Regra anti-manipulação: o IFA nunca revela eventos futuros; aviso de Mana passa a usar só o estado atual. |
 | 0.5.2 | 06/12/2026 | Correção: mini eventos descontam HP e Mana na hora e geram notificação detalhada (Beta 0.6.6). |
 | 0.5.3 | 07/12/2026 | Fundação da multi-língua — Fase 0 (Beta 0.7): `en.json`/`es.json` com as 22 chaves do pt-BR, carregador com fallback, idioma no save, seletor em Ajustes, formatação por `locale()` e teste de paridade. Sem mudança de texto visível. |
+| 0.5.4 | 07/12/2026 | 5 novas opções de avatar (F02/N02 remakes jovens e M03/F03/N03 avatares negros) no estilo isekai jovem adotado; somam como opções, sem substituir M01/F01/N01. O remake jovem do aventureiro (M02) segue pendente e será feito separadamente. Futura função de troca de avatar exporá as novas opções. |
+| 0.5.5 | 07/12/2026 | Multi-língua — Fase 1 (Beta 0.7): 317 chaves novas (242 UI, 64 core, 11 carteira) em `pt-BR.json`/`en.json`/`es.json`; UI, core e dinâmicos passam a usar `t()`; extrato da Carteira guarda chave + parâmetros (Fase 1b) e migra transações antigas. Valores EN/ES ainda em português; tradução vem nas Fases 2 e 3. Sem mudança de texto visível em pt-BR (verificado por render antes/depois). |
 
 * Jogo PWA atualizado automaticamente jogado direto do navegador ou instalável.  
 * Rodar bem e otimizado em PC, Navegador, Smartphones, navegador ou PWA e no futuro Steam\!  
@@ -850,16 +852,18 @@ Assim, se o jogador jogar em **PT-BR** hoje e mudar para **EN-US** amanhã, toda
 > **Atualização 0.5.3 — Fundação da multi-língua (Fase 0, Beta 0.7):** o jogo agora tem 3 arquivos de tradução (`src/data/i18n/pt-BR.json`, `en.json`, `es.json`), todos com as mesmas 22 chaves. `en.json` e `es.json` nasceram como cópias do pt-BR (valores em português) e só serão traduzidos nas Fases 2 (EN) e 3 (ES). O carregador (`src/core/i18n.ts`) escolhe o idioma ativo com fallback `idioma ativo → pt-BR → chave`, suporta plural (`one`/`other`) e o `npm test` inclui um teste de paridade que falha se EN/ES tiverem chave a mais, a menos ou placeholder diferente do pt-BR. O idioma é guardado no save (versão 3; saves antigos sem o campo assumem pt-BR) e numa preferência do navegador; na primeira abertura, sem escolha salva, ele é detectado por `navigator.language` (pt-* → pt-BR, es-* → es, resto → en). O seletor de Ajustes tem as 3 opções e trocar o idioma re-renderiza o jogo e re-traduz as notificações antigas (que já eram chave + parâmetros). Números, datas e horas usam o idioma ativo (`locale()`); `shortGold` segue o separador de cada idioma. Nenhum texto visível em pt-BR mudou nesta fase; cartas e o parser de efeitos não foram tocados.
 >
 > **Decisões (Fase 0):** as siglas do jogo são mantidas nos 3 idiomas (HP, Mana, XP, ATK, PMG, Selos) e os sufixos de `shortGold` (k/M) também. **Decidido com o Pablo (07/12/2026):** "Ouro" traduz para Gold (EN) / Oro (ES) — decisão de produto; a tradução vale nas Fases 2 (EN) e 3 (ES).
+>
+> **Atualização 0.5.5 — UI + core + dinâmicos (Fase 1, Beta 0.7):** 317 chaves novas nos 3 arquivos de tradução (22 → 339 chaves): 242 de UI (`src/ui/views.ts`, `src/ui/ifa.ts`, `src/main.ts` — telas, navegação, botões, filtros, estatísticas, modais, arena, toasts e `confirm()`), 64 de core (`src/core/rules.ts`, `combat.ts`, `guild.ts`, `work.ts`, `monsters.ts`, `save.ts`, `lineage.ts` — erros, bloqueios de caça/trabalho/viagem, log e resumos de combate com placeholders nomeados, linhas de eventos de trabalho) e 11 da Carteira (`wallet.*`). Cada linha de log de combate virou uma chave com placeholders (`{turn}`, `{name}`, `{card}`, `{damage}`), sem concatenação de pedaços; o aviso longo de Mana do IFA virou uma frase inteira com placeholders. **Fase 1b — Carteira:** `addGold()` agora aceita `{ key, params }` em vez de rótulo livre; a transação guarda `key` + `params` e o modal re-traduz na exibição (`t(x.key, x.params)`); `save.ts` migra transações antigas mapeando os rótulos PT conhecidos para as chaves novas (11 padrões) e o que não mapear fica como texto legado. `en.json`/`es.json` receberam as 317 chaves com valores em português (tradução só nas Fases 2 e 3); o teste de paridade continua passando. **Não foram tocados:** cartas (`src/data/cards.json`), o parser de efeitos (`src/core/effects.ts`), nomes de jogador/personagem, valores de dados usados em comparações/filtros/saves (rank, categoria, cidade, nomes de monstros/itens — esses vão para a Fase 4) e `LOG_images.txt` (sem alteração de arte nesta fase). **Verificação:** render das telas principais em pt-BR comparado byte a byte com a `main` (f7ce090) — idêntico após normalizar datas e UUIDs; `npm test` 67 passando (4 testes novos da migração do extrato em `src/core/save.test.ts`); `npm run build` OK.
 
 # Estado do Projeto (Atualização 0.3)
 
 ## **Já implementado (Beta 0.6.5)**
 
-Criação de personagem e Bênção da Deusa, carteira, deck, combate automático, inventário, três cidades, Trabalho Idle, Guilda com contratos e exames, Oficina, notificações, estatísticas, idade e linhagem, backup (exportar e importar), temas claro e escuro, PWA, espaços de imagem e Indicador Flutuante de Atividade. Fundação da multi-língua (Fase 0): arquivos EN/ES criados, carregador com fallback, idioma no save, seletor em Ajustes e teste de paridade.
+Criação de personagem e Bênção da Deusa, carteira, deck, combate automático, inventário, três cidades, Trabalho Idle, Guilda com contratos e exames, Oficina, notificações, estatísticas, idade e linhagem, backup (exportar e importar), temas claro e escuro, PWA, espaços de imagem e Indicador Flutuante de Atividade. Fundação da multi-língua (Fase 0): arquivos EN/ES criados, carregador com fallback, idioma no save, seletor em Ajustes e teste de paridade. Multi-língua Fase 1: UI, core e dinâmicos extraídos para chaves (317 novas) e extrato da Carteira com chave + parâmetros (Fase 1b).
 
 ## **Pendente**
 
-* Multi-língua completa — Fase 0 (fundação) feita; faltam Fase 1 (extrair UI/core/dinâmicos para chaves), Fase 2 (English), Fase 3 (Español), Fase 4 (dados com migração de IDs) e Fase 5 (cartas). **Decidido com o Pablo (07/12/2026):** "Ouro" traduz para Gold (EN) / Oro (ES).
+* Multi-língua completa — Fases 0 (fundação) e 1 (UI/core/dinâmicos + Carteira) feitas; faltam Fase 2 (English), Fase 3 (Español), Fase 4 (dados com migração de IDs) e Fase 5 (cartas). **Decidido com o Pablo (07/12/2026):** "Ouro" traduz para Gold (EN) / Oro (ES).
 * Efeitos de cartas simplificados.
 * Balanceamento da progressão para 4 a 8 meses. **Provisório:** XP para o próximo nível = 100 + nível² × 35 + nível × 120.
 * Equilíbrio dos chefes: em simulação no mesmo nível, com deck automático, a Hidra Criogênica venceu quase sempre (0–2% de vitória do jogador), Ignis também (0–25%) e o Minotauro varia muito por classe (3–73%).

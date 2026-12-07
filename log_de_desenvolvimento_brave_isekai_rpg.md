@@ -370,3 +370,25 @@ Aqui estão as respostas do questionário anterior:
 **Arte:** sem alteração de arte (`LOG_images.txt` não tocado, como manda a regra: ele é gerado por `bun scripts/art-log.ts`).
 
 **Status:** branch `i18n/fase-0-fundacao`, **aguardando aprovação para merge na `main`**.
+
+---
+
+## ✅ Multi-língua — Fase 1: UI + core + dinâmicos (07/12/2026)
+
+**Base:** `main` em f7ce090 (Fase 0 já na `main`). Branch `i18n/fase-1-ui-core`. Sem alteração de arte (`LOG_images.txt` não foi tocado nesta fase).
+
+**Feito — 317 chaves novas** nos 3 arquivos de tradução (`src/data/i18n/pt-BR.json`, `en.json`, `es.json`: 22 → 339 chaves), todas com valor em português (EN/ES só serão traduzidos nas Fases 2 e 3):
+
+* **UI — 242 chaves:** `src/ui/views.ts` (telas, navegação, botões, filtros, estatísticas, modais de Carteira/Notificações/Ajustes, arena, abas de filtro de notificações por mapa valor→chave), `src/ui/ifa.ts` (rótulos do balão/painel e o aviso longo de Mana como frase inteira com placeholders) e `src/main.ts` (toasts, 4 `confirm()`, `pay()` com transação por chave); a `meta description` da página passa a ser traduzida no `render()`.
+* **Core — 64 chaves:** erros (`throw Error`), bloqueios de caça/trabalho/viagem e log/resumos de combate em `src/core/combat.ts`, `rules.ts`, `guild.ts`, `work.ts`, `monsters.ts`, `save.ts` e `lineage.ts`. Cada linha de log virou uma chave com placeholders nomeados (`{turn}`, `{name}`, `{card}`, `{damage}`), sem concatenação de pedaços.
+* **Fase 1b — Carteira — 11 chaves (`wallet.*`):** `addGold()` agora aceita `{ key, params }` em vez de rótulo livre; `Transaction` ganhou `key`/`params` (`src/core/types.ts`); o modal da Carteira re-traduz na exibição (`t(x.key, x.params)`). `save.ts` migra transações antigas: 11 rótulos PT conhecidos mapeados para as chaves novas; o que não mapear fica como texto legado e continua exibindo em pt-BR. 4 testes novos da migração em `src/core/save.test.ts`.
+
+**Não tocado (de propósito):** cartas (`src/data/cards.json`), o parser de efeitos (`src/core/effects.ts`, que lê português), nomes de jogador/personagem e conteúdo de backup, valores de dados usados em comparações/filtros/saves (rank, categoria, cidade, nomes de monstros/itens, descrições de cidade, receitas, títulos de herdeiro — esses vão para a Fase 4) e `src/data/art-slots.ts` / `LOG_images.txt`.
+
+**Verificação de pt-BR idêntico:** script de render (`src/core/phase1-verify.test.ts`, temporário, removido após a verificação) renderizou todas as telas, os 3 modais, a criação de personagem, a arena e a tela de trabalho com a Fase 1 e com a `main` (f7ce090) em worktree — saída **byte a byte idêntica** após normalizar datas e UUIDs. A verificação encontrou e corrigiu 3 erros antes do commit: a dica de tempo de vida renderizava o código `t(...)` literal, as chaves `ui.hunt.level_lock`/`ui.deck.level_lock` não existiam nos JSONs e o texto de nível máximo da dica de vida tinha sido reescrito (restaurado o original).
+
+**Testes:** `npm test` (vitest) — 67 testes, todos passando (63 anteriores + 4 novos da migração do extrato); `npm run build` (tsc + vite) OK.
+
+**Pendente (fora deste branch):** Fases 2 (tradução EN) e 3 (tradução ES) das 317 chaves; Fase 4 (dados com migração de IDs); Fase 5 (cartas). PR e merge na `main` só com aprovação do Pablo.
+
+**Status:** branch `i18n/fase-1-ui-core` criado no remoto a partir da `main` (f7ce090) e enviado via snapshot do conector GitHub. Sem PR e sem merge.
