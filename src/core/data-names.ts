@@ -9,7 +9,11 @@
  */
 import ptBR from '../data/i18n/pt-BR.json';
 import { t } from './i18n';
-import type { GameClass, GoddessBonus, Params } from './types';
+import type { GameClass, GoddessBonus, Params, Profession } from './types';
+/** `work.ts` importa `eventName` daqui e `resolveParams` importa
+ * `eventLine`/`summarizeEvents` de lá: o ciclo é seguro porque os dois
+ * lados só usam o outro dentro de funções, nunca no topo do módulo. */
+import { eventLine, summarizeEvents } from './work';
 
 /** O dicionário pt-BR é o catálogo de IDs conhecidos (fallback de tudo). */
 const hasDataKey = (key: string) => key in ptBR;
@@ -97,6 +101,21 @@ export function resolveParams(params?: Params): Params {
       case 'profession':
         out[k] = hasDataKey(`data.profession.${v}`) ? professionName(v) : v;
         break;
+      case 'event': {
+        // O parâmetro guarda o ID (`flores.bad.espinho_venenoso`); a linha
+        // com os efeitos só é montada na renderização, no idioma ativo.
+        // Texto legado (linha já resolvida) passa direto.
+        const profession = v.split('.')[0] as Profession;
+        out[k] = hasDataKey(`data.event.${v}`) ? eventLine(profession, v) : v;
+        break;
+      }
+      case 'events': {
+        // Lista de IDs separados por vírgula (finishWork); o resumo só é
+        // montado na renderização. Resumo legado já resolvido passa direto.
+        const ids = v.split(',').map((s) => s.trim()).filter(Boolean);
+        out[k] = ids.every((id) => hasDataKey(`data.event.${id}`)) ? summarizeEvents(ids) : v;
+        break;
+      }
       case 'target':
         out[k] = targetName(v);
         break;
