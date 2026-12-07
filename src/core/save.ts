@@ -2,6 +2,7 @@ import type { Character, ItemCategory, Lineage, NoticeCategory, SaveData } from 
 import { t } from './i18n';
 import { getLanguage, isLanguage } from './i18n';
 import { CARD_BY_ID, CITIES, GODDESS_BONUSES, emptyStats, maxHpFor, maxManaFor } from './rules';
+import { isKnownAvatar } from './avatars';
 import { CONTRACTS, RANKS } from './guild';
 const KEY = 'brave-isekai-save';
 const BACKUP_KEY = 'brave-isekai-save-v2-backup';
@@ -49,7 +50,7 @@ export function migrate(data: any): SaveData {
   const maxHp = maxHpFor(old.gameClass, level), maxMana = maxManaFor(old.gameClass, level);
   const c: Character = {
     ...old,
-    id: safeId(old.id), name: old.name.slice(0, 24), sex: oneOf(old.sex, ['Masculino', 'Feminino', 'Outros'] as const, 'Outros'), avatar: text(old.avatar),
+    id: safeId(old.id), name: old.name.slice(0, 24), sex: oneOf(old.sex, ['Masculino', 'Feminino', 'Outros'] as const, 'Outros'), avatar: isKnownAvatar(old.avatar) ? old.avatar : 'avatar_01',
     goddessBonus: GODDESS_BONUSES.includes(old.goddessBonus) ? old.goddessBonus : 'wealth',
     level, xp: num(old.xp), gold: num(old.gold), seals: num(old.seals), age: num(old.age, 18), createdAt: num(old.createdAt, Date.now()),
     maxHp, maxMana, hp: Math.min(maxHp, Math.max(1, num(old.hp, maxHp))), mana: Math.min(maxMana, Math.max(0, num(old.mana, maxMana))),
@@ -101,7 +102,7 @@ export function readLineage(data: any): Lineage {
       heirSex: typeof h.heirSex === 'string' ? h.heirSex : undefined,
       heirAncestor: typeof h.heirAncestor === 'string' ? h.heirAncestor : undefined,
       sex: oneOf(h.sex, ['Masculino', 'Feminino', 'Outros'] as const, 'Outros'),
-      avatar: text(h.avatar), gameClass: oneOf(h.gameClass, ['magical', 'physical', 'blessed', 'renegade'] as const, 'physical'),
+      avatar: isKnownAvatar(h.avatar) ? h.avatar : 'avatar_01', gameClass: oneOf(h.gameClass, ['magical', 'physical', 'blessed', 'renegade'] as const, 'physical'),
       level: num(h.level), age: num(h.age, 90), gold: num(h.gold), inheritance: num(h.inheritance), diedAt: num(h.diedAt),
       rank: RANKS.includes(h.rank) ? h.rank : 'Sem registro',
     }));

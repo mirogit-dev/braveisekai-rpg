@@ -83,11 +83,12 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .pick{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px;border-radius:18px;border:3px solid var(--line);background:var(--card);text-align:center;cursor:pointer;transition:transform .15s}
 .pick:hover{transform:translateY(-3px)}.pick input{position:absolute;opacity:0}.pick b{font:600 15px Fredoka,sans-serif}.pick small{overflow-wrap:anywhere}
 .pick:has(input:checked){border-color:var(--pink);background:var(--soft);box-shadow:0 0 0 3px #e8418b40}.pick:has(input:focus-visible){outline:3px solid var(--gold)}
-/* Troca de avatar (ficha do herói): opção atual em destaque, bloqueada em cinza. */
+/* Troca de avatar: o visual atual leva o mesmo destaque do selecionado; o
+   bloqueado fica em cinza e sem o salto do hover. */
 .avatar-pick{font:inherit;color:inherit;background:var(--card)}
-.avatar-pick.current{border-color:var(--gold);background:var(--soft);box-shadow:0 0 0 3px #d4a01740}
-.avatar-pick.locked{cursor:not-allowed;opacity:.75}
-.avatar-pick.locked .art{filter:grayscale(.9);opacity:.55}
+.pick.current{border-color:var(--pink);background:var(--soft);box-shadow:0 0 0 3px #e8418b40}
+.pick.locked:hover{transform:none}
+.pick.locked .art{filter:grayscale(.85);opacity:.6}
 .medal{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:var(--grad);color:#fff;font-size:19px;box-shadow:inset 0 -4px 0 #0002}
 
 .attrs{display:flex;flex-direction:column;gap:10px}

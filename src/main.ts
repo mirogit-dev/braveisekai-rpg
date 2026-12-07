@@ -9,7 +9,7 @@ import { CURRENT_VERSION, SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage,
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
 import { finishWork, progressWork, settleWork, startWork } from './core/work';
-import { isAvatarUnlocked, requiredLevelForAvatar } from './data/avatar-tiers';
+import { isAvatarUnlocked, requiredLevel } from './core/avatars';
 import type { Character, City, Profession } from './core/types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -139,10 +139,12 @@ function handle(el: HTMLElement) {
   if (d.remove) return update({ ...c, deck: removeCardFromDeck(c.deck, Number(d.remove)) });
   if (d.attribute) return update(spendAttributePoint(c, d.attribute as 'power' | 'resistance' | 'luck'));
   if (d.avatar) {
-    if (!isAvatarUnlocked(d.avatar, c.level)) return ping(t('ui.avatar.locked', { level: requiredLevelForAvatar(d.avatar) }));
+    // Troca de avatar na ficha do herói: só visual liberado pelo nível troca;
+    // o botão bloqueado mostra o aviso com o nível exigido.
+    if (!isAvatarUnlocked(d.avatar, c.level)) return ping(t('ui.avatar.locked', { level: requiredLevel(d.avatar) }));
     if (d.avatar === c.avatar) return;
     update({ ...c, avatar: d.avatar });
-    return ping(t('ui.avatar.changed'));
+    return ping(t('ui.toast.avatar_changed'));
   }
   if (d.fight || d.exam || d.duel) {
     const target = (d.fight ?? d.exam ?? d.duel)!;

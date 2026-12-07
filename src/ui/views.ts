@@ -10,7 +10,7 @@ import { LANGUAGES, LANGUAGE_LABELS, getLanguage, locale, t } from '../core/i18n
 import { VERSION } from '../core/version';
 import { YEAR_MS, deathAt, heirBenefits, maxAge, pendingAncestor, warningAges } from '../core/lineage';
 import { ART_READY } from '../data/art';
-import { AVATAR_TIERS, isAvatarUnlocked } from '../data/avatar-tiers';
+import { AVATARS, CREATION_AVATARS, avatarOf, isAvatarUnlocked, requiredLevel, unlockedAvatars } from '../core/avatars';
 import { cardId, itemId, jobId, monsterId } from '../data/art-slots';
 import { icon } from './icons';
 
@@ -22,45 +22,9 @@ const date = (n: number) => new Date(n).toLocaleString(locale());
 const off = (reason: unknown) => (reason ? 'disabled' : '');
 const pct = (v: number, max: number) => Math.max(0, Math.min(100, (100 * v) / (max || 1)));
 
-export const AVATARS = [
-  { id: 'avatar_01', image: 'IMG_AVATAR_GALLERY_M01' },
-  { id: 'avatar_02', image: 'IMG_AVATAR_GALLERY_F01' },
-  { id: 'avatar_03', image: 'IMG_AVATAR_GALLERY_N01' },
-  { id: 'avatar_04', image: 'IMG_AVATAR_GALLERY_M02' },
-  { id: 'avatar_05', image: 'IMG_AVATAR_GALLERY_F02' },
-  { id: 'avatar_06', image: 'IMG_AVATAR_GALLERY_N02' },
-  { id: 'avatar_07', image: 'IMG_AVATAR_GALLERY_M03' },
-  { id: 'avatar_08', image: 'IMG_AVATAR_GALLERY_F03' },
-  { id: 'avatar_09', image: 'IMG_AVATAR_GALLERY_N03' },
-  { id: 'avatar_10', image: 'IMG_AVATAR_GALLERY_M04' },
-  { id: 'avatar_11', image: 'IMG_AVATAR_GALLERY_F04' },
-  { id: 'avatar_12', image: 'IMG_AVATAR_GALLERY_N04' },
-  { id: 'avatar_13', image: 'IMG_AVATAR_GALLERY_M05' },
-  { id: 'avatar_14', image: 'IMG_AVATAR_GALLERY_F05' },
-  { id: 'avatar_15', image: 'IMG_AVATAR_GALLERY_N05' },
-  { id: 'avatar_16', image: 'IMG_AVATAR_GALLERY_M06' },
-  { id: 'avatar_17', image: 'IMG_AVATAR_GALLERY_F06' },
-  { id: 'avatar_18', image: 'IMG_AVATAR_GALLERY_N06' },
-  { id: 'avatar_19', image: 'IMG_AVATAR_GALLERY_M07' },
-  { id: 'avatar_20', image: 'IMG_AVATAR_GALLERY_F07' },
-  { id: 'avatar_21', image: 'IMG_AVATAR_GALLERY_N07' },
-  { id: 'avatar_22', image: 'IMG_AVATAR_GALLERY_M08' },
-  { id: 'avatar_23', image: 'IMG_AVATAR_GALLERY_F08' },
-  { id: 'avatar_24', image: 'IMG_AVATAR_GALLERY_N08' },
-  { id: 'avatar_25', image: 'IMG_AVATAR_GALLERY_M09' },
-  { id: 'avatar_26', image: 'IMG_AVATAR_GALLERY_F09' },
-  { id: 'avatar_27', image: 'IMG_AVATAR_GALLERY_N09' },
-  { id: 'avatar_28', image: 'IMG_AVATAR_GALLERY_M10' },
-  { id: 'avatar_29', image: 'IMG_AVATAR_GALLERY_F10' },
-  { id: 'avatar_30', image: 'IMG_AVATAR_GALLERY_N10' },
-  { id: 'avatar_31', image: 'IMG_AVATAR_GALLERY_L01' },
-];
-/** Criação de personagem: só os 3 avatares iniciais (o resto desbloqueia por nível na ficha do herói). */
-const CREATION_AVATARS = AVATARS.slice(0, 3);
-const AVATAR_LABEL: Record<string, string> = { avatar_01: 'ui.avatar.avatar_01', avatar_02: 'ui.avatar.avatar_02', avatar_03: 'ui.avatar.avatar_03' };
+const AVATAR_LABEL: Record<string, string> = { avatar_01: 'ui.avatar.avatar_01', avatar_02: 'ui.avatar.avatar_02', avatar_03: 'ui.avatar.avatar_03', avatar_04: 'ui.avatar.avatar_04', avatar_05: 'ui.avatar.avatar_05', avatar_06: 'ui.avatar.avatar_06', avatar_07: 'ui.avatar.avatar_07', avatar_08: 'ui.avatar.avatar_08', avatar_09: 'ui.avatar.avatar_09', avatar_10: 'ui.avatar.avatar_10', avatar_11: 'ui.avatar.avatar_11', avatar_12: 'ui.avatar.avatar_12', avatar_13: 'ui.avatar.avatar_13', avatar_14: 'ui.avatar.avatar_14', avatar_15: 'ui.avatar.avatar_15', avatar_16: 'ui.avatar.avatar_16', avatar_17: 'ui.avatar.avatar_17', avatar_18: 'ui.avatar.avatar_18', avatar_19: 'ui.avatar.avatar_19', avatar_20: 'ui.avatar.avatar_20', avatar_21: 'ui.avatar.avatar_21', avatar_22: 'ui.avatar.avatar_22', avatar_23: 'ui.avatar.avatar_23', avatar_24: 'ui.avatar.avatar_24', avatar_25: 'ui.avatar.avatar_25', avatar_26: 'ui.avatar.avatar_26', avatar_27: 'ui.avatar.avatar_27', avatar_28: 'ui.avatar.avatar_28', avatar_29: 'ui.avatar.avatar_29', avatar_30: 'ui.avatar.avatar_30', avatar_31: 'ui.avatar.avatar_31' };
 /** Sexo guardado no save é o valor canônico em PT; a exibição traduz via chave. */
 const SEX_LABEL: Record<Character['sex'], string> = { Masculino: 'ui.create.sex.male', Feminino: 'ui.create.sex.female', Outros: 'ui.create.sex.other' };
-const avatarOf = (id: string) => AVATARS.find((a) => a.id === id) ?? AVATARS[0];
 export const monsterArt = monsterId;
 /** Espaço de arte: mostra o .webp quando entregue; antes disso, um quadro colorido com o ID. */
 function art(id: string, glyph: string, cls = '') {
@@ -142,25 +106,31 @@ function statsPanel(c: Character) {
   const rows: [string, string][] = [[t('ui.stats.fights'), fmt(s.fights)], [t('ui.stats.wins'), fmt(s.wins)], [t('ui.stats.losses'), fmt(s.losses)], [t('ui.stats.draws'), fmt(s.draws)], [t('ui.stats.fled'), fmt(s.fled)], [t('ui.stats.winrate'), s.fights ? `${Math.round((100 * s.wins) / s.fights)}%` : '—'], [t('ui.stats.bosses'), fmt(s.bosses)], [t('ui.stats.contracts'), fmt(s.contracts)], [t('ui.stats.work_cycles'), fmt(s.workCycles)], [t('ui.stats.items_gathered'), fmt(s.itemsGathered)], [t('ui.stats.crafted'), fmt(s.crafted)], [t('ui.stats.gold_earned'), fmt(s.goldEarned)]];
   return panel(t('ui.stats.title'), `<div class="stats">${rows.map(([l, x]) => `<span><small>${l}</small>${x}</span>`).join('')}</div><p class="hint">${t('ui.stats.since')}</p>`);
 }
-function avatarSwapPanel(c: Character) {
-  const groups = AVATAR_TIERS.map((tier) => {
-    const picks = tier.ids.map((id) => {
-      const a = AVATARS.find((x) => x.id === id)!;
-      const unlocked = isAvatarUnlocked(id, c.level);
-      const current = c.avatar === id;
-      if (!unlocked) return `<div class="pick avatar-pick locked">${art(a.image, 'hero', 'portrait')}<b>${icon('lock')} ${t('ui.avatar.locked', { level: tier.minLevel })}</b></div>`;
-      return `<button class="pick avatar-pick ${current ? 'current' : ''}" data-avatar="${id}">${art(a.image, 'hero', 'portrait')}${current ? `<b>${t('ui.avatar.current')}</b>` : ''}</button>`;
+/** Troca de avatar na ficha do herói: os 31 visuais, agrupados por faixa de
+ * desbloqueio (originais no Nv. 0, depois um trio novo a cada 10 níveis, e o
+ * lendário L01 no Nv. 100). Tocar num visual liberado troca na hora e salva;
+ * o bloqueado mostra o nível necessário — tocar nele exibe o aviso. A arena
+ * lê o mesmo `c.avatar`, então o visual trocado aparece na luta sem nenhuma
+ * mudança extra. */
+function avatarPanel(c: Character) {
+  const unlocked = unlockedAvatars(c.level);
+  const tiers = [...new Set(AVATARS.map((a) => a.requiredLevel))];
+  const groups = tiers.map((level) => {
+    const picks = AVATARS.filter((a) => a.requiredLevel === level).map((a) => {
+      const locked = !isAvatarUnlocked(a.id, c.level);
+      const current = c.avatar === a.id;
+      return `<button class="pick avatar-pick ${locked ? 'locked' : ''} ${current ? 'current' : ''}" data-avatar="${a.id}" ${off(current)}>${art(a.image, 'hero', 'portrait')}<b>${t(AVATAR_LABEL[a.id])}</b>${current ? `<small>${t('ui.avatar.current')}</small>` : locked ? `<small>${icon('lock')} ${t('ui.avatar.locked', { level: requiredLevel(a.id) })}</small>` : ''}</button>`;
     }).join('');
-    return `<h3>${t('ui.avatar.tier', { level: tier.minLevel })}</h3><div class="pick-grid three">${picks}</div>`;
+    return `<h3>${t('ui.avatar.locked', { level })}</h3><div class="pick-grid three">${picks}</div>`;
   }).join('');
-  return panel(t('ui.avatar.swap_title'), groups, t('ui.hero.level', { level: c.level }));
+  return panel(t('ui.avatar.title'), `${groups}<p class="hint">${t('ui.avatar.hint')}</p>`, `${unlocked.length}/${AVATARS.length}`);
 }
 function characterView(c: Character) {
   const attrs = [[t('ui.attr.power'), 'power', c.power, 'swords', t('ui.attr.power_desc')], [t('ui.attr.resistance'), 'resistance', c.resistance, 'shield', t('ui.attr.resistance_desc')], [t('ui.attr.luck'), 'luck', c.luck, 'star', t('ui.attr.luck_desc')]] as const;
   return `<section class="hero class-${c.gameClass}">${art(avatarOf(c.avatar).image, 'hero', 'portrait')}<div class="hero-info"><span class="kicker">${classLabel(c.gameClass)} · ${c.city}</span><h1>${esc(c.name)}</h1><p>${t(SEX_LABEL[c.sex])} · ${t('ui.hero.age_years', { age: c.age })}${[rankTitle(c.guildRank), c.heirSex && c.heirAncestor ? heirDisplayTitle(c.heirSex, c.heirAncestor) : ''].filter(Boolean).map((x) => ` · ${esc(x)}`).join('')}</p><div class="chips"><span class="chip level">${t('ui.hero.level', { level: c.level })}</span><span class="chip">${c.guildRank === 'Sem registro' ? t('ui.hero.no_guild') : t('ui.hero.rank', { rank: c.guildRank })}</span><span class="chip">${icon(GODDESS_GLYPH[c.goddessBonus])}${goddessName(c.goddessBonus)}</span></div></div></section>${vitals(c)}
   ${c.deck.length ? '' : `<section class="panel callout"><div><b>${t('ui.hero.first_step')}</b><p>${t('ui.hero.first_step_text')}</p></div><button class="btn primary" data-page="deck">${t('ui.hero.open_deck')}</button></section>`}
   ${lifePanel(c)}
-  ${avatarSwapPanel(c)}
+  ${avatarPanel(c)}
   ${panel(t('ui.attr.title'), `<div class="attrs">${attrs.map(([n, k, v, g, d]) => `<div class="attr ${k}"><span class="medal">${icon(g)}</span><div><b>${n}</b><small>${d}</small><div class="pips"><i style="width:${pct(v, 100)}%"></i></div></div><strong>${v}</strong><button class="btn round" data-attribute="${k}" aria-label="${t('ui.attr.add_point', { name: n })}" ${off(c.freeAttributePoints <= 0 || v >= attributeCap(c.level))}>${icon('plus')}</button></div>`).join('')}</div><p class="hint">${t('ui.attr.cap', { cap: attributeCap(c.level) })}</p>`, t('ui.attr.free_points', { count: c.freeAttributePoints }))}
   ${panel(t('ui.hero.blessing'), `<p class="hint">${goddessDescription(c.goddessBonus)}</p><div class="stats"><span><small>${t('ui.currency.gold')}</small>${fmt(c.gold)}</span><span><small>PMG</small>${fmt(c.guildMerit)}</span><span><small>${t('ui.currency.seals')}</small>${c.seals}</span><span><small>${t('ui.hero.deck_cards')}</small>${c.deck.length}/20</span></div>`)}
   ${statsPanel(c)}
