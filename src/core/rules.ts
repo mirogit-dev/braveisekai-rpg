@@ -86,7 +86,7 @@ export function addXp(c: Character, amount: number) {
   n.hp = n.maxHp;
   n.mana = n.maxMana;
   const cards = getCardsForClass(n.gameClass).filter((x) => x.level > c.level && x.level <= n.level).length;
-  return { character: notice(n, 'level.up', 'Personagem', 2, { level: n.level, levels, cards }, 'personagem'), levels };
+  return { character: notice(n, 'level.up', 'Personagem', 2, { level: n.level, levels, cards, count: levels }, 'personagem'), levels };
 }
 
 export type GoldTx = { key: string; params?: Params };

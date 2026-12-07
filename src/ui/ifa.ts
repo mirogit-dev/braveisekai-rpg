@@ -133,7 +133,7 @@ export function tickIfa(c: Character | null, now = Date.now()) {
   if (alert) alert.hidden = !s.warn;
   set(h, 'elapsed', clock(s.elapsed));
   set(h, 'left', clock(s.left));
-  set(h, 'cycle', `${s.cycle} de ${s.cycles}`);
+  set(h, 'cycle', t('ui.ifa.cycle_count', { cycle: s.cycle, cycles: s.cycles }));
   set(h, 'items', `${s.items}x ${s.item}`);
   set(h, 'xp', `+${s.xp}`);
   set(h, 'mana', `${s.mana} / ${s.maxMana}`);

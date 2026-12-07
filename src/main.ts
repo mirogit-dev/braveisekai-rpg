@@ -16,7 +16,7 @@ const readTheme = () => { try { return localStorage.getItem('brave-isekai-theme'
 const saved = loadSave();
 initLanguage(saved?.language);
 let character: Character | null = saved?.character ?? null;
-const ui: UiState = { lineage: loadLineage(), page: 'personagem', dark: readTheme(), toast: '', modal: '', filter: 'Todas', deckFilter: 'livres' };
+const ui: UiState = { lineage: loadLineage(), page: 'personagem', dark: readTheme(), toast: '', modal: '', filter: 'all', deckFilter: 'livres' };
 let replayTimer = 0;
 let fastReplay = false;
 let toastTimer = 0;

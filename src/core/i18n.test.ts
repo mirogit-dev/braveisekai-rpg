@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { detectLanguage, getLanguage, initLanguage, isLanguage, parityIssues, resolveKey, setLanguage, t } from './i18n';
 import { createCharacter, shortGold } from './rules';
+import { heirBenefits } from './lineage';
 import { loadSave, migrate, saveCharacter } from './save';
 
 const hero = () => createCharacter({ name: 'Teste', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
@@ -34,7 +35,9 @@ describe('fallback e plural', () => {
   });
   it('t() usa o idioma ativo e volta a chave quando não há tradução em nenhum idioma', () => {
     setLanguage('en');
-    expect(t('guild.rotation')).toBe('O mural da Guilda recebeu novos contratos.');
+    // Fase 2: en.json agora está traduzido; a expectativa antiga (valor em PT)
+    // valia só quando o en.json era uma cópia do pt-BR.json (Fase 0).
+    expect(t('guild.rotation')).toBe('The Guild board has received new contracts.');
     expect(t('chave.que.nao.existe')).toBe('chave.que.nao.existe');
   });
   it('plural one/other vence a chave base quando existe', () => {
@@ -45,6 +48,88 @@ describe('fallback e plural', () => {
   });
   it('sem forma de plural, usa a chave base', () => {
     expect(resolveKey({ 'a.b': 'x {count}' }, {}, 'a.b', { count: 1 })).toBe('x 1');
+  });
+});
+
+describe('tradução para English (Fase 2)', () => {
+  it('Ouro virou Gold e as chaves principais estão em inglês', () => {
+    setLanguage('en');
+    expect(t('ui.currency.gold')).toBe('Gold');
+    expect(t('core.error.no_gold')).toBe('Not enough Gold.');
+    expect(t('ui.nav.hero')).toBe('Hero');
+    expect(t('ui.arena.victory')).toBe('Victory!');
+    expect(t('guild.completed', { contract: 'X', gold: 10, xp: 20, merit: 5 })).toBe(
+      'Contract delivered: X (+10 Gold, +20 XP, +5 PMG).',
+    );
+  });
+  it('nenhum valor do en.json ainda contém "Ouro"', () => {
+    setLanguage('en');
+    // Checagem indireta via chaves que continham Ouro em pt-BR.
+    for (const key of ['lineage.heir', 'combat.death', 'guild.ready', 'core.error.no_gold', 'ui.currency.gold']) {
+      expect(t(key, { name: 'N', gold: 1, monster: 'M', city: 'V', contract: 'C', xp: 1, merit: 1 })).not.toContain('Ouro');
+    }
+  });
+});
+
+describe('plural .one/.other do follow-up da Fase 2', () => {
+  it('pontos livres, vitória, level.up e limite de contratos em EN', () => {
+    setLanguage('en');
+    expect(t('ui.attr.free_points', { count: 1 })).toBe('1 free point');
+    expect(t('ui.attr.free_points', { count: 2 })).toBe('2 free points');
+    expect(t('core.combat.victory_summary', { turns: 1, gold: 10, xp: 20, count: 1 })).toBe('Victory in 1 turn: +10 Gold and +20 XP.');
+    expect(t('core.combat.victory_summary', { turns: 4, gold: 10, xp: 20, count: 4 })).toBe('Victory in 4 turns: +10 Gold and +20 XP.');
+    expect(t('level.up', { level: 2, levels: 1, cards: 3, count: 1 })).toBe('Leveled up to level 2! Attribute point gained: 1. New cards unlocked: 3.');
+    expect(t('level.up', { level: 2, levels: 2, cards: 3, count: 2 })).toBe('Leveled up to level 2! Attribute points gained: 2. New cards unlocked: 3.');
+    expect(t('core.error.contract_limit', { limit: 1, count: 1 })).toBe('Limit of 1 active contract.');
+    expect(t('core.error.contract_limit', { limit: 3, count: 3 })).toBe('Limit of 3 active contracts.');
+  });
+  it('as mesmas formas em pt-BR mantêm o texto original', () => {
+    setLanguage('pt-BR');
+    expect(t('ui.attr.free_points', { count: 1 })).toBe('1 ponto livre');
+    expect(t('ui.attr.free_points', { count: 2 })).toBe('2 pontos livres');
+    expect(t('core.combat.victory_summary', { turns: 1, gold: 10, xp: 20, count: 1 })).toBe('Vitória em 1 turno: +10 Ouro e +20 XP.');
+    expect(t('level.up', { level: 2, levels: 1, cards: 3, count: 1 })).toBe('Subiu para o nível 2! Ponto de atributo ganho: 1. Novas cartas liberadas: 3.');
+    expect(t('core.error.contract_limit', { limit: 1, count: 1 })).toBe('Limite de 1 contrato ativo.');
+  });
+  it('sem count, a chave base continua valendo', () => {
+    setLanguage('en');
+    expect(t('ui.attr.free_points', { count: 5 })).toBe('5 free points');
+    expect(t('core.combat.victory_summary', { turns: 3, gold: 10, xp: 20 })).toBe('Victory in 3 turns: +10 Gold and +20 XP.');
+  });
+});
+
+describe('textos do follow-up da Fase 2', () => {
+  it('título de atributos, sexo, selos e faixas de nível em EN', () => {
+    setLanguage('en');
+    expect(t('ui.attr.title')).toBe('Attributes');
+    expect(t('ui.create.sex.male')).toBe('Male');
+    expect(t('ui.create.sex.female')).toBe('Female');
+    expect(t('ui.create.sex.other')).toBe('Other');
+    // "Selos" é termo mantido por decisão do Pablo (07/12/2026), como PMG.
+    expect(t('ui.currency.seals')).toBe('Selos');
+    expect(t('ui.hero.age_years', { age: 18 })).toBe('18 years old');
+    expect(t('ui.hero.lived_years', { age: 90 })).toBe('lived 90 years');
+    expect(t('ui.hero.effect_until', { date: 'x' })).toBe('until x');
+    expect(t('ui.life.days', { days: 5 })).toBe('5 days');
+    expect(t('ui.hunt.level_range', { min: 1, max: 10 })).toBe('Lv. 1–10');
+    expect(t('ui.ifa.cycle_count', { cycle: 3, cycles: 12 })).toBe('3 of 12');
+  });
+  it('benefícios do herdeiro traduzem em EN e ficam idênticos em PT', () => {
+    const ancestor = { id: 'h1', name: 'Teste', sex: 'Masculino' as const, avatar: 'avatar_01', gameClass: 'physical' as const, level: 10, age: 90, rank: 'B' as const, gold: 1000, inheritance: 200, diedAt: 0 };
+    setLanguage('en');
+    expect(heirBenefits(ancestor)).toEqual([
+      '250 starting Gold (50 base + 25% of the purse)',
+      'Title "Filho/Filha de Teste"',
+      'Starts at Rank E with 150 PMG',
+      '5% permanent discount at inns',
+    ]);
+    setLanguage('pt-BR');
+    expect(heirBenefits(ancestor)).toEqual([
+      '250 Ouro iniciais (50 de base + 25% da carteira)',
+      'Título "Filho/Filha de Teste"',
+      'Começa no Rank E com 150 PMG',
+      '5% de desconto permanente nas hospedarias',
+    ]);
   });
 });
 

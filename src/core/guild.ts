@@ -81,7 +81,7 @@ export function accept(c: Character, id: string, now = Date.now()): Character {
   const entry = board(c, now).find((x) => x.contract.id === id);
   if (!entry) throw Error(t('core.error.contract_unavailable'));
   if (entry.active || entry.done) throw Error(t('core.error.contract_done_rotation'));
-  if (c.contracts.length >= contractLimit(c)) throw Error(t('core.error.contract_limit', { limit: contractLimit(c) }));
+  if (c.contracts.length >= contractLimit(c)) throw Error(t('core.error.contract_limit', { limit: contractLimit(c), count: contractLimit(c) }));
   return { ...c, contracts: [...c.contracts, { id, progress: 0 }] };
 }
 export const abandon = (c: Character, id: string): Character => ({ ...c, contracts: c.contracts.filter((x) => x.id !== id) });
