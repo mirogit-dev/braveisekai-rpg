@@ -131,6 +131,14 @@ function handle(el: HTMLElement) {
     return playReplay();
   }
   if (d.modal) { closeModal(); ui.modal = d.modal; return; }
+  if (d.chooseAvatar) {
+    // Carta de lore do avatar: marca o avatar no formulário de criação e fecha o modal.
+    // O render no fim do clique preserva o radio marcado (keepFields em main.ts).
+    const radio = app.querySelector<HTMLInputElement>(`input[name="avatar"][value="${d.chooseAvatar}"]`);
+    if (radio) radio.checked = true;
+    closeModal();
+    return;
+  }
   if (d.filter) { ui.filter = d.filter; return; }
   if (d.action === 'theme') {
     ui.dark = !ui.dark;
