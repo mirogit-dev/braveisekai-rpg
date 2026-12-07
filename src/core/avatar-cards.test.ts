@@ -1,0 +1,109 @@
+// Cartas de lore dos 6 avatares da criação (pedido do Pablo, 07/12/2026):
+// os rótulos genéricos repetidos (Aventureiro/Aventureira/Andarilho) viram
+// nomes próprios (Ren, Aiko, Sora, Malik, Amara, Noa); o retrato de cada
+// avatar é um botão clicável que abre um modal com o nome, o título,
+// 2 parágrafos da lore (a vida no nosso mundo antes de renascer em Eloria)
+// e o botão "Escolher este herói", que seleciona o avatar e fecha o modal.
+// O modal segue o padrão da carta da Deusa: fecha pelo × e por Escape.
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { setLanguage } from './i18n';
+import { page, type UiState } from '../ui/views';
+
+const ui = (modal = ''): UiState => ({
+  lineage: { heroes: [] }, page: 'personagem', dark: false, toast: '', modal, filter: '', deckFilter: '',
+});
+
+beforeEach(() => {
+  const store = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => { store.set(k, v); },
+    removeItem: (k: string) => { store.delete(k); },
+  });
+  setLanguage('pt-BR');
+});
+afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
+
+const NAMES: Record<string, string> = {
+  avatar_01: 'Ren', avatar_02: 'Aiko', avatar_03: 'Sora',
+  avatar_07: 'Malik', avatar_08: 'Amara', avatar_09: 'Noa',
+};
+const IMAGES: Record<string, string> = {
+  avatar_01: 'IMG_AVATAR_GALLERY_M01', avatar_02: 'IMG_AVATAR_GALLERY_F01', avatar_03: 'IMG_AVATAR_GALLERY_N01',
+  avatar_07: 'IMG_AVATAR_GALLERY_M03', avatar_08: 'IMG_AVATAR_GALLERY_F03', avatar_09: 'IMG_AVATAR_GALLERY_N03',
+};
+const CARDS: Record<string, Record<string, { title: string; p1: string; p2: string; choose: string; hint: string }>> = {
+  'pt-BR': {
+    avatar_01: { title: 'O Mensageiro Incansável', p1: 'Ren era entregador de bicicleta e nunca atrasava uma entrega, nem na chuva', p2: 'ele desviou da rota para salvar uma criança na rua', choose: 'Escolher este herói', hint: 'Toque no retrato para conhecer o herói' },
+    avatar_02: { title: 'A Guardiã da Noite', p1: 'Aiko era enfermeira do plantão da madrugada', p2: 'Depois de um plantão em que salvou três vidas', choose: 'Escolher este herói', hint: 'Toque no retrato para conhecer o herói' },
+    avatar_03: { title: 'O Observador das Estrelas', p1: 'Sora trabalhava numa biblioteca de dia e passava as noites olhando o céu', p2: 'Sora voltou para salvar os livros', choose: 'Escolher este herói', hint: 'Toque no retrato para conhecer o herói' },
+    avatar_07: { title: 'O Escudo dos Outros', p1: 'Malik era bombeiro: entrava primeiro e saía por último', p2: 'ele salvou uma família inteira antes que o teto cedesse', choose: 'Escolher este herói', hint: 'Toque no retrato para conhecer o herói' },
+    avatar_08: { title: 'A Mão que Alimenta', p1: 'Amara era chef de uma cozinha comunitária que alimentava o bairro inteiro', p2: 'ela morreu no caminho de uma entrega de marmitas', choose: 'Escolher este herói', hint: 'Toque no retrato para conhecer o herói' },
+    avatar_09: { title: 'A Melodia da Rua', p1: 'Noa era músico de rua e tocava para quem não podia pagar um show', p2: 'Noa protegeu seu violão e uma criança', choose: 'Escolher este herói', hint: 'Toque no retrato para conhecer o herói' },
+  },
+  en: {
+    avatar_01: { title: 'The Tireless Messenger', p1: 'Ren was a bicycle courier who never missed a delivery, not even in the rain', p2: 'he swerved off his route to save a child in the street', choose: 'Choose this hero', hint: 'Tap the portrait to meet the hero' },
+    avatar_02: { title: 'The Guardian of the Night', p1: 'Aiko was a nurse on the night shift', p2: 'After a shift in which she saved three lives', choose: 'Choose this hero', hint: 'Tap the portrait to meet the hero' },
+    avatar_03: { title: 'The Watcher of the Stars', p1: 'Sora worked in a library by day and spent the nights watching the sky', p2: 'Sora went back in to save the books', choose: 'Choose this hero', hint: 'Tap the portrait to meet the hero' },
+    avatar_07: { title: 'The Shield of Others', p1: 'Malik was a firefighter: first in, last out, always', p2: 'he saved a whole family before the roof gave way', choose: 'Choose this hero', hint: 'Tap the portrait to meet the hero' },
+    avatar_08: { title: 'The Hand That Feeds', p1: 'Amara was the chef of a community kitchen that fed the whole neighborhood', p2: 'she died on her way to deliver lunch boxes', choose: 'Choose this hero', hint: 'Tap the portrait to meet the hero' },
+    avatar_09: { title: 'The Melody of the Street', p1: 'Noa was a street musician who played for those who could not afford a show', p2: 'Noa protected a guitar and a child', choose: 'Choose this hero', hint: 'Tap the portrait to meet the hero' },
+  },
+  es: {
+    avatar_01: { title: 'El Mensajero Incansable', p1: 'Ren era repartidor en bicicleta y nunca llegaba tarde a una entrega, ni bajo la lluvia', p2: 'se desvió de su ruta para salvar a un niño en la calle', choose: 'Elegir a este héroe', hint: 'Toca el retrato para conocer al héroe' },
+    avatar_02: { title: 'La Guardiana de la Noche', p1: 'Aiko era enfermera del turno de la madrugada', p2: 'Después de un turno en el que salvó tres vidas', choose: 'Elegir a este héroe', hint: 'Toca el retrato para conocer al héroe' },
+    avatar_03: { title: 'El Observador de las Estrellas', p1: 'Sora trabajaba en una biblioteca de día y pasaba las noches mirando el cielo', p2: 'Sora volvió para salvar los libros', choose: 'Elegir a este héroe', hint: 'Toca el retrato para conocer al héroe' },
+    avatar_07: { title: 'El Escudo de los Demás', p1: 'Malik era bombero: entraba primero y salía último, siempre', p2: 'salvó a toda una familia antes de que el techo cediera', choose: 'Elegir a este héroe', hint: 'Toca el retrato para conocer al héroe' },
+    avatar_08: { title: 'La Mano que Alimenta', p1: 'Amara era la chef de una cocina comunitaria que alimentaba a todo el barrio', p2: 'murió camino a una entrega de viandas', choose: 'Elegir a este héroe', hint: 'Toca el retrato para conocer al héroe' },
+    avatar_09: { title: 'La Melodía de la Calle', p1: 'Noa era músico callejero y tocaba para quien no podía pagar un espectáculo', p2: 'Noa protegió su guitarra y a un niño', choose: 'Elegir a este héroe', hint: 'Toca el retrato para conocer al héroe' },
+  },
+};
+
+describe('cartas de lore dos avatares na criação de personagem', () => {
+  it('a criação mostra os 6 nomes próprios, sem os rótulos genéricos repetidos', () => {
+    const html = page(null, ui());
+    for (const name of Object.values(NAMES)) expect(html).toContain(`>${name}<`);
+    for (const generic of ['Aventureiro', 'Aventureira', 'Andarilho']) expect(html).not.toContain(generic);
+    // 6 opções de avatar no passo 1, como antes.
+    expect(html.match(/name="avatar"/g)).toHaveLength(6);
+  });
+
+  it('cada retrato é um botão clicável (não submit) com a dica abaixo da grade', () => {
+    const html = page(null, ui());
+    for (const id of Object.keys(NAMES)) {
+      expect(html).toContain(`<button type="button" class="avatar-btn" data-modal="avatar:${id}"`);
+      expect(html).toContain(`/art/${IMAGES[id]}.webp`);
+    }
+    expect(html).toContain('Toque no retrato para conhecer o herói');
+    // Dentro do formulário de criação: não pode ser submit, senão criaria o herói.
+    expect(html).not.toContain('data-modal="avatar:avatar_01" type="submit"');
+  });
+
+  for (const lang of ['pt-BR', 'en', 'es'] as const) {
+    it(`o modal de cada avatar mostra nome, título, os 2 parágrafos da lore e o botão de escolher em ${lang}`, () => {
+      setLanguage(lang);
+      for (const id of Object.keys(NAMES)) {
+        const expected = CARDS[lang][id];
+        const html = page(null, ui(`avatar:${id}`));
+        expect(html).toContain(NAMES[id]);
+        expect(html).toContain(expected.title);
+        expect(html).toContain(expected.p1);
+        expect(html).toContain(expected.p2);
+        expect(html).toContain(`/art/${IMAGES[id]}.webp`);
+        expect(html).toContain(`data-choose-avatar="${id}"`);
+        expect(html).toContain(expected.choose);
+        expect(html).toContain(expected.hint);
+        // O modal fecha pelo × como os demais.
+        expect(html).toContain('data-close');
+        // Nenhuma chave vazando no modal em EN/ES.
+        if (lang !== 'pt-BR') expect(html).not.toMatch(/ui\.[a-z._]+|core\.[a-z._]+/);
+      }
+    });
+  }
+
+  it('modal de avatar desconhecido usa o primeiro avatar (fallback de avatarOf)', () => {
+    const html = page(null, ui('avatar:avatar_99'));
+    expect(html).toContain('Ren');
+    expect(html).toContain('O Mensageiro Incansável');
+  });
+});

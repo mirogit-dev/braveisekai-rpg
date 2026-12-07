@@ -2,7 +2,9 @@
 //
 // Portão final de release: paridade total nos 3 arquivos (937 chaves na
 // Fase 6; 940 após as 3 chaves ui.avatar.* dos avatares negros na criação;
-// 945 após as 5 chaves ui.create.goddess.* da carta da Deusa),
+// 945 após as 5 chaves ui.create.goddess.* da carta da Deusa;
+// 965 após as 20 chaves das cartas de lore dos avatares (6 títulos + 12 parágrafos
+// de lore + dica + botão "Escolher"; os 6 nomes próprios são idênticos nos 3 idiomas),
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -67,6 +69,7 @@ const visibleText = (html: string) =>
 const EN_IDENTICAL = [
   'app.title', 'core.combat.card_play', 'core.combat.drop', 'core.combat.mana_note', 'core.work.event_bad',
   'data.card.mage_28_supernova.name', 'data.stat.atk', 'data.stat.xp',
+  'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09',
   'ui.currency.seals', 'ui.hero.rank', 'ui.nav.deck',
 ];
 // ES — os 74 cognatos legítimos de data.* (já listados em data-names.test.ts)
@@ -104,7 +107,7 @@ const ES_IDENTICAL = [
   'data.scroll.atk.label', 'data.scroll.xp.label', 'data.stat.atk', 'data.stat.xp',
   'ui.action.deck', 'ui.action.inventory', 'ui.action.settings',
   'ui.arena.continue', 'ui.arena.defeat', 'ui.arena.draw', 'ui.arena.full_log', 'ui.arena.turn',
-  'ui.aria.settings', 'ui.attr.power', 'ui.attr.title', 'ui.cardkind.attack', 'ui.city.market',
+  'ui.aria.settings', 'ui.attr.power', 'ui.attr.title', 'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09', 'ui.cardkind.attack', 'ui.city.market',
   'ui.create.sex.male', 'ui.deck.equip', 'ui.deck.equipped', 'ui.deck.filter.all',
   'ui.guild.abandon', 'ui.guild.claim', 'ui.guild.deliver_target', 'ui.guild.kill_target', 'ui.guild.register_title',
   'ui.hero.open_deck', 'ui.hunt.level', 'ui.hunt.level_range',
@@ -128,10 +131,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 945 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(945);
-    expect(Object.keys(en)).toHaveLength(945);
-    expect(Object.keys(es)).toHaveLength(945);
+  it('os 3 arquivos têm 965 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(965);
+    expect(Object.keys(en)).toHaveLength(965);
+    expect(Object.keys(es)).toHaveLength(965);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -147,7 +150,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 940 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 965 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });
