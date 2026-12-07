@@ -12,7 +12,7 @@ export type Params = Record<string, string | number>;
 export interface Card { id: string; name: string; level: number; mana: number; effect: string; class: string; number: number; }
 export interface ItemStack { id: string; name: string; category: string; quantity: number; value: number; }
 export interface Notice { id: string; key: string; params?: Params; category: NoticeCategory; priority: 1 | 2 | 3; action?: NoticeAction; read: boolean; at: number; }
-export interface Transaction { label: string; amount: number; at: number; }
+export interface Transaction { label: string; amount: number; at: number; key?: string; params?: Params; }
 export interface ActiveEffect { name: string; stat: 'ATK' | 'XP' | 'Sorte'; value: number; endsAt: number; }
 /** Intervalo em que um efeito vale durante o trabalho. */
 export interface Buff { name: string; stat: ActiveEffect['stat']; value: number; from: number; to: number; }

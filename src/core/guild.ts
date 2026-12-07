@@ -4,6 +4,7 @@ import { addEffect, addGold, addXp, countItem, countStats, notice, removeItem } 
 import { DUELISTS, findMonster } from './monsters';
 import { fight, type Rng } from './combat';
 import { seeded } from './work';
+import { t } from './i18n';
 
 export const RANKS: Rank[] = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
 export const PROMOTIONS: Record<string, { level: number; merit: number; exam: string; benefit: string }> = {
@@ -65,22 +66,22 @@ export function board(c: Character, now = Date.now()) {
     .map((contract) => ({ contract, active: c.contracts.find((a) => a.id === contract.id), done: c.contractsDone[contract.id] === window6h(now) }));
 }
 export function refreshBoard(c: Character, now = Date.now()): Character {
-  if (c.guildRank === 'Sem registro') throw Error('Registre-se na Guilda primeiro.');
+  if (c.guildRank === 'Sem registro') throw Error(t('core.error.guild_register_first'));
   const fee = refreshFee(c, now);
-  if (c.gold < fee) throw Error('Ouro insuficiente.');
+  if (c.gold < fee) throw Error(t('core.error.no_gold'));
   // Contratos já resgatados continuam concluídos até a rotação: atualizar troca a seleção, não repete recompensas.
-  return { ...addGold(c, -fee, 'Atualização do mural'), boardRefresh: { window: window6h(now), count: refreshCount(c, now) + 1 } };
+  return { ...addGold(c, -fee, { key: 'wallet.board_refresh' }), boardRefresh: { window: window6h(now), count: refreshCount(c, now) + 1 } };
 }
 export function register(c: Character): Character {
-  if (c.city !== 'Verena') throw Error('O registro é feito em Verena.');
-  if (c.level < 1) throw Error('O registro exige nível 1.');
+  if (c.city !== 'Verena') throw Error(t('core.error.guild_verena'));
+  if (c.level < 1) throw Error(t('core.error.guild_level1'));
   return { ...c, guildRank: 'F', guildMerit: 0 };
 }
 export function accept(c: Character, id: string, now = Date.now()): Character {
   const entry = board(c, now).find((x) => x.contract.id === id);
-  if (!entry) throw Error('Contrato indisponível.');
-  if (entry.active || entry.done) throw Error('Contrato já aceito ou concluído nesta rotação.');
-  if (c.contracts.length >= contractLimit(c)) throw Error(`Limite de ${contractLimit(c)} contratos ativos.`);
+  if (!entry) throw Error(t('core.error.contract_unavailable'));
+  if (entry.active || entry.done) throw Error(t('core.error.contract_done_rotation'));
+  if (c.contracts.length >= contractLimit(c)) throw Error(t('core.error.contract_limit', { limit: contractLimit(c) }));
   return { ...c, contracts: [...c.contracts, { id, progress: 0 }] };
 }
 export const abandon = (c: Character, id: string): Character => ({ ...c, contracts: c.contracts.filter((x) => x.id !== id) });
@@ -116,12 +117,12 @@ export function recordKill(c: Character, monster: string): Character {
 }
 export function claim(c: Character, id: string, now = Date.now()): Character {
   const x = contractById(id);
-  if (!c.contracts.some((a) => a.id === id)) throw Error('Aceite o contrato primeiro.');
-  if (progressOf(c, id) < x.amount) throw Error('Objetivo ainda não concluído.');
+  if (!c.contracts.some((a) => a.id === id)) throw Error(t('core.error.contract_accept_first'));
+  if (progressOf(c, id) < x.amount) throw Error(t('core.error.contract_not_done'));
   let n = x.kind === 'deliver' ? removeItem(c, x.target, x.amount) : c;
   const gold = Math.floor(x.gold * (c.goddessBonus === 'wealth' ? 1.12 : 1));
   const merit = Math.floor(x.merit * (c.guildRank === 'S' ? 1.1 : 1));
-  n = addGold(n, gold, `Contrato: ${x.name}`);
+  n = addGold(n, gold, { key: 'wallet.contract', params: { name: x.name } });
   n = { ...abandon(n, id), guildMerit: n.guildMerit + merit, seals: n.seals + x.seals, contractsDone: { ...n.contractsDone, [id]: window6h(now) } };
   n = countStats(addXp(n, x.xp).character, { contracts: 1 });
   return notice(n, 'guild.completed', 'Guilda & Caça', 2, { contract: x.name, gold, xp: x.xp, merit });
@@ -135,15 +136,15 @@ export function nextPromotion(c: Character) {
 /** Caçada comum ou exame: a vitória atualiza contratos e, no exame, o Rank. */
 export function hunt(c: Character, monster: string, exam = false, rng: Rng = Math.random) {
   const p = exam ? nextPromotion(c) : undefined;
-  if (exam && (!p?.ready || p.exam !== monster)) throw Error('Exame ainda não liberado.');
+  if (exam && (!p?.ready || p.exam !== monster)) throw Error(t('core.error.exam_locked'));
   const foe = findMonster(monster).monster;
-  if (foe.duel && !c.contracts.some((a) => contractById(a.id).target === monster && contractById(a.id).city === c.city)) throw Error('Este duelo exige o contrato ativo nesta cidade.');
+  if (foe.duel && !c.contracts.some((a) => contractById(a.id).target === monster && contractById(a.id).city === c.city)) throw Error(t('core.error.duel_needs_contract'));
   const r = fight(c, monster, rng);
   if (r.outcome !== 'victory') return r;
   let n = recordKill(r.character, monster);
   if (p) {
     n = notice({ ...n, guildRank: p.rank }, 'guild.promoted', 'Guilda & Caça', 2, { rank: p.rank }, 'guilda');
-    r.summary.push(`Promovido ao Rank ${p.rank}!`);
+    r.summary.push(t('core.guild.promoted', { rank: p.rank }));
   }
   return { ...r, character: n };
 }
@@ -154,6 +155,6 @@ export const SCROLLS = [
 ];
 export function buyScroll(c: Character, id: string, now = Date.now()): Character {
   const s = SCROLLS.find((x) => x.id === id)!;
-  if (c.seals < s.cost) throw Error('Selos insuficientes.');
+  if (c.seals < s.cost) throw Error(t('core.error.no_seals'));
   return addEffect({ ...c, seals: c.seals - s.cost }, s.name, s.stat, s.value, s.minutes, now);
 }

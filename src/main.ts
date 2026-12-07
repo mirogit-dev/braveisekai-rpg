@@ -36,6 +36,7 @@ function keepFields() {
 function render() {
   document.documentElement.dataset.theme = ui.dark ? 'dark' : 'light';
   document.documentElement.lang = getLanguage();
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t('ui.meta.description'));
   const modalScroll = app.querySelector('.modal')?.scrollTop ?? 0;
   const restore = keepFields();
   app.innerHTML = page(character, ui);
@@ -79,7 +80,7 @@ function tick() {
   if (passTime()) return render();
   tickIfa(character);
   if (character !== before) {
-    ping(freshNotice(before, character!) || 'Há novidades nas Notificações.');
+    ping(freshNotice(before, character!) || t('ui.toast.news'));
     if (ui.modal !== 'combat') render();
   } else {
     const timer = app.querySelector('#work-timer');
@@ -107,9 +108,9 @@ function playReplay() {
   }, r.fast ? 650 : 1300);
 }
 
-function pay(c: Character, cost: number, label: string) {
-  if (c.gold < cost) throw Error('Ouro insuficiente.');
-  return addGold(c, -cost, label);
+function pay(c: Character, cost: number, tx: string | { key: string; params?: import('./core/types').Params }) {
+  if (c.gold < cost) throw Error(t('core.error.no_gold'));
+  return addGold(c, -cost, tx);
 }
 function handle(el: HTMLElement) {
   const d = el.dataset;
@@ -148,40 +149,40 @@ function handle(el: HTMLElement) {
     const city = d.travel as City;
     const why = travelBlock(c, city);
     if (why) throw Error(why);
-    update({ ...pay(c, TRAVEL_COST, `Viagem para ${city}`), city });
-    return ping(`Você chegou a ${city}.`);
+    update({ ...pay(c, TRAVEL_COST, { key: 'wallet.travel', params: { city } }), city });
+    return ping(t('ui.toast.arrived', { city }));
   }
   if (d.sell) {
     const qty = Number(d.qty);
     const item = c.inventory.find((x) => x.id === d.sell);
-    if (item && qty > 1 && !confirm(`Vender ${qty}x ${item.name}?`)) return;
+    if (item && qty > 1 && !confirm(t('ui.confirm.sell', { qty, item: item.name }))) return;
     return update(sellItem(c, d.sell, qty));
   }
-  if (d.use) { update(consumeItem(c, d.use)); return ping(`${d.use} utilizado.`); }
-  if (d.discard) { if (confirm(`Descartar todo o estoque de ${d.discard}?`)) update(removeItem(c, d.discard, countItem(c, d.discard))); return; }
-  if (d.craft) { update(craft(c, d.craft)); return ping(`${d.craft} fabricado.`); }
+  if (d.use) { update(consumeItem(c, d.use)); return ping(t('ui.toast.used', { item: d.use })); }
+  if (d.discard) { if (confirm(t('ui.confirm.discard', { item: d.discard }))) update(removeItem(c, d.discard, countItem(c, d.discard))); return; }
+  if (d.craft) { update(craft(c, d.craft)); return ping(t('ui.toast.crafted', { item: d.craft })); }
   if (d.accept) return update(accept(c, d.accept));
-  if (d.claim) { update(claim(c, d.claim)); return ping('Contrato entregue!'); }
+  if (d.claim) { update(claim(c, d.claim)); return ping(t('ui.toast.contract_done')); }
   if (d.abandon) return update(abandon(c, d.abandon));
-  if (d.scroll) { update(buyScroll(c, d.scroll)); return ping('Efeito ativado.'); }
+  if (d.scroll) { update(buyScroll(c, d.scroll)); return ping(t('ui.toast.effect_on')); }
   if (d.read) return update({ ...c, notices: c.notices.map((n) => (n.id === d.read ? { ...n, read: true } : n)) });
   switch (d.action) {
     case 'read-all': return update({ ...c, notices: c.notices.map((n) => ({ ...n, read: true })) });
     case 'clear-read': return update(clearReadNotices(c));
-    case 'refresh-board': { update(refreshBoard(c)); return ping('Mural atualizado.'); }
-    case 'register-guild': update(register(c)); return ping('Registro na Guilda concluído!');
+    case 'refresh-board': { update(refreshBoard(c)); return ping(t('ui.toast.board')); }
+    case 'register-guild': update(register(c)); return ping(t('ui.toast.guild_registered'));
     case 'meal':
     case 'sleep': {
-      if (c.idle) throw Error('Encerre o trabalho antes de descansar.');
-      if (c.hp >= c.maxHp && c.mana >= c.maxMana) throw Error('HP e Mana já estão cheios.');
+      if (c.idle) throw Error(t('core.error.stop_work_first'));
+      if (c.hp >= c.maxHp && c.mana >= c.maxMana) throw Error(t('core.error.hp_mana_full'));
       const full = d.action === 'sleep';
-      const paid = pay(c, serviceCost(c, full ? 50 : 20, full), full ? 'Hospedaria' : 'Taverna');
+      const paid = pay(c, serviceCost(c, full ? 50 : 20, full), { key: full ? 'wallet.inn' : 'wallet.tavern' });
       update({ ...paid, hp: full ? c.maxHp : Math.min(c.maxHp, c.hp + Math.floor(c.maxHp * 0.35)), mana: full ? c.maxMana : Math.min(c.maxMana, c.mana + Math.floor(c.maxMana * 0.2)) });
-      return ping(full ? 'HP e Mana restaurados.' : 'Refeição concluída.');
+      return ping(full ? t('ui.toast.restored') : t('ui.toast.meal_done'));
     }
     case 'start-work':
       return update(startWork(c, app.querySelector<HTMLInputElement>('input[name=profession]:checked')!.value as Profession, Number(app.querySelector<HTMLSelectElement>('#duration')!.value)));
-    case 'stop-work': { update(finishWork(c)); return ping('Trabalho encerrado. Veja o relatório nas Notificações.'); }
+    case 'stop-work': { update(finishWork(c)); return ping(t('ui.toast.work_done')); }
     case 'backup': {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 3, language: getLanguage(), character: c, lineage: ui.lineage }, null, 2)], { type: 'application/json' }));
@@ -191,7 +192,7 @@ function handle(el: HTMLElement) {
       return update({ ...c, lastBackup: Date.now() });
     }
     case 'reset':
-      if (confirm('Apagar o personagem salvo neste navegador?')) { deleteSave(); character = null; goTo('personagem'); }
+      if (confirm(t('ui.confirm.delete_save'))) { deleteSave(); character = null; goTo('personagem'); }
   }
 }
 
@@ -232,11 +233,11 @@ app.addEventListener('change', async (event) => {
   try {
     const data = JSON.parse(await input.files[0].text());
     const next = migrate(data).character;
-    if (!character || confirm('Substituir o personagem atual pelo backup?')) {
+    if (!character || confirm(t('ui.confirm.replace_backup'))) {
       if (data.lineage) { ui.lineage = readLineage(data.lineage); saveLineage(ui.lineage); }
-      update(next); goTo('personagem'); passTime(); ping('Backup importado.');
+      update(next); goTo('personagem'); passTime(); ping(t('ui.toast.backup_imported'));
     }
-  } catch { ping('Arquivo de save inválido.'); }
+  } catch { ping(t('core.error.bad_save')); }
   render();
 });
 app.addEventListener('submit', (event) => {
@@ -245,13 +246,13 @@ app.addEventListener('submit', (event) => {
   event.preventDefault();
   const d = new FormData(form);
   const name = String(d.get('name')).trim();
-  if (!name) { ping('Informe um nome.'); return render(); }
+  if (!name) { ping(t('ui.toast.need_name')); return render(); }
   const input = { name, sex: d.get('sex') as Character['sex'], avatar: String(d.get('avatar')), gameClass: d.get('gameClass') as Character['gameClass'], goddessBonus: d.get('goddessBonus') as Character['goddessBonus'] };
   const ancestor = pendingAncestor(ui.lineage);
   update(ancestor && d.get('heir') ? createSuccessor(input, ancestor) : createCharacter(input));
   if (ancestor) { ui.lineage = { heroes: ui.lineage.heroes }; saveLineage(ui.lineage); }
   goTo('personagem');
-  ping('Personagem criado!');
+  ping(t('ui.toast.created'));
   render();
 });
 
@@ -276,7 +277,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
   window.addEventListener('load', async () => (await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })).update());
 }
-if (!character && hasUnreadableSave()) ping('Seu save não pôde ser aberto. Uma cópia foi preservada no navegador.');
+if (!character && hasUnreadableSave()) ping(t('ui.toast.save_unreadable'));
 tick();
 render();
 setInterval(tick, 1000);

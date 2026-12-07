@@ -1,6 +1,6 @@
 import type { ActiveEffect, Card, Character, City, GameClass, GoddessBonus, NoticeAction, NoticeCategory, Params, Stats } from './types';
 import { VERSION } from './version';
-import { locale } from './i18n';
+import { locale, t } from './i18n';
 import cards from '../data/cards.json';
 
 export const CLASS_LABELS: Record<GameClass, string> = { magical: 'Mágica', physical: 'Física', blessed: 'Abençoada', renegade: 'Renegada' };
@@ -44,7 +44,7 @@ export function createCharacter(i: { name: string; sex: Character['sex']; avatar
     level: 0, xp: 0, gold: 50, seals: 0, hp, maxHp: hp, mana, maxMana: mana,
     power: 0, resistance: 0, luck: 0, freeAttributePoints: 10,
     gameClass: i.gameClass, goddessBonus: i.goddessBonus, deck: [], createdAt: Date.now(), city: 'Verena',
-    inventory: [], notices: [], transactions: [{ label: 'Bênção inicial', amount: 50, at: Date.now() }],
+    inventory: [], notices: [], transactions: [{ label: t('wallet.initial'), key: 'wallet.initial', amount: 50, at: Date.now() }],
     guildRank: 'Sem registro', guildMerit: 0, contracts: [], contractsDone: {}, activeEffects: [],
     stats: emptyStats(), seenVersion: VERSION,
   };
@@ -52,18 +52,18 @@ export function createCharacter(i: { name: string; sex: Character['sex']; avatar
 
 export function addCardToDeck(deck: string[], id: string, level: number) {
   const card = CARD_BY_ID.get(id);
-  if (!card) throw Error('Carta não encontrada.');
-  if (card.level > level) throw Error(`Desbloqueia no nível ${card.level}.`);
-  if (deck.length >= 20) throw Error('O deck já possui 20 cartas.');
-  if (deck.filter((x) => x === id).length >= 5) throw Error('Limite de 5 cópias por carta.');
+  if (!card) throw Error(t('core.error.card_not_found'));
+  if (card.level > level) throw Error(t('core.error.unlock_level', { level: card.level }));
+  if (deck.length >= 20) throw Error(t('core.error.deck_full'));
+  if (deck.filter((x) => x === id).length >= 5) throw Error(t('core.error.deck_copies'));
   return [...deck, id];
 }
 export const removeCardFromDeck = (deck: string[], index: number) => deck.filter((_, n) => n !== index);
 
 export const attributeCap = (level: number) => Math.min(100, level + 10);
 export function spendAttributePoint(c: Character, a: 'power' | 'resistance' | 'luck') {
-  if (c.freeAttributePoints <= 0) throw Error('Sem pontos livres.');
-  if (c[a] >= attributeCap(c.level)) throw Error('Limite do atributo para seu nível atingido.');
+  if (c.freeAttributePoints <= 0) throw Error(t('core.error.no_points'));
+  if (c[a] >= attributeCap(c.level)) throw Error(t('core.error.attr_cap'));
   return { ...c, [a]: c[a] + 1, freeAttributePoints: c.freeAttributePoints - 1 };
 }
 
@@ -89,8 +89,14 @@ export function addXp(c: Character, amount: number) {
   return { character: notice(n, 'level.up', 'Personagem', 2, { level: n.level, levels, cards }, 'personagem'), levels };
 }
 
-export function addGold(c: Character, amount: number, label: string): Character {
-  const next = { ...c, gold: Math.max(0, c.gold + amount), transactions: [{ label, amount, at: Date.now() }, ...c.transactions].slice(0, 20) };
+export type GoldTx = { key: string; params?: Params };
+/** Extrato (Fase 1b): a transação guarda chave + parâmetros para ser re-traduzida;
+ * `label` fica como texto resolvido em pt-BR (legado / fallback de exibição). */
+export function addGold(c: Character, amount: number, label: string | GoldTx): Character {
+  const tx = typeof label === 'string'
+    ? { label }
+    : { label: t(label.key, label.params ?? {}), key: label.key, params: label.params };
+  const next = { ...c, gold: Math.max(0, c.gold + amount), transactions: [{ ...tx, amount, at: Date.now() }, ...c.transactions].slice(0, 20) };
   return amount > 0 ? countStats(next, { goldEarned: amount }) : next;
 }
 
@@ -121,7 +127,7 @@ export function addItem(c: Character, name: string, category: string, qty: numbe
 }
 export const countItem = (c: Character, name: string) => c.inventory.find((i) => i.name === name)?.quantity ?? 0;
 export function removeItem(c: Character, name: string, qty: number): Character {
-  if (countItem(c, name) < qty) throw Error(`Faltam itens: ${qty}x ${name}.`);
+  if (countItem(c, name) < qty) throw Error(t('core.error.missing_items', { qty, item: name }));
   return { ...c, inventory: c.inventory.map((i) => (i.name === name ? { ...i, quantity: i.quantity - qty } : i)).filter((i) => i.quantity > 0) };
 }
 export const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_');
@@ -134,9 +140,9 @@ export const CITIES: { name: City; min: number; max: number; desc: string; taver
 export const TRAVEL_COST = 100;
 export function travelBlock(c: Character, city: City): string {
   const target = CITIES.find((x) => x.name === city)!;
-  if (c.idle) return 'Encerre o trabalho antes de viajar.';
-  if (c.level < target.min) return `Requer nível ${target.min}.`;
-  if (city === 'Zarik' && c.guildRank !== 'A' && c.guildRank !== 'S') return 'Requer Rank A na Guilda.';
+  if (c.idle) return t('core.error.stop_work_travel');
+  if (c.level < target.min) return t('core.error.req_level', { level: target.min });
+  if (city === 'Zarik' && c.guildRank !== 'A' && c.guildRank !== 'S') return t('core.error.req_rank_a');
   return '';
 }
 export function serviceCost(c: Character, base: number, inn = false) {
@@ -164,10 +170,10 @@ export const recipeOf = (name: string) => RECIPES.find((x) => x.name === name);
 export const isUsable = (name: string) => recipeOf(name)?.kind !== 'package';
 export function craft(c: Character, name: string): Character {
   const r = recipeOf(name)!;
-  if (c.gold < r.fee) throw Error('Ouro insuficiente.');
+  if (c.gold < r.fee) throw Error(t('core.error.no_gold'));
   let n = c;
   for (const [item, qty] of r.needs) n = removeItem(n, item, qty);
-  return countStats(addItem(addGold(n, -r.fee, `Oficina: ${r.name}`), r.name, 'Fabricados', 1, r.value), { crafted: 1 });
+  return countStats(addItem(addGold(n, -r.fee, { key: 'wallet.workshop', params: { name: r.name } }), r.name, 'Fabricados', 1, r.value), { crafted: 1 });
 }
 /** Ativa um efeito temporário; repetir o mesmo item renova o tempo em vez de acumular. */
 export function addEffect(c: Character, name: string, stat: ActiveEffect['stat'], value: number, minutes: number, now = Date.now()): Character {
@@ -177,11 +183,11 @@ export function addEffect(c: Character, name: string, stat: ActiveEffect['stat']
   return { ...c, ...(idle ? { idle } : {}), activeEffects: [...c.activeEffects.filter((e) => e.name !== name), { name, stat, value, endsAt }] };
 }
 export function consumeItem(c: Character, name: string, now = Date.now()): Character {
-  if (!isUsable(name)) throw Error('Este item serve apenas para venda ou entrega.');
+  if (!isUsable(name)) throw Error(t('core.error.item_not_usable'));
   const r = recipeOf(name);
   if (!r?.effect) {
-    if (c.idle) throw Error('Encerre o trabalho antes de comer.');
-    if (c.hp >= c.maxHp && c.mana >= c.maxMana) throw Error('HP e Mana já estão cheios.');
+    if (c.idle) throw Error(t('core.error.stop_work_eat'));
+    if (c.hp >= c.maxHp && c.mana >= c.maxMana) throw Error(t('core.error.hp_mana_full'));
   }
   const n = removeItem(c, name, 1);
   if (r?.effect) return addEffect(n, r.name, r.effect.stat, r.effect.value, r.effect.minutes, now);
@@ -193,7 +199,7 @@ export function sellItem(c: Character, id: string, qty: number): Character {
   if (!item) return c;
   const amount = Math.min(qty, item.quantity);
   const gold = Math.floor(amount * item.value * (c.goddessBonus === 'worker' ? 1.12 : 1));
-  return addGold(removeItem(c, item.name, amount), gold, `Venda: ${amount}x ${item.name}`);
+  return addGold(removeItem(c, item.name, amount), gold, { key: 'wallet.sale', params: { amount, item: item.name } });
 }
 /** Abrevia o ouro no idioma ativo (ex.: pt-BR 12,4k · en 12.4k). Sufixos k/M mantidos nos 3 idiomas. */
 export const shortGold = (n: number) =>
