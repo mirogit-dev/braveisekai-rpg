@@ -106,10 +106,9 @@ describe('save v4 com ids', () => {
 });
 
 describe('identidade de render (nada visível muda)', () => {
-  it('os valores data.* dos lotes 3–6 seguem em PT nos 3 idiomas', () => {
+  it('os valores data.* dos lotes 4–6 seguem em PT nos 3 idiomas', () => {
     for (const lang of ['pt-BR', 'en', 'es'] as const) {
       setLanguage(lang);
-      expect(t('data.monster.slime_azul')).toBe('Slime Azul');
       expect(t('data.item.gel_de_slime')).toBe('Gel de Slime');
       expect(t('data.profession.flores')).toBe('Flores');
       expect(t('data.contract.slimes')).toBe('Praga nos Campos');
@@ -175,5 +174,60 @@ describe('lote 2: categorias e enums por chave', () => {
     setLanguage('pt-BR');
     expect(t('data.goddess.wealth.name')).toBe('A Riqueza');
     expect(t('data.stat.luck')).toBe('Sorte');
+  });
+});
+
+// Fase 4, lote 3 — monstros, regiões e cidades traduzidos em EN/ES.
+describe('lote 3: monstros, regiões e cidades por chave', () => {
+  it('monstros traduzidos, pt-BR idêntico; chefes traduzem como o resto', () => {
+    setLanguage('pt-BR');
+    expect(t('data.monster.slime_azul')).toBe('Slime Azul');
+    expect(t('data.monster.ignis_dragao_imperador')).toBe('Ignis, Dragão Imperador');
+    setLanguage('en');
+    expect(t('data.monster.slime_azul')).toBe('Blue Slime');
+    expect(t('data.monster.lobo_cinzento')).toBe('Gray Wolf');
+    expect(t('data.monster.hidra_criogenica')).toBe('Cryogenic Hydra');
+    expect(t('data.monster.ignis_dragao_imperador')).toBe('Ignis, Emperor Dragon');
+    expect(t('data.monster.comandante_da_guilda')).toBe('Guild Commander');
+    expect(t('data.monster.cacadora_de_recompensas')).toBe('Bounty Huntress');
+    setLanguage('es');
+    expect(t('data.monster.slime_azul')).toBe('Slime Azul');
+    expect(t('data.monster.lobo_cinzento')).toBe('Lobo Gris');
+    expect(t('data.monster.hidra_criogenica')).toBe('Hidra Criogénica');
+    expect(t('data.monster.ignis_dragao_imperador')).toBe('Ignis, Dragón Emperador');
+    expect(t('data.monster.comandante_da_guilda')).toBe('Comandante del Gremio');
+    expect(t('data.monster.cacadora_de_recompensas')).toBe('Cazadora de Recompensas');
+    setLanguage('pt-BR');
+  });
+
+  it('regiões traduzidas; em EN valem os nomes originais dos IDs', () => {
+    setLanguage('pt-BR');
+    expect(t('data.region.submap_02_whisper_woods')).toBe('Bosque das Sombras');
+    expect(t('data.region.submap_07_crimson_ashlands')).toBe('Planície de Cinzas');
+    setLanguage('en');
+    expect(t('data.region.submap_01_emerald_fields')).toBe('Emerald Fields');
+    expect(t('data.region.submap_02_whisper_woods')).toBe('Whisper Woods');
+    expect(t('data.region.submap_05_gale_canyon')).toBe('Gale Canyon');
+    expect(t('data.region.submap_07_crimson_ashlands')).toBe('Crimson Ashlands');
+    setLanguage('es');
+    expect(t('data.region.submap_01_emerald_fields')).toBe('Campos Esmeralda');
+    expect(t('data.region.submap_02_whisper_woods')).toBe('Bosque de las Sombras');
+    expect(t('data.region.submap_07_crimson_ashlands')).toBe('Llanura de Cenizas');
+    setLanguage('pt-BR');
+  });
+
+  it('cidades: descrição, taverna e hospedaria traduzidas; nomes próprios ficam', () => {
+    setLanguage('en');
+    expect(t('data.city.verena.desc')).toBe('City of the Sanctuary. Goddess Temple, tavern, inn, market and Guild (Ranks F–D).');
+    expect(t('data.city.verena.tavern')).toBe('The Golden Boar');
+    expect(t('data.city.verena.inn')).toBe("Moon's Rest");
+    expect(t('data.city.kaelis.tavern')).toBe('Frozen Chalice');
+    expect(t('data.city.zarik.desc')).toBe('Fortress of the Abyssal Frontier. Requires level 71 and Guild Rank A.');
+    setLanguage('es');
+    expect(t('data.city.verena.desc')).toBe('Ciudad del Santuario. Templo de la Diosa, taberna, hospedaje, mercado y Gremio (Rangos F–D).');
+    expect(t('data.city.verena.tavern')).toBe('El Jabalí Dorado');
+    expect(t('data.city.kaelis.inn')).toBe('Torre Azul');
+    expect(t('data.city.zarik.tavern')).toBe('Brasa Viva');
+    setLanguage('pt-BR');
   });
 });

@@ -134,7 +134,7 @@ describe('playthrough EN (Fase 2)', () => {
     // Extrato: transação de vitória renderizada em EN.
     const c2 = { ...c, transactions: [{ key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() }] } as any;
     const html = page(c2, ui('personagem', 'wallet'));
-    expect(html).toContain('Victory: Slime Azul');
+    expect(html).toContain('Victory: Blue Slime');
   });
 
   it('lote 2: categorias e enums traduzidos em tela, classe CSS por ID neutro', () => {
@@ -170,6 +170,31 @@ describe('playthrough EN (Fase 2)', () => {
     expect(guildHtml).not.toContain('Suprimentos');
     expect(guildHtml).not.toContain('Duelo & Escolta');
     expect(guildHtml).not.toContain('Caçada de Elite');
+  });
+
+  it('lote 3: monstros, regiões e cidades traduzidos em tela', () => {
+    const c = hero();
+    // Caça: regiões e monstros de Verena.
+    const hunt = page(c, ui('cacar'));
+    for (const s of ['Emerald Fields', 'Whisper Woods', 'Blue Slime', 'Horned Rabbit', 'Gray Wolf']) expect(hunt).toContain(s);
+    for (const s of ['Campos Esmeralda', 'Bosque das Sombras', 'Slime Azul', 'Coelho Chifrudo', 'Lobo Cinzento']) expect(hunt).not.toContain(s);
+    // Cidade: descrição, taverna e hospedaria de Verena.
+    const city = page(c, ui('cidade'));
+    for (const s of ['City of the Sanctuary', 'The Golden Boar', "Moon's Rest"]) expect(city).toContain(s);
+    for (const s of ['Cidade do Santuário', 'O Javali Dourado', 'Descanso da Lua']) expect(city).not.toContain(s);
+    // Combate: nome do monstro no log (o resumo de vitória não traz o nome).
+    const r = fight(c, 'slime_azul', () => 0.5);
+    expect(r.log.join('\n')).toContain('Blue Slime');
+    expect(r.log.join('\n')).not.toContain('Slime Azul');
+    // Exame: oponente examinador traduzido no texto do exame.
+    const g = register({ ...hero(), level: 1 });
+    const guildHtml = page(g, ui('guilda'));
+    expect(guildHtml).toContain('Novice Instructor');
+    expect(guildHtml).not.toContain('Instrutor Novato');
+    // Chaves diretas: chefe e região com nome original em inglês.
+    expect(t('data.monster.ignis_dragao_imperador')).toBe('Ignis, Emperor Dragon');
+    expect(t('data.region.submap_07_crimson_ashlands')).toBe('Crimson Ashlands');
+    expect(t('data.region.submap_02_whisper_woods')).toBe('Whisper Woods');
   });
 
   it('backup round-trip em EN preserva idioma e personagem', () => {
