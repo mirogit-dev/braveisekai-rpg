@@ -107,13 +107,15 @@ describe('save v4 com ids', () => {
 
 describe('identidade de render (nada visível muda)', () => {
   it('os valores data.* do lote 6 seguem em PT nos 3 idiomas', () => {
-    // Títulos de herdeiro (lote 6) e as siglas ATK/XP são o que resta em
-    // PT em EN/ES; o teste usa os JSONs crus porque t() resolve o
-    // placeholder {name} do título.
-    for (const k of ['data.heir_title.female', 'data.heir_title.male', 'data.heir_title.other'] as const) {
-      expect(en[k]).toBe(pt[k]);
-      expect(es[k]).toBe(pt[k]);
-    }
+    // Lote 6: os títulos de herdeiro foram traduzidos em EN/ES; só as
+    // siglas neutras ATK/XP continuam idênticas ao PT nos 3 idiomas.
+    // O teste usa os JSONs crus porque t() resolve o placeholder {name}.
+    expect(en['data.heir_title.female']).toBe('Daughter of {name}');
+    expect(en['data.heir_title.male']).toBe('Son of {name}');
+    expect(en['data.heir_title.other']).toBe('Offspring of {name}');
+    expect(es['data.heir_title.female']).toBe('Hija de {name}');
+    expect(es['data.heir_title.male']).toBe('Hijo de {name}');
+    expect(es['data.heir_title.other']).toBe('Cría de {name}');
     expect(en['data.stat.atk']).toBe('ATK');
     expect(es['data.stat.xp']).toBe('XP');
     setLanguage('pt-BR');
@@ -441,5 +443,130 @@ describe('lote 5: contratos, profissões, eventos e promoções por chave', () =
     expect(resolveParams({ events: 'minerios.bad.desmoronamento_leve,minerios.bad.picareta_presa' })).toEqual({
       events: '1x Desmoronamento Leve, 1x Picareta Presa',
     });
+  });
+});
+
+// Fase 4, lote 6 — títulos de herdeiro, Deusa e polimento final dos dados.
+describe('lote 6: títulos de herdeiro e varredura final', () => {
+  it('heirDisplayTitle traduzido nos 3 idiomas, pt-BR idêntico', () => {
+    setLanguage('pt-BR');
+    expect(heirDisplayTitle('Feminino', 'Teste')).toBe('Filha de Teste');
+    expect(heirDisplayTitle('Masculino', 'Teste')).toBe('Filho de Teste');
+    expect(heirDisplayTitle('Outros', 'Teste')).toBe('Cria de Teste');
+    setLanguage('en');
+    expect(heirDisplayTitle('Feminino', 'Teste')).toBe('Daughter of Teste');
+    expect(heirDisplayTitle('Masculino', 'Teste')).toBe('Son of Teste');
+    expect(heirDisplayTitle('Outros', 'Teste')).toBe('Offspring of Teste');
+    setLanguage('es');
+    expect(heirDisplayTitle('Feminino', 'Teste')).toBe('Hija de Teste');
+    expect(heirDisplayTitle('Masculino', 'Teste')).toBe('Hijo de Teste');
+    expect(heirDisplayTitle('Outros', 'Teste')).toBe('Cría de Teste');
+    setLanguage('pt-BR');
+  });
+
+  it('ui.create.heir_title traduzido em EN; em ES já estava', () => {
+    setLanguage('en');
+    expect(t('ui.create.heir_title', { name: 'Aldric' })).toBe('Title "Son/Daughter of Aldric"');
+    setLanguage('es');
+    expect(t('ui.create.heir_title', { name: 'Aldric' })).toBe('Título «Hijo/Hija de Aldric»');
+    setLanguage('pt-BR');
+    expect(t('ui.create.heir_title', { name: 'Aldric' })).toBe('Título "Filho/Filha de Aldric"');
+  });
+
+  it('Deusa, classes e títulos de rank continuam traduzidos (lote 2)', () => {
+    setLanguage('en');
+    expect(t('data.goddess.wealth.name')).toBe('Wealth');
+    expect(t('data.goddess.divine_power.description')).toContain('true damage against monsters');
+    expect(t('data.goddess.worker.description')).toContain('gold when selling');
+    expect(t('data.class.magical')).toBe('Magic');
+    expect(t('data.class.physical')).toBe('Physical');
+    expect(t('data.class.renegade')).toBe('Renegade');
+    expect(t('data.rank_title.s')).toBe('Living Legend');
+    expect(t('data.rank_title.veteran')).toBe('Veteran');
+    setLanguage('es');
+    expect(t('data.goddess.wealth.name')).toBe('La Riqueza');
+    expect(t('data.goddess.divine_power.description')).toContain('daño real contra monstruos');
+    expect(t('data.class.magical')).toBe('Mágica');
+    expect(t('data.class.blessed')).toBe('Bendecida');
+    expect(t('data.rank_title.s')).toBe('Leyenda Viva');
+    expect(t('data.rank_title.a')).toBe('Maestro de Armas');
+    setLanguage('pt-BR');
+  });
+
+  it('siglas ATK/XP são neutras nos 3 idiomas', () => {
+    for (const lang of ['pt-BR', 'en', 'es'] as const) {
+      setLanguage(lang);
+      expect(t('data.stat.atk')).toBe('ATK');
+      expect(t('data.stat.xp')).toBe('XP');
+    }
+    setLanguage('pt-BR');
+  });
+
+  it('varredura final: em EN só as siglas ficam em PT; em ES só os cognatos', () => {
+    const dataKeys = (j: Record<string, unknown>) => Object.keys(j).filter((k) => k.startsWith('data.'));
+    expect(dataKeys(pt)).toHaveLength(184);
+    expect(dataKeys(pt).filter((k) => en[k as keyof typeof en] === pt[k as keyof typeof pt])).toEqual([
+      'data.stat.atk',
+      'data.stat.xp',
+    ]);
+    // Cognatos PT/ES verificados um a um (grafia idêntica e correta em ES)
+    // + as siglas neutras; qualquer outro valor igual ao PT é vazamento.
+    expect(dataKeys(pt).filter((k) => es[k as keyof typeof es] === pt[k as keyof typeof pt])).toEqual([
+      'data.city.kaelis.inn',
+      'data.city.zarik.tavern',
+      'data.class.magical',
+      'data.class.physical',
+      'data.class.renegade',
+      'data.event.algodao.good.fardo_intacto',
+      'data.item.escama_de_wyvern',
+      'data.item.escama_ignea',
+      'data.item.fragmento_runico',
+      'data.item.garra_de_yeti',
+      'data.item.gel_de_slime',
+      'data.item.nucleo_de_mitril',
+      'data.item.pluma_de_grifo',
+      'data.item.seda_ignifuga',
+      'data.item_category.fabricados',
+      'data.monster.bandido_renegado',
+      'data.monster.examinador_de_kaelis',
+      'data.monster.grifo_real',
+      'data.monster.lobo_invernal',
+      'data.monster.quimera_ignea',
+      'data.monster.salamandra_gigante',
+      'data.monster.slime_azul',
+      'data.monster.wyvern_glacial',
+      'data.profession.agricultura',
+      'data.profession.flores',
+      'data.promotion.c.benefit',
+      'data.promotion.s.benefit',
+      'data.rank_title.veteran',
+      'data.recipe.talisman_luck_suffix',
+      'data.recipe.talisman_text',
+      'data.region.submap_01_emerald_fields',
+      'data.region.submap_06_crystal_mines',
+      'data.scroll.atk.label',
+      'data.scroll.xp.label',
+      'data.stat.atk',
+      'data.stat.xp',
+    ]);
+  });
+
+  it('varredura final: nenhum marcador exclusivo de PT em EN/ES (todas as chaves)', () => {
+    // Palavras e grafias que só existem em PT — "Selos" é termo mantido
+    // por decisão (ui.currency.seals) e fica fora da lista. As bordas usam
+    // \p{L} (e não \b): no JS, letras acentuadas como ñ e í não são
+    // "word characters", e \bda\b casaria com o "da" de "daño"/"Caída".
+    const esMarkers =
+      /(^|[^\p{L}])(Filho|Filha|Cria|Ouro|Guilda|Você|não|Não|do|da|dos|das|em|na|nas|um|uma|uns|umas|com|seu|sua|seus|suas|mais|muito|muita|muitos|também|após|quando|hoje|ontem|agora|seja|tem|vai|vem|faz|herói|Herói|monstro|missão|são|São)(?![\p{L}])|ão|ç|nh|lh/u;
+    const enMarkers =
+      /(^|[^\p{L}])(Filho|Filha|Cria|Ouro|Guilda|Você|não|Sorte|de|para|por|com|um|uma|monstro|contrato|missão|herói|Herói|são|São)(?![\p{L}])|ão|ç|lh/u;
+    const leaks = (j: Record<string, unknown>, re: RegExp) =>
+      Object.entries(j).filter(([, v]) => typeof v === 'string' && re.test(v)).map(([k]) => k);
+    expect(leaks(es, esMarkers)).toEqual([]);
+    expect(leaks(en, enMarkers)).toEqual([]);
+    // "Selos" é mantido em EN por decisão (e "Sellos" é a grafia ES);
+    // nenhum dos dois é vazamento de PT.
+    expect(en['ui.currency.seals']).toBe('Selos');
+    expect(es['ui.currency.seals']).toBe('Sellos');
   });
 });
