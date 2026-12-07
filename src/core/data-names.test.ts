@@ -106,12 +106,16 @@ describe('save v4 com ids', () => {
 });
 
 describe('identidade de render (nada visível muda)', () => {
-  it('os valores data.* dos lotes 5–6 seguem em PT nos 3 idiomas', () => {
-    for (const lang of ['pt-BR', 'en', 'es'] as const) {
-      setLanguage(lang);
-      expect(t('data.profession.flores')).toBe('Flores');
-      expect(t('data.contract.slimes')).toBe('Praga nos Campos');
+  it('os valores data.* do lote 6 seguem em PT nos 3 idiomas', () => {
+    // Títulos de herdeiro (lote 6) e as siglas ATK/XP são o que resta em
+    // PT em EN/ES; o teste usa os JSONs crus porque t() resolve o
+    // placeholder {name} do título.
+    for (const k of ['data.heir_title.female', 'data.heir_title.male', 'data.heir_title.other'] as const) {
+      expect(en[k]).toBe(pt[k]);
+      expect(es[k]).toBe(pt[k]);
     }
+    expect(en['data.stat.atk']).toBe('ATK');
+    expect(es['data.stat.xp']).toBe('XP');
     setLanguage('pt-BR');
   });
 
@@ -333,5 +337,109 @@ describe('lote 4: itens, receitas e pergaminhos por chave', () => {
       effect: 'Talismán de la Furia',
     });
     setLanguage('pt-BR');
+  });
+});
+
+// Fase 4, lote 5 — contratos, profissões, eventos e benefícios de promoção traduzidos em EN/ES.
+describe('lote 5: contratos, profissões, eventos e promoções por chave', () => {
+  // Escopo do lote: 15 nomes de contrato + 5 profissões + 15 eventos de
+  // trabalho + 6 benefícios de promoção; nenhuma chave nova.
+  const lote5Keys = (j: Record<string, unknown>) =>
+    Object.keys(j).filter(
+      (k) =>
+        (k.startsWith('data.contract.') && !k.startsWith('data.contract_category')) ||
+        k.startsWith('data.profession.') ||
+        k.startsWith('data.event.') ||
+        k.startsWith('data.promotion.'),
+    );
+
+  it('varredura: em EN nenhuma chave do lote 5 fica em PT; em ES só os cognatos', () => {
+    expect(lote5Keys(pt)).toHaveLength(41);
+    expect(lote5Keys(pt).filter((k) => en[k as keyof typeof en] === pt[k as keyof typeof pt])).toEqual([]);
+    expect(lote5Keys(pt).filter((k) => es[k as keyof typeof es] === pt[k as keyof typeof pt])).toEqual([
+      'data.event.algodao.good.fardo_intacto',
+      'data.profession.agricultura',
+      'data.profession.flores',
+      'data.promotion.c.benefit',
+      'data.promotion.s.benefit',
+    ]);
+  });
+
+  it('contratos, profissões, eventos e benefícios traduzidos, pt-BR idêntico', () => {
+    setLanguage('pt-BR');
+    expect(t('data.contract.slimes')).toBe('Praga nos Campos');
+    expect(t('data.contract.ignis')).toBe('O Flagelo de Drakkar');
+    expect(t('data.profession.minerios')).toBe('Minérios');
+    expect(t('data.event.minerios.bad.desmoronamento_leve')).toBe('Desmoronamento Leve');
+    expect(t('data.promotion.e.benefit')).toBe('5% de desconto na Taverna e Hospedaria');
+    setLanguage('en');
+    expect(t('data.contract.slimes')).toBe('Plague in the Fields');
+    expect(t('data.contract.ignis')).toBe('The Scourge of Drakkar');
+    expect(t('data.contract.raiders')).toBe('Wanted: Raiders');
+    expect(t('data.contract.bread')).toBe('Patrol Provisions');
+    expect(t('data.profession.flores')).toBe('Flowers');
+    expect(t('data.profession.minerios')).toBe('Ores');
+    expect(t('data.profession.lenhador')).toBe('Lumberjack');
+    expect(t('data.event.minerios.bad.desmoronamento_leve')).toBe('Minor Collapse');
+    expect(t('data.event.flores.good.broto_raro')).toBe('Rare Sprout');
+    expect(t('data.event.algodao.bad.picada_de_insetos')).toBe('Insect Bites');
+    expect(t('data.promotion.a.benefit')).toBe('Permission to travel to Zarik');
+    expect(t('data.promotion.e.benefit')).toBe('5% discount at the Tavern and Inn');
+    expect(t('data.promotion.d.benefit')).toBe('3rd simultaneous contract');
+    expect(t('data.promotion.s.benefit')).toBe('+10% PMG');
+    setLanguage('es');
+    expect(t('data.contract.slimes')).toBe('Plaga en los Campos');
+    expect(t('data.contract.ignis')).toBe('El Azote de Drakkar');
+    expect(t('data.contract.raiders')).toBe('Se busca: Salteadores');
+    expect(t('data.contract.bread')).toBe('Provisiones de la Patrulla');
+    expect(t('data.profession.minerios')).toBe('Minerales');
+    expect(t('data.profession.lenhador')).toBe('Leñador');
+    expect(t('data.event.minerios.bad.desmoronamento_leve')).toBe('Derrumbe Leve');
+    expect(t('data.event.flores.good.broto_raro')).toBe('Brote Raro');
+    expect(t('data.promotion.a.benefit')).toBe('Autorización para viajar a Zarik');
+    expect(t('data.promotion.e.benefit')).toBe('5% de descuento en la Taberna y el Hospedaje');
+    expect(t('data.promotion.d.benefit')).toBe('3.er contrato simultáneo');
+    setLanguage('pt-BR');
+  });
+
+  it('resolveParams traduz contrato, profissão e evento (linha com efeitos) no idioma ativo', () => {
+    setLanguage('en');
+    expect(resolveParams({ contract: 'slimes', profession: 'minerios' })).toEqual({
+      contract: 'Plague in the Fields',
+      profession: 'Ores',
+    });
+    expect(resolveParams({ event: 'minerios.bad.desmoronamento_leve' })).toEqual({
+      event: 'Minor Collapse: -7% HP, -8 Mana',
+    });
+    expect(resolveParams({ event: 'flores.good.broto_raro' })).toEqual({
+      event: 'Rare Sprout: +2 items',
+    });
+    expect(resolveParams({ events: 'minerios.bad.desmoronamento_leve,minerios.bad.picareta_presa' })).toEqual({
+      events: '1x Minor Collapse, 1x Stuck Pickaxe',
+    });
+    expect(resolveParams({ events: '' })).toEqual({ events: 'none' });
+    // Legado (texto já resolvido na criação) passa direto, sem re-traduzir.
+    expect(resolveParams({ event: 'Desmoronamento Leve: -7% HP, -8 Mana' })).toEqual({
+      event: 'Desmoronamento Leve: -7% HP, -8 Mana',
+    });
+    expect(resolveParams({ events: '2x Desmoronamento Leve' })).toEqual({ events: '2x Desmoronamento Leve' });
+    setLanguage('es');
+    expect(resolveParams({ contract: 'slimes', profession: 'minerios' })).toEqual({
+      contract: 'Plaga en los Campos',
+      profession: 'Minerales',
+    });
+    expect(resolveParams({ event: 'minerios.bad.desmoronamento_leve' })).toEqual({
+      event: 'Derrumbe Leve: -7% HP, -8 Mana',
+    });
+    expect(resolveParams({ events: 'minerios.bad.desmoronamento_leve,minerios.bad.desmoronamento_leve' })).toEqual({
+      events: '2x Derrumbe Leve',
+    });
+    setLanguage('pt-BR');
+    expect(resolveParams({ event: 'minerios.bad.desmoronamento_leve' })).toEqual({
+      event: 'Desmoronamento Leve: -7% HP, -8 Mana',
+    });
+    expect(resolveParams({ events: 'minerios.bad.desmoronamento_leve,minerios.bad.picareta_presa' })).toEqual({
+      events: '1x Desmoronamento Leve, 1x Picareta Presa',
+    });
   });
 });

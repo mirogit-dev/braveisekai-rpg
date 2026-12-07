@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { artSlots } from '../data/art-slots';
 import { ART_READY } from '../data/art';
 import { addEffect } from './rules';
+import { resolveParams } from './data-names';
+import { t } from './i18n';
 import { checkDeliveries } from './guild';
 import { describe, it, expect } from 'vitest';
 import { addCardToDeck, addXp, ALL_CARDS, CARD_BY_ID, createCharacter, getCardsForClass, notice, clearReadNotices, shortGold } from './rules';
@@ -320,7 +322,10 @@ describe('Mini eventos aplicados na hora', () => {
     expect(after.mana).toBeLessThan(c0.mana - 2);
     const note = after.notices[0];
     expect(note.key).toBe('work.event');
-    expect(String(note.params?.event)).toMatch(/Mana|HP/);
+    // Fase 4, lote 5: o parâmetro guarda o ID do evento (plano § 3.5) e a
+    // linha com os efeitos só é resolvida na renderização, no idioma ativo.
+    expect(note.params?.event).toMatch(/^minerios\.(bad|good)\./);
+    expect(t(note.key, resolveParams(note.params ?? {}))).toMatch(/Mana|HP/);
   });
   it('é idempotente e o relatório final bate com o que já foi aplicado', () => {
     const s = findStart();

@@ -7,8 +7,9 @@ import { setLanguage, t } from './i18n';
 import { createCharacter, addCardToDeck, addItem, craft, consumeItem, sellItem } from './rules';
 import { page, type UiState } from '../ui/views';
 import { fight } from './combat';
-import { startWork, finishWork } from './work';
-import { register, accept, board, buyScroll } from './guild';
+import { startWork, finishWork, progressWork, previewWork, CYCLE_MS } from './work';
+import { register, accept, board, buyScroll, checkDeliveries, claim, refreshBoard } from './guild';
+import { contractName } from './data-names';
 import { saveCharacter, loadSave } from './save';
 
 const hero = () => {
@@ -250,5 +251,89 @@ describe('playthrough ES (Fase 3)', () => {
     const loaded = loadSave()!;
     expect(loaded.character.name).toBe('Test');
     expect(t('ui.toast.backup_imported')).toBe('Copia de seguridad importada.');
+  });
+});
+
+// Fase 4, lote 5 — contratos, profesiones y eventos traducidos en ES.
+describe('playthrough ES (Fase 4, lote 5)', () => {
+  const PT_CONTRACTS = [
+    'Praga nos Campos', 'Encomenda da Forja', 'Ameaça nas Ruínas', 'Colheita sob Gelo',
+    'Estrada Segura', 'O Flagelo de Drakkar', 'Uivos no Vale', 'Mantimentos da Patrulha',
+    'Batedores no Bosque', 'Pegadas na Neve', 'Cinzas Inquietas', 'Coração sob o Gelo',
+    'Escolta da Caravana', 'Procurado: Salteadores', 'Duelo na Fronteira',
+  ];
+
+  it('lote 5: tablón, examen y pantalla de trabajo traducidos, sin filtrar PT', () => {
+    const g = register({ ...hero(), level: 1 });
+    const b = board(g);
+    const guildHtml = page(g, ui('guilda'));
+    // Tablón: cada contrato del tablón aparece con el nombre traducido.
+    for (const e of b) expect(guildHtml).toContain(contractName(e.contract.id));
+    for (const s of PT_CONTRACTS) expect(guildHtml).not.toContain(s);
+    // Examen: beneficio de promoción traducido en el texto del examen.
+    expect(guildHtml).toContain('5% de descuento en la Taberna y el Hospedaje');
+    expect(guildHtml).not.toContain('5% de desconto na Taverna e Hospedaria');
+    // Pantalla de trabajo: profesiones traducidas (Flores y Agricultura
+    // son cognatos legítimos, idénticos en PT y ES).
+    const workHtml = page(g, ui('trabalhar'));
+    for (const s of ['Flores', 'Minerales', 'Agricultura', 'Leñador', 'Algodón']) expect(workHtml).toContain(s);
+    for (const s of ['Minérios', 'Lenhador', 'Algodão']) expect(workHtml).not.toContain(s);
+  });
+
+  it('lote 5: aceptar y entregar contrato en ES; extracto y avisos se re-traducen', () => {
+    let d = { ...hero(), level: 1, gold: 1000 };
+    d = register(d);
+    // Busca un contrato de entrega en el tablón (actualiza hasta que aparezca).
+    let entry;
+    for (let i = 0; i < 10 && !entry; i++) {
+      entry = board(d).find((x) => x.contract.kind === 'deliver');
+      if (!entry) d = refreshBoard(d);
+    }
+    expect(entry).toBeDefined();
+    const x = entry!.contract;
+    d = addItem(d, x.target, x.target === 'pao_de_viagem' ? 'fabricados' : 'coletaveis', x.amount, 5);
+    d = accept(d, x.id);
+    d = checkDeliveries(d);
+    d = claim(d, x.id);
+    const wallet = page(d, ui('personagem', 'wallet'));
+    expect(wallet).toContain(`Contrato: ${contractName(x.id)}`);
+    expect(wallet).not.toContain('Encomenda da Forja');
+    expect(wallet).not.toContain('Mantimentos da Patrulha');
+    const notices = page(d, ui('personagem', 'notices'));
+    expect(notices).toContain(`Objetivo completado: ${contractName(x.id)}.`);
+    expect(notices).toContain(`Contrato entregado: ${contractName(x.id)}`);
+    expect(notices).not.toContain('Objective completed');
+    expect(notices).not.toContain('Contract delivered');
+    expect(notices).not.toContain('Contrato entregue');
+  });
+
+  it('lote 5: minievento del trabajo traducido en el aviso y en el resumen', () => {
+    const c0 = { ...hero(), mana: 200, luck: 0 };
+    // Semilla cuyo primer ciclo tiene el evento malo con daño de HP
+    // (Derrumbe Leve): el evento es determinístico a partir de ahí.
+    let s = 0;
+    for (let i = 0; i < 5000; i++) {
+      const t0 = 1_700_000_000_000 + i;
+      const w = startWork(c0, 'minerios', 120, t0);
+      const r = previewWork(w, t0 + CYCLE_MS);
+      if (r.events.length === 1 && r.hp < c0.hp) { s = t0; break; }
+    }
+    expect(s).not.toBe(0);
+    const after = progressWork(startWork(c0, 'minerios', 120, s), s + CYCLE_MS + 1000);
+    const note = after.notices[0];
+    expect(note.key).toBe('work.event');
+    // El parámetro guarda el ID; la línea solo se resuelve al renderizar.
+    expect(note.params?.event).toBe('minerios.bad.desmoronamento_leve');
+    const notices = page(after, ui('personagem', 'notices'));
+    expect(notices).toContain('Minievento (Minerales): Derrumbe Leve: -7% HP, -8 Mana.');
+    expect(notices).not.toContain('Desmoronamento Leve');
+    expect(notices).not.toContain('Minérios');
+    // Informe final: la profesión se traduce y el resumen de eventos se re-traduce.
+    // (2 de 8 ciclos: el trabajo se termina, no se completa.)
+    const done = finishWork(after, s + 2 * CYCLE_MS + 7000);
+    const doneNotices = page(done, ui('personagem', 'notices'));
+    expect(doneNotices).toContain('Trabajo terminado (Minerales):');
+    expect(doneNotices).toMatch(/Eventos: \d+x Derrumbe Leve/);
+    expect(doneNotices).not.toContain('Desmoronamento Leve');
   });
 });
