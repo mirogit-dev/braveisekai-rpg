@@ -71,6 +71,55 @@ describe('tradução para English (Fase 2)', () => {
   });
 });
 
+describe('tradução para Español (Fase 3)', () => {
+  it('Ouro virou Oro e as chaves principais estão em espanhol', () => {
+    setLanguage('es');
+    expect(t('ui.currency.gold')).toBe('Oro');
+    expect(t('core.error.no_gold')).toBe('Oro insuficiente.');
+    expect(t('ui.nav.hero')).toBe('Héroe');
+    expect(t('ui.arena.victory')).toBe('¡Victoria!');
+    expect(t('guild.completed', { contract: 'X', gold: 10, xp: 20, merit: 5 })).toBe(
+      'Contrato entregado: X (+10 Oro, +20 XP, +5 PMG).',
+    );
+  });
+  it('nenhum valor do es.json ainda contém "Ouro"', () => {
+    setLanguage('es');
+    // Checagem indireta via chaves que continham Ouro em pt-BR.
+    for (const key of ['lineage.heir', 'combat.death', 'guild.ready', 'core.error.no_gold', 'ui.currency.gold']) {
+      expect(t(key, { name: 'N', gold: 1, monster: 'M', city: 'V', contract: 'C', xp: 1, merit: 1 })).not.toContain('Ouro');
+    }
+  });
+  it('pontos livres, vitória, level.up e limite de contratos em ES, com concordância', () => {
+    setLanguage('es');
+    expect(t('ui.attr.free_points', { count: 1 })).toBe('1 punto libre');
+    expect(t('ui.attr.free_points', { count: 2 })).toBe('2 puntos libres');
+    expect(t('core.combat.victory_summary', { turns: 1, gold: 10, xp: 20, count: 1 })).toBe('Victoria en 1 turno: +10 Oro y +20 XP.');
+    expect(t('core.combat.victory_summary', { turns: 4, gold: 10, xp: 20, count: 4 })).toBe('Victoria en 4 turnos: +10 Oro y +20 XP.');
+    expect(t('level.up', { level: 2, levels: 1, cards: 3, count: 1 })).toBe('¡Subiste al nivel 2! Punto de atributo obtenido: 1. Nuevas cartas desbloqueadas: 3.');
+    expect(t('level.up', { level: 2, levels: 2, cards: 3, count: 2 })).toBe('¡Subiste al nivel 2! Puntos de atributo obtenidos: 2. Nuevas cartas desbloqueadas: 3.');
+    expect(t('core.error.contract_limit', { limit: 1, count: 1 })).toBe('Límite de 1 contrato activo.');
+    expect(t('core.error.contract_limit', { limit: 3, count: 3 })).toBe('Límite de 3 contratos activos.');
+  });
+  it('título de atributos, sexo, selos e faixas de nível em ES', () => {
+    setLanguage('es');
+    expect(t('ui.attr.title')).toBe('Atributos');
+    expect(t('ui.create.sex')).toBe('Género');
+    expect(t('ui.create.sex.male')).toBe('Masculino');
+    expect(t('ui.create.sex.female')).toBe('Femenino');
+    expect(t('ui.create.sex.other')).toBe('Otro');
+    // "Selos" é termo mantido por decisão do Pablo (07/12/2026), como PMG.
+    expect(t('ui.currency.seals')).toBe('Sellos');
+    expect(t('ui.hero.age_years', { age: 18 })).toBe('18 años');
+    expect(t('ui.hero.lived_years', { age: 90 })).toBe('vivió 90 años');
+    expect(t('ui.hero.effect_until', { date: 'x' })).toBe('hasta x');
+    expect(t('ui.life.days', { days: 5 })).toBe('5 d');
+    expect(t('ui.hunt.level_range', { min: 1, max: 10 })).toBe('Nv. 1–10');
+    expect(t('ui.ifa.cycle_count', { cycle: 3, cycles: 12 })).toBe('3 de 12');
+    expect(t('ui.guild.scrolls')).toBe('Mostrador de Sellos');
+    expect(t('ui.avatar.avatar_02')).toBe('Aventurera');
+  });
+});
+
 describe('plural .one/.other do follow-up da Fase 2', () => {
   it('pontos livres, vitória, level.up e limite de contratos em EN', () => {
     setLanguage('en');

@@ -441,3 +441,28 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** `npm test` (vitest) — 81 testes, todos passando (74 anteriores + 2 novos no playthrough em EN em `src/core/en-playthrough.test.ts` + 5 novos de plural/tradução em `src/core/i18n.test.ts`); `npm run build` (tsc + vite) OK. **Verificação por render:** em EN, as áreas corrigidas não vazam mais PT ("Attributes", "Male/Female/Other", chips "Gold", abas "Work"/"Guild & Hunting"/"Character"/"System", "Lv. 1–10", "Other · 18 years old", "until", "7 days", "3 of 12"); em pt-BR, os textos seguem idênticos ("Atributos", "Masculino · 18 anos", "10 pontos livres", "Vitória em 1 turno: +10 Ouro e +20 XP."). Playthrough no navegador não foi feito neste ambiente (sem navegador disponível na execução); recomenda-se confirmar o jogo em inglês no ar antes do merge.
 
 **Status:** branch `i18n/fase-2-english`, commit do follow-up sobre o head remoto d4a5b8e, enviado via snapshot do conector GitHub. Sem PR e sem merge — aguardando aprovação do Pablo.
+
+---
+
+## ✅ Multi-língua — Fase 3: Español (07/12/2026)
+
+**Base:** branch `i18n/fase-3-espanol` criada a partir da branch da Fase 2 (`i18n/fase-2-english`, remoto ba47c05 — não da `main`, para já cobrir as 362 chaves com o follow-up). Clone limpo novo (`~/workspace/brave-isekai-fase3`); os clones `~/workspace/brave-isekai` (trabalho de avatar não commitado) e `~/workspace/brave-isekai-fase2` não foram tocados. Sem alteração de arte (`LOG_images.txt` não foi tocado nesta fase — registrado aqui conforme a regra).
+
+**Decisão do Pablo (07/12/2026):** quando a Fase 3 ficar pronta, ir para o Merge, revisão e teste na prática. Sem PR e sem merge por este agente — o merge será feito pelo agente principal junto com a PR #3 (Fase 2, aberta para revisão, head ba47c05, base `main` c88acd46, ainda não mergeada).
+
+**Feito — `src/data/i18n/es.json` traduzido para Español (362 chaves, nenhuma chave nova ou renomeada):**
+* "Ouro" → Oro em todas as chaves (decisão do Pablo, 07/12/2026); verificado: 0 ocorrências de "Ouro" no `es.json`.
+* "Guilda" → Gremio em todas as chaves (navegação, telas, erros, notificações, "Placa de Aventureiro", "Registro en el Gremio").
+* Gênero e concordância: `ui.create.sex` = "Género"; opções Masculino/Femenino/Otro — o `value` do `<option>` segue o canônico em PT, então o sexo guardado no save não muda e só a exibição traduz, inclusive na tela do Herói ("Otro · 18 años"). `ui.avatar.avatar_02` = "Aventurera" (EN: "Adventuress"); `ui.guild.scrolls` = "Mostrador de Sellos" (EN: "Seal Counter"); título do herdeiro "Hijo/Hija de {name}" (atributo guardado em PT, como nome — só a palavra "Título" traduz na lista de benefícios, como na Fase 2).
+* Plural `.one`/`.other` com concordância: "1 punto libre" / "2 puntos libres", "Victoria en 1 turno" / "Victoria en 4 turnos", "Límite de 1 contrato activo", "Punto de atributo obtenido" (level.up).
+* Siglas HP/Mana/XP/ATK/PMG/Selos mantidas; sufixos k/M do `shortGold` mantidos (usa `locale()`, já revisado na Fase 0). Nomes próprios de lugar (Verena, Kaelis, Zarik) e de jogador/personagem não traduzidos. Placeholders idênticos aos do pt-BR em todas as chaves (validação automática no script + teste de paridade).
+* 56 valores são legitimamente idênticos ao PT — cognatos: "Ataque", "Deck", "Ajustes", "Mercado", "Registro", "Nv. {level}", "Derrota", "Empate", "Turno {turn}", "Ciclo", "{cycle} de {cycles}" etc. Script da tradução: `~/workspace/brave-isekai-i18n-audit/scripts/translate_es_fase3.py`.
+* Textos longos: o aviso de Mana do IFA em ES tem 194 caracteres, mais longo que o PT (179) e que o EN (170) — confirmar o layout no playthrough no navegador antes do merge. Nenhum estouro na verificação por render.
+
+**Não foram mexidos:** `pt-BR.json`, `en.json`, cartas (`src/data/cards.json`), o parser de efeitos (`src/core/effects.ts`), nomes de jogador/personagem, backup, `src/data/art-slots.ts` e `LOG_images.txt`.
+
+**Pendente (fora desta fase):** conteúdo de dados em PT com o jogo em ES (e em EN) — nomes/descrições de monstros, itens, receitas ("Mercadoria de alto valor (220 Ouro)"), descrições da Deusa, nomes de contratos/categorias de contrato e profissões (Fase 4, com migração de IDs); nomes e efeitos de cartas (Fase 5); título de herdeiro "Filho/Filha de Nome" (atributo guardado, decidir junto com a Fase 4). O caso-limite do `{cards}` em `level.up` (a forma é escolhida pelo `{levels}`), já registrado na Fase 2.
+
+**Testes:** `npm test` (vitest) — 92 testes, todos passando (81 anteriores + 4 novos de regressão da tradução em ES em `src/core/i18n.test.ts` + 7 novos do playthrough em ES em `src/core/es-playthrough.test.ts`); `npm run build` (tsc + vite) OK. **Verificação por render:** em ES, todas as telas renderizam em espanhol sem chaves vazando ("Héroe", "Tu Deck", "Inventario", "Trabajar", "Gremio", "Estadísticas", "Tiempo de vida", "Atributos", "Otro · 18 años", "Nv. 1–10", "hasta", "¡Has sido invocado!", "Cartera", "Notificaciones", abas "Todas"/"Trabajo"/"Gremio y Caza"/"Personaje"/"Sistema", log "barrera de"/"curó"/"de daño", resumo "Victoria en N turnos", chips " Oro", extrato "Victoria: Slime Azul"); em pt-BR e EN, os textos seguem idênticos. Playthrough no navegador não foi feito neste ambiente (sem navegador disponível na execução); recomenda-se confirmar o jogo em espanhol no ar antes do merge.
+
+**Status:** branch `i18n/fase-3-espanol` criada a partir da `i18n/fase-2-english` (ba47c05) e enviada via snapshot do conector GitHub. Sem PR e sem merge.

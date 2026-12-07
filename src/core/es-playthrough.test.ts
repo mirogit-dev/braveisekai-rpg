@@ -1,0 +1,145 @@
+// Playthrough de verificação da Fase 3 (ES): renderiza todas as telas em
+// espanhol e garante que nenhuma chave vaze e que os textos principais estejam
+// traduzidos, com gênero e plural corretos. Análogo ao en-playthrough.test.ts
+// da Fase 2.
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { setLanguage, t } from './i18n';
+import { createCharacter, addCardToDeck } from './rules';
+import { page, type UiState } from '../ui/views';
+import { fight } from './combat';
+import { startWork, finishWork } from './work';
+import { register, accept, board } from './guild';
+import { saveCharacter, loadSave } from './save';
+
+const hero = () => {
+  let c = createCharacter({ name: 'Test', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
+  for (const id of ['basic_01_strike', 'basic_02_guard', 'basic_03_aura', 'basic_04_heal_pot']) {
+    c = { ...c, deck: addCardToDeck(c.deck, id, 0) };
+  }
+  return c;
+};
+const ui = (pageName: string, modal = ''): UiState => ({
+  lineage: { heroes: [] }, page: pageName, dark: false, toast: '', modal, filter: '', deckFilter: '',
+});
+
+beforeEach(() => {
+  const store = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => { store.set(k, v); },
+    removeItem: (k: string) => { store.delete(k); },
+  });
+  setLanguage('es');
+});
+afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
+
+describe('playthrough ES (Fase 3)', () => {
+  it('todas as telas renderizam em espanhol, sem chaves vazando', () => {
+    const c = hero();
+    const html = ['personagem', 'deck', 'inventario', 'cidade', 'cacar', 'trabalhar', 'guilda']
+      .map((p) => page(c, ui(p))).join('\n');
+    expect(html).not.toMatch(/ui\.[a-z._]+|core\.[a-z._]+|wallet\.[a-z._]+/);
+    for (const s of ['Héroe', 'Tu Deck', 'Inventario', 'Trabajar', 'Gremio', 'Estadísticas', 'Tiempo de vida']) {
+      expect(html).toContain(s);
+    }
+    // "Primer paso" só aparece com o deck vazio.
+    expect(page({ ...c, deck: [] }, ui('personagem'))).toContain('Primer paso');
+    expect(page({ ...c, deck: [] }, ui('personagem'))).toContain('Monta tu deck para poder cazar.');
+    // Nenhum "Ouro" solto nas telas (chips de contrato agora usam ui.currency.gold).
+    // A tela de cidade fica de fora aqui: o texto das receitas ("Mercadoria de
+    // alto valor (220 Ouro)") é conteúdo de dados, Fase 4.
+    const htmlNoCity = ['personagem', 'deck', 'inventario', 'cacar', 'trabalhar', 'guilda']
+      .map((p) => page(c, ui(p))).join('\n');
+    expect(htmlNoCity).not.toContain('Ouro');
+    expect(html).not.toContain('Carteira');
+    expect(html).not.toContain('Notificações');
+    // Título de atributos, sexo/idade, "Nv." e efeitos em ES. "Atributos" é a
+    // tradução correta em ES (cognato do PT), então não se testa a ausência.
+    expect(html).toContain('Atributos');
+    expect(html).toContain('Otro · 18 años');
+    expect(html).not.toContain('anos');
+    expect(html).toContain('Nv. 1–10');
+    expect(html).not.toContain('Lv. ');
+    const withEffect = { ...c, activeEffects: [{ name: 'Talismã', value: 5, stat: 'ATK' as const, endsAt: Date.now() + 1000 }] };
+    expect(page(withEffect, ui('personagem'))).toContain('hasta ');
+    expect(page(withEffect, ui('personagem'))).not.toContain('até ');
+  });
+
+  it('criação em espanhol: opções de sexo traduzidas, valor guardado segue em PT', () => {
+    const html = page(null, ui('personagem'));
+    expect(html).toContain('Género');
+    expect(html).toContain('<option value="Masculino">Masculino</option>');
+    expect(html).toContain('<option value="Feminino">Femenino</option>');
+    expect(html).toContain('<option value="Outros">Otro</option>');
+    expect(html).not.toContain('>Feminino<');
+    expect(html).not.toContain('>Outros<');
+  });
+
+  it('plural .one/.other em espanhol, com concordância', () => {
+    expect(t('ui.attr.free_points', { count: 1 })).toBe('1 punto libre');
+    expect(t('ui.attr.free_points', { count: 0 })).toBe('0 puntos libres');
+    expect(t('ui.attr.free_points', { count: 3 })).toBe('3 puntos libres');
+    expect(t('core.combat.victory_summary', { turns: 1, gold: 10, xp: 20, count: 1 })).toBe('Victoria en 1 turno: +10 Oro y +20 XP.');
+    expect(t('core.combat.victory_summary', { turns: 3, gold: 10, xp: 20, count: 3 })).toBe('Victoria en 3 turnos: +10 Oro y +20 XP.');
+    expect(t('level.up', { level: 2, levels: 1, cards: 0, count: 1 })).toBe('¡Subiste al nivel 2! Punto de atributo obtenido: 1. Nuevas cartas desbloqueadas: 0.');
+    expect(t('core.error.contract_limit', { limit: 1, count: 1 })).toBe('Límite de 1 contrato activo.');
+  });
+
+  it('criação, carteira, notificações e ajustes em espanhol', () => {
+    const html = page(null, ui('personagem'))
+      + page(hero(), ui('personagem', 'wallet'))
+      + page(hero(), ui('personagem', 'notices'))
+      + page(hero(), ui('personagem', 'settings'));
+    expect(html).toContain('¡Has sido invocado!');
+    expect(html).toContain('Cartera');
+    expect(html).toContain('Notificaciones');
+    expect(html).toContain('Ajustes');
+    expect(html).toContain('Exportar copia de seguridad');
+    expect(html).not.toContain('Carteira');
+    // Abas de categoria usam as chaves ui.notices.cat_* (não os valores em PT).
+    for (const s of ['Todas', 'Trabajo', 'Gremio y Caza', 'Personaje', 'Sistema']) expect(html).toContain(s);
+    expect(html).not.toContain('Trabalho');
+    expect(html).not.toContain('Guilda & Caça');
+  });
+
+  it('caça gera log e resumo de combate em espanhol', () => {
+    const c = hero();
+    const r = fight(c, 'Slime Azul', () => 0.5);
+    const log = r.log.join('\n');
+    const summary = r.summary.join('\n');
+    // Notas do log em ES (nomes das cartas são dados, Fase 5, e ficam em PT).
+    expect(log).toMatch(/barrera de \d+|curó \d+ HP|\d+ de daño/);
+    expect(log).not.toContain('barreira de');
+    expect(summary).toMatch(/Victoria en \d+ turnos|Derrota|Huiste|Empate tras 50 turnos/);
+    expect(summary).not.toContain('Vitória em');
+    expect(t('core.combat.victory_summary', { turns: 3, gold: 10, xp: 20 })).toBe('Victoria en 3 turnos: +10 Oro y +20 XP.');
+  });
+
+  it('trabalho e guilda em espanhol; extrato da carteira re-traduz', () => {
+    let c = { ...hero(), level: 1 };
+    c = startWork(c, 'Flores', 15 * 60_000, Date.now());
+    c = finishWork(c, Date.now() + 16 * 60_000);
+    expect(c.notices.some((n) => /Trabajo (completado|terminado)/.test(t(n.key, n.params ?? {})))).toBe(true);
+    c = register(c);
+    const b = board(c);
+    expect(b.length).toBeGreaterThan(0);
+    c = accept(c, b[0].contract.id);
+    expect(c.contracts.length).toBe(1);
+    // Mural: chips de recompensa usam ui.currency.gold / ui.currency.seals.
+    const guildHtml = page(c, ui('guilda'));
+    expect(guildHtml).toContain(' Oro</span>');
+    expect(guildHtml).not.toContain('Ouro');
+    // Extrato: transação de vitória renderizada em ES.
+    const c2 = { ...c, transactions: [{ key: 'wallet.victory', params: { monster: 'Slime Azul' }, amount: 10, at: Date.now() }] } as any;
+    const html = page(c2, ui('personagem', 'wallet'));
+    expect(html).toContain('Victoria: Slime Azul');
+  });
+
+  it('backup round-trip em ES preserva idioma e personagem', () => {
+    const c = hero();
+    saveCharacter(c);
+    const loaded = loadSave()!;
+    expect(loaded.character.name).toBe('Test');
+    expect(t('ui.toast.backup_imported')).toBe('Copia de seguridad importada.');
+  });
+});
