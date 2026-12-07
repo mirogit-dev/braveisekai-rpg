@@ -343,6 +343,35 @@ Aqui estão as respostas do questionário anterior:
 
 ---
 
+## ✅ 6 novas opções de avatar — M02/F02/N02 e M03/F03/N03 (07/12/2026)
+
+**Base:** `main` em f7ce090 (Fase 0 da multi-língua já na `main`). Branch `art/avatar-opcoes-5`. Decisão do Pablo (07/12/2026): as novas versões **somam como opções** e **não substituem** os avatares originais M01/F01/N01, que seguem intocados e seguem sendo as opções da criação de personagem (`src/ui/views.ts` não foi alterado).
+
+**Estilo adotado:** o estilo isekai jovem aprovado na M01 — adulto jovem, luminoso, inspirado em Mushoku Tensei, sem barba e sem cicatrizes, olhos expressivos e esperançosos. A versão anterior sombria/realista inspirada em Goblin Slayer foi descartada.
+
+**Feito (6 arquivos novos em `public/art/`, 768x1024, WebP, qualidade 80%):**
+
+* `IMG_AVATAR_GALLERY_M02.webp` — remake jovem do aventureiro, refeito do zero na interpretação da Lume (cabelo castanho escuro mais longo e despenteado pelo vento, olhos âmbar, sorriso leve e confiante, capa verde-floresta sobre túnica creme, gargantilha de couro com pequena pedra verde, rosto liso sem barba). Rosto com 35,7% da altura da imagem, na faixa de 32%–39% do conjunto.
+* `IMG_AVATAR_GALLERY_F02.webp` — remake jovem da aventureira (rabo de cavalo castanho com fita vermelha, traje de viagem funcional, expressão confiante).
+* `IMG_AVATAR_GALLERY_N02.webp` — remake jovem do andarilho andrógino (cabelo lilás-prateado, manto roxo com acessórios rúnicos, expressão serena).
+* `IMG_AVATAR_GALLERY_M03.webp` — aventureiro negro jovem (pele marrom escura, cabelo preto crespo curto, capa verde).
+* `IMG_AVATAR_GALLERY_F03.webp` — aventureira negra jovem (pele marrom escura, cabelo preto cacheado em rabo de cavalo com fita vermelha).
+* `IMG_AVATAR_GALLERY_N03.webp` — andarilho negro andrógino jovem (pele marrom escura, cabelo lilás-prateado cacheado com tranças, manto roxo com acessórios rúnicos).
+
+**M02 (remake jovem do aventureiro):** primeiro fora deste lote por decisão do Pablo (07/12/2026). A primeira versão jovem tinha o rosto grande demais (43,5% da altura da imagem, 65,7% da largura, contra 32,5%–39,0% nos demais); a versão refeita com plano mais aberto (rosto ~27%) também foi revisada e não foi aprovada. A M02 foi então refeita do zero na interpretação da Lume (cabelo mais longo ao vento, olhos âmbar, sorriso leve, gargantilha com pedra verde) e a barba foi removida a pedido do Pablo; a versão final foi aprovada e enviada manualmente pelo Pablo junto com as demais imagens, completando as 6 opções.
+
+**Código:** os 6 IDs entraram em `src/data/art.ts` (`ART_READY`, em ordem alfabética) e 6 slots no grupo 1 em `src/data/art-slots.ts`; as 6 fichas entraram em `scripts/art-specs-world.txt` e o `LOG_images.txt` foi regerado com `bun scripts/art-log.ts` (346 espaços, 18 entregues, 328 pendentes). A lista de avatares da criação (`avatar_01/02/03`) não mudou.
+
+**Notas:** as runas dos mantos N01/N02/N03 parecem letras, mas são os acessórios rúnicos decorativos exigidos pela ficha — não é texto. A M03 veio com barba curta (diferente da M01 lisa); o Pablo foi avisado e pode pedir a versão sem barba.
+
+**Pendente (fora deste branch):** a função de troca de avatar, a ser adicionada pelo Claude, vai expor essas 6 opções ao jogador. Para incluí-las, o Claude deve ler estes documentos (GDD, CHANGELOG, GDD_GAPS.md, LOG_images.txt e o log de desenvolvimento): os arquivos estão em `public/art/` e os IDs em `ART_READY` e `art-slots.ts`.
+
+**Testes:** `npm test` (vitest) — 63 testes, todos passando; `npm run build` (tsc + vite) OK.
+
+**Status:** branch `art/avatar-opcoes-5` criado no remoto a partir da `main` (f7ce090). Textos e código enviados via snapshot do conector GitHub; as 6 imagens WebP não passam pelo conector (o snapshot só aceita UTF-8) e foram enviadas manualmente pelo Pablo ao branch. O arquivo solto `public/art/README_AVATARES.txt` (instruções de upload) foi removido de `public/art/`. PR e merge na `main` após confirmar as 6 imagens no branch.
+
+---
+
 ## ⏳ Fase 0 — Fundação da multi-língua (Beta 0.7) (07/12/2026)
 
 **Base:** auditoria de multi-língua de 07/12/2026 (22 chaves existentes, 934 textos a traduzir; plano em fases 0–6). Prioridade de idiomas: 1º pt-BR, 2º English, 3º Español. Responsável pela multi-língua: Lume; o Claude segue focado na programação.
@@ -373,32 +402,6 @@ Aqui estão as respostas do questionário anterior:
 
 ---
 
-## ✅ 6 novas opções de avatar — M02/F02/N02 e M03/F03/N03 (07/12/2026)
-
-**Base:** `main` em f7ce090 (Fase 0 da multi-língua já na `main`). Branch `art/avatar-opcoes-5`. Decisão do Pablo (07/12/2026): as novas versões **somam como opções** e **não substituem** os avatares originais M01/F01/N01, que seguem intocados e seguem sendo as opções da criação de personagem (`src/ui/views.ts` não foi alterado).
-
-**Estilo adotado:** o estilo isekai jovem aprovado na M01 — adulto jovem, luminoso, inspirado em Mushoku Tensei, sem barba e sem cicatrizes, olhos expressivos e esperançosos. A versão anterior sombria/realista inspirada em Goblin Slayer foi descartada.
-
-**Feito (6 arquivos novos em `public/art/`, 768x1024, WebP, qualidade 80%):**
-
-* `IMG_AVATAR_GALLERY_M02.webp` — remake jovem do aventureiro, refeito do zero na interpretação da Lume (cabelo castanho escuro mais longo e despenteado pelo vento, olhos âmbar, sorriso leve e confiante, capa verde-floresta sobre túnica creme, gargantilha de couro com pequena pedra verde, rosto liso sem barba). Rosto com 35,7% da altura da imagem, na faixa de 32%–39% do conjunto.
-* `IMG_AVATAR_GALLERY_F02.webp` — remake jovem da aventureira (rabo de cavalo castanho com fita vermelha, traje de viagem funcional, expressão confiante).
-* `IMG_AVATAR_GALLERY_N02.webp` — remake jovem do andarilho andrógino (cabelo lilás-prateado, manto roxo com acessórios rúnicos, expressão serena).
-* `IMG_AVATAR_GALLERY_M03.webp` — aventureiro negro jovem (pele marrom escura, cabelo preto crespo curto, capa verde).
-* `IMG_AVATAR_GALLERY_F03.webp` — aventureira negra jovem (pele marrom escura, cabelo preto cacheado em rabo de cavalo com fita vermelha).
-* `IMG_AVATAR_GALLERY_N03.webp` — andarilho negro andrógino jovem (pele marrom escura, cabelo lilás-prateado cacheado com tranças, manto roxo com acessórios rúnicos).
-
-**M02 (remake jovem do aventureiro):** primeiro fora deste lote por decisão do Pablo (07/12/2026). A primeira versão jovem tinha o rosto grande demais (43,5% da altura da imagem, 65,7% da largura, contra 32,5%–39,0% nos demais); a versão refeita com plano mais aberto (rosto ~27%) também foi revisada e não foi aprovada. A M02 foi então refeita do zero na interpretação da Lume (cabelo mais longo ao vento, olhos âmbar, sorriso leve, gargantilha com pedra verde) e a barba foi removida a pedido do Pablo; a versão final foi aprovada e enviada manualmente pelo Pablo junto com as demais imagens, completando as 6 opções.
-
-**Código:** os 6 IDs entraram em `src/data/art.ts` (`ART_READY`, em ordem alfabética) e 6 slots no grupo 1 em `src/data/art-slots.ts`; as 6 fichas entraram em `scripts/art-specs-world.txt` e o `LOG_images.txt` foi regerado com `bun scripts/art-log.ts` (346 espaços, 18 entregues, 328 pendentes). A lista de avatares da criação (`avatar_01/02/03`) não mudou.
-
-**Notas:** as runas dos mantos N01/N02/N03 parecem letras, mas são os acessórios rúnicos decorativos exigidos pela ficha — não é texto. A M03 veio com barba curta (diferente da M01 lisa); o Pablo foi avisado e pode pedir a versão sem barba.
-
-**Pendente (fora deste branch):** a função de troca de avatar, a ser adicionada pelo Claude, vai expor essas 6 opções ao jogador. Para incluí-las, o Claude deve ler estes documentos (GDD, CHANGELOG, GDD_GAPS.md, LOG_images.txt e o log de desenvolvimento): os arquivos estão em `public/art/` e os IDs em `ART_READY` e `art-slots.ts`.
-
-**Testes:** `npm test` (vitest) — 63 testes, todos passando; `npm run build` (tsc + vite) OK.
-
-**Status:** branch `art/avatar-opcoes-5` criado no remoto a partir da `main` (f7ce090). Textos e código enviados via snapshot do conector GitHub; as 6 imagens WebP não passam pelo conector (o snapshot só aceita UTF-8) e foram enviadas manualmente pelo Pablo ao branch. O arquivo solto `public/art/README_AVATARES.txt` (instruções de upload) foi removido de `public/art/`. PR e merge na `main` após confirmar as 6 imagens no branch.
 ## ✅ Multi-língua — Fase 1: UI + core + dinâmicos (07/12/2026)
 
 **Base:** `main` em f7ce090 (Fase 0 já na `main`). Branch `i18n/fase-1-ui-core`. Sem alteração de arte (`LOG_images.txt` não foi tocado nesta fase).
@@ -492,3 +495,27 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** `npm test` (vitest) — 92 testes, todos passando (81 anteriores + 4 novos de regressão da tradução em ES em `src/core/i18n.test.ts` + 7 novos do playthrough em ES em `src/core/es-playthrough.test.ts`); `npm run build` (tsc + vite) OK. **Verificação por render:** em ES, todas as telas renderizam em espanhol sem chaves vazando ("Héroe", "Tu Deck", "Inventario", "Trabajar", "Gremio", "Estadísticas", "Tiempo de vida", "Atributos", "Otro · 18 años", "Nv. 1–10", "hasta", "¡Has sido invocado!", "Cartera", "Notificaciones", abas "Todas"/"Trabajo"/"Gremio y Caza"/"Personaje"/"Sistema", log "barrera de"/"curó"/"de daño", resumo "Victoria en N turnos", chips " Oro", extrato "Victoria: Slime Azul"); em pt-BR e EN, os textos seguem idênticos. Playthrough no navegador não foi feito neste ambiente (sem navegador disponível na execução); recomenda-se confirmar o jogo em espanhol no ar antes do merge.
 
 **Status:** branch `i18n/fase-3-espanol` criada a partir da `i18n/fase-2-english` (ba47c05) e enviada via snapshot do conector GitHub. Sem PR e sem merge.
+
+---
+
+## Fase 4, lote 1 — IDs estáveis + save v4 (07/12/2026)
+
+**Base:** branch `i18n/fase-4-lote-1-ids-migracao` criada a partir da `main` 77353ca7 (Fases 0–3 mergeadas). Clone limpo `~/workspace/brave-isekai-fase4`; os clones `~/workspace/brave-isekai` (trabalho de avatar não commitado), `~/workspace/brave-isekai-fase2` e `~/workspace/brave-isekai-fase3` não foram tocados. Plano seguido: `~/workspace/brave-isekai-i18n-audit/FASE4_PLAN.md` (§5, lote 1) e `fase4_inventory.csv`. Sem alteração de arte (`LOG_images.txt` não foi tocado nesta fase — registrado aqui conforme a regra).
+
+**Decisão do Pablo (07/12/2026):** pode quebrar o save, pois o jogo é um beta em que só ele joga para testar — quebrar o save agora para trazer o benefício da tradução compensa. Consequência direta neste lote: NÃO foi implementada a migração complexa v3→v4 com preservação de saves, itens legados e parâmetros antigos. Simplificado: save sobe para a versão 4 e save de versão anterior é incompatível (começa do zero, com backup do save bruto guardado antes de descartar). Não há `legacy_*`, nem mapeamento PT→ID em saves antigos. As demais decisões do plano §7 seguem as recomendações: título de herdeiro gerado na exibição a partir de `{heirSex, ancestorName}`; stat `'Sorte'` vira `'luck'` interno; sentinela de Rank `"Sem registro"` mantida; nomes de chefes traduzem como o resto nos lotes de tradução; 6 lotes; cartas ficam para a Fase 5.
+
+**Feito — IDs estáveis (`slug()` do nome canônico em PT) + 183 chaves `data.*` novas nos 3 arquivos (362 → 545 por arquivo, valores em PT por enquanto):**
+* Monstros (34: 27 de regiões + 7 de exames/duelos), itens (55), regiões (9), cidades (desc/taverna/hospedaria), contratos, profissões (5), eventos de trabalho (2 ruins + 1 bom por profissão), receitas, pergaminhos, benefícios de promoção, títulos de rank, classes, bênçãos da Deusa e categorias de item/contrato. IDs que já existiam foram mantidos (contrato, região, pergaminho, classe, bênção, cidade). Script gerador: `~/workspace/brave-isekai-i18n-audit/scripts/gen_data_keys_lote1.py`; 3 chaves foram completadas à mão depois (itens dos pergaminhos do Balcão de Selos: `tonico_de_foco_marcial`, `pergaminho_de_sabedoria`, `amuleto_da_fortuna`).
+* Novo helper fino `src/core/data-names.ts`: `monsterName`, `itemName`, `regionName`, `professionName`, `contractName`, `eventName`, `recipeName`, `cityDesc`/`cityTavern`/`cityInn`, `goddessName`/`goddessDescription`, `classLabel`, `itemCategoryLabel`, `contractCategoryLabel`, `rankTitleName`, `statLabel`, `promotionBenefit`, `scrollLabel`, `recipeText`, `effectName`, `targetName`, `heirDisplayTitle` — todos delegando para `t()` — e o resolvedor central `resolveParams()`, que traduz os parâmetros de notificação/transação (monstro, item, contrato, receita, efeito, profissão, alvo) só na renderização; valores que não são IDs conhecidos passam adiante (nomes de jogador, nomes de cidades).
+* Core passa a receber ID, não nome: `findMonsterById`, `countItem(id)`, `craft(c, recipeId)`, `startWork(c, professionId)`; `JOBS` por ID de profissão, eventos com IDs completos (`flores.bad.espinho_venenoso`); `CONTRACTS` com alvo por ID; `SCROLLS` sem `name`/`label` (exibição por `itemName` + `data.scroll.<id>.label`); `RECIPES` com `id` (slug do nome) e `needs` por ID; `PROMOTIONS[].exam` com IDs de monstro; `recordKill`/`claim`/`hunt`/`fight` por ID.
+* UI por ID: `src/ui/views.ts` (exibição por helpers, `data-*` com IDs, categorias neutras, efeitos por `statLabel`, pergaminhos por `itemName`/`scrollLabel`, `resolveParams` no extrato e nas notificações), `src/ui/ifa.ts` (`ACTIVITY` por ID de profissão, `activityKey` por ID, painel e itens por `resolveParams`/`itemName`), `src/main.ts` (backup exporta versão 4 via `CURRENT_VERSION`; toasts/confirms resolvem nomes de itens; `freshNotice` usa `resolveParams`), `src/data/art-slots.ts` (IDs nos `monsterId`/`itemId`/`jobId`; o texto "onde" dos itens segue com o nome resolvido para não mudar o `LOG_images.txt`), `src/style.css` (`.item.drops_de_monstros` → `.item.drops`).
+* Save v4 (`src/core/types.ts`, `src/core/save.ts`): `ItemStack` `{ id, category, quantity, value }` (sem `name`); `Profession`/`NoticeCategory`/categoria de item como IDs neutros; `ActiveEffect`/`Buff.name` vira `effectId`; `Character`/`Hero` trocam `title` por `heirSex`/`heirAncestor`; `migrate()` lança `core.error.bad_save` quando `version !== 4`; `loadSave()` guarda backup do save bruto antes de descartar e devolve `null` (o jogo começa do zero). Corrigido o bug latente: o backup era feito quando `version !== 3` — com a v4 todo load sobrescreveria o backup; agora é `!== CURRENT_VERSION`.
+* Renomeados 3 placeholders de parâmetros nos 3 arquivos (plano §3.5): `wallet.contract` `{name}` → `{contract}`, `wallet.workshop` `{name}` → `{recipe}`, `effect.expired` `{name}` → `{effect}` — nenhuma chave foi renomeada, só os nomes dos placeholders dentro das chaves.
+
+**Não foram mexidos:** cartas (`src/data/cards.json`), o parser de efeitos (`src/core/effects.ts`), nenhuma chave existente foi renomeada, nenhum valor existente de `pt-BR.json`/`en.json`/`es.json` mudou, nomes de jogador/personagem, backup (conteúdo) e `LOG_images.txt`.
+
+**Pendente (fora deste lote):** lote 2 (categorias e enums de exibição por chave — `categoryOf`, `rankTitle`, `CLASS_LABELS`, `GODDESS`, `activityKey`); lotes 3–6 (tradução dos valores `data.*` em EN e ES — monstros/regiões/cidades, itens/receitas/pergaminhos, contratos/profissões/eventos, títulos/Deusa/polimento); Fase 5 (cartas). O caso-limite do `{cards}` em `level.up` (a forma é escolhida pelo `{levels}`), já registrado na Fase 2.
+
+**Testes:** `npm test` (vitest) — 113 testes, todos passando (92 anteriores + 21 líquidos: 13 novos em `src/core/data-names.test.ts` — unicidade de slug, helpers/resolvedor, save v4, identidade de render — e 12 novos em `src/core/save.test.ts`, reescrito para o save v4, substituindo os 4 da migração da Fase 1b, que não existe mais); `npm run build` (tsc + vite) OK. **Verificação por render:** as 8 telas principais (personagem, deck, inventário, cidade, caçar, trabalhar, guilda, ajustes) + modais de Carteira/Notificações + resumo e log de combate renderizados nos 3 idiomas e comparados com a `main` 77353ca7 (script temporário de dump, removido após o uso) — texto visível idêntico em pt-BR, EN e ES; só mudam os `data-*` do HTML (agora com IDs) e a classe CSS `.item.drops`, que não aparecem para o jogador. Playthrough no navegador não foi feito neste ambiente (sem navegador disponível na execução).
+
+**Status:** branch `i18n/fase-4-lote-1-ids-migracao` criada a partir da `main` 77353ca7 e enviada via snapshot do conector GitHub. Sem PR e sem merge.
