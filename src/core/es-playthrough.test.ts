@@ -170,6 +170,31 @@ describe('playthrough ES (Fase 3)', () => {
     expect(guildHtml).not.toContain('Caçada de Elite');
   });
 
+  it('lote 3: monstruos, regiones y ciudades traducidos en pantalla', () => {
+    const c = hero();
+    // Caza: regiones y monstruos de Verena.
+    const hunt = page(c, ui('cacar'));
+    for (const s of ['Campos Esmeralda', 'Bosque de las Sombras', 'Slime Azul', 'Conejo Cornudo', 'Lobo Gris']) expect(hunt).toContain(s);
+    for (const s of ['Bosque das Sombras', 'Coelho Chifrudo', 'Lobo Cinzento']) expect(hunt).not.toContain(s);
+    // Ciudad: descripción, taberna y hospedaje de Verena.
+    const city = page(c, ui('cidade'));
+    for (const s of ['Ciudad del Santuario', 'El Jabalí Dorado', 'Descanso de la Luna']) expect(city).toContain(s);
+    for (const s of ['Cidade do Santuário', 'O Javali Dourado', 'Descanso da Lua']) expect(city).not.toContain(s);
+    // Combate: nombre del monstruo en el registro.
+    const r = fight(c, 'slime_azul', () => 0.5);
+    expect(r.log.join('\n')).toContain('Slime Azul');
+    expect(r.log.join('\n')).not.toContain('Blue Slime');
+    // Examen: oponente examinador traducido en el texto del examen.
+    const g = register({ ...hero(), level: 1 });
+    const guildHtml = page(g, ui('guilda'));
+    expect(guildHtml).toContain('Instructor Novato');
+    expect(guildHtml).not.toContain('Instrutor Novato');
+    // Claves directas: jefe y región.
+    expect(t('data.monster.ignis_dragao_imperador')).toBe('Ignis, Dragón Emperador');
+    expect(t('data.region.submap_07_crimson_ashlands')).toBe('Llanura de Cenizas');
+    expect(t('data.region.submap_02_whisper_woods')).toBe('Bosque de las Sombras');
+  });
+
   it('backup round-trip em ES preserva idioma e personagem', () => {
     const c = hero();
     saveCharacter(c);
