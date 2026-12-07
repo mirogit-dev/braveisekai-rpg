@@ -1,5 +1,10 @@
 # Changelog
 
+## Beta 0.7 (em desenvolvimento) — Fase 2: English da multi-língua
+- `src/data/i18n/en.json` traduzido para English: as 339 chaves (22 originais + 317 da Fase 1), todas com valores em português até agora, passam a ter valores em inglês. "Ouro" → Gold (decisão do Pablo, 07/12/2026); siglas HP/Mana/XP/ATK/PMG/Selos mantidas; nomes próprios de lugar (Verena, Kaelis, Zarik) e de jogador/personagem não traduzidos.
+- Todos os placeholders permanecem idênticos aos do pt-BR (`{turn}`, `{name}`, `{card}`, `{damage}` etc.); o teste de paridade continua passando. `pt-BR.json` e `es.json` não foram mexidos (espanhol é a Fase 3).
+- Testes: o teste da Fase 0 que esperava valor em PT no idioma EN foi corrigido; 2 testes novos de regressão da tradução (`src/core/i18n.test.ts`) e playthrough em EN por render (`src/core/en-playthrough.test.ts`, 5 testes: telas, criação, carteira, notificações, ajustes, caça, trabalho, Guilda, extrato e backup); `npm test` 74 passando; `npm run build` OK.
+- Encontrado no playthrough em EN (fora do escopo, pendente): textos que a Fase 1 não extraiu para chaves e continuam em PT em EN — título fixo "Atributos", opções de sexo, chips "{gold} Ouro" dos contratos e rótulos "Selos" soltos; conteúdo de dados fica para a Fase 4 e cartas para a Fase 5. Sem alteração de arte (`LOG_images.txt` não alterado).
 ## Beta 0.7 (em desenvolvimento) — Fase 1: UI + core + dinâmicos da multi-língua
 - 317 chaves novas nos 3 arquivos de tradução (`pt-BR.json`, `en.json`, `es.json`: 22 → 339 chaves): 242 de UI, 64 de core e 11 da Carteira. Valores em EN/ES ainda em português; a tradução vem nas Fases 2 (EN) e 3 (ES).
 - UI: telas, navegação, botões, filtros, estatísticas, modais (Carteira, Notificações, Ajustes), arena, toasts e `confirm()` passam a usar `t()` (`src/ui/views.ts`, `src/ui/ifa.ts`, `src/main.ts`); a `meta description` da página também passa a ser traduzida.

@@ -34,7 +34,9 @@ describe('fallback e plural', () => {
   });
   it('t() usa o idioma ativo e volta a chave quando não há tradução em nenhum idioma', () => {
     setLanguage('en');
-    expect(t('guild.rotation')).toBe('O mural da Guilda recebeu novos contratos.');
+    // Fase 2: en.json agora está traduzido; a expectativa antiga (valor em PT)
+    // valia só quando o en.json era uma cópia do pt-BR.json (Fase 0).
+    expect(t('guild.rotation')).toBe('The Guild board has received new contracts.');
     expect(t('chave.que.nao.existe')).toBe('chave.que.nao.existe');
   });
   it('plural one/other vence a chave base quando existe', () => {
@@ -45,6 +47,26 @@ describe('fallback e plural', () => {
   });
   it('sem forma de plural, usa a chave base', () => {
     expect(resolveKey({ 'a.b': 'x {count}' }, {}, 'a.b', { count: 1 })).toBe('x 1');
+  });
+});
+
+describe('tradução para English (Fase 2)', () => {
+  it('Ouro virou Gold e as chaves principais estão em inglês', () => {
+    setLanguage('en');
+    expect(t('ui.currency.gold')).toBe('Gold');
+    expect(t('core.error.no_gold')).toBe('Not enough Gold.');
+    expect(t('ui.nav.hero')).toBe('Hero');
+    expect(t('ui.arena.victory')).toBe('Victory!');
+    expect(t('guild.completed', { contract: 'X', gold: 10, xp: 20, merit: 5 })).toBe(
+      'Contract delivered: X (+10 Gold, +20 XP, +5 PMG).',
+    );
+  });
+  it('nenhum valor do en.json ainda contém "Ouro"', () => {
+    setLanguage('en');
+    // Checagem indireta via chaves que continham Ouro em pt-BR.
+    for (const key of ['lineage.heir', 'combat.death', 'guild.ready', 'core.error.no_gold', 'ui.currency.gold']) {
+      expect(t(key, { name: 'N', gold: 1, monster: 'M', city: 'V', contract: 'C', xp: 1, merit: 1 })).not.toContain('Ouro');
+    }
   });
 });
 

@@ -392,3 +392,26 @@ Aqui estão as respostas do questionário anterior:
 **Pendente (fora deste branch):** Fases 2 (tradução EN) e 3 (tradução ES) das 317 chaves; Fase 4 (dados com migração de IDs); Fase 5 (cartas). PR e merge na `main` só com aprovação do Pablo.
 
 **Status:** branch `i18n/fase-1-ui-core` criado no remoto a partir da `main` (f7ce090) e enviado via snapshot do conector GitHub. Sem PR e sem merge.
+
+---
+
+## ✅ Multi-língua — Fase 2: English (07/12/2026)
+
+**Base:** `main` em c88acd46 (Fase 1 já na `main`). Branch `i18n/fase-2-english`, em clone limpo separado (`~/workspace/brave-isekai-fase2`) — o clone `~/workspace/brave-isekai` não foi usado porque tem trabalho de avatar não commitado na árvore. Sem alteração de arte (`LOG_images.txt` não foi tocado nesta fase).
+
+**Feito — `src/data/i18n/en.json` traduzido para English (339 chaves):** 22 originais + 317 da Fase 1, todas com valores em português até agora. "Ouro" → Gold (decisão do Pablo, 07/12/2026); siglas HP/Mana/XP/ATK/PMG/Selos mantidas; nomes próprios de lugar (Verena, Kaelis, Zarik) e de jogador/personagem não traduzidos. Todos os placeholders permanecem idênticos aos do pt-BR — o teste de paridade continua passando. Nenhuma chave foi renomeada e nenhuma chave nova foi criada.
+
+**Decisões:**
+* "Gender" para `ui.create.sex` (em vez do literal "Sex"); "Adventuress" para `ui.avatar.avatar_02` (para manter a distinção de `ui.avatar.avatar_01` = "Adventurer"); "Seal Counter" para `ui.guild.scrolls`; "Guild Selos" em `ui.wallet.purse` (Selos mantido como nome da moeda do jogo).
+* Formas de plural `.one`/`.other` não foram criadas: exigiriam chaves novas nos 3 arquivos (inclusive `pt-BR.json`), o que a Fase 2 não pode fazer. Casos-limite ficam: "1 free points" e "Victory in 1 turns" (o `t()` já suporta as formas quando existirem; decidir na Fase 3 ou num follow-up).
+* Nenhuma chave ficou sem tradução segura: nenhuma precisou ficar em PT.
+
+**Playthrough em EN (por render, `src/core/en-playthrough.test.ts`, 5 testes, mantido como teste de fumaça permanente):** todas as telas (Herói, Deck, Bolsa, Cidade, Caçar, Trabalho, Guilda), criação de personagem, carteira, notificações, ajustes, caça (log e resumo em inglês), trabalho, Guilda (registro, mural e aceite de contrato), extrato da carteira re-traduzindo e backup round-trip. Nenhuma chave vazou no HTML renderizado. O texto mais longo em EN (aviso de Mana do IFA, 170 caracteres) é mais curto que o PT (179); nenhum texto estourou o layout na verificação.
+
+**Pendente encontrado no playthrough (fora do escopo da Fase 2):** textos que a Fase 1 não extraiu para chaves e por isso continuam em PT mesmo com o jogo em EN — título fixo "Atributos" (`src/ui/views.ts:116`), opções de sexo Masculino/Feminino/Outros, chips "{gold} Ouro" dos contratos, rótulos "Selos" soltos nas telas e categorias de notificação (`NoticeCategory`). Corrigir exige novas chaves (Fase 1 — follow-up). Conteúdo de dados (nomes de monstros/itens, descrições da Deusa, nomes de contratos/categorias) fica para a Fase 4, e nomes de cartas para a Fase 5.
+
+**Testes:** `npm test` (vitest) — 74 testes, todos passando (67 anteriores + 2 novos de regressão da tradução em `src/core/i18n.test.ts` + 5 do playthrough em EN em `src/core/en-playthrough.test.ts`); o teste da Fase 0 que esperava o valor em PT no idioma EN foi corrigido para o valor em inglês. `npm run build` (tsc + vite) OK. Playthrough no navegador não foi feito neste ambiente (sem navegador disponível na execução); recomenda-se confirmar o jogo em inglês no ar antes do merge.
+
+**Arte:** sem alteração de arte (`LOG_images.txt` não tocado, como manda a regra: ele é gerado por `bun scripts/art-log.ts`).
+
+**Status:** branch `i18n/fase-2-english` criada a partir da `main` (c88acd46) e enviada via snapshot do conector GitHub. Sem PR e sem merge.
