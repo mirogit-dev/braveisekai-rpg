@@ -17,7 +17,7 @@ import type { Language, Params } from './types';
  */
 
 export const LANGUAGES: readonly Language[] = ['pt-BR', 'en', 'es'];
-export const LANGUAGE_LABELS: Record<Language, string> = { 'pt-BR': 'Português (Brasil)', en: 'English', es: 'Español' };
+export const LANGUAGE_LABELS: Record<Language, string> = { 'pt-BR': 'Português', en: 'English', es: 'Español' };
 export const LANGUAGE_KEY = 'brave-isekai-language';
 /** Idioma base e fallback de todas as chaves. */
 export const FALLBACK_LANGUAGE: Language = 'pt-BR';

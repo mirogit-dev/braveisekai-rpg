@@ -95,6 +95,7 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .effect{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:3px}
+.lang-picker{display:flex;flex-direction:column;gap:8px}
 .tabs button{flex:none;padding:8px 16px;border-radius:30px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:13px}.tabs button.active{background:var(--grad);border-color:transparent;color:#fff}
 .attack{--k1:#d6304f;--k2:#f6820c}.defense{--k1:#3347c4;--k2:#1497d4}.heal{--k1:#0b8f68;--k2:#58b52a}.support{--k1:#6b2fc4;--k2:#d9418f}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}

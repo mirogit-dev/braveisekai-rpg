@@ -2,7 +2,7 @@
 
 ## **Versão 0.3**
 
-**Revisão:** 0.5.9 (07/12/2026) · **Jogo correspondente:** Beta 0.6.6
+**Revisão:** 0.6.0 (07/12/2026) · **Jogo correspondente:** Beta 0.6.6
 
 > **Como ler este documento:** o texto original continua sendo a visão do jogo. Os blocos **Atualização 0.3** registram o que já foi decidido ou implementado. **Provisório** é um valor assumido pelo Claude que ainda aguarda aprovação. **Pendente** ainda não está no jogo.
 
@@ -23,6 +23,7 @@
 | 0.5.7 | 07/12/2026 | Multi-língua — Fase 2, follow-up (Beta 0.7): 23 chaves novas nos 3 arquivos (339 → 362) corrigindo as lacunas em PT achadas no playthrough em EN — título "Atributos", opções de sexo, chips "{gold} Ouro", rótulos "Selos", filtro de notificações e literais soltos ("Nv.", "anos", "até", "{days} d", ciclo do IFA, benefícios do herdeiro) — e plural `.one`/`.other` ("1 free points", "Victory in 1 turns"). `pt-BR.json` idêntico (só adições); `es.json` com valores em PT como placeholder (Fase 3). Playthrough em EN por render (81 testes passando). |
 | 0.5.8 | 07/12/2026 | Multi-língua — Fase 3 (Beta 0.7): as 362 chaves do `es.json` traduzidas para Español ("Ouro" → Oro; "Guilda" → Gremio; `ui.create.sex` = "Género"; plural `.one`/`.other` com concordância); `pt-BR.json` e `en.json` não mexidos. Teste de paridade continua passando; playthrough em ES por render (92 testes passando). |
 | 0.5.9 | 07/12/2026 | Multi-língua — Fase 4, lote 1 (Beta 0.7): IDs estáveis + save v4. 183 chaves `data.*` novas nos 3 arquivos (362 → 545, valores em PT por enquanto); core passa a trabalhar com IDs (`findMonsterById`, `countItem(id)`, `craft(c, recipeId)`, `startWork(c, professionId)`); save sobe para a versão 4 e save antigo é incompatível (começa do zero, decisão do Pablo). Nenhum texto visível muda nos 3 idiomas (verificado por render contra a `main` 77353ca7). |
+| 0.6.0 | 07/12/2026 | Seletor de idioma visível na criação de personagem (Beta 0.7): controle segmentado (Português / English / Español) logo abaixo do banner, com o idioma atual marcado; trocar o idioma redesenha a criação no novo idioma na hora. O mesmo componente substitui o `<select>` escondido em Ajustes. Nova chave `ui.settings.language` nos 3 arquivos (545 → 546); rótulo de exibição do pt-BR encurtado de \"Português (Brasil)\" para \"Português\" (só afeta o seletor). Sem paleta nova: usa as variáveis do tema atual (`.tabs`/`.lang-picker`). **Atenção na revisão final:** esta revisão 0.6.0 colide com a 0.6.0 da branch `i18n/fase-4-lote-2-categorias` (ainda sem merge) — renumerar no merge. |
 
 * Jogo PWA atualizado automaticamente jogado direto do navegador ou instalável.  
 * Rodar bem e otimizado em PC, Navegador, Smartphones, navegador ou PWA e no futuro Steam\!  

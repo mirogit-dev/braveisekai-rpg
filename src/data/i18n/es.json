@@ -473,6 +473,7 @@
   "ui.settings.delete": "Borrar personaje",
   "ui.settings.export": "Exportar copia de seguridad",
   "ui.settings.import": "Importar copia de seguridad",
+  "ui.settings.language": "Idioma",
   "ui.settings.title": "Ajustes",
   "ui.stats.bosses": "Jefes",
   "ui.stats.contracts": "Contratos",

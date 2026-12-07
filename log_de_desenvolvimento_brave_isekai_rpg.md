@@ -519,3 +519,23 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** `npm test` (vitest) — 113 testes, todos passando (92 anteriores + 21 líquidos: 13 novos em `src/core/data-names.test.ts` — unicidade de slug, helpers/resolvedor, save v4, identidade de render — e 12 novos em `src/core/save.test.ts`, reescrito para o save v4, substituindo os 4 da migração da Fase 1b, que não existe mais); `npm run build` (tsc + vite) OK. **Verificação por render:** as 8 telas principais (personagem, deck, inventário, cidade, caçar, trabalhar, guilda, ajustes) + modais de Carteira/Notificações + resumo e log de combate renderizados nos 3 idiomas e comparados com a `main` 77353ca7 (script temporário de dump, removido após o uso) — texto visível idêntico em pt-BR, EN e ES; só mudam os `data-*` do HTML (agora com IDs) e a classe CSS `.item.drops`, que não aparecem para o jogador. Playthrough no navegador não foi feito neste ambiente (sem navegador disponível na execução).
 
 **Status:** branch `i18n/fase-4-lote-1-ids-migracao` criada a partir da `main` 77353ca7 e enviada via snapshot do conector GitHub. Sem PR e sem merge.
+
+
+---
+
+## Seletor de idioma visível na criação de personagem (07/12/2026)
+
+**Base:** branch `i18n/seletor-idioma-criacao` criada a partir da `main` c49da45 (merge dos avatares, PR #5). Clone novo `~/workspace/brave-isekai-seletor-idioma`; os clones `~/workspace/brave-isekai-fase4` (coordenador da Fase 5 trabalhando lá), `~/workspace/brave-isekai`, `~/workspace/brave-isekai-fase2` e `~/workspace/brave-isekai-fase3` não foram tocados. Sem alteração de arte (`LOG_images.txt` não foi tocado — registrado aqui conforme a regra).
+
+**Pedido do Pablo (07/12/2026):** na tela de criação de personagem, a seleção de idiomas estava bem escondida — só existia um `<select>` simples dentro do modal de Ajustes (atrás do ícone de engrenagem). Pediu algo mais intuitivo e polido, respeitando o tema criado pelo Claude.
+
+**Feito — controle segmentado visível, um só componente nos dois lugares:**
+* Novo helper `languagePicker()` em `src/ui/views.ts`: 3 botões lado a lado (Português / English / Español), com o idioma atual marcado (`class="active"`, `aria-pressed`), no padrão visual das abas de filtro (`.tabs`) — sem paleta nova, só as variáveis do tema atual (`--grad`, `--line`, `--card`), funciona em claro e escuro; `.lang-picker` em `src/style.css` (coluna com rótulo + pílulas, gap 8px).
+* Tela de criação (`createView`): o seletor fica logo abaixo do banner e antes do passo 1, fora do `<form>` (os botões são `type="button"`, não submetem o formulário). Trocar o idioma redesenha a criação inteira no novo idioma na hora (banner, passos, botões); o que o jogador já digitou é preservado pelo `keepFields()` do `render()`.
+* Ajustes (`modalView`, modal `settings`): o mesmo `languagePicker()` substitui o `<select id="language-select">` — não há mais dois controles nem id duplicado.
+* Clique tratado em `src/main.ts`: `data-language` no `handle()` (com `isLanguage()` + `setLanguage()`; se houver personagem, grava o idioma no save via `update()`); o redesenho acontece no `render()` do fim do clique. O handler antigo de `change` em `#language-select` foi removido; nenhuma referência a `language-select` resta no código.
+* 1 chave nova nos 3 arquivos (`ui.settings.language`: "Idioma"/"Language"/"Idioma"; 545 → 546 chaves por arquivo; teste de paridade continua passando); nenhuma chave existente renomeada. Rótulo de exibição do pt-BR encurtado de "Português (Brasil)" para "Português" em `src/core/i18n.ts` (`LANGUAGE_LABELS` só era usado pelo seletor antigo) para as 3 pílulas caberem no celular.
+
+**Testes:** `npm test` (vitest) — 116 testes, todos passando (113 anteriores + 3 novos em `src/core/language-picker.test.ts`: criação exibe os 3 idiomas com o atual marcado e sem o `<select>` antigo; troca de idioma redesenha a criação em EN ("You have been summoned!", "Who are you?", "Choose your class") e ES ("¡Has sido invocado!") sem chaves vazando; Ajustes usa o mesmo controle segmentado); `npm run build` (tsc + vite) OK. Playthrough no navegador não foi feito neste ambiente; recomenda-se confirmar o seletor no ar antes do merge. **Atenção na revisão final:** esta branch usou a revisão 0.6.0 do GDD, que colide com a 0.6.0 da branch `i18n/fase-4-lote-2-categorias` (ainda sem merge) — renumerar no merge.
+
+**Status:** branch `i18n/seletor-idioma-criacao` criada a partir da `main` c49da45 e enviada via snapshot do conector GitHub. Sem PR e sem merge — revisão no final, por decisão do Pablo.
