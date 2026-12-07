@@ -1,7 +1,8 @@
 // Fase 6 — polimento e release da multi-língua (Beta 0.7).
 //
 // Portão final de release: paridade total nos 3 arquivos (937 chaves na
-// Fase 6; 940 após as 3 chaves ui.avatar.* dos avatares negros na criação),
+// Fase 6; 940 após as 3 chaves ui.avatar.* dos avatares negros na criação;
+// 945 após as 5 chaves ui.create.goddess.* da carta da Deusa),
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -127,10 +128,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 940 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(940);
-    expect(Object.keys(en)).toHaveLength(940);
-    expect(Object.keys(es)).toHaveLength(940);
+  it('os 3 arquivos têm 945 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(945);
+    expect(Object.keys(en)).toHaveLength(945);
+    expect(Object.keys(es)).toHaveLength(945);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }

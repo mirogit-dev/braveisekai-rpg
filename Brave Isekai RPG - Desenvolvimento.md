@@ -2,7 +2,7 @@
 
 ## **Versão 0.3**
 
-**Revisão:** 0.6.9 (07/12/2026) · **Jogo correspondente:** Beta 0.7
+**Revisão:** 0.6.10 (07/12/2026) · **Jogo correspondente:** Beta 0.7
 > **Como ler este documento:** o texto original continua sendo a visão do jogo. Os blocos **Atualização 0.3** registram o que já foi decidido ou implementado. **Provisório** é um valor assumido pelo Claude que ainda aguarda aprovação. **Pendente** ainda não está no jogo.
 
 ## **Histórico de Revisões**
@@ -33,6 +33,7 @@
 | 0.6.7 | 07/12/2026 | Seletor de idioma visível na criação de personagem (Beta 0.7): controle segmentado (Português / English / Español) logo abaixo do banner, com o idioma atual marcado; trocar o idioma redesenha a criação no novo idioma na hora. O mesmo componente substitui o `<select>` escondido em Ajustes. A chave `ui.settings.language` já existia desde a Fase 6 (937 chaves por idioma, sem chave nova neste passo — mesmos valores nos 3 idiomas); rótulo de exibição do pt-BR encurtado de "Português (Brasil)" para "Português" (só afeta o seletor). Sem paleta nova: usa as variáveis do tema atual (`.tabs`/`.lang-picker`). Testes 178 passando (175 anteriores + 3 novos); playthrough no navegador recomendado. |
 | 0.6.8 | 07/12/2026 | Artes da Deusa na criação de personagem (Beta 0.7): `IMG_GODDESS_PORTRAIT` (1024x1024, WebP 82, 199 KB) e as 3 bênçãos `IMG_BOON_WEALTH` (512x512, 53 KB), `IMG_BOON_DIVINE_POWER` (512x512, 36 KB) e `IMG_BOON_WORKER` (512x512, 61 KB) — todas geradas com o prompt da ficha do `LOG_images.txt` e registradas em `ART_READY`; a tela de criação (passo 3, "O Bônus da Deusa") passa a exibir as artes em vez das etiquetas de espaço reservado. `LOG_images.txt` regerado: 346 espaços, 23 entregues, 323 pendentes. |
 | 0.6.9 | 07/12/2026 | Avatares negros na criação de personagem (Beta 0.7): M03/F03/N03 passam a ser opções iniciais na criação (inclusão, decisão do Pablo, 07/12/2026) — a criação passa a mostrar 6 avatares (M01/F01/N01 + M03/F03/N03, grade 3x2), com os IDs `avatar_07`/`avatar_08`/`avatar_09` (os mesmos já usados no branch preparado `art/avatar-pacotes-nivel`); M02/F02/N02 seguem só para a futura troca de avatar. 3 chaves novas `ui.avatar.avatar_07/08/09` nos 3 idiomas (937 → 940 chaves, paridade mantida; rótulos espelham os de avatar_01/02/03). Testes 179 passando. |
+| 0.6.10 | 07/12/2026 | Carta da Deusa na criação de personagem (Beta 0.7): o retrato `IMG_GODDESS_PORTRAIT` no passo 3 ("O Bônus da Deusa") vira um botão que abre um modal com a lore canônica — o herói morre por engano, a Deusa pede desculpas, o envia a Eloria, concede uma bênção e dá a missão de derrotar o Lorde Demônio — e, no final, as 3 bênçãos com nome e descrição. Dica "Toque para conhecer a Deusa" abaixo do retrato. 5 chaves novas `ui.create.goddess.*` nos 3 idiomas (940 → 945 chaves, paridade mantida); o modal funciona no idioma ativo e fecha pelo × e por Escape, como os demais. Testes 183 passando (179 + 4 novos). |
 
 * Jogo PWA atualizado automaticamente jogado direto do navegador ou instalável.  
 * Rodar bem e otimizado em PC, Navegador, Smartphones, navegador ou PWA e no futuro Steam\!  
