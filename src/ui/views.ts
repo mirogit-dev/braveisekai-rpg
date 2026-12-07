@@ -10,6 +10,7 @@ import { LANGUAGES, LANGUAGE_LABELS, getLanguage, locale, t } from '../core/i18n
 import { VERSION } from '../core/version';
 import { YEAR_MS, deathAt, heirBenefits, maxAge, pendingAncestor, warningAges } from '../core/lineage';
 import { ART_READY } from '../data/art';
+import { AVATAR_TIERS, isAvatarUnlocked } from '../data/avatar-tiers';
 import { cardId, itemId, jobId, monsterId } from '../data/art-slots';
 import { icon } from './icons';
 
@@ -25,7 +26,37 @@ export const AVATARS = [
   { id: 'avatar_01', image: 'IMG_AVATAR_GALLERY_M01' },
   { id: 'avatar_02', image: 'IMG_AVATAR_GALLERY_F01' },
   { id: 'avatar_03', image: 'IMG_AVATAR_GALLERY_N01' },
+  { id: 'avatar_04', image: 'IMG_AVATAR_GALLERY_M02' },
+  { id: 'avatar_05', image: 'IMG_AVATAR_GALLERY_F02' },
+  { id: 'avatar_06', image: 'IMG_AVATAR_GALLERY_N02' },
+  { id: 'avatar_07', image: 'IMG_AVATAR_GALLERY_M03' },
+  { id: 'avatar_08', image: 'IMG_AVATAR_GALLERY_F03' },
+  { id: 'avatar_09', image: 'IMG_AVATAR_GALLERY_N03' },
+  { id: 'avatar_10', image: 'IMG_AVATAR_GALLERY_M04' },
+  { id: 'avatar_11', image: 'IMG_AVATAR_GALLERY_F04' },
+  { id: 'avatar_12', image: 'IMG_AVATAR_GALLERY_N04' },
+  { id: 'avatar_13', image: 'IMG_AVATAR_GALLERY_M05' },
+  { id: 'avatar_14', image: 'IMG_AVATAR_GALLERY_F05' },
+  { id: 'avatar_15', image: 'IMG_AVATAR_GALLERY_N05' },
+  { id: 'avatar_16', image: 'IMG_AVATAR_GALLERY_M06' },
+  { id: 'avatar_17', image: 'IMG_AVATAR_GALLERY_F06' },
+  { id: 'avatar_18', image: 'IMG_AVATAR_GALLERY_N06' },
+  { id: 'avatar_19', image: 'IMG_AVATAR_GALLERY_M07' },
+  { id: 'avatar_20', image: 'IMG_AVATAR_GALLERY_F07' },
+  { id: 'avatar_21', image: 'IMG_AVATAR_GALLERY_N07' },
+  { id: 'avatar_22', image: 'IMG_AVATAR_GALLERY_M08' },
+  { id: 'avatar_23', image: 'IMG_AVATAR_GALLERY_F08' },
+  { id: 'avatar_24', image: 'IMG_AVATAR_GALLERY_N08' },
+  { id: 'avatar_25', image: 'IMG_AVATAR_GALLERY_M09' },
+  { id: 'avatar_26', image: 'IMG_AVATAR_GALLERY_F09' },
+  { id: 'avatar_27', image: 'IMG_AVATAR_GALLERY_N09' },
+  { id: 'avatar_28', image: 'IMG_AVATAR_GALLERY_M10' },
+  { id: 'avatar_29', image: 'IMG_AVATAR_GALLERY_F10' },
+  { id: 'avatar_30', image: 'IMG_AVATAR_GALLERY_N10' },
+  { id: 'avatar_31', image: 'IMG_AVATAR_GALLERY_L01' },
 ];
+/** Criação de personagem: só os 3 avatares iniciais (o resto desbloqueia por nível na ficha do herói). */
+const CREATION_AVATARS = AVATARS.slice(0, 3);
 const AVATAR_LABEL: Record<string, string> = { avatar_01: 'ui.avatar.avatar_01', avatar_02: 'ui.avatar.avatar_02', avatar_03: 'ui.avatar.avatar_03' };
 /** Sexo guardado no save é o valor canônico em PT; a exibição traduz via chave. */
 const SEX_LABEL: Record<Character['sex'], string> = { Masculino: 'ui.create.sex.male', Feminino: 'ui.create.sex.female', Outros: 'ui.create.sex.other' };
@@ -92,7 +123,7 @@ function createView(l: Lineage) {
   return `${intro}
   <form id="create-form">
   ${ancestor ? panel(t('ui.create.lineage'), `<label class="check"><input type="checkbox" name="heir" checked> ${t('ui.create.heir', { name: esc(ancestor.name) })}</label><ul class="benefits">${heirBenefits(ancestor).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="hint">${t('ui.create.no_heir_hint')}</p>`) : ''}
-  ${panel(t('ui.create.step1'), `<div class="form-grid"><label>${t('ui.create.name')}<input name="name" maxlength="24" required placeholder="${t('ui.create.name_ph')}"></label><label>${t('ui.create.sex')}<select name="sex"><option value="Masculino">${t('ui.create.sex.male')}</option><option value="Feminino">${t('ui.create.sex.female')}</option><option value="Outros">${t('ui.create.sex.other')}</option></select></label></div><div class="pick-grid three">${AVATARS.map((a, i) => `<label class="pick"><input type="radio" name="avatar" value="${a.id}" ${i ? '' : 'checked'}>${art(a.image, 'hero', 'portrait')}<b>${t(AVATAR_LABEL[a.id])}</b></label>`).join('')}</div>`)}
+  ${panel(t('ui.create.step1'), `<div class="form-grid"><label>${t('ui.create.name')}<input name="name" maxlength="24" required placeholder="${t('ui.create.name_ph')}"></label><label>${t('ui.create.sex')}<select name="sex"><option value="Masculino">${t('ui.create.sex.male')}</option><option value="Feminino">${t('ui.create.sex.female')}</option><option value="Outros">${t('ui.create.sex.other')}</option></select></label></div><div class="pick-grid three">${CREATION_AVATARS.map((a, i) => `<label class="pick"><input type="radio" name="avatar" value="${a.id}" ${i ? '' : 'checked'}>${art(a.image, 'hero', 'portrait')}<b>${t(AVATAR_LABEL[a.id])}</b></label>`).join('')}</div>`)}
   ${panel(t('ui.create.step2'), `<div class="pick-grid four">${(['magical', 'physical', 'blessed', 'renegade'] as GameClass[]).map((c, i) => `<label class="pick class-${c}"><input type="radio" name="gameClass" value="${c}" ${i ? '' : 'checked'}>${art(`IMG_CLASS_${c.toUpperCase()}`, CLASS_INFO[c].glyph, 'square')}<b>${classLabel(c)}</b><small>${t(CLASS_INFO[c].key)}</small></label>`).join('')}</div>`)}
   ${panel(t('ui.create.step3'), `${art('IMG_GODDESS_PORTRAIT', 'spark', 'square goddess')}<div class="pick-grid three">${(['wealth', 'divine_power', 'worker'] as GoddessBonus[]).map((id, i) => `<label class="pick boon"><input type="radio" name="goddessBonus" value="${id}" ${i ? '' : 'checked'}>${art(`IMG_BOON_${id.toUpperCase()}`, GODDESS_GLYPH[id], 'thumb')}<b>${goddessName(id)}</b><small>${goddessDescription(id)}</small></label>`).join('')}</div>`)}
   <button class="btn primary huge" type="submit">${icon('spark')} ${ancestor ? t('ui.create.continue') : t('ui.create.start')}</button></form>${heroBook(l)}`;
@@ -111,11 +142,25 @@ function statsPanel(c: Character) {
   const rows: [string, string][] = [[t('ui.stats.fights'), fmt(s.fights)], [t('ui.stats.wins'), fmt(s.wins)], [t('ui.stats.losses'), fmt(s.losses)], [t('ui.stats.draws'), fmt(s.draws)], [t('ui.stats.fled'), fmt(s.fled)], [t('ui.stats.winrate'), s.fights ? `${Math.round((100 * s.wins) / s.fights)}%` : '—'], [t('ui.stats.bosses'), fmt(s.bosses)], [t('ui.stats.contracts'), fmt(s.contracts)], [t('ui.stats.work_cycles'), fmt(s.workCycles)], [t('ui.stats.items_gathered'), fmt(s.itemsGathered)], [t('ui.stats.crafted'), fmt(s.crafted)], [t('ui.stats.gold_earned'), fmt(s.goldEarned)]];
   return panel(t('ui.stats.title'), `<div class="stats">${rows.map(([l, x]) => `<span><small>${l}</small>${x}</span>`).join('')}</div><p class="hint">${t('ui.stats.since')}</p>`);
 }
+function avatarSwapPanel(c: Character) {
+  const groups = AVATAR_TIERS.map((tier) => {
+    const picks = tier.ids.map((id) => {
+      const a = AVATARS.find((x) => x.id === id)!;
+      const unlocked = isAvatarUnlocked(id, c.level);
+      const current = c.avatar === id;
+      if (!unlocked) return `<div class="pick avatar-pick locked">${art(a.image, 'hero', 'portrait')}<b>${icon('lock')} ${t('ui.avatar.locked', { level: tier.minLevel })}</b></div>`;
+      return `<button class="pick avatar-pick ${current ? 'current' : ''}" data-avatar="${id}">${art(a.image, 'hero', 'portrait')}${current ? `<b>${t('ui.avatar.current')}</b>` : ''}</button>`;
+    }).join('');
+    return `<h3>${t('ui.avatar.tier', { level: tier.minLevel })}</h3><div class="pick-grid three">${picks}</div>`;
+  }).join('');
+  return panel(t('ui.avatar.swap_title'), groups, t('ui.hero.level', { level: c.level }));
+}
 function characterView(c: Character) {
   const attrs = [[t('ui.attr.power'), 'power', c.power, 'swords', t('ui.attr.power_desc')], [t('ui.attr.resistance'), 'resistance', c.resistance, 'shield', t('ui.attr.resistance_desc')], [t('ui.attr.luck'), 'luck', c.luck, 'star', t('ui.attr.luck_desc')]] as const;
   return `<section class="hero class-${c.gameClass}">${art(avatarOf(c.avatar).image, 'hero', 'portrait')}<div class="hero-info"><span class="kicker">${classLabel(c.gameClass)} · ${c.city}</span><h1>${esc(c.name)}</h1><p>${t(SEX_LABEL[c.sex])} · ${t('ui.hero.age_years', { age: c.age })}${[rankTitle(c.guildRank), c.heirSex && c.heirAncestor ? heirDisplayTitle(c.heirSex, c.heirAncestor) : ''].filter(Boolean).map((x) => ` · ${esc(x)}`).join('')}</p><div class="chips"><span class="chip level">${t('ui.hero.level', { level: c.level })}</span><span class="chip">${c.guildRank === 'Sem registro' ? t('ui.hero.no_guild') : t('ui.hero.rank', { rank: c.guildRank })}</span><span class="chip">${icon(GODDESS_GLYPH[c.goddessBonus])}${goddessName(c.goddessBonus)}</span></div></div></section>${vitals(c)}
   ${c.deck.length ? '' : `<section class="panel callout"><div><b>${t('ui.hero.first_step')}</b><p>${t('ui.hero.first_step_text')}</p></div><button class="btn primary" data-page="deck">${t('ui.hero.open_deck')}</button></section>`}
   ${lifePanel(c)}
+  ${avatarSwapPanel(c)}
   ${panel(t('ui.attr.title'), `<div class="attrs">${attrs.map(([n, k, v, g, d]) => `<div class="attr ${k}"><span class="medal">${icon(g)}</span><div><b>${n}</b><small>${d}</small><div class="pips"><i style="width:${pct(v, 100)}%"></i></div></div><strong>${v}</strong><button class="btn round" data-attribute="${k}" aria-label="${t('ui.attr.add_point', { name: n })}" ${off(c.freeAttributePoints <= 0 || v >= attributeCap(c.level))}>${icon('plus')}</button></div>`).join('')}</div><p class="hint">${t('ui.attr.cap', { cap: attributeCap(c.level) })}</p>`, t('ui.attr.free_points', { count: c.freeAttributePoints }))}
   ${panel(t('ui.hero.blessing'), `<p class="hint">${goddessDescription(c.goddessBonus)}</p><div class="stats"><span><small>${t('ui.currency.gold')}</small>${fmt(c.gold)}</span><span><small>PMG</small>${fmt(c.guildMerit)}</span><span><small>${t('ui.currency.seals')}</small>${c.seals}</span><span><small>${t('ui.hero.deck_cards')}</small>${c.deck.length}/20</span></div>`)}
   ${statsPanel(c)}

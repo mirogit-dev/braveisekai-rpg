@@ -11,8 +11,8 @@ COMO USAR (para a IA que vai gerar as imagens)
 COMO INTEGRAR (para o programador)
 Salvar em public/art/<ID>.webp e incluir o ID em src/data/art.ts (ART_READY). Os testes conferem os dois.
 
-RESUMO: 346 espaços de imagem | 18 entregues | 328 pendentes
-- 1. Personagem, cidades e identidade: 18 (3 pendentes)
+RESUMO: 368 espaços de imagem | 40 entregues | 328 pendentes
+- 1. Personagem, cidades e identidade: 40 (3 pendentes)
 - 2. Monstros e oponentes: 34 (31 pendentes)
 - 3. Regiões, lugares e telas: 44 (44 pendentes)
 - 4. Itens: 55 (55 pendentes)
@@ -49,44 +49,198 @@ PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de a
 IMG_AVATAR_GALLERY_M02
 STATUS: ENTREGUE
 ARQUIVO: IMG_AVATAR_GALLERY_M02.webp
-ONDE APARECE: Criação, ficha do herói e arena
+ONDE APARECE: Troca de avatar na ficha do herói e arena
 TAMANHO: 768x1024 (3:4)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto jovem, cabelo castanho escuro mais longo e despenteado pelo vento, olhos âmbar, sorriso leve e confiante, capa verde-floresta sobre túnica creme, couro e tecido, gargantilha de couro com pequena pedra verde, rosto liso sem barba, expressão determinada e otimista, fundo neutro claro — remake jovem no estilo isekai adotado (interpretação da Lume). Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_AVATAR_GALLERY_F02
 STATUS: ENTREGUE
 ARQUIVO: IMG_AVATAR_GALLERY_F02.webp
-ONDE APARECE: Criação, ficha do herói e arena
+ONDE APARECE: Troca de avatar na ficha do herói e arena
 TAMANHO: 768x1024 (3:4)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureira adulta jovem, rabo de cavalo castanho com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro — remake jovem no estilo isekai adotado. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_AVATAR_GALLERY_N02
 STATUS: ENTREGUE
 ARQUIVO: IMG_AVATAR_GALLERY_N02.webp
-ONDE APARECE: Criação, ficha do herói e arena
+ONDE APARECE: Troca de avatar na ficha do herói e arena
 TAMANHO: 768x1024 (3:4)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto andrógino jovem, cabelo lilás-prateado, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro — remake jovem no estilo isekai adotado. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_AVATAR_GALLERY_M03
 STATUS: ENTREGUE
 ARQUIVO: IMG_AVATAR_GALLERY_M03.webp
-ONDE APARECE: Criação, ficha do herói e arena
+ONDE APARECE: Troca de avatar na ficha do herói e arena
 TAMANHO: 768x1024 (3:4)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto jovem negro, pele marrom escura, cabelo preto crespo curto, capa verde, couro e tecido, expressão determinada, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_AVATAR_GALLERY_F03
 STATUS: ENTREGUE
 ARQUIVO: IMG_AVATAR_GALLERY_F03.webp
-ONDE APARECE: Criação, ficha do herói e arena
+ONDE APARECE: Troca de avatar na ficha do herói e arena
 TAMANHO: 768x1024 (3:4)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureira adulta jovem negra, pele marrom escura, cabelo preto cacheado em rabo de cavalo com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_AVATAR_GALLERY_N03
 STATUS: ENTREGUE
 ARQUIVO: IMG_AVATAR_GALLERY_N03.webp
-ONDE APARECE: Criação, ficha do herói e arena
+ONDE APARECE: Troca de avatar na ficha do herói e arena
 TAMANHO: 768x1024 (3:4)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto andrógino jovem negro, pele marrom escura, cabelo lilás-prateado cacheado com tranças, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_M04
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_M04.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 30)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto jovem ruivo, cabelo vermelho vivo, capa verde, couro e tecido, expressão determinada, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_F04
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_F04.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 30)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureira adulta jovem ruiva, cabelo vermelho vivo em rabo de cavalo com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_N04
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_N04.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 30)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto andrógino jovem ruivo, cabelo vermelho vivo, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_M05
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_M05.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 40)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto jovem loiro dourado, cabelo loiro dourado, capa verde, couro e tecido, expressão determinada, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_F05
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_F05.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 40)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureira adulta jovem loira dourada, cabelo loiro dourado em rabo de cavalo com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_N05
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_N05.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 40)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto andrógino jovem loiro dourado, cabelo loiro dourado, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_M06
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_M06.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 50)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto jovem de cabelo prateado, cabelo prateado, capa verde, couro e tecido, expressão determinada, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_F06
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_F06.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 50)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureira adulta jovem de cabelo prateado, cabelo prateado em rabo de cavalo com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_N06
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_N06.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 50)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto andrógino jovem de cabelo prateado, cabelo prateado, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_M07
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_M07.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 60)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto jovem oriental, cabelo preto liso, traje de inspiração oriental com faixa na cintura, expressão determinada, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_F07
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_F07.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 60)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureira adulta jovem oriental, cabelo preto liso em coque com enfeite, traje de inspiração oriental, expressão confiante, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_N07
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_N07.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 60)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto andrógino jovem oriental, cabelo preto liso, manto de inspiração oriental com acessórios rúnicos, expressão serena, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_M08
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_M08.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 70)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto jovem do deserto, pele bronzeada, lenço e traje leve de deserto em tons de areia, expressão determinada, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_F08
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_F08.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 70)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureira adulta jovem do deserto, pele bronzeada, lenço e traje leve de deserto em tons de areia, expressão confiante, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_N08
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_N08.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 70)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto andrógino jovem do deserto, pele bronzeada, traje leve de deserto em tons de areia com acessórios rúnicos, expressão serena, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_M09
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_M09.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 80)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto jovem noturno, cabelo escuro, capa escura com detalhes prateados e brilho de lua, expressão determinada, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_F09
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_F09.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 80)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureira adulta jovem noturna, cabelo escuro, traje escuro com detalhes prateados e brilho de lua, expressão confiante, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_N09
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_N09.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 80)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto andrógino jovem noturno, cabelo escuro, manto escuro com detalhes prateados e acessórios rúnicos, expressão serena, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_M10
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_M10.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 90)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto jovem abençoado, cabelo claro, túnica branca e dourada com brilho sagrado suave, expressão determinada, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_F10
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_F10.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 90)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureira adulta jovem abençoada, cabelo claro, túnica branca e dourada com brilho sagrado suave, expressão confiante, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_N10
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_N10.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 90)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto andrógino jovem abençoado, cabelo claro, manto branco e dourado com acessórios rúnicos e brilho sagrado suave, expressão serena, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_L01
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_L01.webp
+ONDE APARECE: Troca de avatar na ficha do herói e arena (Nv. 100, lendário)
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro lendário celestial, aparência etérea com brilho dourado e branco, vestes celestiais com ornamentos luminosos, expressão serena e majestosa, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_CLASS_MAGICAL
 STATUS: ENTREGUE
@@ -594,35 +748,35 @@ PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de a
 IMG_JOB_FLORES
 STATUS: PENDENTE
 ARQUIVO: IMG_JOB_FLORES.webp
-ONDE APARECE: Trabalho: profissão Flores
+ONDE APARECE: Trabalho: profissão flores
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: colheita de flores orvalhadas, cesta e tesoura de poda. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_MINERIOS
 STATUS: PENDENTE
 ARQUIVO: IMG_JOB_MINERIOS.webp
-ONDE APARECE: Trabalho: profissão Minérios
+ONDE APARECE: Trabalho: profissão minerios
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: picareta e veio de minério brilhante em rocha. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_AGRICULTURA
 STATUS: PENDENTE
 ARQUIVO: IMG_JOB_AGRICULTURA.webp
-ONDE APARECE: Trabalho: profissão Agricultura
+ONDE APARECE: Trabalho: profissão agricultura
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: campo de trigo dourado com foice e fardos. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_LENHADOR
 STATUS: PENDENTE
 ARQUIVO: IMG_JOB_LENHADOR.webp
-ONDE APARECE: Trabalho: profissão Lenhador
+ONDE APARECE: Trabalho: profissão lenhador
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: machado cravado em tronco, floresta ao fundo. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_ALGODAO
 STATUS: PENDENTE
 ARQUIVO: IMG_JOB_ALGODAO.webp
-ONDE APARECE: Trabalho: profissão Algodão
+ONDE APARECE: Trabalho: profissão algodao
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: campo de algodão macio com cesto cheio. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 

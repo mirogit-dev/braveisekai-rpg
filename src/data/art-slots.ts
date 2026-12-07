@@ -19,7 +19,15 @@ function all(): ArtSlot[] {
   const add = (group: string, format: ArtFormat, id: string, where: string) => list.push({ id, group, format, where });
   const g1 = '1. Personagem, cidades e identidade';
   for (const x of ['M01', 'F01', 'N01']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Criação, ficha do herói e arena');
-  for (const x of ['M02', 'F02', 'N02', 'M03', 'F03', 'N03']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Criação, ficha do herói e arena');
+  for (const x of ['M02', 'F02', 'N02', 'M03', 'F03', 'N03']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Troca de avatar na ficha do herói e arena');
+  for (const x of ['M04', 'F04', 'N04']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Troca de avatar na ficha do herói e arena (Nv. 30)');
+  for (const x of ['M05', 'F05', 'N05']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Troca de avatar na ficha do herói e arena (Nv. 40)');
+  for (const x of ['M06', 'F06', 'N06']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Troca de avatar na ficha do herói e arena (Nv. 50)');
+  for (const x of ['M07', 'F07', 'N07']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Troca de avatar na ficha do herói e arena (Nv. 60)');
+  for (const x of ['M08', 'F08', 'N08']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Troca de avatar na ficha do herói e arena (Nv. 70)');
+  for (const x of ['M09', 'F09', 'N09']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Troca de avatar na ficha do herói e arena (Nv. 80)');
+  for (const x of ['M10', 'F10', 'N10']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Troca de avatar na ficha do herói e arena (Nv. 90)');
+  add(g1, 'avatar', 'IMG_AVATAR_GALLERY_L01', 'Troca de avatar na ficha do herói e arena (Nv. 100, lendário)');
   for (const x of ['MAGICAL', 'PHYSICAL', 'BLESSED', 'RENEGADE']) add(g1, 'class', `IMG_CLASS_${x}`, 'Escolha de classe');
   for (const c of CITIES) add(g1, 'wide', `IMG_CITY_${up(c.name)}`, `Tela Cidade e viagens: ${c.name}`);
   add(g1, 'back', 'IMG_CARD_BACK', 'Abertura da luta');

@@ -89,6 +89,28 @@ AVATAR_GALLERY_M03|aventureiro adulto jovem negro, pele marrom escura, cabelo pr
 AVATAR_GALLERY_F03|aventureira adulta jovem negra, pele marrom escura, cabelo preto cacheado em rabo de cavalo com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro
 AVATAR_GALLERY_N03|aventureiro adulto andrógino jovem negro, pele marrom escura, cabelo lilás-prateado cacheado com tranças, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro
 AVATAR_GALLERY_M02|aventureiro adulto jovem, cabelo castanho escuro mais longo e despenteado pelo vento, olhos âmbar, sorriso leve e confiante, capa verde-floresta sobre túnica creme, couro e tecido, gargantilha de couro com pequena pedra verde, rosto liso sem barba, expressão determinada e otimista, fundo neutro claro — remake jovem no estilo isekai adotado (interpretação da Lume)
+AVATAR_GALLERY_M04|aventureiro adulto jovem ruivo, cabelo vermelho vivo, capa verde, couro e tecido, expressão determinada, fundo neutro claro
+AVATAR_GALLERY_F04|aventureira adulta jovem ruiva, cabelo vermelho vivo em rabo de cavalo com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro
+AVATAR_GALLERY_N04|aventureiro adulto andrógino jovem ruivo, cabelo vermelho vivo, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro
+AVATAR_GALLERY_M05|aventureiro adulto jovem loiro dourado, cabelo loiro dourado, capa verde, couro e tecido, expressão determinada, fundo neutro claro
+AVATAR_GALLERY_F05|aventureira adulta jovem loira dourada, cabelo loiro dourado em rabo de cavalo com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro
+AVATAR_GALLERY_N05|aventureiro adulto andrógino jovem loiro dourado, cabelo loiro dourado, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro
+AVATAR_GALLERY_M06|aventureiro adulto jovem de cabelo prateado, cabelo prateado, capa verde, couro e tecido, expressão determinada, fundo neutro claro
+AVATAR_GALLERY_F06|aventureira adulta jovem de cabelo prateado, cabelo prateado em rabo de cavalo com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro
+AVATAR_GALLERY_N06|aventureiro adulto andrógino jovem de cabelo prateado, cabelo prateado, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro
+AVATAR_GALLERY_M07|aventureiro adulto jovem oriental, cabelo preto liso, traje de inspiração oriental com faixa na cintura, expressão determinada, fundo neutro claro
+AVATAR_GALLERY_F07|aventureira adulta jovem oriental, cabelo preto liso em coque com enfeite, traje de inspiração oriental, expressão confiante, fundo neutro claro
+AVATAR_GALLERY_N07|aventureiro adulto andrógino jovem oriental, cabelo preto liso, manto de inspiração oriental com acessórios rúnicos, expressão serena, fundo neutro claro
+AVATAR_GALLERY_M08|aventureiro adulto jovem do deserto, pele bronzeada, lenço e traje leve de deserto em tons de areia, expressão determinada, fundo neutro claro
+AVATAR_GALLERY_F08|aventureira adulta jovem do deserto, pele bronzeada, lenço e traje leve de deserto em tons de areia, expressão confiante, fundo neutro claro
+AVATAR_GALLERY_N08|aventureiro adulto andrógino jovem do deserto, pele bronzeada, traje leve de deserto em tons de areia com acessórios rúnicos, expressão serena, fundo neutro claro
+AVATAR_GALLERY_M09|aventureiro adulto jovem noturno, cabelo escuro, capa escura com detalhes prateados e brilho de lua, expressão determinada, fundo neutro claro
+AVATAR_GALLERY_F09|aventureira adulta jovem noturna, cabelo escuro, traje escuro com detalhes prateados e brilho de lua, expressão confiante, fundo neutro claro
+AVATAR_GALLERY_N09|aventureiro adulto andrógino jovem noturno, cabelo escuro, manto escuro com detalhes prateados e acessórios rúnicos, expressão serena, fundo neutro claro
+AVATAR_GALLERY_M10|aventureiro adulto jovem abençoado, cabelo claro, túnica branca e dourada com brilho sagrado suave, expressão determinada, fundo neutro claro
+AVATAR_GALLERY_F10|aventureira adulta jovem abençoada, cabelo claro, túnica branca e dourada com brilho sagrado suave, expressão confiante, fundo neutro claro
+AVATAR_GALLERY_N10|aventureiro adulto andrógino jovem abençoado, cabelo claro, manto branco e dourado com acessórios rúnicos e brilho sagrado suave, expressão serena, fundo neutro claro
+AVATAR_GALLERY_L01|aventureiro lendário celestial, aparência etérea com brilho dourado e branco, vestes celestiais com ornamentos luminosos, expressão serena e majestosa, fundo neutro claro
 CLASS_MAGICAL|conjurador arcano adulto, manto violeta, círculo mágico na mão, moldura ornamental dourada
 CLASS_PHYSICAL|combatente adulto de armadura e capa vermelha, punho cerrado, castelo ao fundo, moldura ornamental dourada
 CLASS_BLESSED|guardião sagrado adulto de branco e dourado com livro luminoso, moldura ornamental dourada

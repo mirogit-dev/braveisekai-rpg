@@ -15,7 +15,7 @@ O GDD 0.3 consolida estes pontos; ao mudar um deles, atualizar os dois arquivos.
 - Balanceamento da progressão de 4 a 8 meses.
 - Notificação de nova versão com botão "Atualizar Agora": hoje o PWA atualiza sozinho e apenas avisa.
 - Artes finais.
-- Troca de avatar (função futura, a ser adicionada pelo Claude): as 6 novas opções já estão entregues em `public/art/` e registradas em `ART_READY` e `art-slots.ts` — M02/F02/N02 (remakes jovens) e M03/F03/N03 (avatares negros) — mas não aparecem na criação de personagem; a função de troca vai expô-las como opções. Para incluir as 6 novas opções na função de troca, o Claude deve ler estes documentos (GDD, CHANGELOG, GDD_GAPS.md, LOG_images.txt e o log de desenvolvimento): os arquivos estão em `public/art/` e os IDs em `ART_READY` e `art-slots.ts`. Os avatares originais M01/F01/N01 seguem intocados.
+- Troca de avatar (PREPARADA na branch `art/avatar-pacotes-nivel`, 07/12/2026, sem merge — usar depois da multi-língua e dos temas): função implementada na ficha do herói com desbloqueio por nível (faixas de 10, L01 no Nv. 100) e 22 novas opções (M04–M10, F04–F10, N04–N10, L01) somando 31 avatares. Os arquivos de texto estão na branch; as 22 imagens WebP vão em zip separado para subir em `public/art/` na mesma branch. GDD 0.6.0 — **colisão:** a Fase 4, lote 2 (branch ainda não mergeada) também usa 0.6.0; reconciliar no merge. Os avatares originais M01/F01/N01 seguem intocados e a criação continua só com os 3 iniciais.
 
 ## Observações de balanceamento (para a revisão de progressão)
 - Em simulação com deck automático no mesmo nível do chefe, a Hidra Criogênica venceu quase sempre (0–2% de vitória nas quatro classes) e Ignis também (0–25%). O Minotauro varia muito por classe (3–73%).
