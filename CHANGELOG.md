@@ -39,6 +39,12 @@
 - Teste de paridade: `npm test` falha se `en.json`/`es.json` tiverem chave a mais, a menos ou placeholder diferente do `pt-BR.json`.
 - Nenhum texto visível em pt-BR foi alterado; cartas e o parser de efeitos (`src/core/effects.ts`) não foram tocados.
 
+## Beta 0.7 (em desenvolvimento) — 6 novas opções de avatar
+- 6 novos avatares em `public/art/` (768x1024, WebP, qualidade 80%), registrados em `src/data/art.ts` (`ART_READY`) e `src/data/art-slots.ts` (grupo 1): M02/F02/N02 são remakes jovens dos avatares originais no estilo isekai jovem adotado (adulto jovem, luminoso, inspirado em Mushoku Tensei); M03/F03/N03 são avatares de personagens negros no mesmo estilo e tema (M03: cabelo preto crespo curto, capa verde; F03: cabelo preto cacheado em rabo de cavalo com fita vermelha; N03: cabelo lilás-prateado cacheado com tranças, manto roxo com acessórios rúnicos). A M02 é o remake jovem do aventureiro, refeito do zero na interpretação da Lume: cabelo castanho escuro mais longo e despenteado pelo vento, olhos âmbar, sorriso leve e confiante, capa verde-floresta sobre túnica creme, gargantilha de couro com pequena pedra verde, rosto liso sem barba (rosto com 35,7% da altura da imagem, na faixa de 32%–39% do conjunto).
+- Os avatares originais M01/F01/N01 não foram alterados e seguem sendo as opções da criação de personagem; as 6 novas opções não aparecem na criação — elas existem para a futura função de troca de avatar. Para incluir as 6 novas opções na função de troca, o Claude deve ler estes documentos (GDD, CHANGELOG, GDD_GAPS.md, LOG_images.txt e o log de desenvolvimento): os arquivos estão em `public/art/` e os IDs em `ART_READY` e `art-slots.ts`.
+- As runas dos mantos N01/N02/N03 parecem letras, mas são os acessórios rúnicos decorativos exigidos pela ficha, não texto.
+- `LOG_images.txt` regerado com `bun scripts/art-log.ts`: 346 espaços, 18 entregues, 328 pendentes.
+
 ## Beta 0.6.6 — Correção: mini eventos na hora
 - HP e Mana agora são descontados assim que cada ciclo de trabalho termina (antes só no fim do trabalho).
 - Cada mini evento gera uma notificação com os detalhes e o aviso rápido, em qualquer tela.

@@ -44,7 +44,7 @@ As imagens são muito importantes para o jogo. Todo elemento novo que possa ter 
 2. Ganhar uma ficha com prompt completo para a IA geradora (`scripts/art-specs-*.txt`).
 3. Entrar no `LOG_images.txt`, regerado com `bun scripts/art-log.ts`.
 
-Arte entregue: salvar em `public/art/<ID>.webp` e registrar o ID em `src/data/art.ts`. Situação na Beta 0.6.3: **340 espaços, 12 entregues e 328 pendentes**.
+Arte entregue: salvar em `public/art/<ID>.webp` e registrar o ID em `src/data/art.ts`. Situação em 07/12/2026: **345 espaços, 17 entregues e 328 pendentes**.
 
 # O Bônus da Deusa
 
@@ -157,6 +157,8 @@ Elemento persistente da interface que informa qual atividade Idle está em andam
 Ficha do personagem completa, atributos, informações e estatísticas.
 
 Nota: o Avatar é escolhido em uma galeria do próprio jogo. Sexo (Masculino, Feminino e Outros). Idade inicial 18 anos, a cada semana o personagem faz aniversário somando \+1 em aniversário. Personagens que não possuem o nível máximo podem viver até 90 anos, depois morrem de velhice e precisam ser refeitas (recriadas) e somem do jogo salvo, podem ganhar o título exemplo: Filho de “Nome”. Personagens que chegam ao nível máximo podem viver até 120 anos.
+
+**Atualização 0.5.4 — Novas opções de avatar (07/12/2026):** os 3 avatares originais (M01/F01/N01) continuam como estão e seguem sendo as opções da criação de personagem. Somam 6 novas opções, entregues em `public/art/` (768x1024, WebP, qualidade 80%) e registradas em `src/data/art.ts` (`ART_READY`) e `src/data/art-slots.ts`: M02/F02/N02 são remakes dos originais no estilo isekai jovem adotado (adulto jovem, luminoso, inspirado em Mushoku Tensei, sem barba e sem cicatrizes, olhos expressivos); M03/F03/N03 são avatares de personagens negros no mesmo estilo e tema (M03: cabelo preto crespo curto, capa verde; F03: cabelo preto cacheado em rabo de cavalo com fita vermelha; N03: cabelo lilás-prateado cacheado com tranças, manto roxo com acessórios rúnicos). A M02 é o remake jovem do aventureiro, refeito do zero na interpretação da Lume: cabelo castanho escuro mais longo e despenteado pelo vento, olhos âmbar, sorriso leve e confiante, capa verde-floresta sobre túnica creme, gargantilha de couro com pequena pedra verde, rosto liso sem barba. As 6 novas opções **não** aparecem na criação de personagem: elas existem para a futura função de troca de avatar, a ser adicionada pelo Claude — para incluí-las, o Claude deve ler estes documentos (GDD, CHANGELOG, GDD_GAPS.md, LOG_images.txt e o log de desenvolvimento): os arquivos estão em `public/art/` e os IDs em `ART_READY` e `art-slots.ts`. Nota: as runas dos mantos N01/N02/N03 parecem letras, mas são os acessórios rúnicos decorativos exigidos pela ficha — não é texto.
 
 Nota 2: Nível máximo é 100\. A progressão de níveis deve ser montada para durar de 4 a 8 meses para se alcançar o nível máximo.
 

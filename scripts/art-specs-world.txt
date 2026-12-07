@@ -83,6 +83,12 @@ UI_BRAND_EMBLEM|emblema original de estrela de invocação atravessada por espad
 AVATAR_GALLERY_M01|aventureiro adulto, cabelo castanho escuro, capa verde, couro e tecido, expressão determinada, fundo neutro claro
 AVATAR_GALLERY_F01|aventureira adulta, rabo de cavalo castanho com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro
 AVATAR_GALLERY_N01|aventureiro adulto andrógino, cabelo lilás-prateado, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro
+AVATAR_GALLERY_F02|aventureira adulta jovem, rabo de cavalo castanho com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro — remake jovem no estilo isekai adotado
+AVATAR_GALLERY_N02|aventureiro adulto andrógino jovem, cabelo lilás-prateado, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro — remake jovem no estilo isekai adotado
+AVATAR_GALLERY_M03|aventureiro adulto jovem negro, pele marrom escura, cabelo preto crespo curto, capa verde, couro e tecido, expressão determinada, fundo neutro claro
+AVATAR_GALLERY_F03|aventureira adulta jovem negra, pele marrom escura, cabelo preto cacheado em rabo de cavalo com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro
+AVATAR_GALLERY_N03|aventureiro adulto andrógino jovem negro, pele marrom escura, cabelo lilás-prateado cacheado com tranças, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro
+AVATAR_GALLERY_M02|aventureiro adulto jovem, cabelo castanho escuro mais longo e despenteado pelo vento, olhos âmbar, sorriso leve e confiante, capa verde-floresta sobre túnica creme, couro e tecido, gargantilha de couro com pequena pedra verde, rosto liso sem barba, expressão determinada e otimista, fundo neutro claro — remake jovem no estilo isekai adotado (interpretação da Lume)
 CLASS_MAGICAL|conjurador arcano adulto, manto violeta, círculo mágico na mão, moldura ornamental dourada
 CLASS_PHYSICAL|combatente adulto de armadura e capa vermelha, punho cerrado, castelo ao fundo, moldura ornamental dourada
 CLASS_BLESSED|guardião sagrado adulto de branco e dourado com livro luminoso, moldura ornamental dourada

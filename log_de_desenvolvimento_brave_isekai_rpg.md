@@ -343,6 +343,35 @@ Aqui estão as respostas do questionário anterior:
 
 ---
 
+## ✅ 6 novas opções de avatar — M02/F02/N02 e M03/F03/N03 (07/12/2026)
+
+**Base:** `main` em f7ce090 (Fase 0 da multi-língua já na `main`). Branch `art/avatar-opcoes-5`. Decisão do Pablo (07/12/2026): as novas versões **somam como opções** e **não substituem** os avatares originais M01/F01/N01, que seguem intocados e seguem sendo as opções da criação de personagem (`src/ui/views.ts` não foi alterado).
+
+**Estilo adotado:** o estilo isekai jovem aprovado na M01 — adulto jovem, luminoso, inspirado em Mushoku Tensei, sem barba e sem cicatrizes, olhos expressivos e esperançosos. A versão anterior sombria/realista inspirada em Goblin Slayer foi descartada.
+
+**Feito (6 arquivos novos em `public/art/`, 768x1024, WebP, qualidade 80%):**
+
+* `IMG_AVATAR_GALLERY_M02.webp` — remake jovem do aventureiro, refeito do zero na interpretação da Lume (cabelo castanho escuro mais longo e despenteado pelo vento, olhos âmbar, sorriso leve e confiante, capa verde-floresta sobre túnica creme, gargantilha de couro com pequena pedra verde, rosto liso sem barba). Rosto com 35,7% da altura da imagem, na faixa de 32%–39% do conjunto.
+* `IMG_AVATAR_GALLERY_F02.webp` — remake jovem da aventureira (rabo de cavalo castanho com fita vermelha, traje de viagem funcional, expressão confiante).
+* `IMG_AVATAR_GALLERY_N02.webp` — remake jovem do andarilho andrógino (cabelo lilás-prateado, manto roxo com acessórios rúnicos, expressão serena).
+* `IMG_AVATAR_GALLERY_M03.webp` — aventureiro negro jovem (pele marrom escura, cabelo preto crespo curto, capa verde).
+* `IMG_AVATAR_GALLERY_F03.webp` — aventureira negra jovem (pele marrom escura, cabelo preto cacheado em rabo de cavalo com fita vermelha).
+* `IMG_AVATAR_GALLERY_N03.webp` — andarilho negro andrógino jovem (pele marrom escura, cabelo lilás-prateado cacheado com tranças, manto roxo com acessórios rúnicos).
+
+**M02 (remake jovem do aventureiro):** primeiro fora deste lote por decisão do Pablo (07/12/2026). A primeira versão jovem tinha o rosto grande demais (43,5% da altura da imagem, 65,7% da largura, contra 32,5%–39,0% nos demais); a versão refeita com plano mais aberto (rosto ~27%) também foi revisada e não foi aprovada. A M02 foi então refeita do zero na interpretação da Lume (cabelo mais longo ao vento, olhos âmbar, sorriso leve, gargantilha com pedra verde) e a barba foi removida a pedido do Pablo; a versão final foi aprovada e enviada manualmente pelo Pablo junto com as demais imagens, completando as 6 opções.
+
+**Código:** os 6 IDs entraram em `src/data/art.ts` (`ART_READY`, em ordem alfabética) e 6 slots no grupo 1 em `src/data/art-slots.ts`; as 6 fichas entraram em `scripts/art-specs-world.txt` e o `LOG_images.txt` foi regerado com `bun scripts/art-log.ts` (346 espaços, 18 entregues, 328 pendentes). A lista de avatares da criação (`avatar_01/02/03`) não mudou.
+
+**Notas:** as runas dos mantos N01/N02/N03 parecem letras, mas são os acessórios rúnicos decorativos exigidos pela ficha — não é texto. A M03 veio com barba curta (diferente da M01 lisa); o Pablo foi avisado e pode pedir a versão sem barba.
+
+**Pendente (fora deste branch):** a função de troca de avatar, a ser adicionada pelo Claude, vai expor essas 6 opções ao jogador. Para incluí-las, o Claude deve ler estes documentos (GDD, CHANGELOG, GDD_GAPS.md, LOG_images.txt e o log de desenvolvimento): os arquivos estão em `public/art/` e os IDs em `ART_READY` e `art-slots.ts`.
+
+**Testes:** `npm test` (vitest) — 63 testes, todos passando; `npm run build` (tsc + vite) OK.
+
+**Status:** branch `art/avatar-opcoes-5` criado no remoto a partir da `main` (f7ce090). Textos e código enviados via snapshot do conector GitHub; as 6 imagens WebP não passam pelo conector (o snapshot só aceita UTF-8) e foram enviadas manualmente pelo Pablo ao branch. O arquivo solto `public/art/README_AVATARES.txt` (instruções de upload) foi removido de `public/art/`. PR e merge na `main` após confirmar as 6 imagens no branch.
+
+---
+
 ## ⏳ Fase 0 — Fundação da multi-língua (Beta 0.7) (07/12/2026)
 
 **Base:** auditoria de multi-língua de 07/12/2026 (22 chaves existentes, 934 textos a traduzir; plano em fases 0–6). Prioridade de idiomas: 1º pt-BR, 2º English, 3º Español. Responsável pela multi-língua: Lume; o Claude segue focado na programação.
