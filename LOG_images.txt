@@ -11,8 +11,8 @@ COMO USAR (para a IA que vai gerar as imagens)
 COMO INTEGRAR (para o programador)
 Salvar em public/art/<ID>.webp e incluir o ID em src/data/art.ts (ART_READY). Os testes conferem os dois.
 
-RESUMO: 345 espaços de imagem | 17 entregues | 328 pendentes
-- 1. Personagem, cidades e identidade: 17 (3 pendentes)
+RESUMO: 346 espaços de imagem | 18 entregues | 328 pendentes
+- 1. Personagem, cidades e identidade: 18 (3 pendentes)
 - 2. Monstros e oponentes: 34 (31 pendentes)
 - 3. Regiões, lugares e telas: 44 (44 pendentes)
 - 4. Itens: 55 (55 pendentes)
@@ -45,6 +45,13 @@ ARQUIVO: IMG_AVATAR_GALLERY_N01.webp
 ONDE APARECE: Criação, ficha do herói e arena
 TAMANHO: 768x1024 (3:4)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto andrógino, cabelo lilás-prateado, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro. Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_AVATAR_GALLERY_M02
+STATUS: ENTREGUE
+ARQUIVO: IMG_AVATAR_GALLERY_M02.webp
+ONDE APARECE: Criação, ficha do herói e arena
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: aventureiro adulto jovem, cabelo castanho escuro mais longo e despenteado pelo vento, olhos âmbar, sorriso leve e confiante, capa verde-floresta sobre túnica creme, couro e tecido, gargantilha de couro com pequena pedra verde, rosto liso sem barba, expressão determinada e otimista, fundo neutro claro — remake jovem no estilo isekai adotado (interpretação da Lume). Composição: Retrato em busto, rosto no terço superior, olhando para o observador. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_AVATAR_GALLERY_F02
 STATUS: ENTREGUE

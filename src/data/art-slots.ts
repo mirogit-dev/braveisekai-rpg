@@ -18,7 +18,7 @@ function all(): ArtSlot[] {
   const add = (group: string, format: ArtFormat, id: string, where: string) => list.push({ id, group, format, where });
   const g1 = '1. Personagem, cidades e identidade';
   for (const x of ['M01', 'F01', 'N01']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Criação, ficha do herói e arena');
-  for (const x of ['F02', 'N02', 'M03', 'F03', 'N03']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Criação, ficha do herói e arena');
+  for (const x of ['M02', 'F02', 'N02', 'M03', 'F03', 'N03']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Criação, ficha do herói e arena');
   for (const x of ['MAGICAL', 'PHYSICAL', 'BLESSED', 'RENEGADE']) add(g1, 'class', `IMG_CLASS_${x}`, 'Escolha de classe');
   for (const c of CITIES) add(g1, 'wide', `IMG_CITY_${up(c.name)}`, `Tela Cidade e viagens: ${c.name}`);
   add(g1, 'back', 'IMG_CARD_BACK', 'Abertura da luta');
