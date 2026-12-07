@@ -738,3 +738,23 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** `npm test` (vitest) — 178 testes, todos passando; `npm run build` (tsc + vite) OK. **Verificação por render:** a tela de criação contém `/art/IMG_GODDESS_PORTRAIT.webp` e os 3 `/art/IMG_BOON_*.webp`, sem nenhuma etiqueta de espaço reservado dessas 4 (teste temporário, removido após o uso).
 
 **Status:** enviado direto para a `main` por decisão do Pablo. Textos e código via snapshot do conector GitHub; as 4 imagens WebP não passam pelo conector (o snapshot só aceita UTF-8) e foram enviadas pelo navegador no github.com, como no banner `IMG_BANNER_SUMMON`.
+
+---
+
+## Avatares negros na criação de personagem — M03/F03/N03 (07/12/2026)
+
+**Base:** `main` em 7039a09 (artes da Deusa, GDD 0.6.8, multi-língua concluída, Beta 0.7). Clone limpo novo (`~/workspace/brave-isekai-criacao-negros`); os clones `~/workspace/brave-isekai` (trabalho de avatar não commitado), `~/workspace/brave-isekai-fase4`, `~/workspace/brave-isekai-avatar-merge`, `~/workspace/brave-isekai-avatar-pacotes` e `~/workspace/brave-isekai-avatar-swap` não foram tocados.
+
+**Pedido do Pablo (07/12/2026, a partir do print da tela de criação):** a criação mostra só 3 avatares; seguindo a ideia de inclusão, os avatares negros M03/F03/N03 (já entregues na `main` via PR #5) devem estar disponíveis na mesma tela, como avatares iniciais.
+
+**Feito — 6 avatares na criação:**
+* `src/ui/views.ts`: a lista `AVATARS` ganha `{ id: 'avatar_07', image: 'IMG_AVATAR_GALLERY_M03' }`, `{ id: 'avatar_08', image: 'IMG_AVATAR_GALLERY_F03' }` e `{ id: 'avatar_09', image: 'IMG_AVATAR_GALLERY_N03' }`, e `AVATAR_LABEL` ganha as chaves `ui.avatar.avatar_07/08/09`. A grade continua `.pick-grid.three` (3 colunas x 2 linhas, sem mudança de CSS). Nenhuma outra lógica de criação foi alterada.
+* Os IDs `avatar_07/08/09` são os mesmos já definidos no branch preparado `art/avatar-pacotes-nivel` (troca de avatar por nível, 31 avatares, ainda não mergeado — só depois de i18n + temas): no merge dele será preciso reconciliar `src/ui/views.ts` (lista de criação) e as chaves `ui.avatar.avatar_07/08/09`.
+* Tradução: 3 chaves novas `ui.avatar.avatar_07/08/09` nos 3 arquivos, espelhando os rótulos de `avatar_01/02/03` (pt-BR: Aventureiro/Aventureira/Andarilho; EN: Adventurer/Adventuress/Wanderer; ES: Aventurero/Aventurera/Caminante); 937 → 940 chaves por idioma, paridade mantida. O teste de contagem de chaves da Fase 6 (`src/core/fase6.test.ts`) foi atualizado de 937 para 940 (o teste de allowlist de valores idênticos ao PT não precisou mudar — nenhum dos 3 valores novos é idêntico ao PT em EN/ES).
+* M02/F02/N02 (remakes jovens) continuam fora da criação — seguem só para a futura troca de avatar.
+* Nenhuma arte nova: os 3 arquivos já estavam entregues em `public/art/` e registrados em `ART_READY` desde a PR #5. `LOG_images.txt` regerado com `bun scripts/art-log.ts` sem alteração (346 espaços, 23 entregues, 323 pendentes).
+* Documentação (regra dos cinco arquivos): GDD revisão 0.6.8 → 0.6.9, CHANGELOG, GDD_GAPS.md, `LOG_images.txt` e este log.
+
+**Testes:** 1 teste novo (`src/core/language-picker.test.ts`: a criação mostra os 6 avatares, com os 3 `.webp` negros e 6 `name="avatar"`); `npm test` (vitest) — 179 testes, todos passando; `npm run build` (tsc + vite) OK.
+
+**Status:** branch `feature/avatares-negros-criacao` (a partir da `main` 7039a09) enviada via snapshot do conector GitHub. PR aberta para a `main`, SEM merge — o Pablo faz o merge quando disser.

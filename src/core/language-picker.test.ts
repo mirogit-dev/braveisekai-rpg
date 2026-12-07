@@ -36,6 +36,18 @@ describe('seletor de idioma na criação de personagem', () => {
     expect(html).not.toContain('language-select');
   });
 
+  it('a criação mostra 6 avatares: os 3 originais + os 3 negros (M03/F03/N03)', () => {
+    const html = page(null, ui());
+    for (const id of ['avatar_01', 'avatar_02', 'avatar_03', 'avatar_07', 'avatar_08', 'avatar_09']) {
+      expect(html).toContain(`value="${id}"`);
+    }
+    for (const img of ['IMG_AVATAR_GALLERY_M03', 'IMG_AVATAR_GALLERY_F03', 'IMG_AVATAR_GALLERY_N03']) {
+      expect(html).toContain(`/art/${img}.webp`);
+    }
+    // 6 opções de avatar no passo 1 (grade de 3 colunas x 2 linhas).
+    expect(html.match(/name="avatar"/g)).toHaveLength(6);
+  });
+
   it('trocar o idioma redesenha a criação no novo idioma, com o ativo atualizado', () => {
     setLanguage('en');
     const htmlEn = page(null, ui());

@@ -25,8 +25,11 @@ export const AVATARS = [
   { id: 'avatar_01', image: 'IMG_AVATAR_GALLERY_M01' },
   { id: 'avatar_02', image: 'IMG_AVATAR_GALLERY_F01' },
   { id: 'avatar_03', image: 'IMG_AVATAR_GALLERY_N01' },
+  { id: 'avatar_07', image: 'IMG_AVATAR_GALLERY_M03' },
+  { id: 'avatar_08', image: 'IMG_AVATAR_GALLERY_F03' },
+  { id: 'avatar_09', image: 'IMG_AVATAR_GALLERY_N03' },
 ];
-const AVATAR_LABEL: Record<string, string> = { avatar_01: 'ui.avatar.avatar_01', avatar_02: 'ui.avatar.avatar_02', avatar_03: 'ui.avatar.avatar_03' };
+const AVATAR_LABEL: Record<string, string> = { avatar_01: 'ui.avatar.avatar_01', avatar_02: 'ui.avatar.avatar_02', avatar_03: 'ui.avatar.avatar_03', avatar_07: 'ui.avatar.avatar_07', avatar_08: 'ui.avatar.avatar_08', avatar_09: 'ui.avatar.avatar_09' };
 /** Sexo guardado no save é o valor canônico em PT; a exibição traduz via chave. */
 const SEX_LABEL: Record<Character['sex'], string> = { Masculino: 'ui.create.sex.male', Feminino: 'ui.create.sex.female', Outros: 'ui.create.sex.other' };
 const avatarOf = (id: string) => AVATARS.find((a) => a.id === id) ?? AVATARS[0];
