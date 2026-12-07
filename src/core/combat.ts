@@ -283,7 +283,7 @@ export function fight(c: Character, monsterName: string, rng: Rng = Math.random)
     const xp = Math.floor(xpReward(monster) * (1 + effectBonus(c, 'XP') / 100));
     n = addGold(n, gold, { key: 'wallet.victory', params: { monster: monster.name } });
     n = addXp(n, xp).character;
-    summary.push(t('core.combat.victory_summary', { turns: result.turns, gold, xp }));
+    summary.push(t('core.combat.victory_summary', { turns: result.turns, gold, xp, count: result.turns }));
     const chance = Math.min(0.95, 0.45 + player.luck * 0.003 + (c.goddessBonus === 'wealth' ? 0.15 : 0));
     if (monster.drop && rng() < chance) {
       const qty = rng() < player.luck / 200 ? 2 : 1;

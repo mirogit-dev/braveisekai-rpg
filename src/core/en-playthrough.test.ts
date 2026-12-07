@@ -1,8 +1,8 @@
 // Playthrough de verificação da Fase 2 (EN): renderiza todas as telas em
 // inglês e garante que nenhuma chave vaze e que os textos principais estejam
-// traduzidos. Lacunas conhecidas (não cobertas aqui): título fixo "Atributos"
-// (views.ts:116), opções de sexo, chips "{gold} Ouro" dos contratos e
-// descrições de dados (Fase 4) — ver o log de desenvolvimento.
+// traduzidos. Follow-up da Fase 2: as lacunas da Fase 1 (título "Atributos",
+// opções de sexo, chips "{gold} Ouro", rótulos "Selos", literais soltos e
+// plural .one/.other) estão cobertas aqui — ver o log de desenvolvimento.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { setLanguage, t } from './i18n';
 import { createCharacter, addCardToDeck } from './rules';
@@ -46,9 +46,44 @@ describe('playthrough EN (Fase 2)', () => {
     // "First step" só aparece com o deck vazio.
     expect(page({ ...c, deck: [] }, ui('personagem'))).toContain('First step');
     expect(page({ ...c, deck: [] }, ui('personagem'))).toContain('Build your deck so you can hunt.');
-    // Nenhum "Ouro" solto nas telas (exceto os chips de contrato, lacuna da Fase 1).
+    // Nenhum "Ouro" solto nas telas (chips de contrato agora usam ui.currency.gold).
+    // A tela de cidade fica de fora aqui: o texto das receitas ("Mercadoria de
+    // alto valor (220 Ouro)") é conteúdo de dados, Fase 4.
+    const htmlNoCity = ['personagem', 'deck', 'inventario', 'cacar', 'trabalhar', 'guilda']
+      .map((p) => page(c, ui(p))).join('\n');
+    expect(htmlNoCity).not.toContain('Ouro');
     expect(html).not.toContain('Carteira');
     expect(html).not.toContain('Notificações');
+    // Follow-up da Fase 2: título de atributos, sexo/idade, "Nv." e efeitos em EN.
+    expect(html).toContain('Attributes');
+    expect(html).not.toContain('Atributos');
+    expect(html).toContain('Other · 18 years old');
+    expect(html).not.toContain('anos');
+    expect(html).not.toContain('Nv.');
+    expect(html).toContain('Lv. 1–10');
+    const withEffect = { ...c, activeEffects: [{ name: 'Talismã', value: 5, stat: 'ATK' as const, endsAt: Date.now() + 1000 }] };
+    expect(page(withEffect, ui('personagem'))).toContain('until');
+    expect(page(withEffect, ui('personagem'))).not.toContain('até ');
+  });
+
+  it('criação em inglês: opções de sexo traduzidas, valor guardado segue em PT', () => {
+    const html = page(null, ui('personagem'));
+    expect(html).toContain('Gender');
+    expect(html).toContain('<option value="Masculino">Male</option>');
+    expect(html).toContain('<option value="Feminino">Female</option>');
+    expect(html).toContain('<option value="Outros">Other</option>');
+    expect(html).not.toContain('>Masculino<');
+    expect(html).not.toContain('>Feminino<');
+  });
+
+  it('plural .one/.other em inglês', () => {
+    expect(t('ui.attr.free_points', { count: 1 })).toBe('1 free point');
+    expect(t('ui.attr.free_points', { count: 0 })).toBe('0 free points');
+    expect(t('ui.attr.free_points', { count: 3 })).toBe('3 free points');
+    expect(t('core.combat.victory_summary', { turns: 1, gold: 10, xp: 20, count: 1 })).toBe('Victory in 1 turn: +10 Gold and +20 XP.');
+    expect(t('core.combat.victory_summary', { turns: 3, gold: 10, xp: 20, count: 3 })).toBe('Victory in 3 turns: +10 Gold and +20 XP.');
+    expect(t('level.up', { level: 2, levels: 1, cards: 0, count: 1 })).toBe('Leveled up to level 2! Attribute point gained: 1. New cards unlocked: 0.');
+    expect(t('core.error.contract_limit', { limit: 1, count: 1 })).toBe('Limit of 1 active contract.');
   });
 
   it('criação, carteira, notificações e ajustes em inglês', () => {
@@ -62,6 +97,11 @@ describe('playthrough EN (Fase 2)', () => {
     expect(html).toContain('Settings');
     expect(html).toContain('Export backup');
     expect(html).not.toContain('Ajustes');
+    // Abas de categoria usam as chaves ui.notices.cat_* (não os valores em PT).
+    for (const s of ['All', 'Work', 'Guild & Hunting', 'Character', 'System']) expect(html).toContain(s);
+    expect(html).not.toContain('Trabalho');
+    expect(html).not.toContain('Guilda & Caça');
+    expect(html).not.toContain('Todas');
   });
 
   it('caça gera log e resumo de combate em inglês', () => {
@@ -87,6 +127,10 @@ describe('playthrough EN (Fase 2)', () => {
     expect(b.length).toBeGreaterThan(0);
     c = accept(c, b[0].contract.id);
     expect(c.contracts.length).toBe(1);
+    // Mural: chips de recompensa usam ui.currency.gold / ui.currency.seals.
+    const guildHtml = page(c, ui('guilda'));
+    expect(guildHtml).toContain(' Gold</span>');
+    expect(guildHtml).not.toContain('Ouro');
     // Extrato: transação de vitória renderizada em EN.
     const c2 = { ...c, transactions: [{ key: 'wallet.victory', params: { monster: 'Slime Azul' }, amount: 10, at: Date.now() }] } as any;
     const html = page(c2, ui('personagem', 'wallet'));

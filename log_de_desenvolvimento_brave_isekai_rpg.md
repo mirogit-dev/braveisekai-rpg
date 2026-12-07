@@ -415,3 +415,29 @@ Aqui estão as respostas do questionário anterior:
 **Arte:** sem alteração de arte (`LOG_images.txt` não tocado, como manda a regra: ele é gerado por `bun scripts/art-log.ts`).
 
 **Status:** branch `i18n/fase-2-english` criada a partir da `main` (c88acd46) e enviada via snapshot do conector GitHub. Sem PR e sem merge.
+
+---
+
+## ✅ Multi-língua — Fase 2 (follow-up): lacunas em PT (07/12/2026)
+
+**Base:** branch `i18n/fase-2-english` (remoto d4a5b8e; o commit local 73eaab1 tinha o mesmo conteúdo/árvore, só outra autoria — o follow-up foi commitado sobre o head remoto d4a5b8e para o push ser fast-forward). Mesmo clone limpo (`~/workspace/brave-isekai-fase2`); o clone `~/workspace/brave-isekai` não foi tocado (trabalho de avatar não commitado). Sem alteração de arte (`LOG_images.txt` não foi tocado nesta fase — registrado aqui conforme a regra).
+
+**Decisão do Pablo (07/12/2026):** corrigir as lacunas ANTES de qualquer PR — sem PR e sem merge até ele aprovar. Depois das lacunas: abrir a PR #3 para revisão e só então fazer a Fase 3 (ES).
+
+**Feito — 23 chaves novas nos 3 arquivos (339 → 362), nenhuma chave existente renomeada:**
+* Lacuna 1 — título fixo "Atributos" (`src/ui/views.ts:116`): `ui.attr.title` ("Atributos" / "Attributes" / PT).
+* Lacuna 2 — opções de sexo na criação: `ui.create.sex.male/female/other` ("Masculino"/"Male", "Feminino"/"Female", "Outros"/"Other"; rótulo `ui.create.sex` já era "Gender" em EN). O `value` do `<option>` segue o canônico em PT, então o sexo guardado no save não muda (`save.ts` valida os 3 valores) e só a exibição traduz — inclusive na tela do Herói, via mapa `SEX_LABEL` (`src/ui/views.ts`).
+* Lacuna 3 — chips "{gold} Ouro" (contratos, inventário e oficina): passam a usar a chave já existente `ui.currency.gold` ("Gold" em EN).
+* Lacuna 4 — rótulos soltos "Selos" (bênção, placa da Guilda, chip de contrato, pergaminhos e tag do balcão): `ui.currency.seals` ("Selos" nos 3 idiomas — "Selos" é termo mantido em EN por decisão do Pablo, como PMG).
+* Lacuna 5 — categorias de notificação (`NoticeCategory`): os rótulos das abas já usavam as chaves `ui.notices.cat_*` desde a Fase 1, mas os valores em PT vazavam nos atributos `data-filter` do HTML. O filtro agora usa ids neutros (`all`/`work`/`guild`/`character`/`system`, em `src/ui/views.ts` e `src/main.ts` — o filtro inicial era `'Todas'`, agora `'all'`); os valores `NoticeCategory` em PT seguem só como dado interno, nunca renderizados.
+* Lacuna 6 — plural `.one`/`.other` (o `t()` já suportava as formas): `ui.attr.free_points`, `core.combat.victory_summary`, `level.up` e `core.error.contract_limit`, com `count` passado nos call sites (`src/core/combat.ts`, `rules.ts`, `guild.ts`). "1 free points" → "1 free point"; "Victory in 1 turns" → "Victory in 1 turn". Caso-limite restante: o `{cards}` dentro de `level.up` — a forma é escolhida pelo `{levels}`.
+* Lacuna 7 — varredura nova por literais em PT em `src/ui/`, `src/main.ts` e `src/core/`: "Nv." das cartas (reutilizado `ui.hunt.level`), faixa de nível da região (`ui.hunt.level_range`), "Masculino · 18 anos" do Herói (`ui.hero.age_years`), "Nível/viveu ... anos" do Livro dos Heróis (`ui.hero.level` reutilizado + `ui.hero.lived_years`), "até" dos efeitos (`ui.hero.effect_until`), "{days} d" do aniversário (`ui.life.days`), "de" do ciclo do IFA (`ui.ifa.cycle_count`), "Custo de Mana" do título da carta (`ui.card.cost_mana`, já existia) e os benefícios do herdeiro (`ui.create.heir_gold/heir_title/heir_rank/heir_discount`, em `src/core/lineage.ts`). O título do herdeiro ("Filho/Filha de Nome") segue guardado em PT como atributo do personagem, como nome — só a palavra "Título" traduz na lista de benefícios.
+* `pt-BR.json` continua idêntico: o diff só adiciona as 23 chaves, nenhum valor existente mudou. `es.json` recebeu as 23 chaves com valores em PT como placeholder para a Fase 3. Placeholders idênticos nos 3 idiomas; o teste de paridade continua passando.
+
+**Não foram mexidos:** cartas (`src/data/cards.json`), o parser de efeitos (`src/core/effects.ts`), nomes de jogador/personagem, backup, `src/data/art-slots.ts` e `LOG_images.txt`.
+
+**Pendente (fora deste follow-up):** conteúdo de dados em PT com o jogo em EN — nomes/descrições de monstros, itens, receitas ("Mercadoria de alto valor (220 Ouro)"), descrições da Deusa, nomes de contratos/categorias de contrato e profissões (Fase 4, com migração de IDs); nomes e efeitos de cartas (Fase 5); título de herdeiro "Filho/Filha de Nome" (atributo guardado, decidir junto com a Fase 4). O caso-limite do `{cards}` em `level.up` (ver acima).
+
+**Testes:** `npm test` (vitest) — 81 testes, todos passando (74 anteriores + 2 novos no playthrough em EN em `src/core/en-playthrough.test.ts` + 5 novos de plural/tradução em `src/core/i18n.test.ts`); `npm run build` (tsc + vite) OK. **Verificação por render:** em EN, as áreas corrigidas não vazam mais PT ("Attributes", "Male/Female/Other", chips "Gold", abas "Work"/"Guild & Hunting"/"Character"/"System", "Lv. 1–10", "Other · 18 years old", "until", "7 days", "3 of 12"); em pt-BR, os textos seguem idênticos ("Atributos", "Masculino · 18 anos", "10 pontos livres", "Vitória em 1 turno: +10 Ouro e +20 XP."). Playthrough no navegador não foi feito neste ambiente (sem navegador disponível na execução); recomenda-se confirmar o jogo em inglês no ar antes do merge.
+
+**Status:** branch `i18n/fase-2-english`, commit do follow-up sobre o head remoto d4a5b8e, enviado via snapshot do conector GitHub. Sem PR e sem merge — aguardando aprovação do Pablo.
