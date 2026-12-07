@@ -11,10 +11,10 @@ COMO USAR (para a IA que vai gerar as imagens)
 COMO INTEGRAR (para o programador)
 Salvar em public/art/<ID>.webp e incluir o ID em src/data/art.ts (ART_READY). Os testes conferem os dois.
 
-RESUMO: 346 espaços de imagem | 23 entregues | 323 pendentes
+RESUMO: 347 espaços de imagem | 24 entregues | 323 pendentes
 - 1. Personagem, cidades e identidade: 18 (3 pendentes)
 - 2. Monstros e oponentes: 34 (31 pendentes)
-- 3. Regiões, lugares e telas: 44 (39 pendentes)
+- 3. Regiões, lugares e telas: 45 (39 pendentes)
 - 4. Itens: 55 (55 pendentes)
 - 5. Cartas (básicas): 15 (15 pendentes)
 - 5. Cartas (mágicas): 45 (45 pendentes)
@@ -569,6 +569,13 @@ ARQUIVO: IMG_GODDESS_PORTRAIT.webp
 ONDE APARECE: Criação: Bônus da Deusa
 TAMANHO: 1024x1024 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: a Deusa invocadora, mulher adulta serena de cabelos longos claros, vestes brancas e douradas modestas, templo de luz. Composição: Personagem centralizado, da cintura para cima, com a mesma moldura ornamental dourada das 4 classes. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_GODDESS_BANNER
+STATUS: ENTREGUE
+ARQUIVO: IMG_GODDESS_BANNER.webp
+ONDE APARECE: Carta da Deusa na criação
+TAMANHO: 1600x600 (8:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: a Deusa da Luz em seu templo de luz, panorama com a Deusa à direita banhada em luz celestial dourada, colunas luminosas e vale ao entardecer à esquerda. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_BOON_WEALTH
 STATUS: ENTREGUE

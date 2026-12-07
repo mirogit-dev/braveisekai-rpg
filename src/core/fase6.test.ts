@@ -2,7 +2,9 @@
 //
 // Portão final de release: paridade total nos 3 arquivos (937 chaves na
 // Fase 6; 940 após as 3 chaves ui.avatar.* dos avatares negros na criação;
-// 945 após as 5 chaves ui.create.goddess.* da carta da Deusa),
+// 945 após as 5 chaves ui.create.goddess.* da carta da Deusa (a chave
+// ui.create.goddess.hint saiu e ui.create.goddess.talk entrou na revisão
+// do retrato, mantendo 5 chaves e 945 no total),
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de

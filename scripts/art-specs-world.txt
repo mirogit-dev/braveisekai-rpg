@@ -53,6 +53,7 @@ PLACE_INN_ZARIK|quarto na hospedaria Refúgio de Ferro: paredes fortificadas, pe
 PLACE_MARKET|barraca de mercado de fantasia com mercadorias variadas, dia movimentado
 PLACE_WORKSHOP|bancada de oficina com ferramentas, frascos, tecidos e talismãs
 GODDESS_PORTRAIT|a Deusa invocadora, mulher adulta serena de cabelos longos claros, vestes brancas e douradas modestas, templo de luz
+GODDESS_BANNER|a Deusa da Luz em seu templo de luz, panorama com a Deusa à direita banhada em luz celestial dourada, colunas luminosas e vale ao entardecer à esquerda
 BOON_WEALTH|bênção A Riqueza: mãos de luz oferecendo moedas e gemas
 BOON_DIVINE_POWER|bênção O Poder Divino: espada envolta em aura divina dourada
 BOON_WORKER|bênção O Trabalhador: ferramentas de coleta e cesta farta iluminadas

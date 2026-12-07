@@ -2,7 +2,7 @@
 
 ## **Versão 0.3**
 
-**Revisão:** 0.6.10 (07/12/2026) · **Jogo correspondente:** Beta 0.7
+**Revisão:** 0.6.11 (07/12/2026) · **Jogo correspondente:** Beta 0.7
 > **Como ler este documento:** o texto original continua sendo a visão do jogo. Os blocos **Atualização 0.3** registram o que já foi decidido ou implementado. **Provisório** é um valor assumido pelo Claude que ainda aguarda aprovação. **Pendente** ainda não está no jogo.
 
 ## **Histórico de Revisões**
@@ -34,6 +34,7 @@
 | 0.6.8 | 07/12/2026 | Artes da Deusa na criação de personagem (Beta 0.7): `IMG_GODDESS_PORTRAIT` (1024x1024, WebP 82, 199 KB) e as 3 bênçãos `IMG_BOON_WEALTH` (512x512, 53 KB), `IMG_BOON_DIVINE_POWER` (512x512, 36 KB) e `IMG_BOON_WORKER` (512x512, 61 KB) — todas geradas com o prompt da ficha do `LOG_images.txt` e registradas em `ART_READY`; a tela de criação (passo 3, "O Bônus da Deusa") passa a exibir as artes em vez das etiquetas de espaço reservado. `LOG_images.txt` regerado: 346 espaços, 23 entregues, 323 pendentes. |
 | 0.6.9 | 07/12/2026 | Avatares negros na criação de personagem (Beta 0.7): M03/F03/N03 passam a ser opções iniciais na criação (inclusão, decisão do Pablo, 07/12/2026) — a criação passa a mostrar 6 avatares (M01/F01/N01 + M03/F03/N03, grade 3x2), com os IDs `avatar_07`/`avatar_08`/`avatar_09` (os mesmos já usados no branch preparado `art/avatar-pacotes-nivel`); M02/F02/N02 seguem só para a futura troca de avatar. 3 chaves novas `ui.avatar.avatar_07/08/09` nos 3 idiomas (937 → 940 chaves, paridade mantida; rótulos espelham os de avatar_01/02/03). Testes 179 passando. |
 | 0.6.10 | 07/12/2026 | Carta da Deusa na criação de personagem (Beta 0.7): o retrato `IMG_GODDESS_PORTRAIT` no passo 3 ("O Bônus da Deusa") vira um botão que abre um modal com a lore canônica — o herói morre por engano, a Deusa pede desculpas, o envia a Eloria, concede uma bênção e dá a missão de derrotar o Lorde Demônio — e, no final, as 3 bênçãos com nome e descrição. Dica "Toque para conhecer a Deusa" abaixo do retrato. 5 chaves novas `ui.create.goddess.*` nos 3 idiomas (940 → 945 chaves, paridade mantida); o modal funciona no idioma ativo e fecha pelo × e por Escape, como os demais. Testes 183 passando (179 + 4 novos). |
+| 0.6.11 | 07/12/2026 | Deusa: retrato grande com brilho + botão "Fale com a Deusa" + novo banner na carta (Beta 0.7): correção do retrato que a PR #17 tinha encolhido ao enrolá-lo num `<button>` (o navegador colapsa o `<div>` da arte dentro do botão, pois o `<img>` absoluto não lhe dá tamanho) — o retrato volta solto, no tamanho de antes, com brilho dourado celestial animado; abaixo dele, um botão "Fale com a Deusa" abre o modal, que agora mostra o novo banner `IMG_GODDESS_BANNER` (1600x600, WebP 82, 158 KB) + a lore, sem repetir as bênçãos (a tela anterior já as explica). Chave `ui.create.goddess.hint` removida e `ui.create.goddess.talk` criada (945 chaves por idioma, sem mudança no total). `LOG_images.txt` regerado: 347 espaços, 24 entregues, 323 pendentes. |
 
 * Jogo PWA atualizado automaticamente jogado direto do navegador ou instalável.  
 * Rodar bem e otimizado em PC, Navegador, Smartphones, navegador ou PWA e no futuro Steam\!  
@@ -55,7 +56,7 @@ As imagens são muito importantes para o jogo. Todo elemento novo que possa ter 
 2. Ganhar uma ficha com prompt completo para a IA geradora (`scripts/art-specs-*.txt`).
 3. Entrar no `LOG_images.txt`, regerado com `bun scripts/art-log.ts`.
 
-Arte entregue: salvar em `public/art/<ID>.webp` e registrar o ID em `src/data/art.ts`. Situação em 07/12/2026: **346 espaços, 23 entregues e 323 pendentes**.
+Arte entregue: salvar em `public/art/<ID>.webp` e registrar o ID em `src/data/art.ts`. Situação em 07/12/2026: **347 espaços, 24 entregues e 323 pendentes**.
 
 # O Bônus da Deusa
 

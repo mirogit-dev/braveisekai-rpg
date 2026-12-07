@@ -778,3 +778,24 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** 4 testes novos (`src/core/goddess-card.test.ts`: retrato clicável com `type="button"` + dica, e o modal com título, 3 parágrafos e 3 bênçãos em pt-BR/en/es, com verificação de vazamento de chave em EN/ES); `npm test` (vitest) — 183 testes, todos passando (179 + 4 novos); `npm run build` (tsc + vite) OK. **Verificação por render:** teste temporário com a criação em EN e o modal aberto (retrato clicável, dica, lore completa com "Book of Fates"/"Eloria"/"Demon Lord" e 3 bênçãos) — passou e foi removido após o uso.
 
 **Status:** branch `feature/carta-deusa-lore` (a partir da `main` dcf63e1) enviada via snapshot do conector GitHub. PR aberta para a `main`, SEM merge — o Pablo revisa.
+
+---
+
+## Deusa: retrato grande com brilho + botão "Fale com a Deusa" + novo banner na carta (07/12/2026)
+
+**Base:** `main` em 80dff89 (merge da PR #17, carta da Deusa). Clone limpo novo (`~/workspace/brave-isekai-deusa-v2`); os clones anteriores não foram tocados. Decisão do Pablo (07/12/2026, a partir do print ao vivo em EN): o retrato ficou minúsculo depois da PR #17 — corrigir e melhorar a carta, jogando direto na `main` e testando ao vivo (sem PR desta vez).
+
+**Diagnóstico do retrato encolhido:** a PR #17 enrolou o retrato num `<button class="goddess-btn">`. O navegador dispõe o conteúdo do botão como itens flex e o `<div class="art">` encolhe para o tamanho do conteúdo — e o `<img>` dentro dele é `position:absolute`, ou seja, não dá tamanho nenhum ao `<div>`. Resultado: só o padding e o fundo gradiente, um pontinho no meio da tela. A correção é não enrolar arte em botão: o retrato volta solto, no tamanho de antes (máx. 220 px, centralizado, moldura dourada).
+
+**Feito:**
+* Retrato no passo 3 ("O Bônus da Deusa") solto de novo, com brilho dourado celestial animado (`.art.goddess` com `box-shadow` dourado + animação `goddess-glow` de 3,2 s, com `prefers-reduced-motion` desligando a animação; funciona no tema claro e no escuro).
+* Abaixo do retrato, um botão "Fale com a Deusa" (`ui.create.goddess.talk`: "Fale com a Deusa" / "Talk to the Goddess" / "Habla con la Diosa", `type="button"` com `data-modal="goddess"` — não envia o formulário nem cria o herói). A dica antiga "Toque para conhecer a Deusa" foi removida (chave `ui.create.goddess.hint` apagada dos 3 idiomas; 945 chaves por idioma, sem mudança no total).
+* Modal (`modalView 'goddess'`): agora mostra o novo banner `IMG_GODDESS_BANNER` no topo + título e os 3 parágrafos da lore (chaves `ui.create.goddess.lore.*` inalteradas). As 3 bênçãos NÃO aparecem mais no modal — a tela anterior já as explica. Fecha pelo × e por Escape, como os demais modais.
+* Arte nova `IMG_GODDESS_BANNER` (1600x600, WebP qualidade 82, 158 KB): a Deusa da Luz em seu templo de luz, à direita, banhada em luz celestial dourada, com a esquerda calma e escura para o título — gerada com o prompt da ficha (adaptado do retrato) e com `IMG_GODDESS_PORTRAIT` e `IMG_CITY_VERENA` como referência de estilo. ID em `ART_READY` (ordem alfabética); slot novo em `src/data/art-slots.ts` (grupo 3, formato `banner`, "Carta da Deusa na criação") e ficha em `scripts/art-specs-world.txt`; `LOG_images.txt` regerado: 347 espaços, 24 entregues, 323 pendentes.
+* Documentação (regra dos cinco arquivos): GDD revisão 0.6.10 → 0.6.11, CHANGELOG, GDD_GAPS.md, `LOG_images.txt` e este log. Atenção: a PR #18 (cartas de lore dos avatares, ainda aberta) também usa a revisão 0.6.11 do GDD e toca os mesmos arquivos (`views.ts`, `style.css`, i18n) — no merge dela será preciso renumerar o GDD e reconciliar as chaves (ela parte de 945 chaves).
+
+**Não foram mexidos:** as chaves da lore (`ui.create.goddess.lore.*`), as bênçãos (`data.goddess.*`), `src/main.ts`, `src/data/art-slots.ts` fora o slot novo e nenhum outro ID de arte.
+
+**Testes:** `npm test` (vitest) — 186 testes, todos passando (183 + 3 novos no `goddess-card.test.ts` reescrito: retrato solto + botão, modal com banner e lore sem bênçãos nos 3 idiomas, botão com o texto nos 3 idiomas); `npm run build` (tsc + vite) OK. **Verificação por render:** a criação mostra o retrato acima do botão "Fale com a Deusa" e o modal abre com o banner 8:3 e a lore (teste temporário, removido após o uso).
+
+**Status:** enviado direto para a `main` por decisão do Pablo. Banner WebP enviado pelo navegador no github.com; textos e código via snapshot do conector GitHub.

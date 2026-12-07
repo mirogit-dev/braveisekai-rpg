@@ -37,6 +37,7 @@ function all(): ArtSlot[] {
   add(g3, 'wide', 'IMG_PLACE_WORKSHOP', 'Cidade: Oficina');
   for (const [x, where] of [['SUMMON', 'Criação de personagem'], ['MEMORIAL', 'Morte por velhice'], ['DECK', 'Tela Deck'], ['INVENTORY', 'Tela Bolsa'], ['HUNT', 'Tela Caçar'], ['WORK', 'Tela Trabalho'], ['GUILD', 'Tela Guilda']]) add(g3, 'banner', `IMG_BANNER_${x}`, where);
   add(g3, 'class', 'IMG_GODDESS_PORTRAIT', 'Criação: Bônus da Deusa');
+  add(g3, 'banner', 'IMG_GODDESS_BANNER', 'Carta da Deusa na criação');
   for (const x of ['WEALTH', 'DIVINE_POWER', 'WORKER']) add(g3, 'icon', `IMG_BOON_${x}`, 'Criação: escolha da bênção');
   for (const j of Object.keys(JOBS)) add(g3, 'icon', jobId(j), `Trabalho: profissão ${j}`);
   for (const x of ['F', 'E', 'D', 'C', 'B', 'A', 'S']) add(g3, 'emblem', `IMG_EMBLEM_RANK_${x}`, `Guilda: placa de Rank ${x}`);
