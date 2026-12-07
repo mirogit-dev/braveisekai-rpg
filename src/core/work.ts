@@ -105,7 +105,9 @@ export function progressWork(c: Character, now = Date.now()): Character {
   let n: Character = { ...c, hp: r.hp, mana: r.mana, idle: { ...idle, notified: r.events.length } };
   for (const id of fresh) {
     const bad = JOBS[idle.profession].bad.some((x) => x.id === id);
-    n = notice(n, 'work.event', 'work', bad ? 2 : 1, { profession: idle.profession, event: eventLine(idle.profession, id) });
+    // O parâmetro guarda o ID do evento (plano § 3.5): a linha com os
+    // efeitos só é resolvida na renderização (`resolveParams`).
+    n = notice(n, 'work.event', 'work', bad ? 2 : 1, { profession: idle.profession, event: id });
   }
   return n;
 }
@@ -120,7 +122,9 @@ export function finishWork(c: Character, now = Date.now()): Character {
   if (r.xp) n = addXp(n, r.xp).character;
   const hurt = r.hp < n.maxHp * 0.3 && lostHp > 0;
   const key = r.exhausted ? 'work.exhausted' : r.cycles < r.total ? 'work.stopped' : 'work.completed';
-  return notice(n, key, 'work', r.exhausted || hurt ? 3 : 2, { profession, item: r.item, amount: r.items, bonus: r.bonus, xp: r.xp, mana: spent, hp: lostHp, events: summarizeEvents(r.events) }, n.hp < n.maxHp * 0.5 ? 'cidade' : 'inventario');
+  // `events` guarda a lista de IDs (plano § 3.5): o resumo só é montado
+  // na renderização (`resolveParams`), no idioma ativo.
+  return notice(n, key, 'work', r.exhausted || hurt ? 3 : 2, { profession, item: r.item, amount: r.items, bonus: r.bonus, xp: r.xp, mana: spent, hp: lostHp, events: r.events.join(',') }, n.hp < n.maxHp * 0.5 ? 'cidade' : 'inventario');
 }
 /** Encerra sozinho quando o prazo acaba ou a Mana zera. */
 export const settleWork = (c: Character, now = Date.now()) => (c.idle && previewWork(c, now).done ? finishWork(c, now) : c);
