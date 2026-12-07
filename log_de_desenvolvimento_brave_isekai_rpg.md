@@ -519,3 +519,22 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** `npm test` (vitest) — 113 testes, todos passando (92 anteriores + 21 líquidos: 13 novos em `src/core/data-names.test.ts` — unicidade de slug, helpers/resolvedor, save v4, identidade de render — e 12 novos em `src/core/save.test.ts`, reescrito para o save v4, substituindo os 4 da migração da Fase 1b, que não existe mais); `npm run build` (tsc + vite) OK. **Verificação por render:** as 8 telas principais (personagem, deck, inventário, cidade, caçar, trabalhar, guilda, ajustes) + modais de Carteira/Notificações + resumo e log de combate renderizados nos 3 idiomas e comparados com a `main` 77353ca7 (script temporário de dump, removido após o uso) — texto visível idêntico em pt-BR, EN e ES; só mudam os `data-*` do HTML (agora com IDs) e a classe CSS `.item.drops`, que não aparecem para o jogador. Playthrough no navegador não foi feito neste ambiente (sem navegador disponível na execução).
 
 **Status:** branch `i18n/fase-4-lote-1-ids-migracao` criada a partir da `main` 77353ca7 e enviada via snapshot do conector GitHub. Sem PR e sem merge.
+
+---
+
+## Banner de invocação — IMG_BANNER_SUMMON (07/12/2026)
+
+**Base:** `main` em c49da45 (merge da PR #5, 6 novas opções de avatar). Clone limpo novo (`~/workspace/brave-isekai-banner-summon`); os clones `~/workspace/brave-isekai` (trabalho de avatar não commitado), `~/workspace/brave-isekai-fase4` (coordenador da multi-língua rodando os lotes 4–6 e as Fases 5–6, sem merge) e `~/workspace/brave-isekai-seletor-idioma` não foram tocados. Decisão do Pablo (07/12/2026): criar o banner e enviar direto para a `main`.
+
+**Feito — banner da tela de criação (`IMG_BANNER_SUMMON`, 1600x600, 8:3, WebP qualidade 82, 156 KB):**
+* Gerado com o prompt completo da ficha no `LOG_images.txt` (círculo de invocação luminoso no piso do templo, pilar de luz, visto de frente; elemento principal na metade direita e esquerda calma e mais escura, onde vai o título; sem texto, letras, logotipos, marca d'água ou interface; personagens sempre adultos; sem gore), com `IMG_CITY_VERENA` e `IMG_CLASS_MAGICAL` como referência de estilo. A imagem gerada veio em 2560x960 (650 KB) e foi redimensionada para os 1600x600 exatos da ficha e reencodada em WebP qualidade 82 — 156 KB, mais leve que a `IMG_CITY_VERENA` (388 KB) no mesmo padrão de qualidade.
+* A cena traz um conjurador adulto diante do círculo (referência de estilo da classe mágica); as runas do círculo são decorativas, como os acessórios rúnicos das classes, não texto legível. A esquerda fica escura e calma, própria para o título da criação.
+* ID registrado em `src/data/art.ts` (`ART_READY`, em ordem alfabética); `src/ui/views.ts` já usava `IMG_BANNER_SUMMON` no banner da criação, então nenhuma tela foi alterada — a criação passa a exibir a arte em vez da etiqueta de espaço reservado.
+* `LOG_images.txt` regerado com `bun scripts/art-log.ts`: 346 espaços, 19 entregues, 327 pendentes (grupo 3: 43 pendentes). A regeneração também atualizou 5 rótulos "ONDE APARECE" das profissões para os IDs estáveis do lote 1 ("Flores" → "flores" etc.) — o LOG da `main` ainda trazia os nomes de exibição antigos.
+* Documentação (regra dos cinco arquivos): GDD revisão 0.5.9 → 0.5.10 (a 0.6.0 já é usada por branches ainda sem merge — lote 2 da Fase 4, pacotes de avatar, troca de avatar e seletor de idioma — e será renumerada na revisão final), CHANGELOG, GDD_GAPS.md, `LOG_images.txt` e este log. A linha de situação da Diretriz de Imagens do GDD estava desatualizada (345 espaços, 17 entregues) e foi corrigida para 346 espaços, 19 entregues.
+
+**Não foram mexidos:** `src/data/i18n/*`, cartas, parser de efeitos, `src/data/art-slots.ts`, `scripts/art-specs-*.txt` e nenhum outro ID de arte.
+
+**Testes:** `npm test` (vitest) — 113 testes, todos passando; `npm run build` (tsc + vite) OK. **Verificação por render:** a tela de criação contém `/art/IMG_BANNER_SUMMON.webp` e não contém mais a etiqueta `IMG_BANNER_SUMMON` (teste temporário, removido após o uso).
+
+**Status:** enviado direto para a `main` por decisão do Pablo. Textos e código via snapshot do conector GitHub; a imagem WebP não passa pelo conector (o snapshot só aceita UTF-8) e foi enviada pelo navegador no github.com, como nas entregas anteriores de avatar.

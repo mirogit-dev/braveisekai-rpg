@@ -11,10 +11,10 @@ COMO USAR (para a IA que vai gerar as imagens)
 COMO INTEGRAR (para o programador)
 Salvar em public/art/<ID>.webp e incluir o ID em src/data/art.ts (ART_READY). Os testes conferem os dois.
 
-RESUMO: 346 espaços de imagem | 18 entregues | 328 pendentes
+RESUMO: 346 espaços de imagem | 19 entregues | 327 pendentes
 - 1. Personagem, cidades e identidade: 18 (3 pendentes)
 - 2. Monstros e oponentes: 34 (31 pendentes)
-- 3. Regiões, lugares e telas: 44 (44 pendentes)
+- 3. Regiões, lugares e telas: 44 (43 pendentes)
 - 4. Itens: 55 (55 pendentes)
 - 5. Cartas (básicas): 15 (15 pendentes)
 - 5. Cartas (mágicas): 45 (45 pendentes)
@@ -515,7 +515,7 @@ TAMANHO: 1600x900 (16:9)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: bancada de oficina com ferramentas, frascos, tecidos e talismãs. Composição: Paisagem com ponto focal central. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_BANNER_SUMMON
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_BANNER_SUMMON.webp
 ONDE APARECE: Criação de personagem
 TAMANHO: 1600x600 (8:3)
@@ -594,35 +594,35 @@ PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de a
 IMG_JOB_FLORES
 STATUS: PENDENTE
 ARQUIVO: IMG_JOB_FLORES.webp
-ONDE APARECE: Trabalho: profissão Flores
+ONDE APARECE: Trabalho: profissão flores
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: colheita de flores orvalhadas, cesta e tesoura de poda. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_MINERIOS
 STATUS: PENDENTE
 ARQUIVO: IMG_JOB_MINERIOS.webp
-ONDE APARECE: Trabalho: profissão Minérios
+ONDE APARECE: Trabalho: profissão minerios
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: picareta e veio de minério brilhante em rocha. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_AGRICULTURA
 STATUS: PENDENTE
 ARQUIVO: IMG_JOB_AGRICULTURA.webp
-ONDE APARECE: Trabalho: profissão Agricultura
+ONDE APARECE: Trabalho: profissão agricultura
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: campo de trigo dourado com foice e fardos. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_LENHADOR
 STATUS: PENDENTE
 ARQUIVO: IMG_JOB_LENHADOR.webp
-ONDE APARECE: Trabalho: profissão Lenhador
+ONDE APARECE: Trabalho: profissão lenhador
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: machado cravado em tronco, floresta ao fundo. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_ALGODAO
 STATUS: PENDENTE
 ARQUIVO: IMG_JOB_ALGODAO.webp
-ONDE APARECE: Trabalho: profissão Algodão
+ONDE APARECE: Trabalho: profissão algodao
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: campo de algodão macio com cesto cheio. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 

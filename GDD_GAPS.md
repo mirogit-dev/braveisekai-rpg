@@ -14,7 +14,7 @@ O GDD 0.3 consolida estes pontos; ao mudar um deles, atualizar os dois arquivos.
 - Efeitos de cartas simplificados (lista abaixo).
 - Balanceamento da progressão de 4 a 8 meses.
 - Notificação de nova versão com botão "Atualizar Agora": hoje o PWA atualiza sozinho e apenas avisa.
-- Artes finais.
+- Artes finais: primeiro banner entregue — `IMG_BANNER_SUMMON` (07/12/2026, 1600x600, WebP 82, 156 KB), na tela de criação. Situação: 19 de 346 espaços entregues; faltam 327, incluindo os outros 6 banners (Memorial, Deck, Bolsa, Caçar, Trabalho, Guilda).
 - Troca de avatar (função futura, a ser adicionada pelo Claude): as 6 novas opções já estão entregues em `public/art/` e registradas em `ART_READY` e `art-slots.ts` — M02/F02/N02 (remakes jovens) e M03/F03/N03 (avatares negros) — mas não aparecem na criação de personagem; a função de troca vai expô-las como opções. Para incluir as 6 novas opções na função de troca, o Claude deve ler estes documentos (GDD, CHANGELOG, GDD_GAPS.md, LOG_images.txt e o log de desenvolvimento): os arquivos estão em `public/art/` e os IDs em `ART_READY` e `art-slots.ts`. Os avatares originais M01/F01/N01 seguem intocados.
 
 ## Observações de balanceamento (para a revisão de progressão)

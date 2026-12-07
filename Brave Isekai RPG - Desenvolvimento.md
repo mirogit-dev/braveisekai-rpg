@@ -2,7 +2,7 @@
 
 ## **Versão 0.3**
 
-**Revisão:** 0.5.9 (07/12/2026) · **Jogo correspondente:** Beta 0.6.6
+**Revisão:** 0.5.10 (07/12/2026) · **Jogo correspondente:** Beta 0.6.6
 
 > **Como ler este documento:** o texto original continua sendo a visão do jogo. Os blocos **Atualização 0.3** registram o que já foi decidido ou implementado. **Provisório** é um valor assumido pelo Claude que ainda aguarda aprovação. **Pendente** ainda não está no jogo.
 
@@ -23,6 +23,7 @@
 | 0.5.7 | 07/12/2026 | Multi-língua — Fase 2, follow-up (Beta 0.7): 23 chaves novas nos 3 arquivos (339 → 362) corrigindo as lacunas em PT achadas no playthrough em EN — título "Atributos", opções de sexo, chips "{gold} Ouro", rótulos "Selos", filtro de notificações e literais soltos ("Nv.", "anos", "até", "{days} d", ciclo do IFA, benefícios do herdeiro) — e plural `.one`/`.other` ("1 free points", "Victory in 1 turns"). `pt-BR.json` idêntico (só adições); `es.json` com valores em PT como placeholder (Fase 3). Playthrough em EN por render (81 testes passando). |
 | 0.5.8 | 07/12/2026 | Multi-língua — Fase 3 (Beta 0.7): as 362 chaves do `es.json` traduzidas para Español ("Ouro" → Oro; "Guilda" → Gremio; `ui.create.sex` = "Género"; plural `.one`/`.other` com concordância); `pt-BR.json` e `en.json` não mexidos. Teste de paridade continua passando; playthrough em ES por render (92 testes passando). |
 | 0.5.9 | 07/12/2026 | Multi-língua — Fase 4, lote 1 (Beta 0.7): IDs estáveis + save v4. 183 chaves `data.*` novas nos 3 arquivos (362 → 545, valores em PT por enquanto); core passa a trabalhar com IDs (`findMonsterById`, `countItem(id)`, `craft(c, recipeId)`, `startWork(c, professionId)`); save sobe para a versão 4 e save antigo é incompatível (começa do zero, decisão do Pablo). Nenhum texto visível muda nos 3 idiomas (verificado por render contra a `main` 77353ca7). |
+| 0.5.10 | 07/12/2026 | Arte — banner de invocação `IMG_BANNER_SUMMON` entregue (Beta 0.7): círculo de invocação luminoso no piso do templo com pilar de luz, 1600x600 (8:3), WebP qualidade 82, 156 KB; registrado em `ART_READY` e a tela de criação passa a exibir a arte em vez da etiqueta de espaço reservado. `LOG_images.txt` regerado: 346 espaços, 19 entregues, 327 pendentes. |
 
 * Jogo PWA atualizado automaticamente jogado direto do navegador ou instalável.  
 * Rodar bem e otimizado em PC, Navegador, Smartphones, navegador ou PWA e no futuro Steam\!  
@@ -44,7 +45,7 @@ As imagens são muito importantes para o jogo. Todo elemento novo que possa ter 
 2. Ganhar uma ficha com prompt completo para a IA geradora (`scripts/art-specs-*.txt`).
 3. Entrar no `LOG_images.txt`, regerado com `bun scripts/art-log.ts`.
 
-Arte entregue: salvar em `public/art/<ID>.webp` e registrar o ID em `src/data/art.ts`. Situação em 07/12/2026: **345 espaços, 17 entregues e 328 pendentes**.
+Arte entregue: salvar em `public/art/<ID>.webp` e registrar o ID em `src/data/art.ts`. Situação em 07/12/2026: **346 espaços, 19 entregues e 327 pendentes**.
 
 # O Bônus da Deusa
 
