@@ -1,5 +1,6 @@
 /** Lista de todos os espaços de imagem do jogo. A interface e o LOG_images.txt usam os mesmos IDs. */
 import { ALL_CARDS, CITIES, RECIPES, slug } from '../core/rules';
+import { itemName } from '../core/data-names';
 import { DUELISTS, EXAMINERS, REGIONS } from '../core/monsters';
 import { JOBS } from '../core/work';
 import { SCROLLS } from '../core/guild';
@@ -8,10 +9,10 @@ export type ArtFormat = 'avatar' | 'class' | 'monster' | 'card' | 'back' | 'wide
 export interface ArtSlot { id: string; group: string; format: ArtFormat; where: string; }
 const up = (s: string) => slug(s).replace(/^_+|_+$/g, '').toUpperCase();
 
-export const monsterId = (name: string) => `IMG_MONSTER_${up(name)}`;
+export const monsterId = (id: string) => `IMG_MONSTER_${up(id)}`;
 export const cardId = (id: string) => `IMG_CARD_${id.toUpperCase()}`;
-export const itemId = (name: string) => `IMG_ITEM_${up(name)}`;
-export const jobId = (name: string) => `IMG_JOB_${up(name)}`;
+export const itemId = (id: string) => `IMG_ITEM_${up(id)}`;
+export const jobId = (id: string) => `IMG_JOB_${up(id)}`;
 
 function all(): ArtSlot[] {
   const list: ArtSlot[] = [];
@@ -23,8 +24,8 @@ function all(): ArtSlot[] {
   add(g1, 'back', 'IMG_CARD_BACK', 'Abertura da luta');
   add(g1, 'emblem', 'IMG_UI_BRAND_EMBLEM', 'Cabeçalho do jogo');
   const g2 = '2. Monstros e oponentes';
-  for (const r of REGIONS) for (const m of r.monsters) add(g2, 'monster', monsterId(m.name), `Caçada e arena: ${m.name} (${r.name})`);
-  for (const m of [...EXAMINERS, ...DUELISTS]) add(g2, 'monster', monsterId(m.name), `Exame ou duelo da Guilda: ${m.name}`);
+  for (const r of REGIONS) for (const m of r.monsters) add(g2, 'monster', monsterId(m.id), `Caçada e arena: ${m.name} (${r.name})`);
+  for (const m of [...EXAMINERS, ...DUELISTS]) add(g2, 'monster', monsterId(m.id), `Exame ou duelo da Guilda: ${m.name}`);
   const g3 = '3. Regiões, lugares e telas';
   for (const r of REGIONS) add(g3, 'banner', `IMG_REGION_${r.id.toUpperCase()}`, `Cabeçalho da região na tela Caçar: ${r.name}`);
   for (const c of CITIES) {
@@ -42,9 +43,9 @@ function all(): ArtSlot[] {
   const items = new Set([
     ...Object.values(JOBS).flatMap((j) => Object.values(j.items)),
     ...REGIONS.flatMap((r) => r.monsters.map((m) => m.drop)),
-    ...RECIPES.map((r) => r.name), ...SCROLLS.map((s) => s.name),
+    ...RECIPES.map((r) => r.id), ...SCROLLS.map((s) => s.item),
   ]);
-  for (const name of items) add('4. Itens', 'icon', itemId(name), `Bolsa, Oficina ou Balcão de Selos: ${name}`);
+  for (const id of items) add('4. Itens', 'icon', itemId(id), `Bolsa, Oficina ou Balcão de Selos: ${itemName(id)}`);
   for (const c of ALL_CARDS) add(`5. Cartas (${{ basic: 'básicas', magical: 'mágicas', physical: 'físicas', blessed: 'abençoadas', renegade: 'renegadas' }[c.class as 'basic']})`, 'card', cardId(c.id), `Carta "${c.name}" (nível ${c.level}). Efeito: ${c.effect}`);
   return list;
 }

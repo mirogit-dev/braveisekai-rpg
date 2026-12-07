@@ -61,7 +61,7 @@ describe('playthrough EN (Fase 2)', () => {
     expect(html).not.toContain('anos');
     expect(html).not.toContain('Nv.');
     expect(html).toContain('Lv. 1–10');
-    const withEffect = { ...c, activeEffects: [{ name: 'Talismã', value: 5, stat: 'ATK' as const, endsAt: Date.now() + 1000 }] };
+    const withEffect = { ...c, activeEffects: [{ effectId: 'talisma_da_furia', value: 5, stat: 'ATK' as const, endsAt: Date.now() + 1000 }] };
     expect(page(withEffect, ui('personagem'))).toContain('until');
     expect(page(withEffect, ui('personagem'))).not.toContain('até ');
   });
@@ -106,7 +106,7 @@ describe('playthrough EN (Fase 2)', () => {
 
   it('caça gera log e resumo de combate em inglês', () => {
     const c = hero();
-    const r = fight(c, 'Slime Azul', () => 0.5);
+    const r = fight(c, 'slime_azul', () => 0.5);
     const log = r.log.join('\n');
     const summary = r.summary.join('\n');
     // Notas do log em EN (nomes das cartas são dados, Fase 5, e ficam em PT).
@@ -119,7 +119,7 @@ describe('playthrough EN (Fase 2)', () => {
 
   it('trabalho e guilda em inglês; extrato da carteira re-traduz', () => {
     let c = { ...hero(), level: 1 };
-    c = startWork(c, 'Flores', 15 * 60_000, Date.now());
+    c = startWork(c, 'flores', 15 * 60_000, Date.now());
     c = finishWork(c, Date.now() + 16 * 60_000);
     expect(c.notices.some((n) => /Work (completed|ended)/.test(t(n.key, n.params ?? {})))).toBe(true);
     c = register(c);
@@ -132,7 +132,7 @@ describe('playthrough EN (Fase 2)', () => {
     expect(guildHtml).toContain(' Gold</span>');
     expect(guildHtml).not.toContain('Ouro');
     // Extrato: transação de vitória renderizada em EN.
-    const c2 = { ...c, transactions: [{ key: 'wallet.victory', params: { monster: 'Slime Azul' }, amount: 10, at: Date.now() }] } as any;
+    const c2 = { ...c, transactions: [{ key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() }] } as any;
     const html = page(c2, ui('personagem', 'wallet'));
     expect(html).toContain('Victory: Slime Azul');
   });

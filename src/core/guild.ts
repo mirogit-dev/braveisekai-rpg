@@ -1,45 +1,52 @@
 /** Guilda dos Aventureiros: registro, mural, contratos rastreados, exames de rank e selos. */
 import type { Character, City, Rank } from './types';
 import { addEffect, addGold, addXp, countItem, countStats, notice, removeItem } from './rules';
-import { DUELISTS, findMonster } from './monsters';
+import { DUELISTS, findMonsterById } from './monsters';
+import { contractCategoryLabel, contractName, monsterName, promotionBenefit, targetName } from './data-names';
 import { fight, type Rng } from './combat';
 import { seeded } from './work';
 import { t } from './i18n';
 
 export const RANKS: Rank[] = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
-export const PROMOTIONS: Record<string, { level: number; merit: number; exam: string; benefit: string }> = {
-  E: { level: 10, merit: 150, exam: 'Instrutor Novato', benefit: '5% de desconto na Taverna e Hospedaria' },
-  D: { level: 22, merit: 500, exam: 'Javali Blindado Alfa', benefit: '3º contrato simultâneo' },
-  C: { level: 36, merit: 1200, exam: 'Examinador de Kaelis', benefit: 'Contratos de Kaelis' },
-  B: { level: 50, merit: 2800, exam: 'Grifo Real', benefit: '10% de desconto na Taverna e Hospedaria' },
-  A: { level: 65, merit: 5500, exam: 'Comandante da Guilda', benefit: 'Autorização para viajar a Zarik' },
-  S: { level: 85, merit: 12000, exam: 'Dragão Vermelho Jovem', benefit: '+10% de PMG' },
+/** Exame por ID de monstro; o benefício exibido vem de `data.promotion.<rank>.benefit`. */
+export const PROMOTIONS: Record<string, { level: number; merit: number; exam: string }> = {
+  E: { level: 10, merit: 150, exam: 'instrutor_novato' },
+  D: { level: 22, merit: 500, exam: 'javali_blindado_alfa' },
+  C: { level: 36, merit: 1200, exam: 'examinador_de_kaelis' },
+  B: { level: 50, merit: 2800, exam: 'grifo_real' },
+  A: { level: 65, merit: 5500, exam: 'comandante_da_guilda' },
+  S: { level: 85, merit: 12000, exam: 'dragao_vermelho_jovem' },
 };
+export const promotionExamName = (rank: string) => monsterName(PROMOTIONS[rank].exam);
+/** `target` é o ID do monstro (kill) ou do item (deliver); o nome exibido vem de `data.*`. */
 export interface Contract { id: string; name: string; city: City; rank: Rank; kind: 'kill' | 'deliver'; target: string; amount: number; gold: number; xp: number; merit: number; seals: number; }
 const k = (id: string, name: string, city: City, rank: Rank, kind: Contract['kind'], target: string, amount: number, gold: number, xp: number, merit: number, seals = 0): Contract => ({ id, name, city, rank, kind, target, amount, gold, xp, merit, seals });
-export type Category = 'Subjugação' | 'Suprimentos' | 'Duelo & Escolta' | 'Caçada de Elite';
+export type Category = 'subjugacao' | 'suprimentos' | 'duelo_escolta' | 'cacada_elite';
 export function categoryOf(x: Contract): Category {
-  if (x.kind === 'deliver') return 'Suprimentos';
-  if (DUELISTS.some((d) => d.name === x.target)) return 'Duelo & Escolta';
-  return findMonster(x.target).monster.boss ? 'Caçada de Elite' : 'Subjugação';
+  if (x.kind === 'deliver') return 'suprimentos';
+  if (DUELISTS.some((d) => d.id === x.target)) return 'duelo_escolta';
+  return findMonsterById(x.target).monster.boss ? 'cacada_elite' : 'subjugacao';
 }
+export const categoryLabel = (category: Category) => contractCategoryLabel(category);
+export const contractDisplayName = (id: string) => contractName(id);
+export const contractTargetName = (x: Contract) => targetName(x.target);
 /** Os seis primeiros exemplos vêm do GDD; os demais completam o mural e são propostas. */
 export const CONTRACTS: Contract[] = [
-  k('slimes', 'Praga nos Campos', 'Verena', 'F', 'kill', 'Slime Azul', 5, 60, 40, 15),
-  k('forge', 'Encomenda da Forja', 'Verena', 'F', 'deliver', 'Minério de Cobre', 15, 140, 90, 30),
-  k('ruins', 'Ameaça nas Ruínas', 'Verena', 'D', 'kill', 'Minotauro de Pedra', 1, 550, 420, 90, 5),
-  k('lotus', 'Colheita sob Gelo', 'Kaelis', 'C', 'deliver', 'Lótus Glacial', 25, 950, 750, 140, 10),
-  k('road', 'Estrada Segura', 'Kaelis', 'B', 'kill', 'Bandido Renegado', 4, 1800, 1400, 240, 18),
-  k('ignis', 'O Flagelo de Drakkar', 'Zarik', 'S', 'kill', 'Ignis, Dragão Imperador', 1, 15000, 12000, 1200, 80),
-  k('wolves', 'Uivos no Vale', 'Verena', 'F', 'kill', 'Lobo Cinzento', 6, 110, 80, 25),
-  k('bread', 'Mantimentos da Patrulha', 'Verena', 'E', 'deliver', 'Pão de Viagem', 5, 180, 140, 40),
-  k('goblins', 'Batedores no Bosque', 'Verena', 'E', 'kill', 'Goblin Batedor', 6, 260, 220, 55),
-  k('yeti', 'Pegadas na Neve', 'Kaelis', 'C', 'kill', 'Yeti das Neves', 4, 900, 800, 150, 10),
-  k('hounds', 'Cinzas Inquietas', 'Zarik', 'S', 'kill', 'Cão Infernal', 8, 4200, 3800, 400, 30),
-  k('hydra', 'Coração sob o Gelo', 'Kaelis', 'B', 'kill', 'Hidra Criogênica', 1, 3200, 2600, 380, 30),
-  k('rival', 'Escolta da Caravana', 'Verena', 'E', 'kill', 'Mercenário Rival', 1, 220, 200, 60),
-  k('raiders', 'Procurado: Salteadores', 'Kaelis', 'C', 'kill', 'Líder dos Salteadores', 1, 1100, 900, 170, 12),
-  k('bounty', 'Duelo na Fronteira', 'Zarik', 'S', 'kill', 'Caçadora de Recompensas', 1, 5200, 4500, 450, 35),
+  k('slimes', 'Praga nos Campos', 'Verena', 'F', 'kill', 'slime_azul', 5, 60, 40, 15),
+  k('forge', 'Encomenda da Forja', 'Verena', 'F', 'deliver', 'minerio_de_cobre', 15, 140, 90, 30),
+  k('ruins', 'Ameaça nas Ruínas', 'Verena', 'D', 'kill', 'minotauro_de_pedra', 1, 550, 420, 90, 5),
+  k('lotus', 'Colheita sob Gelo', 'Kaelis', 'C', 'deliver', 'lotus_glacial', 25, 950, 750, 140, 10),
+  k('road', 'Estrada Segura', 'Kaelis', 'B', 'kill', 'bandido_renegado', 4, 1800, 1400, 240, 18),
+  k('ignis', 'O Flagelo de Drakkar', 'Zarik', 'S', 'kill', 'ignis_dragao_imperador', 1, 15000, 12000, 1200, 80),
+  k('wolves', 'Uivos no Vale', 'Verena', 'F', 'kill', 'lobo_cinzento', 6, 110, 80, 25),
+  k('bread', 'Mantimentos da Patrulha', 'Verena', 'E', 'deliver', 'pao_de_viagem', 5, 180, 140, 40),
+  k('goblins', 'Batedores no Bosque', 'Verena', 'E', 'kill', 'goblin_batedor', 6, 260, 220, 55),
+  k('yeti', 'Pegadas na Neve', 'Kaelis', 'C', 'kill', 'yeti_das_neves', 4, 900, 800, 150, 10),
+  k('hounds', 'Cinzas Inquietas', 'Zarik', 'S', 'kill', 'cao_infernal', 8, 4200, 3800, 400, 30),
+  k('hydra', 'Coração sob o Gelo', 'Kaelis', 'B', 'kill', 'hidra_criogenica', 1, 3200, 2600, 380, 30),
+  k('rival', 'Escolta da Caravana', 'Verena', 'E', 'kill', 'mercenario_rival', 1, 220, 200, 60),
+  k('raiders', 'Procurado: Salteadores', 'Kaelis', 'C', 'kill', 'lider_dos_salteadores', 1, 1100, 900, 170, 12),
+  k('bounty', 'Duelo na Fronteira', 'Zarik', 'S', 'kill', 'cacadora_de_recompensas', 1, 5200, 4500, 450, 35),
 ];
 export const ROTATION_MS = 6 * 3600_000;
 export const window6h = (now: number) => Math.floor(now / ROTATION_MS);
@@ -89,7 +96,7 @@ export function progressOf(c: Character, id: string) {
   const x = contractById(id);
   return Math.min(x.amount, x.kind === 'deliver' ? countItem(c, x.target) : (c.contracts.find((a) => a.id === id)?.progress ?? 0));
 }
-const readyNotice = (c: Character, x: Contract) => notice(c, x.seals ? 'guild.ready.seals' : 'guild.ready', 'Guilda & Caça', 2, { contract: x.name, gold: x.gold, xp: x.xp, merit: x.merit, seals: x.seals }, 'guilda');
+const readyNotice = (c: Character, x: Contract) => notice(c, x.seals ? 'guild.ready.seals' : 'guild.ready', 'guild', 2, { contract: x.id, gold: x.gold, xp: x.xp, merit: x.merit, seals: x.seals }, 'guilda');
 /** Contratos de entrega ficam prontos quando os itens chegam à bolsa; avisa uma vez. */
 export function checkDeliveries(c: Character): Character {
   let n = c;
@@ -105,11 +112,11 @@ export function checkDeliveries(c: Character): Character {
   });
   return changed ? { ...n, contracts } : c;
 }
-export function recordKill(c: Character, monster: string): Character {
+export function recordKill(c: Character, monsterId: string): Character {
   let n = c;
   const contracts = c.contracts.map((a) => {
     const x = contractById(a.id);
-    if (x.kind !== 'kill' || x.target !== monster || a.progress >= x.amount) return a;
+    if (x.kind !== 'kill' || x.target !== monsterId || a.progress >= x.amount) return a;
     if (a.progress + 1 === x.amount) n = readyNotice(n, x);
     return { ...a, progress: a.progress + 1 };
   });
@@ -122,39 +129,41 @@ export function claim(c: Character, id: string, now = Date.now()): Character {
   let n = x.kind === 'deliver' ? removeItem(c, x.target, x.amount) : c;
   const gold = Math.floor(x.gold * (c.goddessBonus === 'wealth' ? 1.12 : 1));
   const merit = Math.floor(x.merit * (c.guildRank === 'S' ? 1.1 : 1));
-  n = addGold(n, gold, { key: 'wallet.contract', params: { name: x.name } });
+  n = addGold(n, gold, { key: 'wallet.contract', params: { contract: x.id } });
   n = { ...abandon(n, id), guildMerit: n.guildMerit + merit, seals: n.seals + x.seals, contractsDone: { ...n.contractsDone, [id]: window6h(now) } };
   n = countStats(addXp(n, x.xp).character, { contracts: 1 });
-  return notice(n, 'guild.completed', 'Guilda & Caça', 2, { contract: x.name, gold, xp: x.xp, merit });
+  return notice(n, 'guild.completed', 'guild', 2, { contract: x.id, gold, xp: x.xp, merit });
 }
 export function nextPromotion(c: Character) {
   const rank = c.guildRank === 'Sem registro' ? undefined : RANKS[rankIndex(c.guildRank) + 1];
   if (!rank) return undefined;
   const p = PROMOTIONS[rank];
-  return { rank, ...p, ready: c.level >= p.level && c.guildMerit >= p.merit };
+  return { rank, ...p, benefit: promotionBenefit(rank), ready: c.level >= p.level && c.guildMerit >= p.merit };
 }
 /** Caçada comum ou exame: a vitória atualiza contratos e, no exame, o Rank. */
-export function hunt(c: Character, monster: string, exam = false, rng: Rng = Math.random) {
+export function hunt(c: Character, monsterId: string, exam = false, rng: Rng = Math.random) {
   const p = exam ? nextPromotion(c) : undefined;
-  if (exam && (!p?.ready || p.exam !== monster)) throw Error(t('core.error.exam_locked'));
-  const foe = findMonster(monster).monster;
-  if (foe.duel && !c.contracts.some((a) => contractById(a.id).target === monster && contractById(a.id).city === c.city)) throw Error(t('core.error.duel_needs_contract'));
-  const r = fight(c, monster, rng);
+  if (exam && (!p?.ready || p.exam !== monsterId)) throw Error(t('core.error.exam_locked'));
+  const foe = findMonsterById(monsterId).monster;
+  if (foe.duel && !c.contracts.some((a) => contractById(a.id).target === monsterId && contractById(a.id).city === c.city)) throw Error(t('core.error.duel_needs_contract'));
+  const r = fight(c, monsterId, rng);
   if (r.outcome !== 'victory') return r;
-  let n = recordKill(r.character, monster);
+  let n = recordKill(r.character, monsterId);
   if (p) {
-    n = notice({ ...n, guildRank: p.rank }, 'guild.promoted', 'Guilda & Caça', 2, { rank: p.rank }, 'guilda');
+    n = notice({ ...n, guildRank: p.rank }, 'guild.promoted', 'guild', 2, { rank: p.rank }, 'guilda');
     r.summary.push(t('core.guild.promoted', { rank: p.rank }));
   }
   return { ...r, character: n };
 }
+/** Pergaminho do Balcão de Selos: `id` é o ID do pergaminho; o nome exibido é
+ * o item (`data.item.<slug do nome>`) e o rótulo vem de `data.scroll.<id>.label`. */
 export const SCROLLS = [
-  { id: 'atk', name: 'Tônico de Foco Marcial', stat: 'ATK' as const, value: 3, minutes: 60, cost: 15, label: '+3% ATK por 60 min' },
-  { id: 'xp', name: 'Pergaminho de Sabedoria', stat: 'XP' as const, value: 2, minutes: 120, cost: 20, label: '+2% XP por 120 min' },
-  { id: 'luck', name: 'Amuleto da Fortuna', stat: 'Sorte' as const, value: 5, minutes: 60, cost: 25, label: '+5 de Sorte por 60 min' },
+  { id: 'atk', item: 'tonico_de_foco_marcial', stat: 'ATK' as const, value: 3, minutes: 60, cost: 15 },
+  { id: 'xp', item: 'pergaminho_de_sabedoria', stat: 'XP' as const, value: 2, minutes: 120, cost: 20 },
+  { id: 'luck', item: 'amuleto_da_fortuna', stat: 'luck' as const, value: 5, minutes: 60, cost: 25 },
 ];
 export function buyScroll(c: Character, id: string, now = Date.now()): Character {
   const s = SCROLLS.find((x) => x.id === id)!;
   if (c.seals < s.cost) throw Error(t('core.error.no_seals'));
-  return addEffect({ ...c, seals: c.seals - s.cost }, s.name, s.stat, s.value, s.minutes, now);
+  return addEffect({ ...c, seals: c.seals - s.cost }, s.id, s.stat, s.value, s.minutes, now);
 }

@@ -9,13 +9,13 @@ import { parseEffect } from './effects';
 import { activityKey, clock, ifaStatus } from '../ui/ifa';
 import { finishWork, previewWork, progressWork, startWork, CYCLE_MS } from './work';
 import { buildMonster, fight, makeFighter, playCard } from './combat';
-import { findMonster, REGIONS } from './monsters';
+import { findMonsterById, REGIONS } from './monsters';
 import { CYCLE_MS, finishWork, previewWork, seeded, startWork } from './work';
 import { accept, board, categoryOf, claim, hunt, recordKill, refreshBoard, refreshFee, register, BOARD_SIZE, ROTATION_MS } from './guild';
 import { milestones } from './events';
 import { consumeItem, craft, addItem, rankTitle } from './rules';
 import { migrate, readLineage } from './save';
-import { advanceTime, createSuccessor, pendingAncestor, recordDeath, YEAR_MS } from './lineage';
+import { advanceTime, createSuccessor, heirTitle, pendingAncestor, recordDeath, YEAR_MS } from './lineage';
 import { serviceCost } from './rules';
 
 const hero = () => createCharacter({ name: 'Teste', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
@@ -80,16 +80,16 @@ describe('combate', () => {
       expect(f.deck).toHaveLength(12);
       expect(f.deck.every((c) => c && c.level <= m.level)).toBe(true);
     }
-    expect(findMonster('Minotauro de Pedra').monster.boss).toBe(true);
+    expect(findMonsterById('minotauro_de_pedra').monster.boss).toBe(true);
   });
   it('herói inicial vence o Slime na maioria das lutas', () => {
     const c = { ...hero(), power: 6, resistance: 4, deck: [...Array(5).fill('basic_01_strike'), ...Array(3).fill('phys_01_heavy_slash'), ...Array(2).fill('basic_02_guard')] };
-    const wins = Array.from({ length: 200 }, (_, i) => fight(c, 'Slime Azul', seeded(i))).filter((r) => r.outcome === 'victory').length;
+    const wins = Array.from({ length: 200 }, (_, i) => fight(c, 'slime_azul', seeded(i))).filter((r) => r.outcome === 'victory').length;
     expect(wins).toBeGreaterThan(180);
   });
   it('derrota tira 10% do ouro e devolve a Verena', () => {
     const c = { ...hero(), gold: 200, hp: 400, deck: ['basic_02_guard'] };
-    const r = fight(c, 'Minotauro de Pedra', seeded(1));
+    const r = fight(c, 'minotauro_de_pedra', seeded(1));
     expect(r.outcome).toBe('defeat');
     expect(r.character).toMatchObject({ gold: 180, hp: 1, city: 'Verena' });
   });
@@ -97,19 +97,19 @@ describe('combate', () => {
 
 describe('trabalho idle', () => {
   it('cobra 2 de Mana por ciclo em Verena e para em 6 h', () => {
-    const c = startWork({ ...hero(), luck: 100 }, 'Minérios', 360, 1000);
+    const c = startWork({ ...hero(), luck: 100 }, 'minerios', 360, 1000);
     const r = previewWork(c, 1000 + CYCLE_MS * 100);
     expect(r.cycles).toBe(24);
     expect(c.mana - r.mana).toBeGreaterThanOrEqual(48);
   });
   it('resultado não muda ao recarregar e não mata', () => {
-    const c = startWork({ ...hero(), hp: 5 }, 'Minérios', 360, 7777);
+    const c = startWork({ ...hero(), hp: 5 }, 'minerios', 360, 7777);
     const end = 7777 + CYCLE_MS * 24;
     expect(previewWork(c, end)).toEqual(previewWork(c, end));
     expect(finishWork(c, end).hp).toBeGreaterThanOrEqual(1);
   });
   it('encerrar cedo não dá itens de ciclo incompleto', () => {
-    const c = startWork(hero(), 'Flores', 360, 0);
+    const c = startWork(hero(), 'flores', 360, 0);
     expect(finishWork(c, CYCLE_MS - 1).inventory).toEqual([]);
   });
 });
@@ -120,7 +120,7 @@ describe('guilda', () => {
     const at = Array.from({ length: 60 }, (_, i) => i * ROTATION_MS).find((now) => board(base, now).some((e) => e.contract.id === 'slimes'))!;
     let c = accept(base, 'slimes', at);
     expect(() => claim(c, 'slimes', at)).toThrow('Objetivo');
-    for (let i = 0; i < 5; i++) c = recordKill(c, 'Slime Azul');
+    for (let i = 0; i < 5; i++) c = recordKill(c, 'slime_azul');
     c = claim(c, 'slimes', at);
     expect(c.gold).toBe(110);
     expect(() => accept(c, 'slimes', at)).toThrow('rotação');
@@ -128,14 +128,16 @@ describe('guilda', () => {
 });
 
 describe('save e personagem', () => {
-  it('migra save 0.2 sem perder progresso e devolve a Mana do trabalho', () => {
-    const old = { ...hero(), gold: 999, hp: 500, maxHp: 1000, mana: 680, maxMana: 700, idle: { profession: 'Flores', startedAt: 5, duration: 30, manaSpent: 20 } };
-    const c = migrate({ version: 2, character: old }).character;
-    expect(c).toMatchObject({ gold: 999, hp: 600, mana: 300, idle: { city: 'Verena' } });
+  it('save de versão anterior é incompatível e começa do zero (decisão do Pablo, Fase 4)', () => {
+    // Save v3 da Beta 0.6.6 e save v0.2: ambos rejeitados; nada é migrado.
+    const old = { ...hero(), gold: 999, hp: 500, maxHp: 1000, mana: 680, maxMana: 700, idle: { profession: 'flores', startedAt: 5, duration: 30 } };
+    expect(() => migrate({ version: 3, character: old })).toThrow();
+    expect(() => migrate({ version: 2, character: old })).toThrow();
+    expect(migrate({ version: 4, character: { ...old, gold: 999 } }).character.gold).toBe(999);
   });
   it('rejeita arquivo inválido', () => { expect(() => migrate({})).toThrow(); });
   it('HP e Mana seguem a classe no nível 100', () => { expect(addXp(hero(), 1e9).character).toMatchObject({ level: 100, maxHp: 10000, maxMana: 3500 }); });
-  it('limpar lidas mantém não lidas', () => { expect(clearReadNotices(notice(hero(), 'x', 'Sistema', 3)).notices).toHaveLength(1); });
+  it('limpar lidas mantém não lidas', () => { expect(clearReadNotices(notice(hero(), 'x', 'system', 3)).notices).toHaveLength(1); });
   it('abrevia o ouro', () => { expect([shortGold(1500), shortGold(12400), shortGold(1200000)]).toEqual(['1.500', '12,4k', '1,2M']); });
 });
 
@@ -160,7 +162,8 @@ describe('idade e linhagem', () => {
   it('sucessor herda ouro; Rank B dá Rank E e desconto', () => {
     const hall = recordDeath({ heroes: [] }, advanceTime({ ...born(), gold: 1000, guildRank: 'B' }, YEAR_MS * 80).death!);
     const heir = createSuccessor({ name: 'Lia', sex: 'Feminino', avatar: 'avatar_02', gameClass: 'blessed', goddessBonus: 'wealth' }, pendingAncestor(hall)!);
-    expect(heir).toMatchObject({ gold: 300, guildRank: 'E', guildMerit: 150, title: 'Filha de Teste', age: 18, level: 0 });
+    expect(heir).toMatchObject({ gold: 300, guildRank: 'E', guildMerit: 150, heirSex: 'Feminino', heirAncestor: 'Teste', age: 18, level: 0 });
+    expect(heirTitle('Feminino', 'Teste')).toBe('Filha de Teste');;
     expect(serviceCost(heir, 100, true)).toBe(90);
     expect(serviceCost(heir, 100)).toBe(95);
     expect(readLineage(JSON.parse(JSON.stringify(hall)))).toEqual(hall);
@@ -170,11 +173,11 @@ describe('idade e linhagem', () => {
 describe('beta 0.6', () => {
   const member = () => ({ ...register({ ...hero(), level: 20 }), guildRank: 'E' as const, gold: 1000 });
   it('fabrica talismã, ativa o efeito e não deixa usar pacote', () => {
-    let c = addItem(addItem({ ...hero(), gold: 100 }, 'Presa de Lobo', 'Drops de Monstros', 2, 16), 'Minério de Cobre', 'Coletáveis', 5, 5);
-    c = consumeItem(craft(c, 'Talismã da Fúria'), 'Talismã da Fúria', 0);
-    expect(c.activeEffects).toEqual([{ name: 'Talismã da Fúria', stat: 'ATK', value: 5, endsAt: 30 * 60_000 }]);
+    let c = addItem(addItem({ ...hero(), gold: 100 }, 'presa_de_lobo', 'drops', 2, 16), 'minerio_de_cobre', 'coletaveis', 5, 5);
+    c = consumeItem(craft(c, 'talisma_da_furia'), 'talisma_da_furia', 0);
+    expect(c.activeEffects).toEqual([{ effectId: 'talisma_da_furia', stat: 'ATK', value: 5, endsAt: 30 * 60_000 }]);
     expect(c.stats.crafted).toBe(1);
-    expect(() => consumeItem(c, 'Pacote Comercial de Verena')).toThrow('venda');
+    expect(() => consumeItem(c, 'pacote_comercial_de_verena')).toThrow('venda');
   });
   it('mural tem tamanho limitado, variedade e atualização paga crescente', () => {
     const c = member();
@@ -187,10 +190,10 @@ describe('beta 0.6', () => {
     expect(refreshFee(r, ROTATION_MS)).toBe(30);
   });
   it('duelo exige contrato ativo', () => {
-    expect(() => hunt({ ...member(), deck: ['basic_01_strike'] }, 'Mercenário Rival')).toThrow('contrato');
+    expect(() => hunt({ ...member(), deck: ['basic_01_strike'] }, 'mercenario_rival')).toThrow('contrato');
   });
   it('conta estatísticas de luta', () => {
-    const r = hunt({ ...hero(), power: 10, deck: ['basic_01_strike'] }, 'Slime Azul', false, seeded(3));
+    const r = hunt({ ...hero(), power: 10, deck: ['basic_01_strike'] }, 'slime_azul', false, seeded(3));
     expect(r.character.stats.fights).toBe(1);
   });
   it('avisa exame, rotação, versão e backup uma única vez', () => {
@@ -222,32 +225,32 @@ describe('beta 0.6.1', () => {
   const H = 3600_000;
   const worker = () => ({ ...hero(), level: 20, mana: 400, maxMana: 400 });
   it('efeito ativo no início do trabalho vale só enquanto dura, mesmo depois de expirar', () => {
-    const c = startWork(addEffect(worker(), 'Talismã do Saber', 'XP', 100, 60, 0), 'Flores', 120, 0);
+    const c = startWork(addEffect(worker(), 'talisma_do_saber', 'XP', 100, 60, 0), 'flores', 120, 0);
     const done = previewWork({ ...c, activeEffects: [] }, 2 * H);
     expect(done.xp).toBe(4 * 30 + 4 * 15);
   });
   it('efeito usado no meio do trabalho não é retroativo', () => {
-    const c = addEffect(startWork(worker(), 'Flores', 120, 0), 'Talismã do Saber', 'XP', 100, 600, H);
+    const c = addEffect(startWork(worker(), 'flores', 120, 0), 'talisma_do_saber', 'XP', 100, 600, H);
     expect(previewWork(c, 2 * H).xp).toBe(4 * 15 + 4 * 30);
   });
   it('gastar ponto de Sorte durante o trabalho não refaz os sorteios', () => {
-    const c = startWork(worker(), 'Minérios', 360, 5);
+    const c = startWork(worker(), 'minerios', 360, 5);
     expect(previewWork({ ...c, luck: 100 }, 6 * H + 5)).toEqual(previewWork(c, 6 * H + 5));
   });
   it('não gasta comida durante o trabalho nem de barriga cheia', () => {
-    const c = addItem(hero(), 'Pão de Viagem', 'Fabricados', 1, 18);
-    expect(() => consumeItem(c, 'Pão de Viagem')).toThrow('cheios');
-    expect(() => consumeItem(startWork(c, 'Flores', 60, 0), 'Pão de Viagem')).toThrow('trabalho');
+    const c = addItem(hero(), 'pao_de_viagem', 'fabricados', 1, 18);
+    expect(() => consumeItem(c, 'pao_de_viagem')).toThrow('cheios');
+    expect(() => consumeItem(startWork(c, 'flores', 60, 0), 'pao_de_viagem')).toThrow('trabalho');
   });
   it('avisa uma vez quando um contrato de entrega fica pronto', () => {
     const base = { ...register({ ...hero(), level: 5 }), contracts: [{ id: 'forge', progress: 0 }] };
-    const n = checkDeliveries(addItem(base, 'Minério de Cobre', 'Coletáveis', 15, 5));
+    const n = checkDeliveries(addItem(base, 'minerio_de_cobre', 'coletaveis', 15, 5));
     expect(n.notices[0].key).toBe('guild.ready');
     expect(checkDeliveries(n)).toBe(n);
     expect(checkDeliveries(base)).toBe(base);
   });
   it('save importado com campos corrompidos não quebra o jogo', () => {
-    const { character: c } = migrate({ version: 3, character: { name: 'X', gameClass: 'physical', level: 999, inventory: 'oi', notices: [null, { key: 'a', id: '\"><b>' }], deck: 5, idle: { profession: 'toString' } } });
+    const { character: c } = migrate({ version: 4, character: { name: 'X', gameClass: 'physical', level: 999, inventory: 'oi', notices: [null, { key: 'a', id: '\"><b>' }], deck: 5, idle: { profession: 'toString' } } });
     expect(c).toMatchObject({ level: 100, hp: 10000, maxHp: 10000, inventory: [], deck: [], goddessBonus: 'wealth', idle: undefined });
     expect(c.notices[0].id).toMatch(/^[\w-]+$/);
   });
@@ -258,22 +261,22 @@ describe('Indicador Flutuante de Atividade', () => {
     const c = createCharacter({ name: 'Ifa', sex: 'Masculino', avatar: 'x', gameClass: 'physical', goddessBonus: 'worker' });
     expect(activityKey(null)).toBe('');
     expect(activityKey(c)).toBe('');
-    const working = startWork({ ...c, mana: 100 }, 'Minérios', 60);
-    expect(activityKey(working)).toBe('work:Minérios');
+    const working = startWork({ ...c, mana: 100 }, 'minerios', 60);
+    expect(activityKey(working)).toBe('work:minerios');
     expect(activityKey(finishWork(working))).toBe('');
   });
 
   it('mostra tempo, ciclo e aviso de exaustão com os mesmos números do relatório', () => {
     const c = createCharacter({ name: 'Ifa', sex: 'Masculino', avatar: 'x', gameClass: 'physical', goddessBonus: 'worker' });
     const t0 = 1_700_000_000_000;
-    const ok = startWork({ ...c, mana: 500 }, 'Minérios', 60, t0);
+    const ok = startWork({ ...c, mana: 500 }, 'minerios', 60, t0);
     const a = ifaStatus(ok, t0 + 20 * 60_000);
     expect(a.elapsed).toBe(20 * 60_000);
     expect(a.left).toBe(40 * 60_000);
     expect(a.cycle).toBe(2);
     expect(a.cycles).toBe(4);
     expect(a.warn).toBeNull();
-    const low = startWork({ ...c, mana: 3 }, 'Minérios', 360, t0);
+    const low = startWork({ ...c, mana: 3 }, 'minerios', 360, t0);
     const b = ifaStatus(low, t0 + 5 * 60_000);
     expect(b.warn).not.toBeNull();
     expect(b.warn!.cycle).toBeLessThan(b.warn!.cycles);
@@ -287,7 +290,7 @@ describe('Indicador Flutuante de Atividade', () => {
     for (let i = 0; i < 300; i++) {
       const t0 = 1_700_000_000_000 + i * 977;
       // No instante do início nenhum evento ocorreu ainda: o aviso depende só de Mana e custo por ciclo.
-      warns.add(JSON.stringify(ifaStatus(startWork({ ...c, mana: 20 }, 'Minérios', 360, t0), t0 + 1000).warn?.cycle));
+      warns.add(JSON.stringify(ifaStatus(startWork({ ...c, mana: 20 }, 'minerios', 360, t0), t0 + 1000).warn?.cycle));
     }
     expect(warns.size).toBe(1);
   });
@@ -300,7 +303,7 @@ describe('Mini eventos aplicados na hora', () => {
   const findStart = () => {
     for (let i = 0; i < 5000; i++) {
       const s = 1_700_000_000_000 + i;
-      const w = startWork(c0, 'Minérios', 120, s);
+      const w = startWork(c0, 'minerios', 120, s);
       const r = previewWork(w, s + CYCLE_MS);
       if (r.events.length === 1 && r.hp < c0.hp) return s;
     }
@@ -308,7 +311,7 @@ describe('Mini eventos aplicados na hora', () => {
   };
   it('HP, Mana e notificação mudam assim que o ciclo com evento termina', () => {
     const s = findStart();
-    const w = startWork(c0, 'Minérios', 120, s);
+    const w = startWork(c0, 'minerios', 120, s);
     const before = progressWork(w, s + CYCLE_MS - 1000);
     expect(before.mana).toBe(c0.mana);
     expect(before.notices.length).toBe(c0.notices.length);
@@ -321,17 +324,17 @@ describe('Mini eventos aplicados na hora', () => {
   });
   it('é idempotente e o relatório final bate com o que já foi aplicado', () => {
     const s = findStart();
-    const once = progressWork(startWork(c0, 'Minérios', 120, s), s + 2 * CYCLE_MS + 5000);
+    const once = progressWork(startWork(c0, 'minerios', 120, s), s + 2 * CYCLE_MS + 5000);
     expect(progressWork(once, s + 2 * CYCLE_MS + 6000)).toBe(once);
     const done = finishWork(once, s + 2 * CYCLE_MS + 7000);
-    const direct = finishWork(startWork(c0, 'Minérios', 120, s), s + 2 * CYCLE_MS + 7000);
+    const direct = finishWork(startWork(c0, 'minerios', 120, s), s + 2 * CYCLE_MS + 7000);
     expect(done.hp).toBe(direct.hp);
     expect(done.mana).toBe(direct.mana);
     expect(done.idle).toBeUndefined();
   });
   it('trabalho antigo, sem HP/Mana de partida, é adotado sem perder nada', () => {
     const s = findStart();
-    const legacy = { ...startWork(c0, 'Minérios', 120, s) };
+    const legacy = { ...startWork(c0, 'minerios', 120, s) };
     legacy.idle = { ...legacy.idle!, baseHp: undefined, baseMana: undefined, notified: undefined };
     const n = progressWork(legacy, s + CYCLE_MS + 1000);
     expect(n.idle!.baseMana).toBe(c0.mana);

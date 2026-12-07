@@ -4,7 +4,8 @@ import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, cra
 import { closeIfa, syncIfa, tickIfa, toggleIfa } from './ui/ifa';
 import { milestones } from './core/events';
 import { LANGUAGE_KEY, getLanguage, initLanguage, isLanguage, setLanguage, t } from './core/i18n';
-import { SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
+import { itemName, resolveParams } from './core/data-names';
+import { CURRENT_VERSION, SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
 import { finishWork, progressWork, settleWork, startWork } from './core/work';
@@ -91,7 +92,7 @@ function tick() {
 function freshNotice(before: Character, after: Character, keys?: string[]) {
   const known = new Set(before.notices.map((n) => n.id));
   const n = after.notices.find((x) => !known.has(x.id) && (!keys || keys.includes(x.key)));
-  return n ? t(n.key, n.params) : '';
+  return n ? t(n.key, resolveParams(n.params)) : '';
 }
 function goTo(target: string) { ui.page = target; closeModal(); window.scrollTo(0, 0); }
 function closeModal() { ui.modal = ''; ui.replay = undefined; clearTimeout(replayTimer); }
@@ -155,12 +156,12 @@ function handle(el: HTMLElement) {
   if (d.sell) {
     const qty = Number(d.qty);
     const item = c.inventory.find((x) => x.id === d.sell);
-    if (item && qty > 1 && !confirm(t('ui.confirm.sell', { qty, item: item.name }))) return;
+    if (item && qty > 1 && !confirm(t('ui.confirm.sell', { qty, item: itemName(item.id) }))) return;
     return update(sellItem(c, d.sell, qty));
   }
-  if (d.use) { update(consumeItem(c, d.use)); return ping(t('ui.toast.used', { item: d.use })); }
-  if (d.discard) { if (confirm(t('ui.confirm.discard', { item: d.discard }))) update(removeItem(c, d.discard, countItem(c, d.discard))); return; }
-  if (d.craft) { update(craft(c, d.craft)); return ping(t('ui.toast.crafted', { item: d.craft })); }
+  if (d.use) { update(consumeItem(c, d.use)); return ping(t('ui.toast.used', { item: itemName(d.use) })); }
+  if (d.discard) { if (confirm(t('ui.confirm.discard', { item: itemName(d.discard) }))) update(removeItem(c, d.discard, countItem(c, d.discard))); return; }
+  if (d.craft) { update(craft(c, d.craft)); return ping(t('ui.toast.crafted', { item: itemName(d.craft) })); }
   if (d.accept) return update(accept(c, d.accept));
   if (d.claim) { update(claim(c, d.claim)); return ping(t('ui.toast.contract_done')); }
   if (d.abandon) return update(abandon(c, d.abandon));
@@ -185,7 +186,7 @@ function handle(el: HTMLElement) {
     case 'stop-work': { update(finishWork(c)); return ping(t('ui.toast.work_done')); }
     case 'backup': {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 3, language: getLanguage(), character: c, lineage: ui.lineage }, null, 2)], { type: 'application/json' }));
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: CURRENT_VERSION, language: getLanguage(), character: c, lineage: ui.lineage }, null, 2)], { type: 'application/json' }));
       a.download = 'brave-isekai-save.json';
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);

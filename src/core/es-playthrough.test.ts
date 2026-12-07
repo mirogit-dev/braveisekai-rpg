@@ -60,7 +60,7 @@ describe('playthrough ES (Fase 3)', () => {
     expect(html).not.toContain('anos');
     expect(html).toContain('Nv. 1–10');
     expect(html).not.toContain('Lv. ');
-    const withEffect = { ...c, activeEffects: [{ name: 'Talismã', value: 5, stat: 'ATK' as const, endsAt: Date.now() + 1000 }] };
+    const withEffect = { ...c, activeEffects: [{ effectId: 'talisma_da_furia', value: 5, stat: 'ATK' as const, endsAt: Date.now() + 1000 }] };
     expect(page(withEffect, ui('personagem'))).toContain('hasta ');
     expect(page(withEffect, ui('personagem'))).not.toContain('até ');
   });
@@ -104,7 +104,7 @@ describe('playthrough ES (Fase 3)', () => {
 
   it('caça gera log e resumo de combate em espanhol', () => {
     const c = hero();
-    const r = fight(c, 'Slime Azul', () => 0.5);
+    const r = fight(c, 'slime_azul', () => 0.5);
     const log = r.log.join('\n');
     const summary = r.summary.join('\n');
     // Notas do log em ES (nomes das cartas são dados, Fase 5, e ficam em PT).
@@ -117,7 +117,7 @@ describe('playthrough ES (Fase 3)', () => {
 
   it('trabalho e guilda em espanhol; extrato da carteira re-traduz', () => {
     let c = { ...hero(), level: 1 };
-    c = startWork(c, 'Flores', 15 * 60_000, Date.now());
+    c = startWork(c, 'flores', 15 * 60_000, Date.now());
     c = finishWork(c, Date.now() + 16 * 60_000);
     expect(c.notices.some((n) => /Trabajo (completado|terminado)/.test(t(n.key, n.params ?? {})))).toBe(true);
     c = register(c);
@@ -130,7 +130,7 @@ describe('playthrough ES (Fase 3)', () => {
     expect(guildHtml).toContain(' Oro</span>');
     expect(guildHtml).not.toContain('Ouro');
     // Extrato: transação de vitória renderizada em ES.
-    const c2 = { ...c, transactions: [{ key: 'wallet.victory', params: { monster: 'Slime Azul' }, amount: 10, at: Date.now() }] } as any;
+    const c2 = { ...c, transactions: [{ key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() }] } as any;
     const html = page(c2, ui('personagem', 'wallet'));
     expect(html).toContain('Victoria: Slime Azul');
   });
