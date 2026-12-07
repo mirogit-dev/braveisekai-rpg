@@ -340,3 +340,33 @@ Aqui estão as respostas do questionário anterior:
 
 * **Decisão (Desenvolvedor):** "Faça o Merge".
 * A `fix/mini-evento-na-hora` foi integrada à `main`. Isso substitui o status "aguardando aprovação" acima.
+
+---
+
+## ⏳ Fase 0 — Fundação da multi-língua (Beta 0.7) (07/12/2026)
+
+**Base:** auditoria de multi-língua de 07/12/2026 (22 chaves existentes, 934 textos a traduzir; plano em fases 0–6). Prioridade de idiomas: 1º pt-BR, 2º English, 3º Español. Responsável pela multi-língua: Lume; o Claude segue focado na programação.
+
+**Feito (branch `i18n/fase-0-fundacao`, sem mudar nenhum texto visível em pt-BR):**
+
+* `src/data/i18n/en.json` e `src/data/i18n/es.json` criados como cópias exatas do `pt-BR.json` (22 chaves; valores em português até as Fases 2 e 3).
+* `src/core/i18n.ts` reescrito: carregador dos 3 idiomas, idioma ativo, fallback ativo → pt-BR → chave, suporte a plural (`one`/`other`), `locale()` para formatação Intl e `parityIssues()` para o teste de paridade; aviso no console quando uma chave não existe em nenhum idioma.
+* Idioma no save: `SaveData.language` (versão 3 mantida; saves antigos sem o campo assumem pt-BR, sem quebrar); preferência também em `localStorage` (`brave-isekai-language`); detecção inicial por `navigator.language` só quando não há escolha salva; o backup passa a incluir o idioma; outra aba que troca o idioma recarrega via evento `storage`.
+* Seletor de Ajustes habilitado (`src/ui/views.ts`): 3 opções (Português (Brasil), English, Español); trocar grava no save (se houver personagem), re-renderiza e re-traduz as notificações antigas.
+* Os 6 `'pt-BR'` fixos de formatação trocados por `locale()`: `fmt`/`date`/data de "Fim previsto" em `views.ts`, `shortGold` em `rules.ts`, `heirBenefits` em `lineage.ts`, aviso de Mana do IFA em `ifa.ts`.
+* Novo `src/core/i18n.test.ts` (15 testes): paridade EN/ES × pt-BR, fallback, plural, detecção, `shortGold` por idioma e round-trip do save.
+
+**Decisões:**
+
+* Siglas do jogo mantidas nos 3 idiomas (HP, Mana, XP, ATK, PMG, Selos); sufixos k/M do `shortGold` mantidos.
+* **Decidido com o Pablo (07/12/2026):** "Ouro" traduz para Gold (EN) / Oro (ES). Registrado no GDD (§ 4) e no `GDD_GAPS.md`; vale nas Fases 2 (EN) e 3 (ES).
+* `en.json`/`es.json` com valores em PT até as Fases 2 e 3 — proposital, para o teste de paridade e para não mudar texto visível antes da tradução.
+* Em es-ES, números de 4 dígitos não levam separador de milhar (regra da RAE): `shortGold(1500)` dá "1500" em ES e "1.500" em pt-BR. O teste documenta o comportamento.
+
+**Não feito (fora do escopo da Fase 0, por decisão):** não traduziu cartas, não mexeu em `src/core/effects.ts` (o parser lê português), não renomeou chaves do `pt-BR.json`, não traduziu nome de jogador/personagem nem conteúdo de backup.
+
+**Testes:** `npm test` (vitest) — 63 testes, todos passando (48 existentes + 15 novos); `npm run build` (tsc + vite) OK; o build contém o seletor (`language-select`) e a chave `brave-isekai-language`; round-trip de save testado (idioma gravado e recuperado sem perder o personagem; save antigo sem o campo abre em pt-BR); fallback testado (chave inexistente devolve a chave). Playthrough no navegador não foi feito neste ambiente (sem navegador disponível na execução); recomenda-se confirmar a troca de idioma no jogo em execução antes do merge.
+
+**Arte:** sem alteração de arte (`LOG_images.txt` não tocado, como manda a regra: ele é gerado por `bun scripts/art-log.ts`).
+
+**Status:** branch `i18n/fase-0-fundacao`, **aguardando aprovação para merge na `main`**.

@@ -1,5 +1,6 @@
 /** Idade, velhice e linhagem (GDD 0.2): +1 ano por semana real; morte aos 90 anos, ou 120 no nível 100. */
 import type { Character, Hero, Lineage, Rank } from './types';
+import { locale } from './i18n';
 import { addGold, createCharacter, notice } from './rules';
 import { settleWork } from './work';
 import { RANKS } from './guild';
@@ -49,4 +50,4 @@ export function createSuccessor(input: Parameters<typeof createCharacter>[0], an
   if (inheritedRank(ancestor.rank)) c = { ...c, guildRank: 'E', guildMerit: 150, familyDiscount: true };
   return notice(c, 'lineage.heir', 'Personagem', 2, { name: ancestor.name, gold: ancestor.inheritance }, 'personagem');
 }
-export const heirBenefits = (h: Hero) => [`${(50 + h.inheritance).toLocaleString('pt-BR')} Ouro iniciais (50 de base + 25% da carteira)`, `Título "Filho/Filha de ${h.name}"`, ...(inheritedRank(h.rank) ? ['Começa no Rank E com 150 PMG', '5% de desconto permanente nas hospedarias'] : [])];
+export const heirBenefits = (h: Hero) => [`${(50 + h.inheritance).toLocaleString(locale())} Ouro iniciais (50 de base + 25% da carteira)`, `Título "Filho/Filha de ${h.name}"`, ...(inheritedRank(h.rank) ? ['Começa no Rank E com 150 PMG', '5% de desconto permanente nas hospedarias'] : [])];

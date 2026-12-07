@@ -1,4 +1,5 @@
 import type { Character, Lineage, Profession, SaveData } from './types';
+import { getLanguage, isLanguage } from './i18n';
 import { CARD_BY_ID, CITIES, GODDESS, emptyStats, maxHpFor, maxManaFor, slug } from './rules';
 import { JOBS } from './work';
 import { CONTRACTS, RANKS } from './guild';
@@ -55,7 +56,9 @@ export function migrate(data: any): SaveData {
     c.idle = old.idle && Object.hasOwn(JOBS, old.idle.profession) ? { profession: old.idle.profession as Profession, city, startedAt: num(old.idle.startedAt), duration: num(old.idle.duration, 15) } : undefined;
     c.notices = [];
   }
-  return { version: 3, character: c };
+  // Idioma do save (Fase 0): saves antigos não têm o campo e ficam em pt-BR.
+  const language = isLanguage(data?.language) ? data.language : 'pt-BR';
+  return { version: 3, language, character: c };
 }
 export function loadSave(): SaveData | null {
   const raw = localStorage.getItem(KEY);
@@ -73,7 +76,7 @@ export function loadSave(): SaveData | null {
 /** Há dados gravados que não puderam ser abertos. */
 export const hasUnreadableSave = () => localStorage.getItem(KEY) !== null && loadSave() === null;
 export const SAVE_KEYS = [KEY, 'brave-isekai-lineage'];
-export function saveCharacter(character: Character) { localStorage.setItem(KEY, JSON.stringify({ version: 3, character } satisfies SaveData)); }
+export function saveCharacter(character: Character) { localStorage.setItem(KEY, JSON.stringify({ version: 3, language: getLanguage(), character } satisfies SaveData)); }
 export function deleteSave() { localStorage.removeItem(KEY); }
 
 const LINEAGE_KEY = 'brave-isekai-lineage';

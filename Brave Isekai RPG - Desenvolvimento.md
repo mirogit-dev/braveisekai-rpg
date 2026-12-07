@@ -2,7 +2,7 @@
 
 ## **Versão 0.3**
 
-**Revisão:** 0.5.2 (06/12/2026) · **Jogo correspondente:** Beta 0.6.6
+**Revisão:** 0.5.3 (07/12/2026) · **Jogo correspondente:** Beta 0.6.6
 
 > **Como ler este documento:** o texto original continua sendo a visão do jogo. Os blocos **Atualização 0.3** registram o que já foi decidido ou implementado. **Provisório** é um valor assumido pelo Claude que ainda aguarda aprovação. **Pendente** ainda não está no jogo.
 
@@ -16,6 +16,7 @@
 | 0.5 | 06/12/2026 | IFA com tempo, barra de progresso, painel de detalhes, mini eventos, aviso de Mana e avisos de eventos (Beta 0.6.5). |
 | 0.5.1 | 06/12/2026 | Regra anti-manipulação: o IFA nunca revela eventos futuros; aviso de Mana passa a usar só o estado atual. |
 | 0.5.2 | 06/12/2026 | Correção: mini eventos descontam HP e Mana na hora e geram notificação detalhada (Beta 0.6.6). |
+| 0.5.3 | 07/12/2026 | Fundação da multi-língua — Fase 0 (Beta 0.7): `en.json`/`es.json` com as 22 chaves do pt-BR, carregador com fallback, idioma no save, seletor em Ajustes, formatação por `locale()` e teste de paridade. Sem mudança de texto visível. |
 
 * Jogo PWA atualizado automaticamente jogado direto do navegador ou instalável.  
 * Rodar bem e otimizado em PC, Navegador, Smartphones, navegador ou PWA e no futuro Steam\!  
@@ -846,15 +847,19 @@ Assim, se o jogador jogar em **PT-BR** hoje e mudar para **EN-US** amanhã, toda
 
 > **Atualização 0.3 — Multi-língua (Pendente):** as notificações usam chaves de tradução, mas os textos da interface e do extrato da carteira ainda não.
 
+> **Atualização 0.5.3 — Fundação da multi-língua (Fase 0, Beta 0.7):** o jogo agora tem 3 arquivos de tradução (`src/data/i18n/pt-BR.json`, `en.json`, `es.json`), todos com as mesmas 22 chaves. `en.json` e `es.json` nasceram como cópias do pt-BR (valores em português) e só serão traduzidos nas Fases 2 (EN) e 3 (ES). O carregador (`src/core/i18n.ts`) escolhe o idioma ativo com fallback `idioma ativo → pt-BR → chave`, suporta plural (`one`/`other`) e o `npm test` inclui um teste de paridade que falha se EN/ES tiverem chave a mais, a menos ou placeholder diferente do pt-BR. O idioma é guardado no save (versão 3; saves antigos sem o campo assumem pt-BR) e numa preferência do navegador; na primeira abertura, sem escolha salva, ele é detectado por `navigator.language` (pt-* → pt-BR, es-* → es, resto → en). O seletor de Ajustes tem as 3 opções e trocar o idioma re-renderiza o jogo e re-traduz as notificações antigas (que já eram chave + parâmetros). Números, datas e horas usam o idioma ativo (`locale()`); `shortGold` segue o separador de cada idioma. Nenhum texto visível em pt-BR mudou nesta fase; cartas e o parser de efeitos não foram tocados.
+>
+> **Decisões (Fase 0):** as siglas do jogo são mantidas nos 3 idiomas (HP, Mana, XP, ATK, PMG, Selos) e os sufixos de `shortGold` (k/M) também. **Decidido com o Pablo (07/12/2026):** "Ouro" traduz para Gold (EN) / Oro (ES) — decisão de produto; a tradução vale nas Fases 2 (EN) e 3 (ES).
+
 # Estado do Projeto (Atualização 0.3)
 
 ## **Já implementado (Beta 0.6.5)**
 
-Criação de personagem e Bênção da Deusa, carteira, deck, combate automático, inventário, três cidades, Trabalho Idle, Guilda com contratos e exames, Oficina, notificações, estatísticas, idade e linhagem, backup (exportar e importar), temas claro e escuro, PWA, espaços de imagem e Indicador Flutuante de Atividade.
+Criação de personagem e Bênção da Deusa, carteira, deck, combate automático, inventário, três cidades, Trabalho Idle, Guilda com contratos e exames, Oficina, notificações, estatísticas, idade e linhagem, backup (exportar e importar), temas claro e escuro, PWA, espaços de imagem e Indicador Flutuante de Atividade. Fundação da multi-língua (Fase 0): arquivos EN/ES criados, carregador com fallback, idioma no save, seletor em Ajustes e teste de paridade.
 
 ## **Pendente**
 
-* Multi-língua completa (somente PT-BR por enquanto, com base preparada).
+* Multi-língua completa — Fase 0 (fundação) feita; faltam Fase 1 (extrair UI/core/dinâmicos para chaves), Fase 2 (English), Fase 3 (Español), Fase 4 (dados com migração de IDs) e Fase 5 (cartas). **Decidido com o Pablo (07/12/2026):** "Ouro" traduz para Gold (EN) / Oro (ES).
 * Efeitos de cartas simplificados.
 * Balanceamento da progressão para 4 a 8 meses. **Provisório:** XP para o próximo nível = 100 + nível² × 35 + nível × 120.
 * Equilíbrio dos chefes: em simulação no mesmo nível, com deck automático, a Hidra Criogênica venceu quase sempre (0–2% de vitória do jogador), Ignis também (0–25%) e o Minotauro varia muito por classe (3–73%).

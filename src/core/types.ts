@@ -1,4 +1,6 @@
 export type GameClass = 'magical' | 'physical' | 'blessed' | 'renegade';
+/** Idiomas do jogo, em ordem de prioridade: 1º pt-BR, 2º English, 3º Español. */
+export type Language = 'pt-BR' | 'en' | 'es';
 export type GoddessBonus = 'wealth' | 'divine_power' | 'worker';
 export type City = 'Verena' | 'Kaelis' | 'Zarik';
 export type Rank = 'Sem registro' | 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
@@ -37,4 +39,5 @@ export interface Character {
 export interface Hero { id: string; name: string; title?: string; sex: Character['sex']; avatar: string; gameClass: GameClass; level: number; age: number; rank: Rank; gold: number; inheritance: number; diedAt: number; }
 /** Sobrevive à morte do personagem. `pending` é o antecessor que ainda pode deixar sucessor. */
 export interface Lineage { heroes: Hero[]; pending?: string; }
-export interface SaveData { version: 3; character: Character; }
+/** Save versão 3. `language` é opcional: saves antigos não o têm e assumem pt-BR. */
+export interface SaveData { version: 3; character: Character; language?: Language; }

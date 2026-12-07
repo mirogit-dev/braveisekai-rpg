@@ -5,6 +5,7 @@
  * O único estado local é visual: painel aberto. Os avisos de mini evento vêm das notificações do jogo.
  */
 import { icon } from './icons';
+import { locale } from '../core/i18n';
 import { CYCLE_MS, JOBS, TIERS, eventLine, previewWork } from '../core/work';
 import type { Character, Profession } from '../core/types';
 
@@ -140,7 +141,7 @@ export function tickIfa(c: Character | null, now = Date.now()) {
   const warn = h.querySelector<HTMLElement>('[data-f="warn"]');
   if (warn) {
     warn.hidden = !s.warn;
-    if (s.warn) warn.textContent = `Mana insuficiente para o tempo restante: sem contar eventos futuros, o trabalho para por exaustão por volta das ${new Date(s.warn.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} (ciclo ${s.warn.cycle} de ${s.warn.cycles}). Recupere Mana ou encerre antes.`;
+    if (s.warn) warn.textContent = `Mana insuficiente para o tempo restante: sem contar eventos futuros, o trabalho para por exaustão por volta das ${new Date(s.warn.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })} (ciclo ${s.warn.cycle} de ${s.warn.cycles}). Recupere Mana ou encerre antes.`;
   }
   const list = h.querySelector<HTMLElement>('[data-f="events"]');
   const html = s.groups.length

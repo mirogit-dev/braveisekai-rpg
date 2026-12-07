@@ -3,7 +3,7 @@ import { arena, page, workTimer, type UiState } from './ui/views';
 import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
 import { closeIfa, syncIfa, tickIfa, toggleIfa } from './ui/ifa';
 import { milestones } from './core/events';
-import { t } from './core/i18n';
+import { LANGUAGE_KEY, getLanguage, initLanguage, isLanguage, setLanguage, t } from './core/i18n';
 import { SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
@@ -12,7 +12,10 @@ import type { Character, City, Profession } from './core/types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const readTheme = () => { try { return localStorage.getItem('brave-isekai-theme') === 'dark'; } catch { return false; } };
-let character: Character | null = loadSave()?.character ?? null;
+/** Idioma: escolha salva > idioma do save > detecção do navegador (só na primeira vez). */
+const saved = loadSave();
+initLanguage(saved?.language);
+let character: Character | null = saved?.character ?? null;
 const ui: UiState = { lineage: loadLineage(), page: 'personagem', dark: readTheme(), toast: '', modal: '', filter: 'Todas', deckFilter: 'livres' };
 let replayTimer = 0;
 let fastReplay = false;
@@ -32,6 +35,7 @@ function keepFields() {
 }
 function render() {
   document.documentElement.dataset.theme = ui.dark ? 'dark' : 'light';
+  document.documentElement.lang = getLanguage();
   const modalScroll = app.querySelector('.modal')?.scrollTop ?? 0;
   const restore = keepFields();
   app.innerHTML = page(character, ui);
@@ -180,7 +184,7 @@ function handle(el: HTMLElement) {
     case 'stop-work': { update(finishWork(c)); return ping('Trabalho encerrado. Veja o relatório nas Notificações.'); }
     case 'backup': {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 3, character: c, lineage: ui.lineage }, null, 2)], { type: 'application/json' }));
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 3, language: getLanguage(), character: c, lineage: ui.lineage }, null, 2)], { type: 'application/json' }));
       a.download = 'brave-isekai-save.json';
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -215,6 +219,15 @@ app.addEventListener('click', (event) => {
 });
 app.addEventListener('change', async (event) => {
   const input = event.target as HTMLInputElement;
+  if (input.id === 'language-select') {
+    if (!isLanguage(input.value)) return;
+    setLanguage(input.value);
+    // Grava o idioma no save (se houver personagem) e redesenha: as
+    // notificações antigas usam chave + parâmetros e são re-traduzidas.
+    if (character) update(character);
+    render();
+    return;
+  }
   if (input.id !== 'import-save' || !input.files?.[0]) return;
   try {
     const data = JSON.parse(await input.files[0].text());
@@ -245,10 +258,12 @@ app.addEventListener('submit', (event) => {
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && ui.modal) { closeModal(); render(); }
 });
-// Outra aba salvou: recarrega para não sobrescrever o progresso dela.
+// Outra aba salvou ou trocou o idioma: recarrega para não sobrescrever o progresso dela.
 window.addEventListener('storage', (event) => {
-  if (event.key !== null && !SAVE_KEYS.includes(event.key)) return;
-  character = loadSave()?.character ?? null;
+  if (event.key !== null && ![...SAVE_KEYS, LANGUAGE_KEY].includes(event.key)) return;
+  const reloaded = loadSave();
+  initLanguage(reloaded?.language);
+  character = reloaded?.character ?? null;
   ui.lineage = loadLineage();
   if (!character) { ui.page = 'personagem'; closeModal(); }
   if (ui.modal !== 'combat') render();
