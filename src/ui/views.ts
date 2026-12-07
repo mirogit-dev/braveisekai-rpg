@@ -5,7 +5,7 @@ import { huntBlock, type Frame, type Outcome, type Side } from '../core/combat';
 import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, previewWork, summarizeEvents } from '../core/work';
 import { SCROLLS, board, categoryOf, contractById, contractLimit, nextPromotion, progressOf, refreshFee } from '../core/guild';
-import { t } from '../core/i18n';
+import { LANGUAGES, LANGUAGE_LABELS, getLanguage, locale, t } from '../core/i18n';
 import { VERSION } from '../core/version';
 import { YEAR_MS, deathAt, heirBenefits, maxAge, pendingAncestor, warningAges } from '../core/lineage';
 import { ART_READY } from '../data/art';
@@ -15,8 +15,8 @@ import { icon } from './icons';
 export interface Replay { monster: string; avatar: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; fast: boolean; }
 export interface UiState { lineage: Lineage; page: string; dark: boolean; toast: string; modal: string; filter: string; deckFilter: string; replay?: Replay; }
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const fmt = (n: number) => Math.floor(n).toLocaleString('pt-BR');
-const date = (n: number) => new Date(n).toLocaleString('pt-BR');
+const fmt = (n: number) => Math.floor(n).toLocaleString(locale());
+const date = (n: number) => new Date(n).toLocaleString(locale());
 const off = (reason: unknown) => (reason ? 'disabled' : '');
 const pct = (v: number, max: number) => Math.max(0, Math.min(100, (100 * v) / (max || 1)));
 
@@ -99,7 +99,7 @@ function lifePanel(c: Character) {
   const nextBirthday = Math.max(0, c.createdAt + (c.age - 17) * YEAR_MS - Date.now());
   const days = Math.ceil(nextBirthday / 86_400_000);
   const old = c.age >= warningAges(c.level)[0];
-  return panel('Tempo de vida', `<div class="meter-line life"><i style="width:${pct(c.age - 18, limit - 18)}%"></i></div><div class="stats"><span><small>Idade</small>${c.age}</span><span><small>Limite</small>${limit}</span><span><small>Aniversário em</small>${days} d</span><span><small>Fim previsto</small>${new Date(deathAt(c)).toLocaleDateString('pt-BR')}</span></div><p class="${old ? 'warning' : 'hint'}">Cada semana real vale 1 ano. ${c.level < 100 ? 'No nível 100 o limite sobe de 90 para 120 anos.' : 'Nível máximo alcançado: limite de 120 anos.'}</p>`, `Anos restantes: ${left}`);
+  return panel('Tempo de vida', `<div class="meter-line life"><i style="width:${pct(c.age - 18, limit - 18)}%"></i></div><div class="stats"><span><small>Idade</small>${c.age}</span><span><small>Limite</small>${limit}</span><span><small>Aniversário em</small>${days} d</span><span><small>Fim previsto</small>${new Date(deathAt(c)).toLocaleDateString(locale())}</span></div><p class="${old ? 'warning' : 'hint'}">Cada semana real vale 1 ano. ${c.level < 100 ? 'No nível 100 o limite sobe de 90 para 120 anos.' : 'Nível máximo alcançado: limite de 120 anos.'}</p>`, `Anos restantes: ${left}`);
 }
 function statsPanel(c: Character) {
   const s = { ...emptyStats(), ...c.stats };
@@ -209,7 +209,7 @@ const ACTION_LABEL: Record<string, string> = { inventario: 'Ver Bolsa', cidade: 
 function modalView(c: Character | null, ui: UiState) {
   if (!ui.modal) return '';
   const wrap = (body: string, cls = '') => `<div class="backdrop"><section class="modal ${cls}" role="dialog" aria-modal="true"><button class="modal-close" data-close aria-label="Fechar">×</button>${body}</section></div>`;
-  if (ui.modal === 'settings') return wrap(`<h2>Ajustes</h2><label>Idioma<select disabled><option>Português (Brasil)</option></select></label><div class="row">${c ? '<button class="btn" data-action="backup">Exportar backup</button>' : ''}<label class="btn file-btn">Importar backup<input type="file" id="import-save" accept=".json,application/json"></label></div>${c ? '<button class="btn ghost danger" data-action="reset">Apagar personagem</button>' : ''}`);
+  if (ui.modal === 'settings') return wrap(`<h2>Ajustes</h2><label>Idioma<select id="language-select">${LANGUAGES.map((l) => `<option value="${l}" ${l === getLanguage() ? 'selected' : ''}>${LANGUAGE_LABELS[l]}</option>`).join('')}</select></label><div class="row">${c ? '<button class="btn" data-action="backup">Exportar backup</button>' : ''}<label class="btn file-btn">Importar backup<input type="file" id="import-save" accept=".json,application/json"></label></div>${c ? '<button class="btn ghost danger" data-action="reset">Apagar personagem</button>' : ''}`);
   if (!c) return '';
   if (ui.modal === 'wallet') return wrap(`<h2>Carteira</h2><div class="purse">${icon('coin')}<strong>${fmt(c.gold)}</strong><small>Ouro · ${c.seals} Selos da Guilda</small></div><h3>Últimas transações</h3>${c.transactions.map((x) => `<div class="line"><div><b>${esc(x.label)}</b><small>${date(x.at)}</small></div><strong class="${x.amount >= 0 ? 'positive' : 'negative'}">${x.amount >= 0 ? '+' : ''}${fmt(x.amount)}</strong></div>`).join('')}`);
   if (ui.modal === 'notices') {

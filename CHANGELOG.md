@@ -1,5 +1,14 @@
 # Changelog
 
+## Beta 0.7 (em desenvolvimento) — Fase 0: fundação da multi-língua
+- `src/data/i18n/en.json` e `src/data/i18n/es.json` criados com as mesmas 22 chaves do `pt-BR.json` (valores ainda em português; a tradução vem nas Fases 2 e 3).
+- Novo carregador em `src/core/i18n.ts`: idioma ativo com fallback ativo → pt-BR → chave, suporte a plural (`one`/`other`) e aviso quando uma chave não tem tradução em nenhum idioma.
+- Idioma guardado no save (versão 3, sem quebrar saves antigos: sem o campo, assume pt-BR) e detecção inicial por `navigator.language` só quando não há escolha salva.
+- Seletor de idioma habilitado em Ajustes (Português (Brasil), English, Español); trocar o idioma re-renderiza e re-traduz as notificações antigas.
+- Números, datas e horas passam a usar o idioma ativo (`locale()`); `shortGold` revisado por idioma (pt-BR 12,4k · en 12.4k).
+- Teste de paridade: `npm test` falha se `en.json`/`es.json` tiverem chave a mais, a menos ou placeholder diferente do `pt-BR.json`.
+- Nenhum texto visível em pt-BR foi alterado; cartas e o parser de efeitos (`src/core/effects.ts`) não foram tocados.
+
 ## Beta 0.6.6 — Correção: mini eventos na hora
 - HP e Mana agora são descontados assim que cada ciclo de trabalho termina (antes só no fim do trabalho).
 - Cada mini evento gera uma notificação com os detalhes e o aviso rápido, em qualquer tela.

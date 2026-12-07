@@ -10,7 +10,7 @@ O GDD 0.3 consolida estes pontos; ao mudar um deles, atualizar os dois arquivos.
 - Idade, velhice e linhagem: implementados na Beta 0.5.
 
 ## Funções do GDD que ainda faltam
-- Multi-língua: textos da interface e do extrato da carteira ainda não usam chaves de tradução.
+- Multi-língua: textos da interface e do extrato da carteira ainda não usam chaves de tradução. **Fase 0 (fundação) feita** na branch `i18n/fase-0-fundacao` (07/12/2026): `en.json`/`es.json` criados com as 22 chaves do pt-BR (valores ainda em português), carregador com fallback ativo → pt-BR → chave, idioma guardado no save (versão 3), seletor em Ajustes, números/datas/horas por `locale()` e teste de paridade. Faltam as Fases 1 (extrair UI/core/dinâmicos), 2 (EN), 3 (ES), 4 (dados com migração de IDs) e 5 (cartas). **Decidido com o Pablo (07/12/2026):** "Ouro" traduz para Gold (EN) / Oro (ES); siglas HP/Mana/XP/ATK/PMG/Selos mantidas.
 - Efeitos de cartas simplificados (lista abaixo).
 - Balanceamento da progressão de 4 a 8 meses.
 - Notificação de nova versão com botão "Atualizar Agora": hoje o PWA atualiza sozinho e apenas avisa.

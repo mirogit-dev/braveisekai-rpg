@@ -1,5 +1,6 @@
 import type { ActiveEffect, Card, Character, City, GameClass, GoddessBonus, NoticeAction, NoticeCategory, Params, Stats } from './types';
 import { VERSION } from './version';
+import { locale } from './i18n';
 import cards from '../data/cards.json';
 
 export const CLASS_LABELS: Record<GameClass, string> = { magical: 'Mágica', physical: 'Física', blessed: 'Abençoada', renegade: 'Renegada' };
@@ -194,5 +195,6 @@ export function sellItem(c: Character, id: string, qty: number): Character {
   const gold = Math.floor(amount * item.value * (c.goddessBonus === 'worker' ? 1.12 : 1));
   return addGold(removeItem(c, item.name, amount), gold, `Venda: ${amount}x ${item.name}`);
 }
+/** Abrevia o ouro no idioma ativo (ex.: pt-BR 12,4k · en 12.4k). Sufixos k/M mantidos nos 3 idiomas. */
 export const shortGold = (n: number) =>
-  n < 10000 ? n.toLocaleString('pt-BR') : n < 1e6 ? `${(Math.floor(n / 100) / 10).toLocaleString('pt-BR')}k` : `${(Math.floor(n / 1e5) / 10).toLocaleString('pt-BR')}M`;
+  n < 10000 ? n.toLocaleString(locale()) : n < 1e6 ? `${(Math.floor(n / 100) / 10).toLocaleString(locale())}k` : `${(Math.floor(n / 1e5) / 10).toLocaleString(locale())}M`;
