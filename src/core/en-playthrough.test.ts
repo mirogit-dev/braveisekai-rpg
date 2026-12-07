@@ -12,6 +12,8 @@ import { startWork, finishWork, progressWork, previewWork, CYCLE_MS } from './wo
 import { register, accept, board, buyScroll, checkDeliveries, claim, refreshBoard } from './guild';
 import { contractName } from './data-names';
 import { saveCharacter, loadSave } from './save';
+import { createSuccessor } from './lineage';
+import type { Hero } from './types';
 
 const hero = () => {
   let c = createCharacter({ name: 'Test', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
@@ -335,5 +337,87 @@ describe('playthrough EN (Fase 4, lote 5)', () => {
     expect(doneNotices).toContain('Work ended (Ores):');
     expect(doneNotices).toMatch(/Events: \d+x Minor Collapse/);
     expect(doneNotices).not.toContain('Desmoronamento Leve');
+  });
+});
+
+// Fase 4, lote 6 — títulos de herdeiro, Deusa e polimento final dos dados.
+describe('playthrough EN (Fase 4, lote 6)', () => {
+  const ancestor = (over: Partial<Hero> = {}): Hero => ({
+    id: 'h1', name: 'Aldric', sex: 'Masculino', avatar: 'avatar_01', gameClass: 'physical',
+    level: 10, age: 90, rank: 'B', gold: 1000, inheritance: 250, diedAt: Date.now(), ...over,
+  });
+  const successor = (sex: 'Masculino' | 'Feminino' | 'Outros') =>
+    createSuccessor({ name: 'Bram', sex, avatar: 'avatar_01', gameClass: 'magical', goddessBonus: 'wealth' }, ancestor());
+
+  it('lote 6: título de herdeiro traduzido na ficha, no Livro dos Heróis e na criação', () => {
+    // Ficha do herói: o título é gerado na exibição a partir de
+    // {heirSex, ancestorName} — nunca há texto PT gravado no save.
+    const male = page(successor('Masculino'), ui('personagem'));
+    expect(male).toContain('Son of Aldric');
+    expect(male).not.toContain('Filho de Aldric');
+    const female = page(successor('Feminino'), ui('personagem'));
+    expect(female).toContain('Daughter of Aldric');
+    expect(female).not.toContain('Filha de Aldric');
+    const other = page(successor('Outros'), ui('personagem'));
+    expect(other).toContain('Offspring of Aldric');
+    expect(other).not.toContain('Cria de Aldric');
+    // Livro dos Heróis (tela da guilda): herói com ancestral.
+    const g = register({ ...hero(), level: 1 });
+    const book = page(g, { ...ui('guilda'), lineage: { heroes: [ancestor({ name: 'Bram', heirSex: 'Feminino', heirAncestor: 'Mira' })] } });
+    expect(book).toContain('Book of Heroes');
+    expect(book).toContain('Bram · Daughter of Mira');
+    expect(book).not.toContain('Filha de Mira');
+    // Criação com sucessor pendente: benefícios do herdeiro traduzidos.
+    const create = page(null, { ...ui('personagem'), lineage: { heroes: [ancestor()], pending: 'h1' } });
+    expect(create).toContain('Create a successor of Aldric');
+    expect(create).toContain('300 starting Gold (50 base + 25% of the purse)');
+    expect(create).toContain('Title &quot;Son/Daughter of Aldric&quot;');
+    expect(create).toContain('Starts at Rank E with 150 PMG');
+    expect(create).toContain('5% permanent discount at inns');
+    expect(create).not.toContain('Filho/Filha de Aldric');
+    // Notificação de herança traduzida no idioma ativo.
+    const notices = page(successor('Masculino'), ui('personagem', 'notices'));
+    expect(notices).toContain('The lineage continues. Inheritance from Aldric: 250 Gold.');
+    expect(notices).not.toContain('A linhagem continua');
+  });
+
+  it('lote 6: troca de idioma no meio do jogo re-traduz o título de herdeiro', () => {
+    const s = successor('Masculino');
+    setLanguage('en');
+    expect(page(s, ui('personagem'))).toContain('Son of Aldric');
+    setLanguage('es');
+    expect(page(s, ui('personagem'))).toContain('Hijo de Aldric');
+    expect(page(s, ui('personagem', 'notices'))).toContain('El linaje continúa. Herencia de Aldric: 250 Oro.');
+    setLanguage('pt-BR');
+    expect(page(s, ui('personagem'))).toContain('Filho de Aldric');
+    setLanguage('en');
+  });
+
+  it('lote 6: save v4 com herdeiro preserva sexo/ancestral e re-traduz ao carregar', () => {
+    const s = successor('Feminino');
+    saveCharacter(s);
+    const loaded = loadSave()!;
+    expect(loaded.character.heirSex).toBe('Feminino');
+    expect(loaded.character.heirAncestor).toBe('Aldric');
+    const html = page(loaded.character, ui('personagem'));
+    expect(html).toContain('Daughter of Aldric');
+    expect(html).not.toContain('Filha de Aldric');
+  });
+
+  it('lote 6: Deusa, classes e títulos de rank re-confirmados em tela', () => {
+    // Criação: classes e bênçãos da Deusa (lote 2) continuam traduzidas.
+    const create = page(null, ui('personagem'));
+    for (const s of ['Magic', 'Physical', 'Blessed', 'Renegade']) expect(create).toContain(s);
+    for (const s of ['Wealth', 'Divine Power', 'The Worker']) expect(create).toContain(s);
+    expect(create).toContain('gold from Guild contracts');
+    for (const s of ['Mágica', 'Física', 'Abençoada', 'Renegada', 'A Riqueza', 'O Poder Divino', 'O Trabalhador']) expect(create).not.toContain(s);
+    // Ficha: título de rank, classe e bênção da Deusa.
+    const ranked = { ...hero(), guildRank: 'S' as const, goddessBonus: 'divine_power' as const };
+    const heroHtml = page(ranked, ui('personagem'));
+    expect(heroHtml).toContain('Living Legend');
+    expect(heroHtml).toContain('Physical');
+    expect(heroHtml).toContain('Divine Power');
+    expect(heroHtml).not.toContain('Lenda Viva');
+    expect(heroHtml).not.toContain('O Poder Divino');
   });
 });
