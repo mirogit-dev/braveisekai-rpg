@@ -758,3 +758,23 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** 1 teste novo (`src/core/language-picker.test.ts`: a criação mostra os 6 avatares, com os 3 `.webp` negros e 6 `name="avatar"`); `npm test` (vitest) — 179 testes, todos passando; `npm run build` (tsc + vite) OK.
 
 **Status:** branch `feature/avatares-negros-criacao` (a partir da `main` 7039a09) enviada via snapshot do conector GitHub. PR aberta para a `main`, SEM merge — o Pablo faz o merge quando disser.
+
+---
+
+## Carta da Deusa: lore ao clicar no retrato na criação (07/12/2026)
+
+**Base:** `main` em dcf63e1 (merge da PR #16, avatares negros na criação, Beta 0.7). Clone limpo novo (`~/workspace/brave-isekai-carta-deusa`); os clones `~/workspace/brave-isekai`, `~/workspace/brave-isekai-deusa` e `~/workspace/brave-isekai-banner-summon` não foram tocados. Ideia do Pablo (07/12/2026, a partir do print da criação): o retrato da Deusa ficou tão bonito que merecia abrir uma carta com lore envolvente. Lore canônica definida pelo Pablo e melhorada pela Lume (erro no Livro dos Destinos, Eloria à beira do abismo, bênção como compensação): o herói morre por engano; como pedido de desculpas, a Deusa o envia ao mundo de fantasia Eloria, concede uma bênção (1 de 3) e dá a missão de derrotar o Lorde Demônio de Eloria. Sem nome próprio para a Deusa ("a Deusa da Luz") nem para o Lorde Demônio.
+
+**Feito — carta/modal da Deusa:**
+* `src/ui/views.ts`: o retrato `IMG_GODDESS_PORTRAIT` no passo 3 da criação vira `<button type="button" class="goddess-btn" data-modal="goddess">` — o handler genérico de `data-modal` em `src/main.ts` (que só reage a `<button>`, e ignora `type="submit"`) abre o modal; como o botão é `type="button"`, o clique não envia o formulário nem cria o herói. Abaixo do retrato, a dica `ui.create.goddess.hint` ("Toque para conhecer a Deusa").
+* O modal vive em `modalView` logo após o branch de `settings`, antes do retorno para `c === null` — a criação não tem personagem, então o modal precisa ser tratado antes desse retorno, como o de Ajustes. Mostra: o retrato grande, o título `ui.create.goddess.lore.title`, os 3 parágrafos da lore e, no final, as 3 bênçãos com nome e descrição (reuso das chaves `data.goddess.*` via `goddessName`/`goddessDescription` — nenhuma chave nova para as bênçãos). Fecha pelo × (`data-close`) e por Escape, como os demais modais. Observação: não há handler de clique no backdrop neste código — nenhum modal fecha clicando fora; a carta segue o mesmo comportamento dos demais.
+* `src/style.css`: `.goddess-btn` (botão sem fundo/borda, centralizado) e `.goddess-hint` (dica centralizada); o retrato reusa `.art.goddess` (220px, centralizado).
+* Tradução: 5 chaves novas `ui.create.goddess.*` (`hint`, `lore.title`, `lore.p1`, `lore.p2`, `lore.p3`) nos 3 arquivos, em ordem alfabética; 940 → 945 chaves por idioma, paridade mantida. "Eloria" não traduz; "Lorde Demônio" / "Demon Lord" / "Señor Demonio"; "Livro dos Destinos" / "Book of Fates" / "Libro de los Destinos". O teste de contagem de chaves da Fase 6 (`src/core/fase6.test.ts`) foi atualizado de 940 para 945 (nome, 3 expects e comentário do cabeçalho).
+* Nenhuma arte nova: o retrato e as 3 bênçãos já estavam entregues em `public/art/` e registrados em `ART_READY` desde a revisão 0.6.8. `LOG_images.txt` não muda (346 espaços, 23 entregues, 323 pendentes).
+* Documentação (regra dos cinco arquivos): GDD revisão 0.6.9 → 0.6.10, CHANGELOG, GDD_GAPS.md, `LOG_images.txt` (sem alteração) e este log.
+
+**Não foram mexidos:** `src/data/art.ts`, `src/data/art-slots.ts`, `src/core/data-names.ts`, `src/main.ts` (nenhuma mudança de handler — o `data-modal` genérico já existia), cartas, parser de efeitos e `src/data/i18n/*` além das 5 chaves novas por idioma.
+
+**Testes:** 4 testes novos (`src/core/goddess-card.test.ts`: retrato clicável com `type="button"` + dica, e o modal com título, 3 parágrafos e 3 bênçãos em pt-BR/en/es, com verificação de vazamento de chave em EN/ES); `npm test` (vitest) — 183 testes, todos passando (179 + 4 novos); `npm run build` (tsc + vite) OK. **Verificação por render:** teste temporário com a criação em EN e o modal aberto (retrato clicável, dica, lore completa com "Book of Fates"/"Eloria"/"Demon Lord" e 3 bênçãos) — passou e foi removido após o uso.
+
+**Status:** branch `feature/carta-deusa-lore` (a partir da `main` dcf63e1) enviada via snapshot do conector GitHub. PR aberta para a `main`, SEM merge — o Pablo revisa.
