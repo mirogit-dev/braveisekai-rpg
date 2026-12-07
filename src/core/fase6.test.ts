@@ -239,18 +239,26 @@ describe('playthrough final nas 3 línguas (Fase 6)', () => {
     expect(enHtml).not.toContain('Ouro');
     expect(enHtml).not.toContain('Guilda');
     // O rótulo do seletor de idioma era fixo em PT ("Idioma") — corrigido
-    // nesta fase com a chave ui.settings.language.
-    expect(enHtml).toContain('>Language<select');
+    // na Fase 6 com a chave ui.settings.language; o seletor virou um
+    // controle segmentado (sem o <select> antigo) — o rótulo segue
+    // traduzido e o idioma ativo vem marcado.
+    expect(enHtml).toContain('>Language</label>');
+    expect(enHtml).toContain('data-language="en" class="active"');
+    expect(enHtml).not.toContain('language-select');
     setLanguage('es');
     const esHtml = allScreens(hero());
     expect(visibleText(esHtml)).not.toMatch(esMarkers);
     expect(esHtml).not.toContain('Ouro');
     expect(esHtml).not.toContain('Guilda');
     expect(esHtml).not.toContain('Guild');
-    expect(esHtml).toContain('>Idioma<select');
+    expect(esHtml).toContain('>Idioma</label>');
+    expect(esHtml).toContain('data-language="es" class="active"');
+    expect(esHtml).not.toContain('language-select');
     setLanguage('pt-BR');
     const ptHtml = allScreens(hero());
-    expect(ptHtml).toContain('>Idioma<select');
+    expect(ptHtml).toContain('>Idioma</label>');
+    expect(ptHtml).toContain('data-language="pt-BR" class="active"');
+    expect(ptHtml).not.toContain('language-select');
     expect(ptHtml).toContain('Herói');
     expect(ptHtml).toContain('Seu Deck');
     expect(ptHtml).toContain('Ouro');

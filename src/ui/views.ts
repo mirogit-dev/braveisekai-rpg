@@ -79,6 +79,8 @@ function backdrop(id: string) {
   return ART_READY.includes(id) ? `<img class="backdrop-art" src="/art/${id}.webp" alt="">` : `<small class="art-tag">${id}</small>`;
 }
 const panel = (title: string, body: string, tag = '', cls = '') => `<section class="panel ${cls}"><div class="panel-head"><h2>${title}</h2>${tag ? `<span class="tag">${tag}</span>` : ''}</div>${body}</section>`;
+/** Seletor de idioma como controle segmentado — mesmo padrão visual das abas de filtro (`.tabs`): os 3 idiomas lado a lado, com o atual marcado. Um só componente, usado na criação de personagem e em Ajustes; o clique é tratado em `src/main.ts` (`data-language`). */
+const languagePicker = () => `<div class="lang-picker"><label>${t('ui.settings.language')}</label><div class="tabs" role="group" aria-label="${t('ui.settings.language')}">${LANGUAGES.map((l) => `<button type="button" data-language="${l}" class="${l === getLanguage() ? 'active' : ''}" aria-pressed="${l === getLanguage()}">${LANGUAGE_LABELS[l]}</button>`).join('')}</div></div>`;
 
 function heroBook(l: Lineage) {
   if (!l.heroes.length) return '';
@@ -90,6 +92,7 @@ function createView(l: Lineage) {
     ? `${banner('IMG_BANNER_MEMORIAL', t('ui.create.memorial_kicker'), t('ui.create.memorial_title', { name: ancestor.name }), t('ui.create.memorial_text', { age: ancestor.age }), 'moon', 'big memorial')}`
     : banner('IMG_BANNER_SUMMON', t('ui.create.kicker'), t('ui.create.title'), t('ui.create.text'), 'spark', 'big');
   return `${intro}
+  ${languagePicker()}
   <form id="create-form">
   ${ancestor ? panel(t('ui.create.lineage'), `<label class="check"><input type="checkbox" name="heir" checked> ${t('ui.create.heir', { name: esc(ancestor.name) })}</label><ul class="benefits">${heirBenefits(ancestor).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="hint">${t('ui.create.no_heir_hint')}</p>`) : ''}
   ${panel(t('ui.create.step1'), `<div class="form-grid"><label>${t('ui.create.name')}<input name="name" maxlength="24" required placeholder="${t('ui.create.name_ph')}"></label><label>${t('ui.create.sex')}<select name="sex"><option value="Masculino">${t('ui.create.sex.male')}</option><option value="Feminino">${t('ui.create.sex.female')}</option><option value="Outros">${t('ui.create.sex.other')}</option></select></label></div><div class="pick-grid three">${AVATARS.map((a, i) => `<label class="pick"><input type="radio" name="avatar" value="${a.id}" ${i ? '' : 'checked'}>${art(a.image, 'hero', 'portrait')}<b>${t(AVATAR_LABEL[a.id])}</b></label>`).join('')}</div>`)}
@@ -213,8 +216,7 @@ const ACTION_LABEL: Record<string, string> = { inventario: 'ui.action.inventory'
 function modalView(c: Character | null, ui: UiState) {
   if (!ui.modal) return '';
   const wrap = (body: string, cls = '') => `<div class="backdrop"><section class="modal ${cls}" role="dialog" aria-modal="true"><button class="modal-close" data-close aria-label="${t('ui.modal.close')}">×</button>${body}</section></div>`;
-  if (ui.modal === 'settings') return wrap(`<h2>${t('ui.settings.title')}</h2><label>${t('ui.settings.language')}<select id="language-select">${LANGUAGES.map((l) => `<option value="${l}" ${l === getLanguage() ? 'selected' : ''}>${LANGUAGE_LABELS[l]}</option>`).join('')}</select></label><div class="row">${c ? `<button class="btn" data-action="backup">${t('ui.settings.export')}</button>` : ''}<label class="btn file-btn">${t('ui.settings.import')}<input type="file" id="import-save" accept=".json,application/json"></label></div>${c ? `<button class="btn ghost danger" data-action="reset">${t('ui.settings.delete')}</button>` : ''}`);
-  if (!c) return '';
+  if (ui.modal === 'settings') return wrap(`<h2>${t('ui.settings.title')}</h2>${languagePicker()}<div class="row">${c ? `<button class="btn" data-action="backup">${t('ui.settings.export')}</button>` : ''}<label class="btn file-btn">${t('ui.settings.import')}<input type="file" id="import-save" accept=".json,application/json"></label></div>${c ? `<button class="btn ghost danger" data-action="reset">${t('ui.settings.delete')}</button>` : ''}`);  if (!c) return '';
   if (ui.modal === 'wallet') return wrap(`<h2>${t('ui.wallet.title')}</h2><div class="purse">${icon('coin')}<strong>${fmt(c.gold)}</strong><small>${t('ui.wallet.purse', { seals: c.seals })}</small></div><h3>${t('ui.wallet.recent')}</h3>${c.transactions.map((x) => `<div class="line"><div><b>${x.key ? esc(t(x.key, resolveParams(x.params))) : esc(x.label)}</b><small>${date(x.at)}</small></div><strong class="${x.amount >= 0 ? 'positive' : 'negative'}">${x.amount >= 0 ? '+' : ''}${fmt(x.amount)}</strong></div>`).join('')}`);
   if (ui.modal === 'notices') {
     // Filtro por id neutro (o valor da categoria é o ID interno e nunca é
