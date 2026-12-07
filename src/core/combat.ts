@@ -3,7 +3,8 @@ import type { Card, Character } from './types';
 import { ALL_CARDS, CARD_BY_ID, addGold, addItem, addXp, countStats, effectBonus, notice } from './rules';
 import { parseEffect, type Dot, type Mod, type Stat } from './effects';
 import { t } from './i18n';
-import { findMonster, type Monster, type Region } from './monsters';
+import { itemName, monsterName } from './data-names';
+import { findMonsterById, type Monster, type Region } from './monsters';
 
 export type Rng = () => number;
 export type Outcome = 'victory' | 'defeat' | 'draw' | 'fled';
@@ -33,7 +34,7 @@ export function buildMonster(monster: Monster, region: Region | undefined, deckS
   const hp = Math.round((230 + L * 48) * (boss ? 2 : 1));
   const mana = Math.round((250 + L * 55) * (boss ? 1.5 : 1));
   const cap = (v: number) => Math.min(100, Math.round(v * (boss ? 1.2 : 1)));
-  return makeFighter({ name: monster.name, hp, maxHp: hp, mana, maxMana: mana, power: cap(points * 0.45), resistance: cap(points * 0.35), luck: cap(points * 0.2), deck, boss, npc: !!monster.npc });
+  return makeFighter({ name: monsterName(monster.id), hp, maxHp: hp, mana, maxMana: mana, power: cap(points * 0.45), resistance: cap(points * 0.35), luck: cap(points * 0.2), deck, boss, npc: !!monster.npc });
 }
 
 const stat = (f: Fighter, s: Stat) => {
@@ -260,7 +261,7 @@ export function playerFighter(c: Character, foe: Monster): Fighter {
   const npcGuard = c.goddessBonus === 'worker' && foe.npc;
   return makeFighter({
     name: c.name, hp: c.hp, maxHp: c.maxHp, mana: c.mana, maxMana: c.maxMana, power: c.power, resistance: c.resistance,
-    luck: c.luck + effectBonus(c, 'Sorte'), deck: c.deck.map((id) => CARD_BY_ID.get(id)!).filter(Boolean),
+    luck: c.luck + effectBonus(c, 'luck'), deck: c.deck.map((id) => CARD_BY_ID.get(id)!).filter(Boolean),
     damageBonus: effectBonus(c, 'ATK') + (c.goddessBonus === 'divine_power' ? (foe.boss ? 5 : 15) : 0),
     mods: npcGuard ? [{ target: 'self', stat: 'resistance', value: 10, flat: false, turns: 999 }] : [],
   });
@@ -270,10 +271,10 @@ export const goldReward = (m: Monster) => Math.floor((8 + m.level * 4) * (m.boss
 export const xpReward = (m: Monster) => Math.floor((35 + m.level * 15) * (m.boss ? 4 : 1));
 
 /** Luta completa e aplica consequências no personagem (recompensas, morte, avisos). */
-export function fight(c: Character, monsterName: string, rng: Rng = Math.random) {
+export function fight(c: Character, monsterId: string, rng: Rng = Math.random) {
   const blocked = huntBlock(c);
   if (blocked) throw Error(blocked);
-  const { monster, region } = findMonster(monsterName);
+  const { monster, region } = findMonsterById(monsterId);
   const player = playerFighter(c, monster);
   const result = simulate(player, buildMonster(monster, region, player.deck.length, rng), rng);
   let n: Character = { ...c, hp: Math.max(1, Math.floor(player.hp)), mana: Math.max(0, Math.floor(player.mana)) };
@@ -281,24 +282,24 @@ export function fight(c: Character, monsterName: string, rng: Rng = Math.random)
   if (result.outcome === 'victory') {
     const gold = goldReward(monster);
     const xp = Math.floor(xpReward(monster) * (1 + effectBonus(c, 'XP') / 100));
-    n = addGold(n, gold, { key: 'wallet.victory', params: { monster: monster.name } });
+    n = addGold(n, gold, { key: 'wallet.victory', params: { monster: monster.id } });
     n = addXp(n, xp).character;
     summary.push(t('core.combat.victory_summary', { turns: result.turns, gold, xp, count: result.turns }));
     const chance = Math.min(0.95, 0.45 + player.luck * 0.003 + (c.goddessBonus === 'wealth' ? 0.15 : 0));
     if (monster.drop && rng() < chance) {
       const qty = rng() < player.luck / 200 ? 2 : 1;
-      n = addItem(n, monster.drop, 'Drops de Monstros', qty, Math.max(3, monster.level * 2) * (monster.boss ? 5 : 1));
-      summary.push(t('core.combat.drop', { qty, item: monster.drop }));
+      n = addItem(n, monster.drop, 'drops', qty, Math.max(3, monster.level * 2) * (monster.boss ? 5 : 1));
+      summary.push(t('core.combat.drop', { qty, item: itemName(monster.drop) }));
     }
   } else if (result.outcome === 'defeat') {
     const lost = c.gold < 10 ? 0 : Math.floor(c.gold * 0.1);
     if (lost) n = addGold(n, -lost, { key: 'wallet.defeat_penalty' });
     n = { ...n, hp: 1, city: 'Verena' };
-    n = notice(n, 'combat.death', 'Guilda & Caça', 3, { monster: monster.name, city: c.city, gold: lost }, 'cidade');
+    n = notice(n, 'combat.death', 'guild', 3, { monster: monster.id, city: c.city, gold: lost }, 'cidade');
     summary.push(t('core.combat.defeat_summary', { gold: lost }));
   } else summary.push(result.outcome === 'fled' ? t('core.combat.fled_summary') : t('core.combat.draw_summary'));
   const won = result.outcome === 'victory';
   n = countStats(n, { fights: 1, wins: won ? 1 : 0, losses: result.outcome === 'defeat' ? 1 : 0, draws: result.outcome === 'draw' ? 1 : 0, fled: result.outcome === 'fled' ? 1 : 0, bosses: won && monster.boss ? 1 : 0 });
-  if (result.outcome !== 'defeat' && n.hp < n.maxHp * 0.25) n = notice(n, 'combat.lowhp', 'Guilda & Caça', 3, { hp: n.hp }, 'cidade');
+  if (result.outcome !== 'defeat' && n.hp < n.maxHp * 0.25) n = notice(n, 'combat.lowhp', 'guild', 3, { hp: n.hp }, 'cidade');
   return { character: n, outcome: result.outcome, summary, log: result.log, frames: result.frames, start: result.start };
 }

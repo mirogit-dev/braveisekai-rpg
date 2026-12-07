@@ -129,7 +129,7 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .item-grid,.quests{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px;border-radius:20px;background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow)}
 .item small{display:block}.item strong{font-size:20px}.item .row{grid-column:1/-1}
-.item.coletaveis .medal{background:linear-gradient(135deg,#0b8f68,#6bb520)}.item.drops_de_monstros .medal{background:linear-gradient(135deg,#6b2fc4,#d9418f)}
+.item.coletaveis .medal{background:linear-gradient(135deg,#0b8f68,#6bb520)}.item.drops .medal{background:linear-gradient(135deg,#6b2fc4,#d9418f)}
 
 .plate{--a:#58607a;--b:#9098b0;display:flex;gap:18px;align-items:center;padding:20px;background:linear-gradient(120deg,var(--a),var(--b))}
 .plate>strong{display:grid;place-items:center;width:84px;height:84px;flex:none;border-radius:22px;background:#fff;color:var(--a);font-size:48px;transform:rotate(-6deg)}.plate>div{flex:1;min-width:0}.plate p{color:#fff}.plate .meter-line{background:#0004}.plate .meter-line i{background:#fff}

@@ -1,0 +1,108 @@
+/** Nomes de dados por ID estável (Fase 4, lote 1).
+ *
+ * O ID de um registro de dados é o slug() do nome canônico em PT
+ * (ex.: `slime_azul`, `gel_de_slime`, `flores`); os que já tinham ID
+ * próprio mantêm ele (contrato, região, pergaminho, classe, bênção).
+ * A exibição passa sempre por aqui: nenhuma tela usa mais o `.name` cru
+ * de um registro de dados. Os valores das chaves `data.*` são todos em PT
+ * neste lote — nada visível muda em nenhum idioma; os lotes 2–6 traduzem.
+ */
+import ptBR from '../data/i18n/pt-BR.json';
+import { t } from './i18n';
+import type { GameClass, GoddessBonus, Params } from './types';
+
+/** O dicionário pt-BR é o catálogo de IDs conhecidos (fallback de tudo). */
+const hasDataKey = (key: string) => key in ptBR;
+
+export const monsterName = (id: string) => t(`data.monster.${id}`);
+export const itemName = (id: string) => t(`data.item.${id}`);
+export const regionName = (id: string) => t(`data.region.${id}`);
+export const professionName = (id: string) => t(`data.profession.${id}`);
+export const contractName = (id: string) => t(`data.contract.${id}`);
+export const eventName = (id: string) => t(`data.event.${id}`);
+/** A receita fabricada é o item: o nome é o mesmo ID. */
+export const recipeName = (id: string) => itemName(id);
+export const cityDesc = (id: string) => t(`data.city.${id}.desc`);
+export const cityTavern = (id: string) => t(`data.city.${id}.tavern`);
+export const cityInn = (id: string) => t(`data.city.${id}.inn`);
+export const goddessName = (id: GoddessBonus) => t(`data.goddess.${id}.name`);
+export const goddessDescription = (id: GoddessBonus) => t(`data.goddess.${id}.description`);
+export const classLabel = (id: GameClass) => t(`data.class.${id}`);
+export const itemCategoryLabel = (id: string) => t(`data.item_category.${id}`);
+export const contractCategoryLabel = (id: string) => t(`data.contract_category.${id}`);
+export const rankTitleName = (rank: 's' | 'a' | 'veteran') => t(`data.rank_title.${rank}`);
+export const statLabel = (stat: 'ATK' | 'XP' | 'luck') => t(`data.stat.${stat.toLowerCase()}`);
+export const promotionBenefit = (rank: string) => t(`data.promotion.${rank.toLowerCase()}.benefit`);
+export const scrollLabel = (id: string) => t(`data.scroll.${id}.label`);
+export const recipeText = (id: string) => t(`data.recipe.${id}.text`);
+
+/** Nome de um efeito ativo: o ID é o da receita (slug) ou do pergaminho. */
+export const effectName = (effectId: string) => {
+  if (hasDataKey(`data.item.${effectId}`)) return itemName(effectId);
+  if (hasDataKey(`data.scroll.${effectId}.label`)) return itemName(slugToItemId(effectId));
+  return effectId;
+};
+
+/** O pergaminho é um item: seu nome vive em `data.item.<slug do nome>`. */
+const SCROLL_ITEM: Record<string, string> = {
+  atk: 'tonico_de_foco_marcial',
+  xp: 'pergaminho_de_sabedoria',
+  luck: 'amuleto_da_fortuna',
+};
+const slugToItemId = (scrollId: string) => SCROLL_ITEM[scrollId] ?? scrollId;
+
+/** Nome de um alvo de contrato: monstro ou item, sem colisão de slugs. */
+export const targetName = (id: string) => {
+  if (hasDataKey(`data.monster.${id}`)) return monsterName(id);
+  if (hasDataKey(`data.item.${id}`)) return itemName(id);
+  return id;
+};
+
+/** Título de herdeiro gerado na exibição (decisão do Pablo, § 7 do plano):
+ * o save guarda `{ heirSex, ancestorName }`, nunca o texto. */
+export const heirDisplayTitle = (sex: 'Masculino' | 'Feminino' | 'Outros', ancestorName: string) =>
+  t(`data.heir_title.${sex === 'Feminino' ? 'female' : sex === 'Masculino' ? 'male' : 'other'}`, { name: ancestorName });
+
+/**
+ * Resolve os parâmetros de uma notificação/transação para exibição: os
+ * valores guardados são IDs estáveis e só viram nome no idioma ativo aqui,
+ * na renderização. Valores que não são IDs conhecidos passam direto
+ * (nome de jogador, nome próprio de cidade, texto já resolvido).
+ */
+export function resolveParams(params?: Params): Params {
+  if (!params) return {};
+  const out: Params = {};
+  for (const [k, v] of Object.entries(params)) {
+    if (typeof v !== 'string') {
+      out[k] = v;
+      continue;
+    }
+    switch (k) {
+      case 'monster':
+      case 'opponent':
+        out[k] = hasDataKey(`data.monster.${v}`) ? monsterName(v) : v;
+        break;
+      case 'item':
+        out[k] = hasDataKey(`data.item.${v}`) ? itemName(v) : v;
+        break;
+      case 'contract':
+        out[k] = hasDataKey(`data.contract.${v}`) ? contractName(v) : v;
+        break;
+      case 'recipe':
+        out[k] = hasDataKey(`data.item.${v}`) ? recipeName(v) : v;
+        break;
+      case 'effect':
+        out[k] = effectName(v);
+        break;
+      case 'profession':
+        out[k] = hasDataKey(`data.profession.${v}`) ? professionName(v) : v;
+        break;
+      case 'target':
+        out[k] = targetName(v);
+        break;
+      default:
+        out[k] = v;
+    }
+  }
+  return out;
+}

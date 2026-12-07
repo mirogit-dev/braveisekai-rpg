@@ -1,52 +1,128 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { setLanguage, t } from './i18n';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CURRENT_VERSION, hasUnreadableSave, loadSave, migrate, readLineage, saveCharacter } from './save';
 import { addGold, createCharacter } from './rules';
-import { migrate } from './save';
 
 const hero = () => createCharacter({ name: 'Teste', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
+const store = new Map<string, string>();
 
-afterEach(() => setLanguage('pt-BR'));
+beforeEach(() => {
+  store.clear();
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => { store.set(k, v); },
+    removeItem: (k: string) => { store.delete(k); },
+  });
+});
+afterEach(() => vi.unstubAllGlobals());
 
-describe('Fase 1b — migração do extrato da Carteira', () => {
-  const legacy = (label: string, amount = 10) => ({ label, amount, at: 1700000000000 });
-  const txs = (list: any[]) => migrate({ version: 3, character: { ...hero(), transactions: list } }).character.transactions;
+describe('save v4 (Fase 4, lote 1)', () => {
+  it('grava save na versão 4', () => {
+    saveCharacter(hero());
+    const raw = JSON.parse(store.get('brave-isekai-save')!);
+    expect(raw.version).toBe(4);
+    expect(CURRENT_VERSION).toBe(4);
+  });
 
-  it('mapeia rótulos PT conhecidos para chave + parâmetros', () => {
-    const [v, s, tr, inn, tav] = txs([
-      legacy('Vitória: Slime Azul', 30),
-      legacy('Venda: 3x Erva Comum', 15),
-      legacy('Viagem para Kaelis', -20),
-      legacy('Hospedaria', -50),
-      legacy('Taverna', -20),
+  it('rejeita save v3 e v2 no migrate (incompatível, começa do zero)', () => {
+    expect(() => migrate({ version: 3, character: hero() })).toThrow();
+    expect(() => migrate({ version: 2, character: hero() })).toThrow();
+    expect(() => migrate({})).toThrow();
+  });
+
+  it('loadSave de save antigo devolve null e guarda backup (não apaga nada)', () => {
+    store.set('brave-isekai-save', JSON.stringify({ version: 3, character: hero() }));
+    expect(loadSave()).toBeNull();
+    expect(hasUnreadableSave()).toBe(true);
+    expect(store.get('brave-isekai-save-v2-backup')).toContain('"version":3');
+  });
+
+  it('aceita save v4 com itens por id e categoria neutra', () => {
+    const c = migrate({
+      version: 4,
+      character: { ...hero(), inventory: [{ id: 'gel_de_slime', category: 'drops', quantity: 3, value: 10 }] },
+    }).character;
+    expect(c.inventory).toEqual([{ id: 'gel_de_slime', category: 'drops', quantity: 3, value: 10 }]);
+  });
+
+  it('descarta item de save v4 sem id e normaliza categoria inválida', () => {
+    const c = migrate({
+      version: 4,
+      character: {
+        ...hero(),
+        inventory: [
+          { id: 'gel_de_slime', category: 'drops', quantity: 3, value: 10 },
+          { name: 'Gel de Slime', category: 'Drops de Monstros', quantity: 1, value: 10 },
+          { id: 'gel_de_slime', category: 'lixo', quantity: 1, value: 10 },
+        ],
+      },
+    }).character;
+    expect(c.inventory).toEqual([
+      { id: 'gel_de_slime', category: 'drops', quantity: 3, value: 10 },
+      { id: 'gel_de_slime', category: 'coletaveis', quantity: 1, value: 10 },
     ]);
-    expect(v.key).toBe('wallet.victory');
-    expect(v.params).toEqual({ monster: 'Slime Azul' });
-    expect(s.key).toBe('wallet.sale');
-    expect(s.params).toEqual({ amount: 3, item: 'Erva Comum' });
-    expect(tr.key).toBe('wallet.travel');
-    expect(tr.params).toEqual({ city: 'Kaelis' });
-    expect(inn.key).toBe('wallet.inn');
-    expect(tav.key).toBe('wallet.tavern');
   });
 
-  it('rótulo desconhecido fica como texto legado (sem chave)', () => {
-    const [x] = txs([legacy('Recompensa misteriosa', 99)]);
-    expect(x.key).toBeUndefined();
-    expect(x.label).toBe('Recompensa misteriosa');
+  it('descarta efeito com stat antigo (Sorte) ou sem effectId', () => {
+    const c = migrate({
+      version: 4,
+      character: {
+        ...hero(),
+        activeEffects: [
+          { effectId: 'talisma_da_furia', stat: 'ATK', value: 5, endsAt: 1 },
+          { name: 'Talismã', stat: 'Sorte', value: 5, endsAt: 1 },
+          { effectId: 'talisma_da_furia', stat: 'luck', value: 5, endsAt: 1 },
+        ],
+      },
+    }).character;
+    expect(c.activeEffects).toEqual([
+      { effectId: 'talisma_da_furia', stat: 'ATK', value: 5, endsAt: 1 },
+      { effectId: 'talisma_da_furia', stat: 'luck', value: 5, endsAt: 1 },
+    ]);
   });
 
-  it('transação já migrada (com chave) passa direto', () => {
-    const [x] = txs([{ label: 'Vitória: Slime Azul', key: 'wallet.victory', params: { monster: 'Slime Azul' }, amount: 30, at: 1 }]);
-    expect(x.key).toBe('wallet.victory');
-    expect(x.params).toEqual({ monster: 'Slime Azul' });
+  it('descarta trabalho em andamento com profissão inválida', () => {
+    const c = migrate({
+      version: 4,
+      character: { ...hero(), idle: { profession: 'Colher Flores', startedAt: 1, duration: 30, city: 'Verena' } },
+    }).character;
+    expect(c.idle).toBeUndefined();
+    const ok = migrate({
+      version: 4,
+      character: { ...hero(), idle: { profession: 'flores', startedAt: 1, duration: 30, city: 'Verena' } },
+    }).character;
+    expect(ok.idle?.profession).toBe('flores');
+  });
+
+  it('readLineage descarta herói sem id (linha de linhagem inválida)', () => {
+    expect(readLineage({ heroes: [{ name: 'A' }], lastDeath: 1 })).toEqual({ heroes: [], pending: undefined });
+  });
+
+  it('loadSave carrega save v4 do localStorage', () => {
+    store.set('brave-isekai-save', JSON.stringify({ version: 4, character: { ...hero(), gold: 123 } }));
+    const loaded = loadSave()!;
+    expect(loaded.character.gold).toBe(123);
+    expect(loaded.version).toBe(4);
+  });
+});
+
+describe('carteira com parâmetros por id (Fase 4, lote 1)', () => {
+  const txs = (list: any[]) => migrate({ version: 4, character: { ...hero(), transactions: list } }).character.transactions;
+
+  it('preserva transação com parâmetros por id', () => {
+    const [v] = txs([{ label: 'Vitória: Slime Azul', key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 30, at: 1 }]);
+    expect(v.params).toEqual({ monster: 'slime_azul' });
+  });
+
+  it('preserva transação só com label (legado da Fase 1b)', () => {
+    const [v] = txs([{ label: 'Vitória: Slime Azul', amount: 30, at: 1 }]);
+    expect(v.label).toBe('Vitória: Slime Azul');
   });
 
   it('addGold com chave guarda chave + parâmetros e resolve o rótulo em pt-BR', () => {
-    const c = addGold(hero(), 30, { key: 'wallet.victory', params: { monster: 'Slime Azul' } });
+    const c = addGold(hero(), 30, { key: 'wallet.victory', params: { monster: 'slime_azul' } });
     const [x] = c.transactions;
     expect(x.key).toBe('wallet.victory');
-    expect(x.params).toEqual({ monster: 'Slime Azul' });
+    expect(x.params).toEqual({ monster: 'slime_azul' });
     expect(x.label).toBe('Vitória: Slime Azul');
-    expect(t(x.key!, x.params)).toBe('Vitória: Slime Azul');
   });
 });

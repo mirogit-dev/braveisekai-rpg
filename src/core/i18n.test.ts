@@ -224,16 +224,17 @@ describe('formatação por idioma', () => {
 
 describe('idioma no save', () => {
   it('saves antigos sem o campo assumem pt-BR', () => {
-    const { language } = migrate({ version: 3, character: hero() });
+    const { language } = migrate({ version: 4, character: hero() });
     expect(language).toBe('pt-BR');
   });
   it('preserva o idioma salvo e rejeita código inválido', () => {
-    expect(migrate({ version: 3, language: 'es', character: hero() }).language).toBe('es');
-    expect(migrate({ version: 3, language: 'fr', character: hero() }).language).toBe('pt-BR');
+    expect(migrate({ version: 4, language: 'es', character: hero() }).language).toBe('es');
+    expect(migrate({ version: 4, language: 'fr', character: hero() }).language).toBe('pt-BR');
   });
-  it('saves 0.2 migrados também assumem pt-BR', () => {
+  it('saves de versão anterior são rejeitados (Fase 4, lote 1)', () => {
     const old = { ...hero(), gold: 999, hp: 500, maxHp: 1000, mana: 680, maxMana: 700 };
-    expect(migrate({ version: 2, character: old }).language).toBe('pt-BR');
+    expect(() => migrate({ version: 2, character: old })).toThrow();
+    expect(() => migrate({ version: 3, character: old })).toThrow();
   });
 });
 
@@ -257,7 +258,7 @@ describe('persistência do idioma (round-trip do save)', () => {
     const c = hero();
     saveCharacter(c);
     const raw = JSON.parse(store.get('brave-isekai-save')!);
-    expect(raw.version).toBe(3);
+    expect(raw.version).toBe(4);
     expect(raw.language).toBe('es');
     setLanguage('pt-BR');
     const loaded = loadSave()!;
@@ -267,8 +268,8 @@ describe('persistência do idioma (round-trip do save)', () => {
   });
 
   it('save antigo sem o campo language abre normalmente em pt-BR', () => {
-    // Save escrito como era na Beta 0.6.6: versão 3, sem campo language.
-    store.set('brave-isekai-save', JSON.stringify({ version: 3, character: hero() }));
+    // Save v4 sem o campo language (só o campo é opcional).
+    store.set('brave-isekai-save', JSON.stringify({ version: 4, character: hero() }));
     const loaded = loadSave()!;
     expect(loaded.language).toBe('pt-BR');
     expect(loaded.character.name).toBe('Teste');

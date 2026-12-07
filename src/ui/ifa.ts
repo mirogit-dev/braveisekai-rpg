@@ -6,15 +6,16 @@
  */
 import { icon } from './icons';
 import { locale, t } from '../core/i18n';
+import { itemName, resolveParams } from '../core/data-names';
 import { CYCLE_MS, JOBS, TIERS, eventLine, previewWork } from '../core/work';
 import type { Character, Profession } from '../core/types';
 
 const ACTIVITY: Record<Profession, { glyph: string; key: string; anim: string }> = {
-  Flores: { glyph: 'leaf', key: 'ui.ifa.activity.flores', anim: 'sway' },
-  'Minérios': { glyph: 'pick', key: 'ui.ifa.activity.minerios', anim: 'swing' },
-  Agricultura: { glyph: 'wheat', key: 'ui.ifa.activity.agricultura', anim: 'sway' },
-  Lenhador: { glyph: 'axe', key: 'ui.ifa.activity.lenhador', anim: 'swing' },
-  'Algodão': { glyph: 'cotton', key: 'ui.ifa.activity.algodao', anim: 'bob' },
+  flores: { glyph: 'leaf', key: 'ui.ifa.activity.flores', anim: 'sway' },
+  minerios: { glyph: 'pick', key: 'ui.ifa.activity.minerios', anim: 'swing' },
+  agricultura: { glyph: 'wheat', key: 'ui.ifa.activity.agricultura', anim: 'sway' },
+  lenhador: { glyph: 'axe', key: 'ui.ifa.activity.lenhador', anim: 'swing' },
+  algodao: { glyph: 'cotton', key: 'ui.ifa.activity.algodao', anim: 'bob' },
 };
 /** Chave da atividade atual; vazia quando não há nada em andamento. */
 export const activityKey = (c: Character | null) => (c?.idle ? `work:${c.idle.profession}` : '');
@@ -27,7 +28,7 @@ export const clock = (ms: number) => {
 };
 
 const eventText = eventLine;
-const isBad = (profession: Profession, name: string) => JOBS[profession].bad.some((x) => x.name === name);
+const isBad = (profession: Profession, eventId: string) => JOBS[profession].bad.some((x) => x.id === eventId);
 
 function lastCycle(c: Character, r: ReturnType<typeof previewWork>) {
   if (r.done) return null;
@@ -108,7 +109,7 @@ export function syncIfa(c: Character | null) {
   el.classList.remove('out');
   el.setAttribute('aria-label', `${t(a.key)}. ${t('ui.ifa.details')}`);
   el.innerHTML = `<span class="ifa-ico ${a.anim}">${icon(a.glyph)}</span><span class="ifa-body"><span class="ifa-text">${t(a.key)}<i class="dots" aria-hidden="true"><b>.</b><b>.</b><b>.</b></i></span><small class="ifa-time" data-f="time"></small></span><i class="ifa-alert" hidden title="${t('ui.ifa.mana_warn_title')}">!</i><span class="ifa-bar" aria-hidden="true"><i data-f="bar"></i></span>`;
-  panel.innerHTML = `<h4>${icon(a.glyph)}<span>${t('ui.ifa.panel_title', { profession: c!.idle!.profession, city: c!.idle!.city })}</span></h4>
+  panel.innerHTML = `<h4>${icon(a.glyph)}<span>${t('ui.ifa.panel_title', resolveParams({ profession: c!.idle!.profession, city: c!.idle!.city }))}</span></h4>
     <dl><div><dt>${t('ui.ifa.elapsed')}</dt><dd data-f="elapsed"></dd></div><div><dt>${t('ui.ifa.left')}</dt><dd data-f="left"></dd></div><div><dt>${t('ui.ifa.cycle')}</dt><dd data-f="cycle"></dd></div><div><dt>${t('ui.ifa.collected')}</dt><dd data-f="items"></dd></div><div><dt>XP</dt><dd data-f="xp"></dd></div><div><dt>Mana</dt><dd data-f="mana"></dd></div><div><dt>HP</dt><dd data-f="hp"></dd></div></dl>
     <p class="ifa-warn" data-f="warn" hidden></p>
     <h5>${t('ui.ifa.events_title')}</h5><ul class="ifa-events" data-f="events"></ul>
@@ -134,7 +135,7 @@ export function tickIfa(c: Character | null, now = Date.now()) {
   set(h, 'elapsed', clock(s.elapsed));
   set(h, 'left', clock(s.left));
   set(h, 'cycle', t('ui.ifa.cycle_count', { cycle: s.cycle, cycles: s.cycles }));
-  set(h, 'items', `${s.items}x ${s.item}`);
+  set(h, 'items', `${s.items}x ${itemName(s.item)}`);
   set(h, 'xp', `+${s.xp}`);
   set(h, 'mana', `${s.mana} / ${s.maxMana}`);
   set(h, 'hp', `${s.hp} / ${s.maxHp}`);

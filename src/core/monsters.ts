@@ -1,9 +1,14 @@
 /** Regiões, monstros e drops conforme GDD 0.2. Atributos numéricos são provisórios (o GDD não os define). */
 import type { City } from './types';
 import { t } from './i18n';
-export interface Monster { name: string; level: number; drop: string; boss?: boolean; npc?: boolean; duel?: boolean; classes?: string[]; }
+import { slug } from './rules';
+/** O ID estável do monstro é o slug do nome canônico em PT (Fase 4, lote 1).
+ * `name` fica como nome canônico em PT (fonte do ID e das artes); a exibição
+ * usa `monsterName(id)` e nenhuma busca usa mais o nome. */
+export interface Monster { id: string; name: string; level: number; drop: string; boss?: boolean; npc?: boolean; duel?: boolean; classes?: string[]; }
 export interface Region { id: string; name: string; city: City; min: number; max: number; classes: string[]; monsters: Monster[]; }
-const m = (name: string, level: number, drop: string, extra: Partial<Monster> = {}): Monster => ({ name, level, drop, ...extra });
+/** `drop` é o ID do item (slug do nome); o nome exibido vem de `data.item.<id>`. */
+const m = (name: string, level: number, drop: string, extra: Partial<Monster> = {}): Monster => ({ id: slug(name), name, level, drop: slug(drop), ...extra });
 
 export const REGIONS: Region[] = [
   { id: 'submap_01_emerald_fields', name: 'Campos Esmeralda', city: 'Verena', min: 1, max: 10, classes: ['basic'], monsters: [m('Slime Azul', 1, 'Gel de Slime'), m('Coelho Chifrudo', 4, 'Couro Leve'), m('Lobo Cinzento', 8, 'Presa de Lobo')] },
@@ -23,12 +28,13 @@ export const EXAMINERS: Monster[] = [
 /** Rivais dos contratos de Duelo & Escolta: NPCs com decks completos de classe. */
 const duelist = (name: string, level: number, gameClass: string) => m(name, level, '', { npc: true, duel: true, classes: ['basic', gameClass] });
 export const DUELISTS: Monster[] = [duelist('Mercenário Rival', 14, 'physical'), duelist('Líder dos Salteadores', 48, 'renegade'), duelist('Caçadora de Recompensas', 82, 'magical')];
-export function findMonster(name: string): { monster: Monster; region?: Region } {
+export const ALL_MONSTERS: Monster[] = [...REGIONS.flatMap((r) => r.monsters), ...EXAMINERS, ...DUELISTS];
+export function findMonsterById(id: string): { monster: Monster; region?: Region } {
   for (const region of REGIONS) {
-    const monster = region.monsters.find((x) => x.name === name);
+    const monster = region.monsters.find((x) => x.id === id);
     if (monster) return { monster, region };
   }
-  const monster = [...EXAMINERS, ...DUELISTS].find((x) => x.name === name);
+  const monster = [...EXAMINERS, ...DUELISTS].find((x) => x.id === id);
   if (!monster) throw Error(t('core.error.opponent_unknown'));
   return { monster };
 }
