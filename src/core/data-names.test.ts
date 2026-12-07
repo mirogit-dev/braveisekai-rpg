@@ -106,10 +106,9 @@ describe('save v4 com ids', () => {
 });
 
 describe('identidade de render (nada visível muda)', () => {
-  it('os valores data.* dos lotes 4–6 seguem em PT nos 3 idiomas', () => {
+  it('os valores data.* dos lotes 5–6 seguem em PT nos 3 idiomas', () => {
     for (const lang of ['pt-BR', 'en', 'es'] as const) {
       setLanguage(lang);
-      expect(t('data.item.gel_de_slime')).toBe('Gel de Slime');
       expect(t('data.profession.flores')).toBe('Flores');
       expect(t('data.contract.slimes')).toBe('Praga nos Campos');
     }
@@ -118,9 +117,9 @@ describe('identidade de render (nada visível muda)', () => {
 
   it('chaves data.* existem em igual número nos 3 idiomas', () => {
     const count = (json: Record<string, unknown>) => Object.keys(json).filter((k) => k.startsWith('data.')).length;
-    expect(count(pt)).toBe(183);
-    expect(count(en)).toBe(183);
-    expect(count(es)).toBe(183);
+    expect(count(pt)).toBe(184);
+    expect(count(en)).toBe(184);
+    expect(count(es)).toBe(184);
   });
 });
 
@@ -228,6 +227,111 @@ describe('lote 3: monstros, regiões e cidades por chave', () => {
     expect(t('data.city.verena.tavern')).toBe('El Jabalí Dorado');
     expect(t('data.city.kaelis.inn')).toBe('Torre Azul');
     expect(t('data.city.zarik.tavern')).toBe('Brasa Viva');
+    setLanguage('pt-BR');
+  });
+});
+
+// Fase 4, lote 4 — itens, receitas e pergaminhos traduzidos em EN/ES.
+describe('lote 4: itens, receitas e pergaminhos por chave', () => {
+  // Escopo do lote: 55 nomes de item + 6 textos de receita + 3 rótulos de
+  // pergaminho + 1 chave nova (o sufixo " de" do talismã de Sorte, que em
+  // EN não existe — ver o teste do getter abaixo).
+  const lote4Keys = (j: Record<string, unknown>) =>
+    Object.keys(j).filter(
+      (k) => (k.startsWith('data.item.') && !k.startsWith('data.item_category')) || k.startsWith('data.recipe') || k.startsWith('data.scroll'),
+    );
+
+  it('varredura: em EN nenhuma chave do lote 4 fica em PT; em ES só os cognatos', () => {
+    expect(lote4Keys(pt)).toHaveLength(65);
+    expect(lote4Keys(pt).filter((k) => en[k as keyof typeof en] === pt[k as keyof typeof pt])).toEqual([]);
+    expect(lote4Keys(pt).filter((k) => es[k as keyof typeof es] === pt[k as keyof typeof pt])).toEqual([
+      'data.item.escama_de_wyvern',
+      'data.item.escama_ignea',
+      'data.item.fragmento_runico',
+      'data.item.garra_de_yeti',
+      'data.item.gel_de_slime',
+      'data.item.nucleo_de_mitril',
+      'data.item.pluma_de_grifo',
+      'data.item.seda_ignifuga',
+      'data.recipe.talisman_luck_suffix',
+      'data.recipe.talisman_text',
+      'data.scroll.atk.label',
+      'data.scroll.xp.label',
+    ]);
+  });
+
+  it('nomes de item traduzidos, pt-BR idêntico', () => {
+    setLanguage('pt-BR');
+    expect(t('data.item.gel_de_slime')).toBe('Gel de Slime');
+    expect(t('data.item.talisma_da_furia')).toBe('Talismã da Fúria');
+    expect(t('data.item.pacote_comercial_de_zarik')).toBe('Pacote Comercial de Zarik');
+    setLanguage('en');
+    expect(t('data.item.gel_de_slime')).toBe('Slime Gel');
+    expect(t('data.item.minerio_de_mitril')).toBe('Mithril Ore');
+    expect(t('data.item.talisma_da_fortuna')).toBe('Talisman of Fortune');
+    expect(t('data.item.pacote_comercial_de_verena')).toBe('Verena Trade Package');
+    expect(t('data.item.tonico_de_foco_marcial')).toBe('Martial Focus Tonic');
+    expect(t('data.item.amuleto_da_fortuna')).toBe('Amulet of Fortune');
+    setLanguage('es');
+    expect(t('data.item.gel_de_slime')).toBe('Gel de Slime');
+    expect(t('data.item.minerio_de_mitril')).toBe('Mineral de Mitril');
+    expect(t('data.item.talisma_da_fortuna')).toBe('Talismán de la Fortuna');
+    expect(t('data.item.pacote_comercial_de_verena')).toBe('Paquete Comercial de Verena');
+    expect(t('data.item.tonico_de_foco_marcial')).toBe('Tónico de Enfoque Marcial');
+    expect(t('data.item.amuleto_da_fortuna')).toBe('Amuleto de la Fortuna');
+    setLanguage('pt-BR');
+  });
+
+  it('textos de receita resolvem no idioma ativo (getter, não no import)', () => {
+    const byId = (id: string) => RECIPES.find((r) => r.id === id)!;
+    setLanguage('pt-BR');
+    expect(byId('pao_de_viagem').text).toBe('Recupera 20% do HP.');
+    expect(byId('racao_de_viagem').text).toBe('Recupera 25% do HP e 20% da Mana.');
+    expect(byId('talisma_da_furia').text).toBe('+5% ATK por 30 min.');
+    expect(byId('talisma_da_fortuna').text).toBe('+5 de Sorte por 30 min.');
+    expect(byId('pacote_comercial_de_verena').text).toBe('Mercadoria de alto valor (220 Ouro).');
+    setLanguage('en');
+    expect(byId('pao_de_viagem').text).toBe('Restores 20% of HP.');
+    expect(byId('racao_de_viagem').text).toBe('Restores 25% of HP and 20% of Mana.');
+    expect(byId('elixir_de_mana').text).toBe('Restores 35% of Mana.');
+    expect(byId('banquete_do_heroi').text).toBe('Restores 60% of HP and Mana.');
+    expect(byId('talisma_da_furia').text).toBe('+5% ATK for 30 min.');
+    expect(byId('talisma_do_saber').text).toBe('+3% XP for 60 min.');
+    // Sorte em EN não leva preposição: "+5 Luck", nunca "+5 de Luck".
+    expect(byId('talisma_da_fortuna').text).toBe('+5 Luck for 30 min.');
+    expect(byId('pacote_comercial_de_zarik').text).toBe('High-value merchandise (2400 Gold).');
+    setLanguage('es');
+    expect(byId('pao_de_viagem').text).toBe('Recupera un 20% del HP.');
+    expect(byId('talisma_da_fortuna').text).toBe('+5 de Suerte por 30 min.');
+    expect(byId('pacote_comercial_de_kaelis').text).toBe('Mercancía de alto valor (950 Oro).');
+    setLanguage('pt-BR');
+  });
+
+  it('rótulos de pergaminho traduzidos', () => {
+    setLanguage('en');
+    expect(t('data.scroll.atk.label')).toBe('+3% ATK for 60 min');
+    expect(t('data.scroll.luck.label')).toBe('+5 Luck for 60 min');
+    expect(t('data.scroll.xp.label')).toBe('+2% XP for 120 min');
+    setLanguage('es');
+    expect(t('data.scroll.atk.label')).toBe('+3% ATK por 60 min');
+    expect(t('data.scroll.luck.label')).toBe('+5 de Suerte por 60 min');
+    expect(t('data.scroll.xp.label')).toBe('+2% XP por 120 min');
+    setLanguage('pt-BR');
+  });
+
+  it('resolveParams traduz receita, item e efeito no idioma ativo', () => {
+    setLanguage('en');
+    expect(resolveParams({ recipe: 'pao_de_viagem', item: 'gel_de_slime', effect: 'talisma_da_furia' })).toEqual({
+      recipe: 'Travel Bread',
+      item: 'Slime Gel',
+      effect: 'Talisman of Fury',
+    });
+    setLanguage('es');
+    expect(resolveParams({ recipe: 'pao_de_viagem', item: 'gel_de_slime', effect: 'talisma_da_furia' })).toEqual({
+      recipe: 'Pan de Viaje',
+      item: 'Gel de Slime',
+      effect: 'Talismán de la Furia',
+    });
     setLanguage('pt-BR');
   });
 });

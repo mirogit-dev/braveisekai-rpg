@@ -150,14 +150,18 @@ export function serviceCost(c: Character, base: number, inn = false) {
 
 /** A receita fabricada é o item: `id` é o slug do nome e `needs` guarda IDs de item. */
 export interface Recipe { id: string; name: string; kind: 'food' | 'talisman' | 'package'; fee: number; needs: [string, number][]; value: number; text: string; hp?: number; mana?: number; effect?: { stat: ActiveEffect['stat']; value: number; minutes: number }; }
-const food = (name: string, fee: number, needs: [string, number][], hp: number, mana: number, value: number, text: string): Recipe => ({ id: slug(name), name, kind: 'food', fee, needs, hp, mana, value, text });
-const talisman = (name: string, fee: number, needs: [string, number][], stat: ActiveEffect['stat'], v: number, minutes: number, value: number): Recipe => ({ id: slug(name), name, kind: 'talisman', fee, needs, value, effect: { stat, value: v, minutes }, text: t('data.recipe.talisman_text', { value: v, suffix: stat === 'luck' ? ' de' : '%', stat: statLabel(stat), minutes }) });
-const pack = (name: string, fee: number, needs: [string, number][], value: number): Recipe => ({ id: slug(name), name, kind: 'package', fee, needs, value, text: t('data.recipe.package_text', { value }) });
+/** O texto da receita resolve no idioma ativo a cada leitura (`get text()`): RECIPES é
+ * construído no import do módulo (sempre em pt-BR, antes do `initLanguage`) e a troca de
+ * idioma no jogo só redesenha a tela, sem recarregar a página — um texto resolvido no
+ * construtor ficaria em PT para sempre em EN/ES (achado do lote 4). */
+const food = (name: string, fee: number, needs: [string, number][], hp: number, mana: number, value: number, textId: string): Recipe => ({ id: slug(name), name, kind: 'food', fee, needs, hp, mana, value, get text() { return recipeText(textId); } });
+const talisman = (name: string, fee: number, needs: [string, number][], stat: ActiveEffect['stat'], v: number, minutes: number, value: number): Recipe => ({ id: slug(name), name, kind: 'talisman', fee, needs, value, effect: { stat, value: v, minutes }, get text() { return t('data.recipe.talisman_text', { value: v, suffix: stat === 'luck' ? t('data.recipe.talisman_luck_suffix') : '%', stat: statLabel(stat), minutes }); } });
+const pack = (name: string, fee: number, needs: [string, number][], value: number): Recipe => ({ id: slug(name), name, kind: 'package', fee, needs, value, get text() { return t('data.recipe.package_text', { value }); } });
 export const RECIPES: Recipe[] = [
-  food('Pão de Viagem', 5, [['trigo_dourado', 3]], 0.2, 0, 18, recipeText('pao_de_viagem')),
-  food('Ração de Viagem', 10, [['flor_de_orvalho', 2], ['gel_de_slime', 1]], 0.25, 0.2, 30, recipeText('racao_de_viagem')),
-  food('Elixir de Mana', 25, [['lotus_glacial', 3]], 0, 0.35, 90, recipeText('elixir_de_mana')),
-  food('Banquete do Herói', 60, [['fruto_abissal', 3]], 0.6, 0.6, 260, recipeText('banquete_do_heroi')),
+  food('Pão de Viagem', 5, [['trigo_dourado', 3]], 0.2, 0, 18, 'pao_de_viagem'),
+  food('Ração de Viagem', 10, [['flor_de_orvalho', 2], ['gel_de_slime', 1]], 0.25, 0.2, 30, 'racao_de_viagem'),
+  food('Elixir de Mana', 25, [['lotus_glacial', 3]], 0, 0.35, 90, 'elixir_de_mana'),
+  food('Banquete do Herói', 60, [['fruto_abissal', 3]], 0.6, 0.6, 260, 'banquete_do_heroi'),
   talisman('Talismã da Fúria', 40, [['presa_de_lobo', 2], ['minerio_de_cobre', 5]], 'ATK', 5, 30, 70),
   talisman('Talismã do Saber', 40, [['couro_leve', 2], ['algodao_macio', 5]], 'XP', 3, 60, 70),
   talisman('Talismã da Fortuna', 40, [['gel_de_slime', 3], ['flor_de_orvalho', 5]], 'luck', 5, 30, 60),
