@@ -4,7 +4,7 @@
 // Fase 6; 940 após as 3 chaves ui.avatar.* dos avatares negros na criação;
 // 945 após as 5 chaves ui.create.goddess.* da carta da Deusa;
 // 965 após as 20 chaves das cartas de lore dos avatares (6 títulos + 12 parágrafos
-// de lore + dica + botão "Escolher"; os 6 nomes próprios são idênticos nos 3 idiomas),
+// de lore + botão "Escolher" + botão "Conhecer o herói"; os 6 nomes próprios são idênticos nos 3 idiomas),
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de

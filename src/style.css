@@ -215,7 +215,8 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .goddess-hint{text-align:center}
 .avatar-btn{display:block;width:100%;padding:0;border:0;background:none}
 .avatar-btn:focus-visible{outline:2px solid var(--line);outline-offset:4px;border-radius:18px}
-.avatar-hint{text-align:center}
+.pick .avatar-meet-btn{width:100%;padding:6px 4px;font-size:12px}
+.pick .avatar-meet-btn:focus-visible{outline:2px solid var(--line);outline-offset:2px;border-radius:12px}
 .modal.avatar-card .art.portrait{max-width:220px;margin:0 auto 12px}
 .modal.avatar-card .avatar-title{text-align:center;color:var(--muted)}
 .modal.avatar-card .row .btn{flex:1}
