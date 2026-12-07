@@ -116,7 +116,8 @@ describe('tradução para Español (Fase 3)', () => {
     expect(t('ui.hunt.level_range', { min: 1, max: 10 })).toBe('Nv. 1–10');
     expect(t('ui.ifa.cycle_count', { cycle: 3, cycles: 12 })).toBe('3 de 12');
     expect(t('ui.guild.scrolls')).toBe('Mostrador de Sellos');
-    expect(t('ui.avatar.avatar_02')).toBe('Aventurera');
+    // Nome próprio do avatar (cartas de lore, 07/12/2026): não traduz, é igual nos 3 idiomas.
+    expect(t('ui.avatar.avatar_02')).toBe('Aiko');
   });
 });
 
