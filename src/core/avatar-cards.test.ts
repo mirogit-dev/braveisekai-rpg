@@ -6,6 +6,7 @@
 // e o botão "Escolher este herói", que seleciona o avatar e fecha o modal.
 // O modal segue o padrão da carta da Deusa: fecha pelo × e por Escape.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { setLanguage } from './i18n';
 import { page, type UiState } from '../ui/views';
 
@@ -54,7 +55,7 @@ const CARDS: Record<string, Record<string, { title: string; p1: string; p2: stri
     avatar_02: { title: 'La Guardiana de la Noche', p1: 'Aiko era enfermera del turno de la madrugada', p2: 'Después de un turno en el que salvó tres vidas', choose: 'Elegir a este héroe', hint: 'Toca el retrato para conocer al héroe' },
     avatar_03: { title: 'El Observador de las Estrellas', p1: 'Sora trabajaba en una biblioteca de día y pasaba las noches mirando el cielo', p2: 'Sora volvió para salvar los libros', choose: 'Elegir a este héroe', hint: 'Toca el retrato para conocer al héroe' },
     avatar_07: { title: 'El Escudo de los Demás', p1: 'Malik era bombero: entraba primero y salía último, siempre', p2: 'salvó a toda una familia antes de que el techo cediera', choose: 'Elegir a este héroe', hint: 'Toca el retrato para conocer al héroe' },
-    avatar_08: { title: 'La Mano que Alimenta', p1: 'Amara era la chef de una cocina comunitaria que alimentaba a todo el barrio', p2: 'murió camino a una entrega de viandas', choose: 'Elegir a este héroe', hint: 'Toca el retrato para conocer al héroe' },
+    avatar_08: { title: 'La Mano que Alimenta', p1: 'Amara era la chef de una cocina comunitaria que alimentaba a todo el barrio', p2: 'murió de camino a una entrega de comida', choose: 'Elegir a este héroe', hint: 'Toca el retrato para conocer al héroe' },
     avatar_09: { title: 'La Melodía de la Calle', p1: 'Noa era músico callejero y tocaba para quien no podía pagar un espectáculo', p2: 'Noa protegió su guitarra y a un niño', choose: 'Elegir a este héroe', hint: 'Toca el retrato para conocer al héroe' },
   },
 };
@@ -75,6 +76,10 @@ describe('cartas de lore dos avatares na criação de personagem', () => {
       expect(html).toContain(`/art/${IMAGES[id]}.webp`);
     }
     expect(html).toContain('Toque no retrato para conhecer o herói');
+    // Acessibilidade: cada botão tem nome próprio (nome + título), não a dica genérica repetida 6 vezes.
+    for (const [id, name] of Object.entries(NAMES)) {
+      expect(html).toContain(`aria-label="${name} — ${CARDS['pt-BR'][id].title}"`);
+    }
     // Dentro do formulário de criação: não pode ser submit, senão criaria o herói.
     expect(html).not.toContain('data-modal="avatar:avatar_01" type="submit"');
   });
@@ -105,5 +110,15 @@ describe('cartas de lore dos avatares na criação de personagem', () => {
     const html = page(null, ui('avatar:avatar_99'));
     expect(html).toContain('Ren');
     expect(html).toContain('O Mensageiro Incansável');
+  });
+
+  it('o retrato grande do modal não vaza para outros modais (ex.: arena)', () => {
+    // Sem o escopo, `.modal .art.portrait` venceria `.fighter .art` por
+    // especificidade e os retratos da arena no modal de batalha cresceriam
+    // de 130px para 220px — regressão que a primeira versão da PR tinha.
+    const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+    expect(css).toContain('.modal.avatar-card .art.portrait{max-width:220px');
+    expect(css).not.toContain('.modal .art.portrait{');
+    expect(css).toContain('.fighter .art{max-width:130px');
   });
 });
