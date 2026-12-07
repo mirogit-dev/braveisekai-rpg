@@ -1,0 +1,448 @@
+// Fase 6 — polimento e release da multi-língua (Beta 0.7).
+//
+// Portão final de release: paridade total nos 3 arquivos (937 chaves),
+// varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
+// só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
+// e metadados da release, playthrough completo nas 3 línguas, troca de
+// idioma no meio do jogo e reabertura com save v4 existente.
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { setLanguage, t, parityIssues } from './i18n';
+import { VERSION } from './version';
+import { createCharacter, addCardToDeck, addItem, notice } from './rules';
+import { page, type UiState } from '../ui/views';
+import { fight } from './combat';
+import { startWork, finishWork } from './work';
+import { register, accept, board, claim, checkDeliveries, refreshBoard } from './guild';
+import { saveCharacter, loadSave } from './save';
+import { milestones } from './events';
+import { createSuccessor } from './lineage';
+import { contractName } from './data-names';
+import pt from '../data/i18n/pt-BR.json';
+import en from '../data/i18n/en.json';
+import es from '../data/i18n/es.json';
+import type { Hero } from './types';
+
+const hero = () => {
+  let c = createCharacter({ name: 'Teste', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
+  for (const id of ['basic_01_strike', 'basic_02_guard', 'basic_03_aura', 'basic_04_heal_pot']) {
+    c = { ...c, deck: addCardToDeck(c.deck, id, 0) };
+  }
+  return c;
+};
+const ui = (pageName: string, modal = ''): UiState => ({
+  lineage: { heroes: [] }, page: pageName, dark: false, toast: '', modal, filter: '', deckFilter: 'livres',
+});
+/** Todas as telas + modais de carteira, notificações e ajustes. */
+const allScreens = (c: ReturnType<typeof hero>) =>
+  ['personagem', 'deck', 'inventario', 'cidade', 'cacar', 'trabalhar', 'guilda']
+    .map((p) => page(c, ui(p))).join('\n')
+  + page(c, ui('personagem', 'wallet'))
+  + page(c, ui('personagem', 'notices'))
+  + page(c, ui('personagem', 'settings'));
+
+/** Marcadores exclusivos de PT (mesmos das varreduras dos lotes). */
+const esMarkers =
+  /(^|[^\p{L}])(Filho|Filha|Cria|Ouro|Guilda|Você|não|Não|do|da|dos|das|em|na|nas|um|uma|uns|umas|com|seu|sua|seus|suas|mais|muito|muita|muitos|também|após|quando|hoje|ontem|agora|seja|tem|vai|vem|faz|herói|Herói|monstro|missão|são|São)(?![\p{L}])|ão|ç|nh|lh/u;
+const enMarkers =
+  /(^|[^\p{L}])(Filho|Filha|Cria|Ouro|Guilda|Você|não|Sorte|de|para|por|com|um|uma|monstro|contrato|missão|herói|Herói|são|São)(?![\p{L}])|ão|ç|lh/u;
+const leaks = (j: Record<string, unknown>, re: RegExp) =>
+  Object.entries(j).filter(([, v]) => typeof v === 'string' && re.test(v)).map(([k]) => k);
+/**
+ * Texto visível de um HTML renderizado: sem tags (e sem os atributos, que
+ * carregam IDs estáveis em PT por desenho — slugs, data-page, data-craft —
+ * e o SVG). A varredura por marcadores de PT só vale sobre o que o jogador
+ * lê; aplicada no HTML cru, o regex casaria com `data-page="trabalhar"`
+ * ("lh") e `data-craft="pao_de_viagem"` ("_de").
+ */
+const visibleText = (html: string) =>
+  html.replace(/<[^>]*>/g, ' ').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ');
+
+// Valores idênticos ao PT verificados um a um na varredura final da Fase 6:
+// EN — nome próprio ("Brave Isekai RPG"), templates sem texto ("T{turn}…",
+// "{name}: {effects}", "+{amount} Mana"), "Drop"/"Deck"/"Rank" (mesma
+// grafia em EN) e "Selos" (termo mantido por decisão do Pablo).
+const EN_IDENTICAL = [
+  'app.title', 'core.combat.card_play', 'core.combat.drop', 'core.combat.mana_note', 'core.work.event_bad',
+  'data.card.mage_28_supernova.name', 'data.stat.atk', 'data.stat.xp',
+  'ui.currency.seals', 'ui.hero.rank', 'ui.nav.deck',
+];
+// ES — os 74 cognatos legítimos de data.* (já listados em data-names.test.ts)
+// + 55 valores fora de data.* que são grafia correta em ES (ex.: "Atributos",
+// "Derrota", "Mercado", "Poder", "Todas", "Sistema", "Contratos", "15 minutos",
+// "Deck" como empréstimo usado no jogo) ou templates sem texto.
+const ES_IDENTICAL = [
+  'app.title', 'core.combat.card_play', 'core.combat.dodged', 'core.combat.mana_note', 'core.work.event_bad',
+  'data.card.basic_01_strike.name', 'data.card.basic_07_adrenaline.name', 'data.card.basic_14_ambush.name',
+  'data.card.bless_01_smite.name', 'data.card.bless_03_radiant_strike.name', 'data.card.bless_13_holy_nova.name',
+  'data.card.bless_17_soothing_light.name', 'data.card.bless_21_cleanse_aura.name', 'data.card.bless_27_miracle_touch.name',
+  'data.card.bless_28_angelic_choir.name', 'data.card.bless_31_holy_shield.name', 'data.card.bless_38_sacred_oath.name',
+  'data.card.bless_39_light_mantle.name', 'data.card.bless_40_celestial_vigor.name', 'data.card.bless_41_divine_bulwark.name',
+  'data.card.mage_08_lightning_arc.name', 'data.card.mage_10_frost_nova.name', 'data.card.mage_12_gale_cutter.name',
+  'data.card.mage_17_mana_overload.name', 'data.card.mage_18_inferno_pillar.name', 'data.card.mage_28_supernova.name',
+  'data.card.mage_30_apocalypse_nova.name', 'data.card.mage_32_frost_armor.name', 'data.card.mage_36_mana_shield.name',
+  'data.card.mage_39_phase_shift.name', 'data.card.mage_42_runic_fortress.name', 'data.card.phys_01_heavy_slash.name',
+  'data.card.phys_02_shield_bash.name', 'data.card.phys_15_world_breaker.name', 'data.card.phys_19_buckler_wall.name',
+  'data.card.phys_32_tower_shield.name', 'data.card.reneg_04_artery_slice.name', 'data.card.reneg_07_vampiric_bite.name',
+  'data.card.reneg_08_hemorrhage.name', 'data.card.reneg_16_poison_dart.name', 'data.card.reneg_20_acid_spit.name',
+  'data.card.reneg_22_miasma.name', 'data.card.reneg_27_hydra_venom.name',
+  'data.city.kaelis.inn', 'data.city.zarik.tavern',
+  'data.class.magical', 'data.class.physical', 'data.class.renegade',
+  'data.event.algodao.good.fardo_intacto',
+  'data.item.escama_de_wyvern', 'data.item.escama_ignea', 'data.item.fragmento_runico', 'data.item.garra_de_yeti',
+  'data.item.gel_de_slime', 'data.item.nucleo_de_mitril', 'data.item.pluma_de_grifo', 'data.item.seda_ignifuga',
+  'data.item_category.fabricados',
+  'data.monster.bandido_renegado', 'data.monster.examinador_de_kaelis', 'data.monster.grifo_real',
+  'data.monster.lobo_invernal', 'data.monster.quimera_ignea', 'data.monster.salamandra_gigante',
+  'data.monster.slime_azul', 'data.monster.wyvern_glacial',
+  'data.profession.agricultura', 'data.profession.flores',
+  'data.promotion.c.benefit', 'data.promotion.s.benefit',
+  'data.rank_title.veteran', 'data.recipe.talisman_luck_suffix', 'data.recipe.talisman_text',
+  'data.region.submap_01_emerald_fields', 'data.region.submap_06_crystal_mines',
+  'data.scroll.atk.label', 'data.scroll.xp.label', 'data.stat.atk', 'data.stat.xp',
+  'ui.action.deck', 'ui.action.inventory', 'ui.action.settings',
+  'ui.arena.continue', 'ui.arena.defeat', 'ui.arena.draw', 'ui.arena.full_log', 'ui.arena.turn',
+  'ui.aria.settings', 'ui.attr.power', 'ui.attr.title', 'ui.cardkind.attack', 'ui.city.market',
+  'ui.create.sex.male', 'ui.deck.equip', 'ui.deck.equipped', 'ui.deck.filter.all',
+  'ui.guild.abandon', 'ui.guild.claim', 'ui.guild.deliver_target', 'ui.guild.kill_target', 'ui.guild.register_title',
+  'ui.hero.open_deck', 'ui.hunt.level', 'ui.hunt.level_range',
+  'ui.ifa.cycle', 'ui.ifa.cycle_count', 'ui.ifa.left',
+  'ui.inv.discard', 'ui.inv.kicker', 'ui.inv.sell_one', 'ui.inv.use',
+  'ui.life.days', 'ui.nav.deck', 'ui.nav.inventory', 'ui.notices.all', 'ui.notices.cat_system',
+  'ui.settings.title', 'ui.settings.language', 'ui.stats.contracts', 'ui.stats.draws', 'ui.stats.losses',
+  'ui.toast.crafted', 'ui.work.cycles_label',
+  'ui.work.dur_15m', 'ui.work.dur_1h', 'ui.work.dur_30m', 'ui.work.dur_3h', 'ui.work.dur_6h',
+  'ui.work.events', 'ui.workshop.craft', 'wallet.contract',
+];
+
+beforeEach(() => {
+  const store = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => { store.set(k, v); },
+    removeItem: (k: string) => { store.delete(k); },
+  });
+});
+afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
+
+describe('paridade final (Fase 6)', () => {
+  it('os 3 arquivos têm 937 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(937);
+    expect(Object.keys(en)).toHaveLength(937);
+    expect(Object.keys(es)).toHaveLength(937);
+    for (const lang of ['en', 'es'] as const) {
+      expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
+    }
+    const dataKeys = (j: Record<string, unknown>) => Object.keys(j).filter((k) => k.startsWith('data.')).length;
+    expect(dataKeys(pt)).toBe(574);
+    expect(dataKeys(en)).toBe(574);
+    expect(dataKeys(es)).toBe(574);
+  });
+
+  it('valores idênticos ao PT são só o allowlist final (qualquer outro é vazamento)', () => {
+    const identical = (j: Record<string, unknown>) => Object.keys(pt).filter((k) => j[k] === pt[k]).sort();
+    expect(identical(en)).toEqual([...EN_IDENTICAL].sort());
+    expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
+  });
+
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 937 chaves', () => {
+    expect(leaks(es, esMarkers)).toEqual([]);
+    expect(leaks(en, enMarkers)).toEqual([]);
+  });
+
+  it('"Ouro" e "Guilda" não aparecem em EN/ES; ES usa "Gremio", nunca "Guild"', () => {
+    for (const [lang, dict] of [['en', en], ['es', es]] as const) {
+      expect(Object.values(dict).some((v) => typeof v === 'string' && v.includes('Ouro'))).toBe(false);
+      expect(Object.values(dict).some((v) => typeof v === 'string' && v.includes('Guilda'))).toBe(false);
+    }
+    expect(Object.values(es).some((v) => typeof v === 'string' && v.includes('Guild'))).toBe(false);
+    expect(Object.values(es).some((v) => typeof v === 'string' && v.includes('Gremio'))).toBe(true);
+    expect(en['ui.currency.gold']).toBe('Gold');
+    expect(es['ui.currency.gold']).toBe('Oro');
+    expect(es['ui.guild.title']).toBe('Gremio');
+    // O único valor vazio é intencional: em EN o talismã de Sorte não leva
+    // preposição ("+5 Luck", nunca "+5 de Luck").
+    expect(Object.entries(en).filter(([, v]) => v === '').map(([k]) => k)).toEqual(['data.recipe.talisman_luck_suffix']);
+    expect(Object.entries(pt).filter(([, v]) => v === '')).toEqual([]);
+    expect(Object.entries(es).filter(([, v]) => v === '')).toEqual([]);
+  });
+});
+
+describe('versão e metadados da release (Fase 6)', () => {
+  it('o jogo é a Beta 0.7 em version.ts, index.html e manifest', () => {
+    expect(VERSION).toBe('BETA 0.7');
+    const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    // O index.html estático fica no idioma padrão (pt-BR): o lang e a meta
+    // description são atualizados em tempo de execução pelo render
+    // (main.ts: documentElement.lang + meta description por t()).
+    expect(html).toContain('<html lang="pt-BR">');
+    expect(html).toContain('<title>Brave Isekai RPG — Beta 0.7</title>');
+    expect(html).toContain('content="Brave Isekai RPG — uma nova vida em outro mundo."');
+    const manifest = JSON.parse(readFileSync(new URL('../../public/manifest.webmanifest', import.meta.url), 'utf8'));
+    expect(manifest.name).toBe('Brave Isekai RPG — Beta 0.7');
+    expect(manifest.short_name).toBe('Brave Isekai');
+    // O manifest é estático: lang fica no idioma padrão (pt-BR). Não há
+    // manifest por idioma num PWA estático — registrado no GDD_GAPS/log.
+    expect(manifest.lang).toBe('pt-BR');
+  });
+
+  it('meta description existe traduzida nos 3 idiomas (o render a aplica)', () => {
+    expect(pt['ui.meta.description']).toBe('Brave Isekai RPG — uma nova vida em outro mundo.');
+    expect(en['ui.meta.description']).toBe('Brave Isekai RPG — a new life in another world.');
+    expect(es['ui.meta.description']).toBe('Brave Isekai RPG — una nueva vida en otro mundo.');
+  });
+
+  it('aviso de nova versão: save da Beta 0.6.6 recebe system.updated com BETA 0.7', () => {
+    // O mecanismo já existia (events.ts + PWA com auto-update): seenVersion
+    // diferente da atual gera a notificação uma única vez.
+    const now = Date.now();
+    const c = { ...hero(), seenVersion: 'BETA 0.6.6', createdAt: now, lastBackup: now };
+    const n = milestones(c, now);
+    const note = n.notices.find((x) => x.key === 'system.updated');
+    expect(note).toBeDefined();
+    expect(note!.params).toEqual({ version: 'BETA 0.7' });
+    expect(n.seenVersion).toBe('BETA 0.7');
+    expect(milestones(n, now)).toBe(n);
+    for (const [lang, text] of [['pt-BR', 'O jogo foi atualizado para a BETA 0.7. Seu progresso foi mantido.'],
+      ['en', 'The game was updated to BETA 0.7. Your progress was kept.'],
+      ['es', 'El juego se ha actualizado a la BETA 0.7. Tu progreso se ha mantenido.']] as const) {
+      setLanguage(lang);
+      expect(t('system.updated', { version: 'BETA 0.7' })).toBe(text);
+    }
+  });
+});
+
+describe('playthrough final nas 3 línguas (Fase 6)', () => {
+  const EXPECTED = {
+    'pt-BR': { hero: 'Herói', deck: 'Seu Deck', gold: 'Ouro', guild: 'Guilda', card: 'Postura de Guarda', effect: 'de defesa física simples', create: 'Você foi invocado!', victory: /Vitória em \d+ turno/, work: /Trabalho (concluído|encerrado)/, wallet: 'Vitória: Slime Azul' },
+    en: { hero: 'Hero', deck: 'Your Deck', gold: 'Gold', guild: 'Guild', card: 'Guard Stance', effect: 'physical defense for the turn', create: 'You have been summoned!', victory: /Victory in \d+ turns?/, work: /Work (completed|ended)/, wallet: 'Victory: Blue Slime' },
+    es: { hero: 'Héroe', deck: 'Tu Deck', gold: 'Oro', guild: 'Gremio', card: 'Postura de Guardia', effect: 'de defensa física simple', create: '¡Has sido invocado!', victory: /Victoria en \d+ turnos?/, work: /Trabajo (completado|terminado)/, wallet: 'Victoria: Slime Azul' },
+  } as const;
+
+  it('todas as telas e modais renderizam nas 3 línguas, sem chaves vazando', () => {
+    for (const lang of ['pt-BR', 'en', 'es'] as const) {
+      setLanguage(lang);
+      const c = hero();
+      const html = allScreens(c);
+      expect(html).not.toMatch(/ui\.[a-z._]+|core\.[a-z._]+|wallet\.[a-z._]+|data\.[a-z._]+|level\.[a-z._]+|system\.[a-z._]+|guild\.[a-z._]+|work\.[a-z._]+|combat\.[a-z._]+|age\.[a-z._]+|effect\.[a-z._]+/);
+      const e = EXPECTED[lang];
+      for (const s of [e.hero, e.deck, e.gold, e.guild, e.card, e.effect]) expect(html).toContain(s);
+      // A criação ("Você foi invocado!") só existe na tela sem personagem.
+      expect(page(null, ui('personagem'))).toContain(e.create);
+    }
+  });
+
+  it('nenhum marcador de PT nas telas em EN/ES; pt-BR segue idêntico', () => {
+    setLanguage('en');
+    const enHtml = allScreens(hero());
+    expect(visibleText(enHtml)).not.toMatch(enMarkers);
+    expect(enHtml).not.toContain('Ouro');
+    expect(enHtml).not.toContain('Guilda');
+    // O rótulo do seletor de idioma era fixo em PT ("Idioma") — corrigido
+    // nesta fase com a chave ui.settings.language.
+    expect(enHtml).toContain('>Language<select');
+    setLanguage('es');
+    const esHtml = allScreens(hero());
+    expect(visibleText(esHtml)).not.toMatch(esMarkers);
+    expect(esHtml).not.toContain('Ouro');
+    expect(esHtml).not.toContain('Guilda');
+    expect(esHtml).not.toContain('Guild');
+    expect(esHtml).toContain('>Idioma<select');
+    setLanguage('pt-BR');
+    const ptHtml = allScreens(hero());
+    expect(ptHtml).toContain('>Idioma<select');
+    expect(ptHtml).toContain('Herói');
+    expect(ptHtml).toContain('Seu Deck');
+    expect(ptHtml).toContain('Ouro');
+    expect(ptHtml).toContain('Guilda');
+    expect(ptHtml).toContain('Carteira');
+    expect(ptHtml).toContain('Notificações');
+    expect(ptHtml).toContain('Ajustes');
+    expect(ptHtml).toContain('Atributos');
+    expect(ptHtml).toContain('Postura de Guarda');
+  });
+
+  it('criar, deck, caça, trabalho, Guilda, carteira, notificações e backup nas 3 línguas', () => {
+    for (const lang of ['pt-BR', 'en', 'es'] as const) {
+      setLanguage(lang);
+      const e = EXPECTED[lang];
+      // Caça: log e resumo no idioma ativo.
+      const r = fight(hero(), 'slime_azul', () => 0.5);
+      expect(r.summary.join('\n')).toMatch(e.victory);
+      // Trabalho: início e fim geram notificação traduzida.
+      let c = { ...hero(), level: 1 };
+      c = startWork(c, 'flores', 15 * 60_000, Date.now());
+      c = finishWork(c, Date.now() + 16 * 60_000);
+      expect(c.notices.some((n) => e.work.test(t(n.key, n.params ?? {})))).toBe(true);
+      // Guilda: registro, mural e aceite; extrato re-traduz o contrato.
+      c = register(c);
+      const b = board(c);
+      expect(b.length).toBeGreaterThan(0);
+      c = accept(c, b[0].contract.id);
+      expect(c.contracts.length).toBe(1);
+      const guildHtml = page(c, ui('guilda'));
+      expect(guildHtml).toContain(e.guild);
+      expect(guildHtml).toContain(contractName(b[0].contract.id));
+      // Carteira: transação de vitória renderizada no idioma ativo.
+      const c2 = { ...c, transactions: [{ key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() }] } as any;
+      expect(page(c2, ui('personagem', 'wallet'))).toContain(e.wallet);
+      // Backup: salva e recarrega no idioma ativo, sem perder o personagem.
+      saveCharacter(c);
+      const loaded = loadSave()!;
+      expect(loaded.language).toBe(lang);
+      expect(loaded.character.name).toBe('Teste');
+      expect(loaded.character.deck).toHaveLength(4);
+    }
+  });
+
+  it('entregar contrato em EN/ES: extrato e notificações re-traduzem', () => {
+    for (const lang of ['en', 'es'] as const) {
+      setLanguage(lang);
+      let d = { ...hero(), level: 1, gold: 1000 };
+      d = register(d);
+      let entry;
+      for (let i = 0; i < 10 && !entry; i++) {
+        entry = board(d).find((x) => x.contract.kind === 'deliver');
+        if (!entry) d = refreshBoard(d);
+      }
+      expect(entry).toBeDefined();
+      const x = entry!.contract;
+      d = addItem(d, x.target, x.target === 'pao_de_viagem' ? 'fabricados' : 'coletaveis', x.amount, 5);
+      d = accept(d, x.id);
+      d = checkDeliveries(d);
+      d = claim(d, x.id);
+      const wallet = page(d, ui('personagem', 'wallet'));
+      expect(wallet).toContain(t('wallet.contract', { contract: contractName(x.id) }));
+      expect(wallet).not.toContain('Contrato: Praga nos Campos');
+      const notices = page(d, ui('personagem', 'notices'));
+      expect(notices).toContain(t('guild.completed', { contract: contractName(x.id), gold: x.gold, xp: x.xp, merit: x.merit }));
+      expect(notices).not.toContain('Contrato entregue');
+      expect(notices).not.toContain('Objetivo concluído');
+    }
+  });
+});
+
+describe('troca de idioma no meio do jogo (Fase 6)', () => {
+  const ancestor = (over: Partial<Hero> = {}): Hero => ({
+    id: 'h1', name: 'Aldric', sex: 'Masculino', avatar: 'avatar_01', gameClass: 'physical',
+    level: 10, age: 90, rank: 'B', gold: 1000, inheritance: 250, diedAt: Date.now(), ...over,
+  });
+  /** Herói rico em conteúdo traduzível, criado em PT: herdeiro, cartas,
+   *  notificações e transações guardam só chaves + parâmetros. */
+  const richHero = () => {
+    let c = createSuccessor(
+      { name: 'Bram', sex: 'Masculino', avatar: 'avatar_01', gameClass: 'magical', goddessBonus: 'wealth' },
+      ancestor(),
+    );
+    for (const id of ['basic_01_strike', 'basic_02_guard', 'basic_03_aura', 'basic_04_heal_pot']) {
+      c = { ...c, deck: addCardToDeck(c.deck, id, 0) };
+    }
+    c = addItem(c, 'gel_de_slime', 'drops', 2, 10);
+    c = notice(c, 'level.up', 'character', 2, { level: 2, levels: 1, cards: 3, count: 1 });
+    c = notice(c, 'work.completed', 'work', 1, { profession: 'flores', amount: 2, item: 'flor_de_orvalho' });
+    c = notice(c, 'guild.completed', 'guild', 1, { contract: 'slimes', gold: 100, xp: 50, merit: 5 });
+    c = {
+      ...c,
+      transactions: [
+        { key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() },
+        { key: 'wallet.contract', params: { contract: 'slimes' }, amount: 100, at: Date.now() },
+      ],
+    };
+    return c;
+  };
+
+  it('cartas, título de herdeiro, carteira e notificações re-traduzem a cada troca', () => {
+    const c = richHero();
+    const render = () => allScreens(c);
+    setLanguage('pt-BR');
+    expect(render()).toContain('Postura de Guarda');
+    expect(render()).toContain('Concede 45 + (Resistência × 10) de defesa física simples no turno.');
+    expect(render()).toContain('Filho de Aldric');
+    expect(render()).toContain('Vitória: Slime Azul');
+    expect(render()).toContain('Contrato: Praga nos Campos');
+    expect(render()).toContain('Subiu para o nível 2! Ponto de atributo ganho: 1. Novas cartas liberadas: 3.');
+    expect(render()).toContain('Trabalho concluído (Flores): 2x Flor-de-Orvalho.');
+    expect(render()).toContain('Contrato entregue: Praga nos Campos (+100 Ouro, +50 XP, +5 PMG).');
+    setLanguage('en');
+    const enHtml = render();
+    expect(enHtml).toContain('Guard Stance');
+    expect(enHtml).toContain('Grants 45 + (Resistance × 10) physical defense for the turn.');
+    expect(enHtml).toContain('Son of Aldric');
+    expect(enHtml).toContain('Victory: Blue Slime');
+    expect(enHtml).toContain('Contract: Plague in the Fields');
+    expect(enHtml).toContain('Leveled up to level 2! Attribute point gained: 1. New cards unlocked: 3.');
+    expect(enHtml).toContain('Work completed (Flowers): 2x Dew Flower.');
+    expect(enHtml).toContain('Contract delivered: Plague in the Fields (+100 Gold, +50 XP, +5 PMG).');
+    expect(visibleText(enHtml)).not.toMatch(enMarkers);
+    expect(enHtml).not.toContain('Ouro');
+    setLanguage('es');
+    const esHtml = render();
+    expect(esHtml).toContain('Postura de Guardia');
+    expect(esHtml).toContain('Otorga 45 + (Resistencia × 10) de defensa física simple en el turno.');
+    expect(esHtml).toContain('Hijo de Aldric');
+    expect(esHtml).toContain('Victoria: Slime Azul');
+    expect(esHtml).toContain('Contrato: Plaga en los Campos');
+    expect(esHtml).toContain('¡Subiste al nivel 2! Punto de atributo obtenido: 1. Nuevas cartas desbloqueadas: 3.');
+    expect(esHtml).toContain('Trabajo completado (Flores): 2x Flor de Rocío.');
+    expect(esHtml).toContain('Contrato entregado: Plaga en los Campos (+100 Oro, +50 XP, +5 PMG).');
+    expect(visibleText(esHtml)).not.toMatch(esMarkers);
+    expect(esHtml).not.toContain('Ouro');
+    // Volta ao PT: tudo volta a ser PT, sem resto da troca.
+    setLanguage('pt-BR');
+    const back = render();
+    expect(back).toContain('Postura de Guarda');
+    expect(back).toContain('Filho de Aldric');
+    expect(back).toContain('Vitória: Slime Azul');
+    expect(back).not.toContain('Guard Stance');
+    expect(back).not.toContain('Postura de Guardia');
+  });
+
+  it('luta nova após a troca usa o idioma ativo; o log antigo é foto da luta', () => {
+    const c = richHero();
+    setLanguage('pt-BR');
+    const ptFight = fight(c, 'slime_azul', () => 0.5);
+    expect(ptFight.summary.join('\n')).toMatch(/Vitória em \d+ turno/);
+    setLanguage('en');
+    const enFight = fight(c, 'slime_azul', () => 0.5);
+    expect(enFight.summary.join('\n')).toMatch(/Victory in \d+ turns?/);
+    expect(enFight.log.join('\n')).not.toContain('Postura de Guarda');
+    expect(enFight.log.join('\n')).not.toContain('Golpe Básico');
+    // O log é renderizado na hora da luta (t() na criação), como nas fases
+    // anteriores: o registro de uma luta antiga não é re-traduzido.
+    expect(ptFight.log.join('\n')).not.toContain('Guard Stance');
+  });
+});
+
+describe('reabertura com save v4 existente (Fase 6)', () => {
+  it('save v4 em ES reabre em ES e re-traduz; trocar e salvar persiste o idioma', () => {
+    setLanguage('es');
+    const c = hero();
+    saveCharacter(c);
+    // Reabertura: o idioma vem do save, não da detecção.
+    const loaded = loadSave()!;
+    expect(loaded.language).toBe('es');
+    expect(loaded.character.name).toBe('Teste');
+    setLanguage(loaded.language);
+    expect(page(loaded.character, ui('deck'))).toContain('Tu Deck');
+    expect(page(loaded.character, ui('deck'))).toContain('Postura de Guardia');
+    // O jogador troca para PT no meio do jogo e salva: a próxima abertura é PT.
+    setLanguage('pt-BR');
+    saveCharacter(loaded.character);
+    const reopened = loadSave()!;
+    expect(reopened.language).toBe('pt-BR');
+    expect(page(reopened.character, ui('deck'))).toContain('Seu Deck');
+    expect(page(reopened.character, ui('deck'))).toContain('Postura de Guarda');
+  });
+
+  it('save v4 da Beta 0.6.6 reabre na Beta 0.7 e avisa a atualização', () => {
+    const now = Date.now();
+    const c = { ...hero(), seenVersion: 'BETA 0.6.6', createdAt: now, lastBackup: now };
+    setLanguage('pt-BR');
+    saveCharacter(c);
+    const loaded = loadSave()!;
+    expect(loaded.character.seenVersion).toBe('BETA 0.6.6');
+    const n = milestones(loaded.character, now);
+    expect(n.notices.some((x) => x.key === 'system.updated' && x.params?.version === 'BETA 0.7')).toBe(true);
+    expect(page(n, ui('personagem', 'notices'))).toContain('O jogo foi atualizado para a BETA 0.7. Seu progresso foi mantido.');
+  });
+});
