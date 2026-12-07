@@ -123,9 +123,10 @@ describe('identidade de render (nada visível muda)', () => {
 
   it('chaves data.* existem em igual número nos 3 idiomas', () => {
     const count = (json: Record<string, unknown>) => Object.keys(json).filter((k) => k.startsWith('data.')).length;
-    expect(count(pt)).toBe(184);
-    expect(count(en)).toBe(184);
-    expect(count(es)).toBe(184);
+    // Fase 5: 184 + 390 chaves de carta (195 nomes + 195 efeitos).
+    expect(count(pt)).toBe(574);
+    expect(count(en)).toBe(574);
+    expect(count(es)).toBe(574);
   });
 });
 
@@ -504,14 +505,56 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
 
   it('varredura final: em EN só as siglas ficam em PT; em ES só os cognatos', () => {
     const dataKeys = (j: Record<string, unknown>) => Object.keys(j).filter((k) => k.startsWith('data.'));
-    expect(dataKeys(pt)).toHaveLength(184);
+    // Fase 5: 184 + 390 chaves de carta (195 nomes + 195 efeitos).
+    expect(dataKeys(pt)).toHaveLength(574);
+    // "Supernova" tem a mesma grafia em EN e PT (cognato legítimo).
     expect(dataKeys(pt).filter((k) => en[k as keyof typeof en] === pt[k as keyof typeof pt])).toEqual([
+      'data.card.mage_28_supernova.name',
       'data.stat.atk',
       'data.stat.xp',
     ]);
     // Cognatos PT/ES verificados um a um (grafia idêntica e correta em ES)
     // + as siglas neutras; qualquer outro valor igual ao PT é vazamento.
+    // Fase 5: 37 nomes de carta com a mesma grafia nos dois idiomas.
     expect(dataKeys(pt).filter((k) => es[k as keyof typeof es] === pt[k as keyof typeof pt])).toEqual([
+      'data.card.basic_01_strike.name',
+      'data.card.basic_07_adrenaline.name',
+      'data.card.basic_14_ambush.name',
+      'data.card.bless_01_smite.name',
+      'data.card.bless_03_radiant_strike.name',
+      'data.card.bless_13_holy_nova.name',
+      'data.card.bless_17_soothing_light.name',
+      'data.card.bless_21_cleanse_aura.name',
+      'data.card.bless_27_miracle_touch.name',
+      'data.card.bless_28_angelic_choir.name',
+      'data.card.bless_31_holy_shield.name',
+      'data.card.bless_38_sacred_oath.name',
+      'data.card.bless_39_light_mantle.name',
+      'data.card.bless_40_celestial_vigor.name',
+      'data.card.bless_41_divine_bulwark.name',
+      'data.card.mage_08_lightning_arc.name',
+      'data.card.mage_10_frost_nova.name',
+      'data.card.mage_12_gale_cutter.name',
+      'data.card.mage_17_mana_overload.name',
+      'data.card.mage_18_inferno_pillar.name',
+      'data.card.mage_28_supernova.name',
+      'data.card.mage_30_apocalypse_nova.name',
+      'data.card.mage_32_frost_armor.name',
+      'data.card.mage_36_mana_shield.name',
+      'data.card.mage_39_phase_shift.name',
+      'data.card.mage_42_runic_fortress.name',
+      'data.card.phys_01_heavy_slash.name',
+      'data.card.phys_02_shield_bash.name',
+      'data.card.phys_15_world_breaker.name',
+      'data.card.phys_19_buckler_wall.name',
+      'data.card.phys_32_tower_shield.name',
+      'data.card.reneg_04_artery_slice.name',
+      'data.card.reneg_07_vampiric_bite.name',
+      'data.card.reneg_08_hemorrhage.name',
+      'data.card.reneg_16_poison_dart.name',
+      'data.card.reneg_20_acid_spit.name',
+      'data.card.reneg_22_miasma.name',
+      'data.card.reneg_27_hydra_venom.name',
       'data.city.kaelis.inn',
       'data.city.zarik.tavern',
       'data.class.magical',
