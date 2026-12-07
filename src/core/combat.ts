@@ -3,7 +3,7 @@ import type { Card, Character } from './types';
 import { ALL_CARDS, CARD_BY_ID, addGold, addItem, addXp, countStats, effectBonus, notice } from './rules';
 import { parseEffect, type Dot, type Mod, type Stat } from './effects';
 import { t } from './i18n';
-import { itemName, monsterName } from './data-names';
+import { cardName, itemName, monsterName } from './data-names';
 import { findMonsterById, type Monster, type Region } from './monsters';
 
 export type Rng = () => number;
@@ -79,31 +79,31 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
   const cost = Math.round(card.mana * (1 + stat(self, 'cost') / 100));
   if (cost > self.mana) {
     const dealt = hurt(foe, self, 15 + stat(self, 'power') * 5, false, 0, log);
-    log.push(t('core.combat.no_mana', { turn, name: self.name, card: card.name, damage: dealt }));
+    log.push(t('core.combat.no_mana', { turn, name: self.name, card: cardName(card.id), damage: dealt }));
     return;
   }
   self.mana -= cost;
   const e = parseEffect(card);
   const notes: string[] = [];
-  if (self.mods.some((m) => m.stat === 'sealed') && !e.damage && (e.heal || e.shield)) { log.push(t('core.combat.sealed', { turn, name: self.name, card: card.name })); return; }
+  if (self.mods.some((m) => m.stat === 'sealed') && !e.damage && (e.heal || e.shield)) { log.push(t('core.combat.sealed', { turn, name: self.name, card: cardName(card.id) })); return; }
 
   if (card.id === 'basic_05_mana_pot' || card.id === 'bless_24_mana_spring') {
-    if (self.potions >= 2) { log.push(t('core.combat.no_uses', { turn, name: self.name, card: card.name })); return; }
+    if (self.potions >= 2) { log.push(t('core.combat.no_uses', { turn, name: self.name, card: cardName(card.id) })); return; }
     self.potions++;
   }
   if ((card.id === 'basic_04_heal_pot' && self.hp >= self.maxHp) || (card.id === 'basic_05_mana_pot' && self.mana >= self.maxMana)) {
     self.shields.push({ value: 50, turns: 1, vs: 'all', reflect: 0, counter: 0, critGuard: 0 });
-    log.push(t('core.combat.pot_shield', { turn, name: self.name, card: card.name }));
+    log.push(t('core.combat.pot_shield', { turn, name: self.name, card: cardName(card.id) }));
     return;
   }
   if (card.id === 'basic_15_smoke_bomb') {
     if (self.hp < self.maxHp * 0.3) {
-      if (rng() * 100 < Math.min(90, stat(self, 'luck') * 0.9 + 30)) { log.push(t('core.combat.fled', { turn, name: self.name, card: card.name })); return 'fled'; }
+      if (rng() * 100 < Math.min(90, stat(self, 'luck') * 0.9 + 30)) { log.push(t('core.combat.fled', { turn, name: self.name, card: cardName(card.id) })); return 'fled'; }
       self.guard = 20;
-      log.push(t('core.combat.flee_failed', { turn, name: self.name, card: card.name }));
+      log.push(t('core.combat.flee_failed', { turn, name: self.name, card: cardName(card.id) }));
     } else {
       self.dodge = 25;
-      log.push(t('core.combat.smoke_dodge', { turn, name: self.name, card: card.name }));
+      log.push(t('core.combat.smoke_dodge', { turn, name: self.name, card: cardName(card.id) }));
     }
     return;
   }
@@ -183,7 +183,7 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
   if (e.dot && !foe.immune) for (let i = 0; i < e.dot.stacks; i++) foe.dots.push({ ...e.dot });
   if (e.stun && !foe.immune && rng() * 100 < stat(self, 'luck') * 0.35) { foe.stunned = true; notes.push(t('core.combat.stun_note')); }
   if (e.mods.length) notes.push(t('core.combat.mods_note'));
-  log.push(t('core.combat.card_play', { turn, name: self.name, card: card.name, notes: notes.length ? ` — ${notes.join(', ')}` : '' }));
+  log.push(t('core.combat.card_play', { turn, name: self.name, card: cardName(card.id), notes: notes.length ? ` — ${notes.join(', ')}` : '' }));
 }
 
 function startTurn(f: Fighter, turn: number, log: string[]) {

@@ -1,7 +1,7 @@
 import type { Card, Character, GameClass, GoddessBonus, Lineage, NoticeCategory } from '../core/types';
 import { CITIES, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, emptyStats, isUsable, rankTitle, getCardsForClass, serviceCost, shortGold, travelBlock, xpToNext } from '../core/rules';
 import { REGIONS, findMonsterById } from '../core/monsters';
-import { cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, professionName, regionName, resolveParams, scrollLabel, statLabel, targetName } from '../core/data-names';
+import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, professionName, regionName, resolveParams, scrollLabel, statLabel, targetName } from '../core/data-names';
 import { huntBlock, type Frame, type Outcome, type Side } from '../core/combat';
 import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, previewWork, summarizeEvents } from '../core/work';
@@ -55,7 +55,7 @@ export function cardKind(card: Card): CardKind {
 }
 function gameCard(card: Card, footer: string, cls = '') {
   const kind = cardKind(card);
-  return `<article class="tcg ${kind} ${cls}"><header><span class="cost" title="${t('ui.card.cost_mana')}">${card.mana}</span><span class="lvl">${t('ui.hunt.level', { level: card.level })}</span></header>${art(cardId(card.id), KINDS[kind].glyph, 'tcg-art')}<b>${esc(card.name)}</b><em>${t(KINDS[kind].key)}</em><p>${esc(card.effect)}</p>${footer ? `<footer>${footer}</footer>` : ''}</article>`;
+  return `<article class="tcg ${kind} ${cls}"><header><span class="cost" title="${t('ui.card.cost_mana')}">${card.mana}</span><span class="lvl">${t('ui.hunt.level', { level: card.level })}</span></header>${art(cardId(card.id), KINDS[kind].glyph, 'tcg-art')}<b>${esc(cardName(card.id))}</b><em>${t(KINDS[kind].key)}</em><p>${esc(cardEffectText(card.id))}</p>${footer ? `<footer>${footer}</footer>` : ''}</article>`;
 }
 
 const NAV: [string, string][] = [['personagem', 'hero'], ['deck', 'cards'], ['inventario', 'bag'], ['cidade', 'city'], ['cacar', 'swords'], ['trabalhar', 'leaf'], ['guilda', 'flag']];
@@ -129,7 +129,7 @@ function deckView(c: Character, ui: UiState) {
   const unique = [...new Set(c.deck)];
   const cost = c.deck.length ? Math.round(c.deck.reduce((a, id) => a + CARD_BY_ID.get(id)!.mana, 0) / c.deck.length) : 0;
   return `${banner('IMG_BANNER_DECK', t('ui.deck.banner_kicker'), t('ui.deck.title'), t('ui.deck.banner_text'), 'cards')}
-  ${panel(t('ui.deck.equipped'), `<div class="meter-line"><i style="width:${c.deck.length * 5}%"></i></div><p class="hint">${t('ui.deck.avg_cost', { cost })}</p><div class="equipped">${unique.map((id) => { const x = CARD_BY_ID.get(id)!; const kind = cardKind(x); return `<button class="slot ${kind}" data-remove="${c.deck.lastIndexOf(id)}">${icon(KINDS[kind].glyph)}<span>${esc(x.name)}<small>${x.mana} Mana</small></span><b>×${c.deck.filter((d) => d === id).length}</b></button>`; }).join('') || `<p class="hint">${t('ui.deck.empty')}</p>`}</div>`, `${c.deck.length}/20`)}
+  ${panel(t('ui.deck.equipped'), `<div class="meter-line"><i style="width:${c.deck.length * 5}%"></i></div><p class="hint">${t('ui.deck.avg_cost', { cost })}</p><div class="equipped">${unique.map((id) => { const x = CARD_BY_ID.get(id)!; const kind = cardKind(x); return `<button class="slot ${kind}" data-remove="${c.deck.lastIndexOf(id)}">${icon(KINDS[kind].glyph)}<span>${esc(cardName(x.id))}<small>${x.mana} Mana</small></span><b>×${c.deck.filter((d) => d === id).length}</b></button>`; }).join('') || `<p class="hint">${t('ui.deck.empty')}</p>`}</div>`, `${c.deck.length}/20`)}
   <div class="tabs">${filters.map(([id, l]) => `<button data-deck-filter="${id}" class="${ui.deckFilter === id ? 'active' : ''}">${l}</button>`).join('')}</div>
   <div class="card-grid">${shown.map((x) => { const n = c.deck.filter((id) => id === x.id).length, locked = x.level > c.level; return gameCard(x, `<button class="btn small ${locked ? '' : 'primary'}" data-add="${x.id}" ${off(locked || n >= 5 || c.deck.length >= 20)}>${locked ? `${icon('lock')} ${t('ui.deck.level_lock', { level: x.level })}` : t('ui.deck.equip', { n })}</button>`, locked ? 'locked' : n ? 'owned' : ''); }).join('') || `<p class="hint">${t('ui.deck.no_cards')}</p>`}</div>`;
 }
