@@ -2,7 +2,9 @@
 //
 // Portão final de release: paridade total nos 3 arquivos (937 chaves na
 // Fase 6; 940 após as 3 chaves ui.avatar.* dos avatares negros na criação;
-// 945 após as 5 chaves ui.create.goddess.* da carta da Deusa;
+// 945 após as 5 chaves ui.create.goddess.* da carta da Deusa (a chave
+// ui.create.goddess.hint saiu e ui.create.goddess.talk entrou na revisão
+// do retrato, mantendo 5 chaves e 945 no total);
 // 965 após as 20 chaves das cartas de lore dos avatares (6 títulos + 12 parágrafos
 // de lore + botão "Escolher" + botão "Conhecer o herói"; os 6 nomes próprios são idênticos nos 3 idiomas),
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
