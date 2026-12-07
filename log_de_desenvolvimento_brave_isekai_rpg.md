@@ -716,3 +716,25 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** `npm test` (vitest) — 178 testes, todos passando (175 anteriores + 3 novos em `src/core/language-picker.test.ts`: criação exibe os 3 idiomas com o atual marcado e sem o `<select>` antigo; troca de idioma redesenha a criação em EN ("You have been summoned!", "Who are you?", "Choose your class") e ES ("¡Has sido invocado!") sem chaves vazando; Ajustes usa o mesmo controle segmentado); `npm run build` (tsc + vite) OK. Playthrough no navegador não foi feito neste ambiente; recomenda-se confirmar o seletor no ar após o merge. Revisão do GDD 0.6.7 (a main estava em 0.6.6; a 0.6.0 original colidia com a do lote 2, já mergeada via PR #8). **Ajuste de teste no rebase:** 3 asserções em `src/core/fase6.test.ts` afirmavam o `<select>` antigo (`>Language<select`) — passaram a afirmar o controle segmentado (`>Language</label>` + `data-language="…" class="active"`, e a ausência de `language-select`).
 
 **Status:** branch `i18n/seletor-idioma-criacao-r2` (rebase sobre a `main` b6c0905) enviada via snapshot do conector GitHub. PR a ser aberta e merged na `main` em seguida, por decisão do Pablo. O rebase resolveu os conflitos nos docs (GDD, CHANGELOG, GDD_GAPS, log) e em `src/ui/views.ts` (modal de Ajustes) mantendo os dois lados: entradas da multi-língua já mergeadas + entrada do seletor; a chave `ui.settings.language` não foi duplicada (já existia desde a Fase 6, mesmos valores). **Multi-língua + seletor fechados.**
+
+---
+
+## Artes da Deusa na criação de personagem — IMG_GODDESS_PORTRAIT + 3 bênçãos (07/12/2026)
+
+**Base:** `main` em 3e08360 (merge do seletor de idioma, multi-língua concluída, Beta 0.7). Clone limpo novo (`~/workspace/brave-isekai-deusa`); os clones `~/workspace/brave-isekai` (trabalho de avatar não commitado), `~/workspace/brave-isekai-fase4` e `~/workspace/brave-isekai-banner-summon` não foram tocados. Decisão do Pablo (07/12/2026, a partir do print da tela de criação em EN): criar e enviar para a `main` as 4 imagens pendentes do passo 3, "O Bônus da Deusa".
+
+**Feito — 4 artes da criação (WebP qualidade 82, leveza e qualidade):**
+* `IMG_GODDESS_PORTRAIT` (1024x1024, 199 KB): a Deusa invocadora, mulher adulta serena de cabelos longos claros, vestes brancas e douradas modestas, templo de luz, da cintura para cima, com a mesma moldura ornamental dourada das 4 classes. Referências de estilo: `IMG_CLASS_BLESSED` e `IMG_CITY_VERENA`.
+* `IMG_BOON_WEALTH` (512x512, 53 KB): mãos de luz oferecendo moedas e gemas, fundo escuro liso com brilho suave (referência: `IMG_CLASS_BLESSED`).
+* `IMG_BOON_DIVINE_POWER` (512x512, 36 KB): espada envolta em aura divina dourada, fundo escuro liso com brilho suave (referência: `IMG_CLASS_BLESSED`).
+* `IMG_BOON_WORKER` (512x512, 61 KB): ferramentas de coleta e cesta farta iluminadas, fundo escuro liso com brilho suave (referência: `IMG_CITY_VERENA`).
+* Todas geradas com o prompt completo da ficha no `LOG_images.txt` (geradas em 1600x1600 e redimensionadas para o tamanho exato da ficha, sem corte — os 4 originais são quadrados 1:1). Sem texto, letras, logotipos ou marca d'água. Total do pacote: ~349 KB.
+* IDs registrados em `src/data/art.ts` (`ART_READY`, em ordem alfabética); `src/ui/views.ts` já usava os 4 IDs no passo 3, então nenhuma tela foi alterada — a criação passa a exibir as artes em vez das etiquetas de espaço reservado. Com estas 4, **toda imagem da tela de criação está entregue** (banner, avatares, classes, Deusa e bênçãos); os 3 pendentes restantes do grupo 1 são `IMG_CITY_KAELIS`, `IMG_CITY_ZARIK` e `IMG_UI_BRAND_EMBLEM`, que não aparecem na criação.
+* `LOG_images.txt` regerado com `bun scripts/art-log.ts`: 346 espaços, 23 entregues, 323 pendentes (grupo 3: 39 pendentes).
+* Documentação (regra dos cinco arquivos): GDD revisão 0.6.7 → 0.6.8, CHANGELOG, GDD_GAPS.md, `LOG_images.txt` e este log.
+
+**Não foram mexidos:** `src/data/i18n/*`, cartas, parser de efeitos, `src/data/art-slots.ts`, `scripts/art-specs-*.txt` e nenhum outro ID de arte.
+
+**Testes:** `npm test` (vitest) — 178 testes, todos passando; `npm run build` (tsc + vite) OK. **Verificação por render:** a tela de criação contém `/art/IMG_GODDESS_PORTRAIT.webp` e os 3 `/art/IMG_BOON_*.webp`, sem nenhuma etiqueta de espaço reservado dessas 4 (teste temporário, removido após o uso).
+
+**Status:** enviado direto para a `main` por decisão do Pablo. Textos e código via snapshot do conector GitHub; as 4 imagens WebP não passam pelo conector (o snapshot só aceita UTF-8) e foram enviadas pelo navegador no github.com, como no banner `IMG_BANNER_SUMMON`.
