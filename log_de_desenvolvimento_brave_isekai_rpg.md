@@ -514,11 +514,11 @@ Aqui estão as respostas do questionário anterior:
 
 **Não foram mexidos:** cartas (`src/data/cards.json`), o parser de efeitos (`src/core/effects.ts`), nenhuma chave existente foi renomeada, nenhum valor existente de `pt-BR.json`/`en.json`/`es.json` mudou, nomes de jogador/personagem, backup (conteúdo) e `LOG_images.txt`.
 
-**Pendente (fora deste lote):** lote 2 (categorias e enums de exibição por chave — `categoryOf`, `rankTitle`, `CLASS_LABELS`, `GODDESS`, `activityKey`); lotes 3–6 (tradução dos valores `data.*` em EN e ES — monstros/regiões/cidades, itens/receitas/pergaminhos, contratos/profissões/eventos, títulos/Deusa/polimento); Fase 5 (cartas). O caso-limite do `{cards}` em `level.up` (a forma é escolhida pelo `{levels}`), já registrado na Fase 2.
+**Pendente (fora deste lote):** lotes 3–6 (tradução dos valores `data.*` em EN e ES — monstros/regiões/cidades, itens/receitas/pergaminhos, contratos/profissões/eventos, títulos/Deusa/polimento); Fase 5 (cartas). O caso-limite do `{cards}` em `level.up` (a forma é escolhida pelo `{levels}`), já registrado na Fase 2. **Lote 2 feito** na branch `i18n/fase-4-lote-2-categorias` (07/12/2026), a partir da `main` 8b66fcc: 21 chaves `data.*` de categorias e enums traduzidas em EN/ES; `pt-BR.json` idêntico; 117 testes passando.
 
 **Testes:** `npm test` (vitest) — 113 testes, todos passando (92 anteriores + 21 líquidos: 13 novos em `src/core/data-names.test.ts` — unicidade de slug, helpers/resolvedor, save v4, identidade de render — e 12 novos em `src/core/save.test.ts`, reescrito para o save v4, substituindo os 4 da migração da Fase 1b, que não existe mais); `npm run build` (tsc + vite) OK. **Verificação por render:** as 8 telas principais (personagem, deck, inventário, cidade, caçar, trabalhar, guilda, ajustes) + modais de Carteira/Notificações + resumo e log de combate renderizados nos 3 idiomas e comparados com a `main` 77353ca7 (script temporário de dump, removido após o uso) — texto visível idêntico em pt-BR, EN e ES; só mudam os `data-*` do HTML (agora com IDs) e a classe CSS `.item.drops`, que não aparecem para o jogador. Playthrough no navegador não foi feito neste ambiente (sem navegador disponível na execução).
 
-**Status:** branch `i18n/fase-4-lote-1-ids-migracao` criada a partir da `main` 77353ca7 e enviada via snapshot do conector GitHub. Sem PR e sem merge.
+**Status:** branch `i18n/fase-4-lote-1-ids-migracao` criada a partir da `main` 77353ca7 e enviada via snapshot do conector GitHub. PR #6 aberta e merged na `main` (merge 8b66fcc), por decisão do Pablo.
 
 ---
 
@@ -538,3 +538,28 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** `npm test` (vitest) — 113 testes, todos passando; `npm run build` (tsc + vite) OK. **Verificação por render:** a tela de criação contém `/art/IMG_BANNER_SUMMON.webp` e não contém mais a etiqueta `IMG_BANNER_SUMMON` (teste temporário, removido após o uso).
 
 **Status:** enviado direto para a `main` por decisão do Pablo. Textos e código via snapshot do conector GitHub; a imagem WebP não passa pelo conector (o snapshot só aceita UTF-8) e foi enviada pelo navegador no github.com, como nas entregas anteriores de avatar.
+
+---
+
+## Fase 4, lote 2 — Categorias e enums de exibição por chave (07/12/2026)
+
+**Base:** branch `i18n/fase-4-lote-2-categorias-r2` — rebase do lote 2 (head fe666f2, base original `main` 8b66fcc) sobre a `main` atual 5299e08 (que já traz o banner `IMG_BANNER_SUMMON`, GDD 0.5.10; revisão do GDD segue 0.6.0, sem colisão — a `main` estava em 0.5.10). Clone limpo `~/workspace/brave-isekai-fase4`; os clones `~/workspace/brave-isekai` (trabalho de avatar não commitado), `~/workspace/brave-isekai-fase2` e `~/workspace/brave-isekai-fase3` não foram tocados. Plano seguido: `~/workspace/brave-isekai-i18n-audit/FASE4_PLAN.md` (§5, lote 2) e `fase4_inventory.csv`. Sem alteração de arte (`LOG_images.txt` não foi tocado nesta fase — registrado aqui conforme a regra).
+
+**Feito — 21 chaves `data.*` traduzidas em EN/ES, sem nenhuma chave nova:**
+* Categorias de item (`data.item_category.*`): Coletáveis/Drops de Monstros/Fabricados → Collectibles/Monster Drops/Crafted · Coleccionables/Botines de Monstruos/Fabricados.
+* Categorias de contrato (`data.contract_category.*`): Subjugação/Suprimentos/Duelo & Escolta/Caçada de Elite → Subjugation/Supplies/Duel & Escort/Elite Hunt · Subyugación/Suministros/Duelo y Escolta/Caza de Élite.
+* Títulos de rank (`data.rank_title.*`): Lenda Viva/Mestre de Armas/Veterano → Living Legend/Weapons Master/Veteran · Leyenda Viva/Maestro de Armas/Veterano.
+* Classes (`data.class.*`): Mágica/Física/Renegada/Abençoada → Magic/Physical/Renegade/Blessed · Mágica/Física/Renegada/Bendecida.
+* Bênçãos da Deusa (`data.goddess.*.name/.description`): "A Riqueza"/"O Poder Divino"/"O Trabalhador" → Wealth/Divine Power/The Worker · La Riqueza/El Poder Divino/El Trabajador; "ouro em contratos da Guilda" → "gold from Guild contracts" / "oro en contratos del Gremio".
+* Stat Sorte (`data.stat.luck`): "Sorte" → Luck / Suerte (o interno já era `'luck'` desde o lote 1).
+* 5 valores em ES são cognatos legítimos, idênticos ao PT: Fabricados, Veterano, Mágica, Física, Renegada. Script da tradução: `~/workspace/brave-isekai-i18n-audit/scripts/translate_lote2.py` (com validação: EN/ES cobrem as mesmas 21 chaves, valores antes em PT, paridade de chaves com o pt-BR).
+
+**Fiação por chave (já existia desde o lote 1, só conferida aqui):** `categoryOf()` devolve ID neutro (`subjugacao`/`suprimentos`/`duelo_escolta`/`cacada_elite`, `src/core/guild.ts:25`); `rankTitle()` usa `rankTitleName` (`src/core/rules.ts:34`); `classLabel`/`goddessName`/`goddessDescription`/`itemCategoryLabel`/`contractCategoryLabel`/`statLabel` em `src/core/data-names.ts`; `activityKey()` devolve `work:<id da profissão>` (`src/ui/ifa.ts:21`) e as chaves `ui.ifa.activity.*` já estavam traduzidas desde as Fases 2/3; `CLASS_LABELS` e `GODDESS` (constantes com texto cru) já não existem mais. A classe CSS do medalhão do item deriva do ID neutro da categoria (`src/ui/views.ts:140` — `class="item ${x.category}"`; `src/style.css:132` — `.item.drops`, já corrigido no lote 1): o medalhão colorido não some em EN/ES.
+
+**Não foram mexidos:** `pt-BR.json` (idêntico — o diff só muda valores em `en.json`/`es.json`), nenhuma chave existente foi renomeada, cartas (`src/data/cards.json`), o parser de efeitos (`src/core/effects.ts`), nomes de jogador/personagem, backup (conteúdo) e `LOG_images.txt`. As demais chaves `data.*` (162 em EN, 167 em ES contando os cognatos) continuam em PT — são os lotes 3 a 6.
+
+**Pendente (fora deste lote):** lote 3 (monstros, regiões e cidades — `data.monster.*`, `data.region.*`, `data.city.*` em EN e ES); lotes 4–6 (itens/receitas/pergaminhos, contratos/profissões/eventos, títulos/Deusa/polimento); Fase 5 (cartas). O caso-limite do `{cards}` em `level.up` (a forma é escolhida pelo `{levels}`), já registrado na Fase 2.
+
+**Testes:** `npm test` (vitest) — 117 testes, todos passando (113 anteriores + 4 novos: 2 de regressão da tradução em `src/core/data-names.test.ts` — categorias/enums em EN/ES e pt-BR idêntico — e 2 de render em `src/core/en-playthrough.test.ts` e `src/core/es-playthrough.test.ts` — inventário com as 3 categorias e classe CSS por ID neutro, criação com classes e bênçãos, ficha com título de rank e "+5 Luck"/"+5 Suerte", mural com categorias de contrato); `npm run build` (tsc + vite) OK. **Verificação por render:** inventário, criação, ficha do herói e mural renderizados em EN e ES (nos testes de playthrough) — categorias, classes, bênçãos, títulos de rank e stat Sorte traduzidos; em pt-BR os textos seguem idênticos (o `pt-BR.json` não mudou). Playthrough no navegador não foi feito neste ambiente (sem navegador disponível na execução).
+
+**Status:** branch `i18n/fase-4-lote-2-categorias-r2` (rebase sobre a `main` 5299e08) enviada via snapshot do conector GitHub. PR #7 (da branch original, com conflitos nos docs) fechada e substituída por PR nova desta branch; merge na `main` em seguida, por decisão do Pablo.
