@@ -115,6 +115,13 @@ function pay(c: Character, cost: number, tx: string | { key: string; params?: im
 }
 function handle(el: HTMLElement) {
   const d = el.dataset;
+  if (d.language) {
+    // Troca de idioma pelo controle segmentado (criação de personagem e Ajustes): grava no save (se houver personagem) e o redesenho no fim do clique mostra a tela no novo idioma.
+    if (!isLanguage(d.language)) return;
+    setLanguage(d.language);
+    if (character) update(character);
+    return;
+  }
   if (d.page) return goTo(d.page);
   if (d.close !== undefined) return closeModal();
   if (d.deckFilter) { ui.deckFilter = d.deckFilter; return; }
@@ -221,15 +228,6 @@ app.addEventListener('click', (event) => {
 });
 app.addEventListener('change', async (event) => {
   const input = event.target as HTMLInputElement;
-  if (input.id === 'language-select') {
-    if (!isLanguage(input.value)) return;
-    setLanguage(input.value);
-    // Grava o idioma no save (se houver personagem) e redesenha: as
-    // notificações antigas usam chave + parâmetros e são re-traduzidas.
-    if (character) update(character);
-    render();
-    return;
-  }
   if (input.id !== 'import-save' || !input.files?.[0]) return;
   try {
     const data = JSON.parse(await input.files[0].text());
