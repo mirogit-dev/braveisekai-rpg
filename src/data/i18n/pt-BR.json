@@ -240,6 +240,7 @@
   "data.recipe.package_text": "Mercadoria de alto valor ({value} Ouro).",
   "data.recipe.pao_de_viagem.text": "Recupera 20% do HP.",
   "data.recipe.racao_de_viagem.text": "Recupera 25% do HP e 20% da Mana.",
+  "data.recipe.talisman_luck_suffix": " de",
   "data.recipe.talisman_text": "+{value}{suffix} {stat} por {minutes} min.",
   "data.region.submap_01_emerald_fields": "Campos Esmeralda",
   "data.region.submap_02_whisper_woods": "Bosque das Sombras",

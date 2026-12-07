@@ -4,11 +4,11 @@
 // da Fase 2.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { setLanguage, t } from './i18n';
-import { createCharacter, addCardToDeck, addItem } from './rules';
+import { createCharacter, addCardToDeck, addItem, craft, consumeItem, sellItem } from './rules';
 import { page, type UiState } from '../ui/views';
 import { fight } from './combat';
 import { startWork, finishWork } from './work';
-import { register, accept, board } from './guild';
+import { register, accept, board, buyScroll } from './guild';
 import { saveCharacter, loadSave } from './save';
 
 const hero = () => {
@@ -45,12 +45,10 @@ describe('playthrough ES (Fase 3)', () => {
     // "Primer paso" só aparece com o deck vazio.
     expect(page({ ...c, deck: [] }, ui('personagem'))).toContain('Primer paso');
     expect(page({ ...c, deck: [] }, ui('personagem'))).toContain('Monta tu deck para poder cazar.');
-    // Nenhum "Ouro" solto nas telas (chips de contrato agora usam ui.currency.gold).
-    // A tela de cidade fica de fora aqui: o texto das receitas ("Mercadoria de
-    // alto valor (220 Ouro)") é conteúdo de dados, Fase 4.
-    const htmlNoCity = ['personagem', 'deck', 'inventario', 'cacar', 'trabalhar', 'guilda']
-      .map((p) => page(c, ui(p))).join('\n');
-    expect(htmlNoCity).not.toContain('Ouro');
+    // Nenhum "Ouro" solto nas telas (chips de contrato usam ui.currency.gold;
+    // a tela de cidade entra aqui desde o lote 4: o texto do pacote da
+    // oficina agora é "Mercancía de alto valor (220 Oro)").
+    expect(html).not.toContain('Ouro');
     expect(html).not.toContain('Carteira');
     expect(html).not.toContain('Notificações');
     // Título de atributos, sexo/idade, "Nv." e efeitos em ES. "Atributos" é a
@@ -193,6 +191,57 @@ describe('playthrough ES (Fase 3)', () => {
     expect(t('data.monster.ignis_dragao_imperador')).toBe('Ignis, Dragón Emperador');
     expect(t('data.region.submap_07_crimson_ashlands')).toBe('Llanura de Cenizas');
     expect(t('data.region.submap_02_whisper_woods')).toBe('Bosque de las Sombras');
+  });
+
+  it('lote 4: ítems, recetas y pergaminos traducidos en pantalla', () => {
+    let c = hero();
+    c = addItem(c, 'flor_de_orvalho', 'coletaveis', 2, 5);
+    c = addItem(c, 'gel_de_slime', 'drops', 3, 10);
+    c = addItem(c, 'talisma_da_furia', 'fabricados', 1, 70);
+    const inv = page(c, ui('inventario'));
+    for (const s of ['Flor de Rocío', 'Gel de Slime', 'Talismán de la Furia']) expect(inv).toContain(s);
+    for (const s of ['Flor-de-Orvalho', 'Talismã da Fúria']) expect(inv).not.toContain(s);
+    // Taller (pantalla de ciudad): nombres, textos de comida/talismán/paquete e ingredientes.
+    const city = page(c, ui('cidade'));
+    for (const s of ['Pan de Viaje', 'Recupera un 20% del HP.', 'Ración de Viaje', 'Talismán de la Furia', '+5% ATK por 30 min.', 'Talismán de la Fortuna', '+5 de Suerte por 30 min.', 'Paquete Comercial de Verena', 'Mercancía de alto valor (220 Oro).', 'Trigo Dorado', 'Flor de Rocío']) expect(city).toContain(s);
+    for (const s of ['Pão de Viagem', 'Recupera 20% do HP.', 'Talismã da Fúria', 'Mercadoria de alto valor', 'Ouro']) expect(city).not.toContain(s);
+    // Mostrador de Sellos (gremio): nombre del ítem y etiqueta del pergamino.
+    const g = register({ ...hero(), level: 1, seals: 30 });
+    const guildHtml = page(g, ui('guilda'));
+    for (const s of ['Tónico de Enfoque Marcial', '+3% ATK por 60 min', 'Pergamino de Sabiduría', '+2% XP por 120 min', 'Amuleto de la Fortuna', '+5 de Suerte por 60 min']) expect(guildHtml).toContain(s);
+    for (const s of ['Tônico de Foco Marcial', 'Pergaminho de Sabedoria', 'Amuleto da Fortuna', 'Sorte']) expect(guildHtml).not.toContain(s);
+    // Comprar pergamino: efecto activo con el nombre traducido en la ficha.
+    const withScroll = buyScroll({ ...hero(), seals: 30 }, 'atk');
+    const scrollHtml = page(withScroll, ui('personagem'));
+    expect(scrollHtml).toContain('Tónico de Enfoque Marcial');
+    expect(scrollHtml).toContain('+3 ATK');
+    expect(scrollHtml).not.toContain('Tônico de Foco Marcial');
+    // Fabricar, usar y vender en ES; el extracto re-traduce el nombre de la receta y del ítem.
+    let d = { ...hero(), gold: 100 };
+    d = addItem(d, 'trigo_dourado', 'coletaveis', 3, 5);
+    d = craft(d, 'pao_de_viagem');
+    expect(d.inventory.find((x) => x.id === 'pao_de_viagem')?.quantity).toBe(1);
+    const wallet = page(d, ui('personagem', 'wallet'));
+    expect(wallet).toContain('Taller: Pan de Viaje');
+    expect(wallet).not.toContain('Pão de Viagem');
+    d = { ...d, hp: 10 };
+    d = consumeItem(d, 'pao_de_viagem');
+    expect(d.hp).toBeGreaterThan(10);
+    expect(d.inventory.find((x) => x.id === 'pao_de_viagem')).toBeUndefined();
+    d = addItem(d, 'gel_de_slime', 'drops', 2, 10);
+    d = sellItem(d, 'gel_de_slime', 1);
+    const wallet2 = page(d, ui('personagem', 'wallet'));
+    expect(wallet2).toContain('Venta: 1x Gel de Slime');
+    // Talismán fabricado y usado: efecto activo con el nombre traducido en la ficha.
+    let e = { ...hero(), gold: 100 };
+    e = addItem(e, 'presa_de_lobo', 'drops', 2, 5);
+    e = addItem(e, 'minerio_de_cobre', 'coletaveis', 5, 5);
+    e = craft(e, 'talisma_da_furia');
+    e = consumeItem(e, 'talisma_da_furia');
+    const heroHtml = page(e, ui('personagem'));
+    expect(heroHtml).toContain('Talismán de la Furia');
+    expect(heroHtml).toContain('+5 ATK');
+    expect(heroHtml).not.toContain('Talismã da Fúria');
   });
 
   it('backup round-trip em ES preserva idioma e personagem', () => {
