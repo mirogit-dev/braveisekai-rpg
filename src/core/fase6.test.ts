@@ -1,6 +1,7 @@
 // Fase 6 — polimento e release da multi-língua (Beta 0.7).
 //
-// Portão final de release: paridade total nos 3 arquivos (937 chaves),
+// Portão final de release: paridade total nos 3 arquivos (937 chaves na
+// Fase 6; 940 após as 3 chaves ui.avatar.* dos avatares negros na criação),
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -126,10 +127,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 937 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(937);
-    expect(Object.keys(en)).toHaveLength(937);
-    expect(Object.keys(es)).toHaveLength(937);
+  it('os 3 arquivos têm 940 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(940);
+    expect(Object.keys(en)).toHaveLength(940);
+    expect(Object.keys(es)).toHaveLength(940);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -145,7 +146,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 937 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 940 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });
