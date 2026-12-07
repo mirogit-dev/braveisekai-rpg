@@ -168,7 +168,7 @@ describe('textos do follow-up da Fase 2', () => {
     setLanguage('en');
     expect(heirBenefits(ancestor)).toEqual([
       '250 starting Gold (50 base + 25% of the purse)',
-      'Title "Filho/Filha de Teste"',
+      'Title "Son/Daughter of Teste"',
       'Starts at Rank E with 150 PMG',
       '5% permanent discount at inns',
     ]);
