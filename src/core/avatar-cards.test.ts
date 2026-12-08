@@ -15,7 +15,7 @@ import { setLanguage } from './i18n';
 import { page, type UiState } from '../ui/views';
 
 const ui = (modal = ''): UiState => ({
-  lineage: { heroes: [] }, page: 'personagem', dark: false, toast: '', modal, filter: '', deckFilter: '',
+  lineage: { heroes: [] }, page: 'personagem', theme: 'rebirth', toast: '', modal, filter: '', deckFilter: '',
 });
 
 beforeEach(() => {

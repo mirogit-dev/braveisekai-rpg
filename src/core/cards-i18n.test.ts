@@ -103,7 +103,7 @@ describe('cartas renderizadas em EN/ES (deck, arena, mão)', () => {
     return { ...c, deck: ['basic_01_strike', 'basic_02_guard', 'basic_04_heal_pot', 'phys_01_heavy_slash'] };
   };
   const ui = (pageName: string, modal = '', replay?: UiState['replay']): UiState => ({
-    lineage: { heroes: [] }, page: pageName, dark: false, toast: '', modal, filter: '', deckFilter: 'todas', replay,
+    lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal, filter: '', deckFilter: 'todas', replay,
   });
 
   it('deck em EN mostra nome e efeito traduzidos; em PT continua igual', () => {
