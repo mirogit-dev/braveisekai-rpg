@@ -509,7 +509,7 @@
   "data.event.minerios.bad.desmoronamento_leve": "Derrumbe Leve",
   "data.event.minerios.bad.picareta_presa": "Pico Atascado",
   "data.event.minerios.good.veio_puro": "Veta Pura",
-  "data.goddess.divine_power.description": "+15% de daño real contra monstruos y +5% adicionales contra jefes.",
+  "data.goddess.divine_power.description": "+15% de daño real contra monstruos y +5% adicionales contra jefes (20% en total contra jefes).",
   "data.goddess.divine_power.name": "El Poder Divino",
   "data.goddess.wealth.description": "+15% de probabilidad de botín de monstruos y +12% de oro en contratos del Gremio.",
   "data.goddess.wealth.name": "La Riqueza",

@@ -83,7 +83,7 @@ export const summarizeEvents = (events: string[]) =>
  * Unidade de Mana no idioma ativo ("Mana" em PT/EN, "Maná" em ES).
  * Não há chave avulsa para a unidade: ela é extraída de
  * `core.combat.mana_note` ("+{amount} Mana" / "+{amount} Maná"), a chave
- * que já carrega a unidade traduzida (a grafia "Maná" em ES vem da F2).
+ * que já carrega a unidade traduzida (a grafia "Maná" em ES vem da Fase 3).
  */
 export const manaUnit = () => {
   const unit = t('core.combat.mana_note', { amount: 0 }).replace(/^\+0\s*/, '');

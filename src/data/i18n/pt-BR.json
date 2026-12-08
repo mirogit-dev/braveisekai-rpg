@@ -509,7 +509,7 @@
   "data.event.minerios.bad.desmoronamento_leve": "Desmoronamento Leve",
   "data.event.minerios.bad.picareta_presa": "Picareta Presa",
   "data.event.minerios.good.veio_puro": "Veio Puro",
-  "data.goddess.divine_power.description": "+15% de dano real contra monstros e +5% adicionais contra chefes.",
+  "data.goddess.divine_power.description": "+15% de dano real contra monstros e +5% adicionais contra chefes (total de 20% contra chefes).",
   "data.goddess.divine_power.name": "O Poder Divino",
   "data.goddess.wealth.description": "+15% de chance de drops de monstros e +12% de ouro em contratos da Guilda.",
   "data.goddess.wealth.name": "A Riqueza",
