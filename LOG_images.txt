@@ -11,10 +11,10 @@ COMO USAR (para a IA que vai gerar as imagens)
 COMO INTEGRAR (para o programador)
 Salvar em public/art/<ID>.webp e incluir o ID em src/data/art.ts (ART_READY). Os testes conferem os dois.
 
-RESUMO: 347 espaços de imagem | 78 entregues | 269 pendentes
+RESUMO: 347 espaços de imagem | 94 entregues | 253 pendentes
 - 1. Personagem, cidades e identidade: 18 (3 pendentes)
 - 2. Monstros e oponentes: 34 (0 pendentes)
-- 3. Regiões, lugares e telas: 45 (16 pendentes)
+- 3. Regiões, lugares e telas: 45 (0 pendentes)
 - 4. Itens: 55 (55 pendentes)
 - 5. Cartas (básicas): 15 (15 pendentes)
 - 5. Cartas (mágicas): 45 (45 pendentes)
@@ -599,112 +599,112 @@ TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: bênção O Trabalhador: ferramentas de coleta e cesta farta iluminadas. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo claro suave em tons de marfim e dourado, com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_FLORES
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_JOB_FLORES.webp
 ONDE APARECE: Trabalho: profissão flores
 TAMANHO: 512x512 (1:1)
-PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: colheita de flores orvalhadas, cesta e tesoura de poda. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: colheita de flores orvalhadas, cesta e tesoura de poda. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo claro suave em tons de marfim e dourado, com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_MINERIOS
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_JOB_MINERIOS.webp
 ONDE APARECE: Trabalho: profissão minerios
 TAMANHO: 512x512 (1:1)
-PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: picareta e veio de minério brilhante em rocha. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: picareta e veio de minério brilhante em rocha. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo claro suave em tons de marfim e dourado, com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_AGRICULTURA
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_JOB_AGRICULTURA.webp
 ONDE APARECE: Trabalho: profissão agricultura
 TAMANHO: 512x512 (1:1)
-PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: campo de trigo dourado com foice e fardos. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: campo de trigo dourado com foice e fardos. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo claro suave em tons de marfim e dourado, com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_LENHADOR
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_JOB_LENHADOR.webp
 ONDE APARECE: Trabalho: profissão lenhador
 TAMANHO: 512x512 (1:1)
-PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: machado cravado em tronco, floresta ao fundo. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: machado cravado em tronco, floresta ao fundo. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo claro suave em tons de marfim e dourado, com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_ALGODAO
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_JOB_ALGODAO.webp
 ONDE APARECE: Trabalho: profissão algodao
 TAMANHO: 512x512 (1:1)
-PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: campo de algodão macio com cesto cheio. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: campo de algodão macio com cesto cheio. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo claro suave em tons de marfim e dourado, com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_EMBLEM_RANK_F
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_EMBLEM_RANK_F.webp
 ONDE APARECE: Guilda: placa de Rank F
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: emblema de placa de aventureiro de madeira clara, uma estrela. Composição: Emblema frontal e simétrico, fundo escuro liso. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_EMBLEM_RANK_E
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_EMBLEM_RANK_E.webp
 ONDE APARECE: Guilda: placa de Rank E
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: emblema de placa de cobre. Composição: Emblema frontal e simétrico, fundo escuro liso. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_EMBLEM_RANK_D
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_EMBLEM_RANK_D.webp
 ONDE APARECE: Guilda: placa de Rank D
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: emblema de placa de ferro. Composição: Emblema frontal e simétrico, fundo escuro liso. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_EMBLEM_RANK_C
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_EMBLEM_RANK_C.webp
 ONDE APARECE: Guilda: placa de Rank C
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: emblema de placa de prata. Composição: Emblema frontal e simétrico, fundo escuro liso. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_EMBLEM_RANK_B
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_EMBLEM_RANK_B.webp
 ONDE APARECE: Guilda: placa de Rank B
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: emblema de placa de ouro. Composição: Emblema frontal e simétrico, fundo escuro liso. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_EMBLEM_RANK_A
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_EMBLEM_RANK_A.webp
 ONDE APARECE: Guilda: placa de Rank A
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: emblema de placa de mitril azul-prateado com asas. Composição: Emblema frontal e simétrico, fundo escuro liso. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_EMBLEM_RANK_S
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_EMBLEM_RANK_S.webp
 ONDE APARECE: Guilda: placa de Rank S
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: emblema lendário de adamantina escura com ouro e aura. Composição: Emblema frontal e simétrico, fundo escuro liso. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_RESULT_VICTORY
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_RESULT_VICTORY.webp
 ONDE APARECE: Resultado da luta
 TAMANHO: 1600x900 (16:9)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: cena de vitória: espada erguida contra céu dourado, confetes de luz. Composição: Paisagem com ponto focal central. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_RESULT_DEFEAT
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_RESULT_DEFEAT.webp
 ONDE APARECE: Resultado da luta
 TAMANHO: 1600x900 (16:9)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: cena de derrota: espada caída no chão sob chuva suave, sem gore. Composição: Paisagem com ponto focal central. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_RESULT_DRAW
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_RESULT_DRAW.webp
 ONDE APARECE: Resultado da luta
 TAMANHO: 1600x900 (16:9)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: cena de empate: duas lâminas cruzadas em equilíbrio. Composição: Paisagem com ponto focal central. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_RESULT_FLED
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_RESULT_FLED.webp
 ONDE APARECE: Resultado da luta
 TAMANHO: 1600x900 (16:9)

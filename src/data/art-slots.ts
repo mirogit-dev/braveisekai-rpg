@@ -39,7 +39,7 @@ function all(): ArtSlot[] {
   add(g3, 'class', 'IMG_GODDESS_PORTRAIT', 'Criação: Bônus da Deusa');
   add(g3, 'banner', 'IMG_GODDESS_BANNER', 'Carta da Deusa na criação');
   for (const x of ['WEALTH', 'DIVINE_POWER', 'WORKER']) add(g3, 'icon-light', `IMG_BOON_${x}`, 'Criação: escolha da bênção');
-  for (const j of Object.keys(JOBS)) add(g3, 'icon', jobId(j), `Trabalho: profissão ${j}`);
+  for (const j of Object.keys(JOBS)) add(g3, 'icon-light', jobId(j), `Trabalho: profissão ${j}`);
   for (const x of ['F', 'E', 'D', 'C', 'B', 'A', 'S']) add(g3, 'emblem', `IMG_EMBLEM_RANK_${x}`, `Guilda: placa de Rank ${x}`);
   for (const x of ['VICTORY', 'DEFEAT', 'DRAW', 'FLED']) add(g3, 'wide', `IMG_RESULT_${x}`, 'Resultado da luta');
   const items = new Set([

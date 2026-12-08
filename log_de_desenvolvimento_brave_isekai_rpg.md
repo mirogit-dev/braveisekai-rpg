@@ -906,3 +906,24 @@ Aqui estão as respostas do questionário anterior:
 **Testes:** `npm test` (vitest) — 202 testes, todos passando; `npm run build` (tsc + vite) OK. **Verificação por render:** as telas de Caçar, arena e telas com banner exibem as artes em vez das etiquetas de espaço reservado (teste temporário, removido após o uso).
 
 **Status:** enviado direto para a `main` por decisão do Pablo. Textos e código via snapshot do conector GitHub; as 54 imagens WebP não passam pelo conector (o snapshot só aceita UTF-8) e foram enviadas pelo navegador no github.com, como nas entregas anteriores — 5 commits (um por lote) + 1 commit de textos.
+
+---
+
+## Resto do grupo 3 — profissões, emblemas de rank e resultados de luta (08/12/2026)
+
+**Base:** `main` em 02e1f40 (textos das 54 artes — monstros, regiões, locais e banners). Clone limpo novo (`~/workspace/brave-isekai-resto-grupo3`); os clones anteriores não foram tocados. Decisão do Pablo (08/12/2026): fazer as 16 imagens restantes do grupo 3 que faltavam e enviar direto para a `main`.
+
+**Feito — 16 artes do grupo 3 (WebP qualidade 82, leveza e qualidade):**
+* Profissões (5, 512x512): `IMG_JOB_FLORES` (~68 KB — flores orvalhadas, cesta e tesoura de poda), `IMG_JOB_MINERIOS` (~65 KB — picareta e veio de minério brilhante), `IMG_JOB_AGRICULTURA` (~56 KB — trigo dourado, foice e fardos), `IMG_JOB_LENHADOR` (~55 KB — machado cravado em tronco, floresta ao fundo) e `IMG_JOB_ALGODAO` (~65 KB — cesto cheio de algodão). Geradas com o prompt completo da ficha, mas com FUNDO CLARO marfim/dourado (mesmo tratamento dos ícones das bênçãos): o fundo escuro da ficha ficava feio nos cartões claros do jogo, como o Pablo já tinha apontado no layout da Deusa. Os slots das profissões passam a usar o formato `icon-light` em `src/data/art-slots.ts` (o formato já existia para as bênçãos) e o `LOG_images.txt` passa a registrar o prompt com fundo claro. Detalhe: o cesto de Algodão herdou luva e corda da referência (o ícone do Trabalhador) — a cena continua sendo o cesto cheio de algodão.
+* Emblemas de rank da Guilda (7, 512x512): `IMG_EMBLEM_RANK_F` (~36 KB — madeira clara, 1 estrela), `IMG_EMBLEM_RANK_E` (~69 KB — cobre), `IMG_EMBLEM_RANK_D` (~58 KB — ferro), `IMG_EMBLEM_RANK_C` (~57 KB — prata), `IMG_EMBLEM_RANK_B` (~71 KB — ouro), `IMG_EMBLEM_RANK_A` (~58 KB — mitril azul-prateado com asas) e `IMG_EMBLEM_RANK_S` (~73 KB — adamantina escura com ouro e aura). Frontais e simétricos, fundo escuro liso, sem nenhuma letra ou número renderizado — os ranks se distinguem pelo material e pelo desenho. O rank C foi refeito 1x (a primeira versão tinha gravações que lembravam escrita).
+* Resultados de luta (4, 1600x900): `IMG_RESULT_VICTORY` (~219 KB — espada erguida, céu dourado, confetes de luz), `IMG_RESULT_DEFEAT` (~168 KB — espada caída sob chuva suave, sem gore), `IMG_RESULT_DRAW` (~211 KB — duas lâminas cruzadas em equilíbrio) e `IMG_RESULT_FLED` (~235 KB — pegadas e poeira na trilha, capa ao vento).
+* Total do pacote: ~1,6 MB. Todas geradas com o prompt completo da ficha no `LOG_images.txt`, verificadas visualmente (sem texto legível, logotipo, marca d'água ou gore).
+* IDs registrados em `src/data/art.ts` (`ART_READY`, em ordem alfabética, 78 → 94); os slots já existiam gerados em `src/data/art-slots.ts` (a partir de `JOBS`/ranks/resultados) — só o formato das profissões mudou para `icon-light`. Nenhum código de tela foi alterado (as telas já usavam os IDs).
+* `LOG_images.txt` regerado com `bun scripts/art-log.ts`: 347 espaços, 94 entregues, 253 pendentes (grupo 3: 0 pendentes — grupo zerado).
+* Documentação (regra dos cinco arquivos): GDD revisão 0.6.15 → 0.6.16, CHANGELOG, GDD_GAPS.md, `LOG_images.txt` e este log.
+
+**Não foram mexidos:** `src/data/i18n/*` (nenhuma chave nova), cartas, parser de efeitos, `src/ui/views.ts`, `src/style.css` e nenhum outro ID de arte.
+
+**Testes:** `npm test` (vitest) — 202 testes, todos passando; `npm run build` (tsc + vite) OK. **Verificação por render:** a tela de Trabalho exibe os 5 ícones das profissões, a tela da Guilda exibe o emblema do rank (F a S) e a tela de resultado da luta exibe a arte do desfecho (vitória, derrota, empate e fuga), sem etiquetas de espaço reservado (teste temporário, removido após o uso).
+
+**Status:** pronto para envio direto para a `main` por decisão do Pablo. Textos e código via snapshot do conector GitHub; as 16 imagens WebP não passam pelo conector (o snapshot só aceita UTF-8) e foram enviadas pelo navegador no github.com, um commit por lote (F, G, H), como no lote anterior de 54 artes.
