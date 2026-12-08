@@ -21,6 +21,7 @@ const FORMATS = {
   wide: ['1600x900 (16:9)', 'Paisagem com ponto focal central.'],
   banner: ['1600x600 (8:3)', 'Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título.'],
   icon: ['512x512 (1:1)', 'Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave.'],
+  'icon-light': ['512x512 (1:1)', 'Um único objeto centralizado ocupando cerca de 75% do quadro, fundo claro suave em tons de marfim e dourado, com brilho suave.'],
   emblem: ['512x512 (1:1)', 'Emblema frontal e simétrico, fundo escuro liso.'],
 } as const;
 

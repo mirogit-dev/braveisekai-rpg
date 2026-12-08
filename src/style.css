@@ -210,8 +210,10 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .art.cover{max-width:420px;margin:0 auto 12px}
 .art.place{border-radius:12px}.service .art.place{grid-row:span 2}
 .art.goddess{max-width:220px;margin:0 auto 12px;box-shadow:0 0 22px 3px #ffd97a99,0 0 60px 14px #fff0b359;animation:goddess-glow 3.2s ease-in-out infinite}
+.art.goddess-banner{margin-bottom:14px;box-shadow:0 0 22px 3px #ffd97a99,0 0 60px 14px #fff0b359;animation:goddess-glow 3.2s ease-in-out infinite}
+.modal.goddess .art.goddess{max-width:280px}
 @keyframes goddess-glow{0%,100%{box-shadow:0 0 16px 2px #ffd97a80,0 0 44px 10px #fff0b34d}50%{box-shadow:0 0 30px 6px #ffd97acc,0 0 84px 20px #fff0b380}}
-@media(prefers-reduced-motion:reduce){.art.goddess{animation:none}}
+@media(prefers-reduced-motion:reduce){.art.goddess,.art.goddess-banner{animation:none}}
 .goddess-talk{margin:0 0 14px;text-align:center}
 .avatar-btn{display:block;width:100%;padding:0;border:0;background:none}
 .avatar-btn:focus-visible{outline:2px solid var(--line);outline-offset:4px;border-radius:18px}

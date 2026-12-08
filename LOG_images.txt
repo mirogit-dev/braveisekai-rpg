@@ -582,21 +582,21 @@ STATUS: ENTREGUE
 ARQUIVO: IMG_BOON_WEALTH.webp
 ONDE APARECE: Criação: escolha da bênção
 TAMANHO: 512x512 (1:1)
-PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: bênção A Riqueza: mãos de luz oferecendo moedas e gemas. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: bênção A Riqueza: mãos de luz oferecendo moedas e gemas. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo claro suave em tons de marfim e dourado, com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_BOON_DIVINE_POWER
 STATUS: ENTREGUE
 ARQUIVO: IMG_BOON_DIVINE_POWER.webp
 ONDE APARECE: Criação: escolha da bênção
 TAMANHO: 512x512 (1:1)
-PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: bênção O Poder Divino: espada envolta em aura divina dourada. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: bênção O Poder Divino: espada envolta em aura divina dourada. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo claro suave em tons de marfim e dourado, com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_BOON_WORKER
 STATUS: ENTREGUE
 ARQUIVO: IMG_BOON_WORKER.webp
 ONDE APARECE: Criação: escolha da bênção
 TAMANHO: 512x512 (1:1)
-PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: bênção O Trabalhador: ferramentas de coleta e cesta farta iluminadas. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo escuro liso com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: bênção O Trabalhador: ferramentas de coleta e cesta farta iluminadas. Composição: Um único objeto centralizado ocupando cerca de 75% do quadro, fundo claro suave em tons de marfim e dourado, com brilho suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_JOB_FLORES
 STATUS: PENDENTE

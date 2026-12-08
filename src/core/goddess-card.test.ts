@@ -1,12 +1,12 @@
 // Carta da Deusa na criação de personagem (pedido do Pablo, 07/12/2026):
-// o retrato da Deusa no passo 3 ("O Bônus da Deusa") volta grande, como
-// antes da PR #17, com brilho celestial — a PR #17 o tinha enrolado num
-// <button>, e o navegador encolheu a imagem (o <img> absoluto não dá
-// tamanho ao <div> dentro do botão). Abaixo do retrato, um botão
-// "Fale com a Deusa" abre o modal, que agora mostra o banner
-// IMG_GODDESS_BANNER + a lore (morte por engano, pedido de desculpas,
-// renascimento em Eloria, bênção e a missão contra o Lorde Demônio).
-// As bênçãos NÃO aparecem mais no modal: a tela anterior já as explica.
+// o passo 3 ("O Bônus da Deusa") tem o banner IMG_GODDESS_BANNER como
+// herói — grande, largura total, com brilho celestial — e o botão
+// "Fale com a Deusa" abre o modal, que agora mostra o retrato
+// IMG_GODDESS_PORTRAIT grande + a lore (morte por engano, pedido de
+// desculpas, renascimento em Eloria, bênção e a missão contra o Lorde
+// Demônio). As bênçãos NÃO aparecem no modal: a tela anterior já as
+// explica. Os ícones das bênçãos foram refeitos com fundo claro
+// (marfim e dourado) porque o fundo preto destoava do cartão claro.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { setLanguage } from './i18n';
 import { page, type UiState } from '../ui/views';
@@ -48,19 +48,22 @@ const LORE: Record<string, { title: string; talk: string; p1: string; p2: string
 };
 
 describe('carta da Deusa na criação de personagem', () => {
-  it('o retrato é uma imagem solta (não um botão) e o botão "Fale com a Deusa" abre o modal', () => {
+  it('o passo 3 tem o banner como herói (largura total, com brilho) e o botão "Fale com a Deusa"; o retrato só aparece no modal', () => {
     const html = page(null, ui());
-    expect(html).toContain('/art/IMG_GODDESS_PORTRAIT.webp');
-    // O retrato não pode estar dentro de um <button>: o botão encolhe a imagem.
-    expect(html).not.toContain('goddess-btn');
-    expect(html).not.toContain('Toque para conhecer a Deusa');
+    expect(html).toContain('/art/IMG_GODDESS_BANNER.webp');
+    expect(html).toContain('goddess-banner');
+    expect(html).not.toContain('/art/IMG_GODDESS_PORTRAIT.webp');
     expect(html).toContain('<button type="button" class="btn primary" data-modal="goddess">Fale com a Deusa</button>');
     // Dentro do formulário de criação: não pode ser submit, senão criaria o herói.
     expect(html).not.toContain('data-modal="goddess" type="submit"');
+    // As 3 bênçãos seguem nas fileiras do passo 3, com os ícones novos.
+    for (const img of ['IMG_BOON_WEALTH', 'IMG_BOON_DIVINE_POWER', 'IMG_BOON_WORKER']) {
+      expect(html).toContain(`/art/${img}.webp`);
+    }
   });
 
   for (const lang of ['pt-BR', 'en', 'es'] as const) {
-    it(`o modal mostra o banner, título e os 3 parágrafos da lore em ${lang} — sem as bênçãos`, () => {
+    it(`o modal mostra o retrato, título e os 3 parágrafos da lore em ${lang} — sem o banner e sem as bênçãos`, () => {
       setLanguage(lang);
       const expected = LORE[lang];
       const html = page(null, ui('goddess'));
@@ -68,11 +71,12 @@ describe('carta da Deusa na criação de personagem', () => {
       expect(html).toContain(expected.p1);
       expect(html).toContain(expected.p2);
       expect(html).toContain(expected.p3);
-      expect(html).toContain('/art/IMG_GODDESS_BANNER.webp');
-      // As bênçãos ficam só na tela anterior: o modal não as repete.
-      // (A página atrás do modal ainda as mostra no passo 3, por isso
-      // o recorte é só o modal, a partir do backdrop.)
+      expect(html).toContain('/art/IMG_GODDESS_PORTRAIT.webp');
+      // O retrato (e não o banner) é a imagem do modal.
       const modal = html.slice(html.indexOf('<div class="backdrop">'));
+      expect(modal).toContain('/art/IMG_GODDESS_PORTRAIT.webp');
+      expect(modal).not.toContain('/art/IMG_GODDESS_BANNER.webp');
+      // As bênçãos ficam só na tela anterior: o modal não as repete.
       for (const img of ['IMG_BOON_WEALTH', 'IMG_BOON_DIVINE_POWER', 'IMG_BOON_WORKER']) {
         expect(modal).not.toContain(`/art/${img}.webp`);
       }
