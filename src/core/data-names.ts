@@ -13,7 +13,7 @@ import type { GameClass, GoddessBonus, Params, Profession } from './types';
 /** `work.ts` importa `eventName` daqui e `resolveParams` importa
  * `eventLine`/`summarizeEvents` de lá: o ciclo é seguro porque os dois
  * lados só usam o outro dentro de funções, nunca no topo do módulo. */
-import { eventLine, summarizeEvents } from './work';
+import { eventLine, isWorkPosture, summarizeEvents } from './work';
 
 /** O dicionário pt-BR é o catálogo de IDs conhecidos (fallback de tudo). */
 const hasDataKey = (key: string) => key in ptBR;
@@ -113,9 +113,10 @@ export function resolveParams(params?: Params): Params {
       case 'event': {
         // O parâmetro guarda o ID (`flores.bad.espinho_venenoso`); a linha
         // com os efeitos só é montada na renderização, no idioma ativo.
-        // Texto legado (linha já resolvida) passa direto.
+        // Texto legado (linha já resolvida) passa direto. A postura (0.6.18)
+        // ajusta os números do evento ruim; sem ela, vale a base.
         const profession = v.split('.')[0] as Profession;
-        out[k] = hasDataKey(`data.event.${v}`) ? eventLine(profession, v) : v;
+        out[k] = hasDataKey(`data.event.${v}`) ? eventLine(profession, v, isWorkPosture(params.posture) ? params.posture : 'balanced') : v;
         break;
       }
       case 'events': {

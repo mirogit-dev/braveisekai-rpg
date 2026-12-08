@@ -42,7 +42,7 @@ export function ifaStatus(c: Character, now = Date.now()) {
   const idle = c.idle!;
   const total = idle.duration * 60_000;
   const r = previewWork(c, now);
-  const groups = [...new Set(r.events)].map((name) => ({ name, count: r.events.filter((x) => x === name).length, bad: isBad(idle.profession, name), text: eventText(idle.profession, name) }));
+  const groups = [...new Set(r.events)].map((name) => ({ name, count: r.events.filter((x) => x === name).length, bad: isBad(idle.profession, name), text: eventText(idle.profession, name, idle.posture ?? 'balanced') }));
   return {
     elapsed: Math.min(total, Math.max(0, now - idle.startedAt)), left: Math.max(0, idle.startedAt + total - now), total,
     cycle: Math.min(r.total, r.cycles + 1), cycles: r.total, done: r.cycles, item: r.item, items: r.items, xp: r.xp, mana: r.mana, hp: r.hp, maxMana: c.maxMana, maxHp: c.maxHp,

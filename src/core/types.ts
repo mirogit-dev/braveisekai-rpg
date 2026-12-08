@@ -23,7 +23,11 @@ export interface ActiveEffect { effectId: string; stat: 'ATK' | 'XP' | 'luck'; v
 /** Intervalo em que um efeito vale durante o trabalho. */
 export interface Buff { effectId: string; stat: ActiveEffect['stat']; value: number; from: number; to: number; }
 /** `luck` e `buffs` são fotografados para que ciclos já feitos não mudem depois. */
-export interface IdleJob { profession: Profession; city: City; startedAt: number; duration: number; luck?: number; buffs?: Buff[]; baseHp?: number; baseMana?: number; notified?: number; }
+export type WorkPosture = 'cautious' | 'balanced' | 'ambitious';
+/** Escolha num mini evento: ruins têm `safe`/`bold`; bons têm `keep`/`trade`. */
+export type WorkChoice = 'safe' | 'bold' | 'keep' | 'trade';
+export interface WorkPendingEvent { cycle: number; eventId: string; kind: 'bad' | 'good'; }
+export interface IdleJob { profession: Profession; city: City; startedAt: number; duration: number; luck?: number; buffs?: Buff[]; baseHp?: number; baseMana?: number; notified?: number; posture?: WorkPosture; decisions?: Record<string, WorkChoice>; pendingNotified?: number; }
 export interface ActiveContract { id: string; progress: number; notified?: boolean; }
 
 export interface Stats { fights: number; wins: number; losses: number; draws: number; fled: number; bosses: number; contracts: number; workCycles: number; itemsGathered: number; crafted: number; goldEarned: number; }

@@ -9,8 +9,8 @@ import { itemName, resolveParams } from './core/data-names';
 import { CURRENT_VERSION, SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
-import { finishWork, progressWork, settleWork, startWork } from './core/work';
-import type { Character, City, Profession } from './core/types';
+import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
+import type { Character, City, Profession, WorkChoice, WorkPosture } from './core/types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 /** Idioma: escolha salva > idioma do save > detecção do navegador (só na primeira vez). */
@@ -201,7 +201,8 @@ function handle(el: HTMLElement) {
       return ping(full ? t('ui.toast.restored') : t('ui.toast.meal_done'));
     }
     case 'start-work':
-      return update(startWork(c, app.querySelector<HTMLInputElement>('input[name=profession]:checked')!.value as Profession, Number(app.querySelector<HTMLSelectElement>('#duration')!.value)));
+      return update(startWork(c, app.querySelector<HTMLInputElement>('input[name=profession]:checked')!.value as Profession, Number(app.querySelector<HTMLSelectElement>('#duration')!.value), undefined, app.querySelector<HTMLInputElement>('input[name=posture]:checked')?.value as WorkPosture | undefined));
+    case 'resolve-work-event': return update(resolveWorkEvent(c, d.choice as WorkChoice));
     case 'stop-work': { update(finishWork(c)); return ping(t('ui.toast.work_done')); }
     case 'backup': {
       const a = document.createElement('a');

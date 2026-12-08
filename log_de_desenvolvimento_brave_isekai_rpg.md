@@ -945,3 +945,21 @@ Aqui estão as respostas do questionário anterior:
 **Documentação (regra dos cinco arquivos):** GDD revisão 0.6.16 → 0.6.17, CHANGELOG, GDD_GAPS.md, `LOG_images.txt` (só as 4 fichas de classe) e este log.
 
 **Status:** branch `fix/auditoria-56-achados`, sem commit, sem push, sem PR — revisão, testes e commit pelo coordenador.
+
+## Redesenho dos mini eventos de trabalho (GDD 0.6.18) (08/12/2026)
+
+**Base:** `main` em a2422b5 (GDD 0.6.17, Beta 0.7). Bug visto ao vivo pelo Pablo: Mirolune (Nv 3, HP máx 1.195) ficou em 1/1.195 durante horas de Agricultura em Verena — 3x Insolação (-5% HP máx, -10 Mana cada) + 2x Ferramenta Quebrada (-8 Mana) + 1x Colheita Farta (+3 itens) em 21 ciclos. Decisão do Pablo (08/12/2026): "Redesenhar com postura e escolhas". Trabalho na branch `feature/trabalho-mini-eventos-v2`, sem merge — PR para revisão.
+
+**Bug:** `startWork` só checava Mana, não HP; `previewWork` travava o HP em no mínimo 1 (`Math.max(1, ...)`) e o trabalho só parava por Mana zerada; `progressWork` criava uma notificação por evento (o mesmo Insolação apareceu 3 vezes no mesmo segundo). Os 3 Insolação sozinhos tiram ~180 HP, por isso o 1/1.195 indica que o herói já entrou no trabalho com o HP baixo — e o jogo deixou.
+
+**Redesenho:** postura ao iniciar (Cauteloso: evento ruim ×0,5, bom ×0,8, dano -50%, recompensa -10%; Equilibrado: como antes; Ambicioso: ruim ×1,5, bom ×1,5, dano +50%, recompensa +20%; ruim+bom < 0,59 por ciclo), guardada em `idle.posture` (padrão Equilibrado); trava de HP — o trabalho não começa com HP ≤ 30% do máx (`core.error.work_low_hp`) e encerra quando um evento deixa o HP ≤ 30% (notificação `work.hp_low`; fim do piso de 1 HP — o maior dano de um evento é 7% do HP máx, então o HP final fica sempre acima de 23%); eventos com escolha na volta — `previewWork` simula até ao primeiro evento sem decisão e devolve `pendingEvent` (o ciclo ainda não valeu), `progressWork` não avança e gera UMA só notificação (`work.event_pending`), `resolveWorkEvent` guarda a decisão em `idle.decisions[ciclo]` e o sorteio determinístico (semente = início do trabalho) retoma do mesmo ponto; opções — nos ruins, segura (metade do dano, perde o XP do ciclo) vs ousada (dano total, +25% XP); nos bons, guardar os itens extra vs trocar por +5 XP cada; sem repetição do mesmo evento ruim em ciclos consecutivos; encerrar o trabalho com evento pendente descarta só esse ciclo; `settleWork` nunca encerra com evento pendente. UI: seletor de postura na tela de início do trabalho e cartão de decisão no painel do trabalho com o efeito concreto de cada opção (`eventChoices`); a notificação do evento pendente resolve a linha com os números já ajustados pela postura (`resolveParams` lê o parâmetro `posture`).
+
+**Save:** sem quebra — `posture`, `decisions` e `pendingNotified` são opcionais em `IdleJob`; trabalhos antigos seguem como Equilibrado.
+
+**i18n:** 23 chaves novas nos 3 arquivos (969 → 992, paridade mantida; "Cauteloso"/"Equilibrado"/"Ambicioso"/"Postura" são cognatos idênticos em ES, na allowlist da Fase 6; `ui.work.posture_current` também é idêntico em ES).
+
+**Testes:** 13 novos em `src/core/work-events-v2.test.ts` (posturas, trava de HP, pausa e decisão, evento bom, sem repetição, o caso do Mirolune); testes antigos de trabalho atualizados para o modelo com decisão (trava de HP no lugar do HP 5, pausa no evento em vez de aplicação na hora, sementes sem evento nos testes de efeito de XP, playthroughs EN/ES do lote 5 com `work.event_pending` + `resolveWorkEvent`). `npm test` 311 passando; `npm run build` OK. Sem arte nova (`LOG_images.txt` sem alteração).
+
+**Documentação (regra dos cinco arquivos):** GDD revisão 0.6.17 → 0.6.18, CHANGELOG, GDD_GAPS.md, `LOG_images.txt` (sem alteração) e este log.
+
+**Status:** branch `feature/trabalho-mini-eventos-v2`, sem merge — PR para revisão do Pablo.
