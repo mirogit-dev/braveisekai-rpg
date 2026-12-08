@@ -24,12 +24,15 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('temas temáticos', () => {
-  it('são exatamente 3 temas, com nome e descrição traduzidos', () => {
+  it('são exatamente 3 temas, com nome, descrição e swatch traduzidos', () => {
     expect(THEMES.map((t) => t.id)).toEqual(['goblin', 'rebirth', 'aincrad']);
     for (const t of THEMES) {
       expect(t.nameKey).toBe(`ui.theme.${t.id}.name`);
       expect(t.descKey).toBe(`ui.theme.${t.id}.desc`);
+      expect(t.swatch).toMatch(/^linear-gradient\(135deg,#[0-9a-f]{6},#[0-9a-f]{6}\)$/);
     }
+    expect(THEMES.find((t) => t.id === 'goblin')!.swatch).toContain('#a31621');
+    expect(THEMES.find((t) => t.id === 'aincrad')!.swatch).toContain('#4dd0e1');
   });
 
   it('isTheme aceita só os 3 ids', () => {
@@ -68,27 +71,36 @@ describe('temas temáticos', () => {
 });
 
 describe('seletor de tema na criação e em Ajustes', () => {
-  it('a criação mostra os 3 temas, com o atual marcado e a descrição dele', () => {
+  it('a criação mostra os 3 temas num seletor compacto, sem a descrição', () => {
     const html = page(null, ui('goblin'));
+    expect(html).toContain('class="prefs-bar"');
     for (const id of ['goblin', 'rebirth', 'aincrad']) expect(html).toContain(`data-theme="${id}"`);
     expect(html).toContain('data-theme="goblin" class="active"');
     expect(html).not.toContain('data-theme="rebirth" class="active"');
-    expect(html).toContain('Escolha o clima da sua jornada');
+    // Rótulo curto e ponto de cor por tema; o título longo fica só no aria-label.
+    expect(html).toContain('<label>Tema</label>');
+    expect(html).toContain('aria-label="Escolha o clima da sua jornada"');
+    expect(html).toContain('class="dot"');
+    expect(html).toContain('linear-gradient(135deg,#5a4a33,#a31621)');
     expect(html).toContain('Caçador de Goblins');
     expect(html).toContain('Renascimento');
     expect(html).toContain('Aincrad');
-    expect(html).toContain('Escuro, aço e couro — vermelho sangue.');
+    // Compacto: a descrição do tema ativo não é renderizada na criação.
+    expect(html).not.toContain('Escuro, aço e couro — vermelho sangue.');
+    expect(html).not.toContain('Claro e luminoso, como uma nova vida.');
     // O botão sol/lua sumiu: não há mais alternância claro/escuro.
     expect(html).not.toContain('data-action="theme"');
     expect(html).not.toContain('Alternar tema');
   });
 
-  it('Ajustes mostra o mesmo seletor, com o tema ativo marcado', () => {
+  it('Ajustes mostra o mesmo seletor, completo, com o tema ativo marcado', () => {
     const c = createCharacter({ name: 'Teste', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
     const html = page(c, ui('aincrad', 'settings'));
     expect(html).toContain('Ajustes');
     for (const id of ['goblin', 'rebirth', 'aincrad']) expect(html).toContain(`data-theme="${id}"`);
     expect(html).toContain('data-theme="aincrad" class="active"');
+    // Modo completo: título longo como rótulo e a descrição do tema ativo.
+    expect(html).toContain('<label>Escolha o clima da sua jornada</label>');
     expect(html).toContain('Azul-aço e ciano, o castelo flutuante.');
     expect(html).not.toContain('data-action="theme"');
   });
@@ -110,17 +122,24 @@ describe('seletor de tema na criação e em Ajustes', () => {
   });
 
   it('o seletor traduz nos 3 idiomas', () => {
+    const c = createCharacter({ name: 'Teste', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
     setLanguage('en');
     const enHtml = page(null, ui('rebirth'));
-    expect(enHtml).toContain('Choose the mood of your journey');
+    // Na criação o título longo fica só no aria-label e o rótulo é "Theme".
+    expect(enHtml).toContain('aria-label="Choose the mood of your journey"');
+    expect(enHtml).toContain('<label>Theme</label>');
     expect(enHtml).toContain('Goblin Slayer');
     expect(enHtml).toContain('Reincarnation');
-    expect(enHtml).toContain('Bright and hopeful, like a new life.');
+    // Compacto: a descrição não aparece na criação, só em Ajustes.
+    expect(enHtml).not.toContain('Bright and hopeful, like a new life.');
+    expect(page(c, ui('rebirth', 'settings'))).toContain('Bright and hopeful, like a new life.');
     setLanguage('es');
     const esHtml = page(null, ui('rebirth'));
-    expect(esHtml).toContain('Elige el ambiente de tu viaje');
+    expect(esHtml).toContain('aria-label="Elige el ambiente de tu viaje"');
+    expect(esHtml).toContain('<label>Tema</label>');
     expect(esHtml).toContain('Cazador de Goblins');
     expect(esHtml).toContain('Renacimiento');
-    expect(esHtml).toContain('Claro y luminoso, como una nueva vida.');
+    expect(esHtml).not.toContain('Claro y luminoso, como una nueva vida.');
+    expect(page(c, ui('rebirth', 'settings'))).toContain('Claro y luminoso, como una nueva vida.');
   });
 });

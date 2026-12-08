@@ -10,6 +10,8 @@
 // 971 após os temas temáticos (7 chaves ui.theme.* novas — título, 3 nomes e
 // 3 descrições — menos ui.aria.theme, apagada com o botão sol/lua; o nome
 // "Aincrad" é idêntico nos 3 idiomas),
+// 972 após o rótulo curto ui.theme.label ("Tema"/"Theme") dos seletores
+// compactos de idioma e tema na criação (o rótulo é idêntico em PT e ES),
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -119,7 +121,7 @@ const ES_IDENTICAL = [
   'ui.ifa.cycle', 'ui.ifa.cycle_count', 'ui.ifa.left',
   'ui.inv.discard', 'ui.inv.kicker', 'ui.inv.sell_one', 'ui.inv.use',
   'ui.life.days', 'ui.nav.deck', 'ui.nav.inventory', 'ui.notices.all', 'ui.notices.cat_system',
-  'ui.settings.title', 'ui.settings.language', 'ui.stats.contracts', 'ui.stats.draws', 'ui.stats.losses', 'ui.theme.aincrad.name',
+  'ui.settings.title', 'ui.settings.language', 'ui.stats.contracts', 'ui.stats.draws', 'ui.stats.losses', 'ui.theme.aincrad.name', 'ui.theme.label',
   'ui.toast.crafted', 'ui.work.cycles_label',
   'ui.work.dur_15m', 'ui.work.dur_1h', 'ui.work.dur_30m', 'ui.work.dur_3h', 'ui.work.dur_6h',
   'ui.work.events', 'ui.workshop.craft', 'wallet.contract',
@@ -136,10 +138,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 971 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(971);
-    expect(Object.keys(en)).toHaveLength(971);
-    expect(Object.keys(es)).toHaveLength(971);
+  it('os 3 arquivos têm 972 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(972);
+    expect(Object.keys(en)).toHaveLength(972);
+    expect(Object.keys(es)).toHaveLength(972);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -155,7 +157,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 971 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 972 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });

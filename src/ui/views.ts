@@ -95,10 +95,13 @@ const panel = (title: string, body: string, tag = '', cls = '') => `<section cla
 /** Seletor de idioma como controle segmentado — mesmo padrão visual das abas de filtro (`.tabs`): os 3 idiomas lado a lado, com o atual marcado. Um só componente, usado na criação de personagem e em Ajustes; o clique é tratado em `src/main.ts` (`data-language`). */
 const languagePicker = () => `<div class="lang-picker"><label>${t('ui.settings.language')}</label><div class="tabs" role="group" aria-label="${t('ui.settings.language')}">${LANGUAGES.map((l) => `<button type="button" data-language="${l}" class="${l === getLanguage() ? 'active' : ''}" aria-pressed="${l === getLanguage()}">${LANGUAGE_LABELS[l]}</button>`).join('')}</div></div>`;
 /** Seletor de tema — mesmo padrão do seletor de idioma (controle segmentado
- *  com o atual marcado): um botão por tema (`data-theme`), com a descrição
- *  do tema ativo abaixo. Um só componente, usado na criação de personagem
- *  e em Ajustes; o clique é tratado em `src/main.ts` (`data-theme`). */
-const themePicker = (ui: UiState) => `<div class="theme-picker"><label>${t('ui.theme.title')}</label><div class="tabs" role="group" aria-label="${t('ui.theme.title')}">${THEMES.map((th) => `<button type="button" data-theme="${th.id}" class="${th.id === ui.theme ? 'active' : ''}" aria-pressed="${th.id === ui.theme}">${t(th.nameKey)}</button>`).join('')}</div><p class="hint">${t(THEMES.find((th) => th.id === ui.theme)!.descKey)}</p></div>`;
+ *  com o atual marcado): um botão por tema (`data-theme`), com um ponto de
+ *  cor (`swatch`) antes do nome e a descrição do tema ativo abaixo.
+ *  No modo compacto (criação de personagem) o rótulo vira só "Tema" e a
+ *  descrição some, para não poluir a tela; em Ajustes (modo completo) o
+ *  título longo e a descrição ficam como antes. O clique é tratado em
+ *  `src/main.ts` (`data-theme`). */
+const themePicker = (ui: UiState, compact = false) => `<div class="theme-picker"><label>${compact ? t('ui.theme.label') : t('ui.theme.title')}</label><div class="tabs" role="group" aria-label="${t('ui.theme.title')}">${THEMES.map((th) => `<button type="button" data-theme="${th.id}" class="${th.id === ui.theme ? 'active' : ''}" aria-pressed="${th.id === ui.theme}"><span class="dot" style="background:${th.swatch}"></span>${t(th.nameKey)}</button>`).join('')}</div>${compact ? '' : `<p class="hint">${t(THEMES.find((th) => th.id === ui.theme)!.descKey)}</p>`}</div>`;
 
 function heroBook(l: Lineage) {
   if (!l.heroes.length) return '';
@@ -110,8 +113,7 @@ function createView(l: Lineage, ui: UiState) {
     ? `${banner('IMG_BANNER_MEMORIAL', t('ui.create.memorial_kicker'), t('ui.create.memorial_title', { name: ancestor.name }), t('ui.create.memorial_text', { age: ancestor.age }), 'moon', 'big memorial')}`
     : banner('IMG_BANNER_SUMMON', t('ui.create.kicker'), t('ui.create.title'), t('ui.create.text'), 'spark', 'big');
   return `${intro}
-  ${languagePicker()}
-  ${themePicker(ui)}
+  <div class="prefs-bar">${languagePicker()}${themePicker(ui, true)}</div>
   <form id="create-form">
   ${ancestor ? panel(t('ui.create.lineage'), `<label class="check"><input type="checkbox" name="heir" checked> ${t('ui.create.heir', { name: esc(ancestor.name) })}</label><ul class="benefits">${heirBenefits(ancestor).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="hint">${t('ui.create.no_heir_hint')}</p>`) : ''}
   ${panel(t('ui.create.step1'), `<div class="form-grid"><label>${t('ui.create.name')}<input name="name" maxlength="24" required placeholder="${t('ui.create.name_ph')}"></label><label>${t('ui.create.sex')}<select name="sex"><option value="Masculino">${t('ui.create.sex.male')}</option><option value="Feminino">${t('ui.create.sex.female')}</option><option value="Outros">${t('ui.create.sex.other')}</option></select></label></div><div class="pick-grid three">${AVATARS.map((a, i) => `<label class="pick"><input type="radio" name="avatar" value="${a.id}" ${i ? '' : 'checked'}><button type="button" class="avatar-btn" data-modal="avatar:${a.id}" aria-label="${t(AVATAR_LABEL[a.id])} — ${t(AVATAR_CARD[a.id].title)}">${art(a.image, 'hero', 'portrait')}</button><b>${t(AVATAR_LABEL[a.id])}</b><button type="button" class="btn small ghost avatar-meet-btn" data-modal="avatar:${a.id}" aria-label="${t('ui.create.avatar.meet')} ${t(AVATAR_LABEL[a.id])}">${t('ui.create.avatar.meet')}</button></label>`).join('')}</div>`)}

@@ -110,6 +110,16 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .lang-picker,.theme-picker{display:flex;flex-direction:column;gap:8px}
 .theme-picker .hint{margin:0}
 .tabs button{flex:none;padding:8px 16px;border-radius:30px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:13px}.tabs button.active{background:var(--grad);border-color:transparent;color:#fff}
+/* Barra enxuta de preferências da criação (idioma + tema lado a lado) e
+ * seletores compactos: etiquetas pequenas em caixa alta, chips menores
+ * que quebram linha em vez de rolar, com ponto de cor no tema. Só os
+ * seletores de idioma/tema mudam — `.tabs` global (filtros de baralho
+ * etc.) segue igual. */
+.prefs-bar{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:flex-end}
+.lang-picker .tabs,.theme-picker .tabs{flex-wrap:wrap;overflow:visible}
+.lang-picker .tabs button,.theme-picker .tabs button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;font-size:12px;font-weight:700;border-width:1.5px}
+.tabs button .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.lang-picker>label,.theme-picker>label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
 .attack{--k1:#d6304f;--k2:#f6820c}.defense{--k1:#3347c4;--k2:#1497d4}.heal{--k1:#0b8f68;--k2:#58b52a}.support{--k1:#6b2fc4;--k2:#d9418f}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
 .tcg{display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:18px;background:var(--card);border:3px solid var(--k1);box-shadow:var(--shadow);text-align:center;min-width:0}
