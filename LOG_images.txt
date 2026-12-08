@@ -11,10 +11,10 @@ COMO USAR (para a IA que vai gerar as imagens)
 COMO INTEGRAR (para o programador)
 Salvar em public/art/<ID>.webp e incluir o ID em src/data/art.ts (ART_READY). Os testes conferem os dois.
 
-RESUMO: 347 espaços de imagem | 24 entregues | 323 pendentes
+RESUMO: 347 espaços de imagem | 78 entregues | 269 pendentes
 - 1. Personagem, cidades e identidade: 18 (3 pendentes)
-- 2. Monstros e oponentes: 34 (31 pendentes)
-- 3. Regiões, lugares e telas: 45 (39 pendentes)
+- 2. Monstros e oponentes: 34 (0 pendentes)
+- 3. Regiões, lugares e telas: 45 (16 pendentes)
 - 4. Itens: 55 (55 pendentes)
 - 5. Cartas (básicas): 15 (15 pendentes)
 - 5. Cartas (mágicas): 45 (45 pendentes)
@@ -176,217 +176,217 @@ TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: lobo cinzento robusto de olhos âmbar, campo verde com rochas. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_GOBLIN_BATEDOR
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_GOBLIN_BATEDOR.webp
 ONDE APARECE: Caçada e arena: Goblin Batedor (Bosque das Sombras)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: goblin adulto pequeno e magro, pele verde-oliva, capuz de couro, adaga enferrujada, bosque sombrio. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_JAVALI_BLINDADO
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_JAVALI_BLINDADO.webp
 ONDE APARECE: Caçada e arena: Javali Blindado (Bosque das Sombras)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: javali enorme com placas ósseas no dorso e presas longas, trilha de bosque. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_TREANT_JOVEM
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_TREANT_JOVEM.webp
 ONDE APARECE: Caçada e arena: Treant Jovem (Bosque das Sombras)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: criatura-árvore jovem de casca viva, olhos verdes, brotos nos galhos, bosque nevoento. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_ESQUELETO_GUARDIAO
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_ESQUELETO_GUARDIAO.webp
 ONDE APARECE: Caçada e arena: Esqueleto Guardião (Ruínas do Antigo Altar)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: esqueleto com armadura antiga, espada e escudo gastos, ruínas de altar. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_GARGULA_DE_PEDRA
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_GARGULA_DE_PEDRA.webp
 ONDE APARECE: Caçada e arena: Gárgula de Pedra (Ruínas do Antigo Altar)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: gárgula alada de pedra cinza com runas rachadas, sobre coluna quebrada. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_MINOTAURO_DE_PEDRA
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_MINOTAURO_DE_PEDRA.webp
 ONDE APARECE: Caçada e arena: Minotauro de Pedra (Ruínas do Antigo Altar)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: CHEFE: minotauro colossal de pedra com núcleo luminoso no peito, salão do altar, ângulo baixo. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_LOBO_INVERNAL
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_LOBO_INVERNAL.webp
 ONDE APARECE: Caçada e arena: Lobo Invernal (Pinheiros Gélidos)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: lobo branco-azulado com juba de geada, floresta de pinheiros nevados. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_ELEMENTAL_DE_GELO
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_ELEMENTAL_DE_GELO.webp
 ONDE APARECE: Caçada e arena: Elemental de Gelo (Pinheiros Gélidos)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: ser humanoide de blocos de cristal de gelo flutuantes, núcleo ciano, pinheiros nevados. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_YETI_DAS_NEVES
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_YETI_DAS_NEVES.webp
 ONDE APARECE: Caçada e arena: Yeti das Neves (Pinheiros Gélidos)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: yeti gigante de pelo branco e garras escuras, nevasca. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_HARPIA_TEMPESTUOSA
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_HARPIA_TEMPESTUOSA.webp
 ONDE APARECE: Caçada e arena: Harpia Tempestuosa (Desfiladeiro do Vento)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: harpia adulta de plumagem azul-acinzentada, corpo coberto por penas e couro, desfiladeiro ventoso. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_BANDIDO_RENEGADO
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_BANDIDO_RENEGADO.webp
 ONDE APARECE: Caçada e arena: Bandido Renegado (Desfiladeiro do Vento)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: mercenário adulto de máscara de tecido, couro gasto e duas lâminas, desfiladeiro. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_GRIFO_REAL
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_GRIFO_REAL.webp
 ONDE APARECE: Caçada e arena: Grifo Real (Desfiladeiro do Vento)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: grifo majestoso dourado e branco de asas abertas, penhasco. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_GOLEM_DE_MITRIL
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_GOLEM_DE_MITRIL.webp
 ONDE APARECE: Caçada e arena: Golem de Mitril (Mina Cristalina)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: golem de metal prateado-azulado com juntas luminosas, mina de cristais. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_WYVERN_GLACIAL
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_WYVERN_GLACIAL.webp
 ONDE APARECE: Caçada e arena: Wyvern Glacial (Mina Cristalina)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: wyvern de escamas azul-gelo e sopro congelante, caverna cristalina. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_HIDRA_CRIOGENICA
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_HIDRA_CRIOGENICA.webp
 ONDE APARECE: Caçada e arena: Hidra Criogênica (Mina Cristalina)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: CHEFE: hidra de várias cabeças azuis com cristais de gelo, lago congelado subterrâneo, ângulo baixo. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_CAO_INFERNAL
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_CAO_INFERNAL.webp
 ONDE APARECE: Caçada e arena: Cão Infernal (Planície de Cinzas)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: cão enorme negro com fissuras de brasa e olhos vermelhos, planície de cinzas. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_CAVALEIRO_DO_ABISMO
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_CAVALEIRO_DO_ABISMO.webp
 ONDE APARECE: Caçada e arena: Cavaleiro do Abismo (Planície de Cinzas)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: cavaleiro em armadura negra fechada com brilho púrpura e espada longa, planície de cinzas. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_QUIMERA_IGNEA
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_QUIMERA_IGNEA.webp
 ONDE APARECE: Caçada e arena: Quimera Ígnea (Planície de Cinzas)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: quimera com corpo de leão, chifres de bode e cauda de serpente, chamas, planície queimada. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_SALAMANDRA_GIGANTE
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_SALAMANDRA_GIGANTE.webp
 ONDE APARECE: Caçada e arena: Salamandra Gigante (Cratera de Drakkar)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: salamandra gigante vermelho-alaranjada com dorso incandescente, cratera vulcânica. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_GOLEM_DE_OBSIDIANA
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_GOLEM_DE_OBSIDIANA.webp
 ONDE APARECE: Caçada e arena: Golem de Obsidiana (Cratera de Drakkar)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: golem de obsidiana facetada com veios de lava, cratera. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_DRAGAO_VERMELHO_JOVEM
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_DRAGAO_VERMELHO_JOVEM.webp
 ONDE APARECE: Caçada e arena: Dragão Vermelho Jovem (Cratera de Drakkar)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: dragão vermelho jovem, ágil, asas semiabertas, borda da cratera. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_GENERAL_DEMONIO
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_GENERAL_DEMONIO.webp
 ONDE APARECE: Caçada e arena: General Demônio (Cidadela do Eclipse)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: general demônio adulto de chifres, armadura ornamentada e capa, cidadela sob eclipse. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_ARQUILICH_ABISSAL
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_ARQUILICH_ABISSAL.webp
 ONDE APARECE: Caçada e arena: Arquilich Abissal (Cidadela do Eclipse)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: lich esquelético com coroa, manto rasgado e grimório flutuante, salão da cidadela. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_IGNIS_DRAGAO_IMPERADOR
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_IGNIS_DRAGAO_IMPERADOR.webp
 ONDE APARECE: Caçada e arena: Ignis, Dragão Imperador (Cidadela do Eclipse)
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: CHEFE FINAL: dragão imperador colossal vermelho e ouro com coroa de chifres e fogo, céu de eclipse, ângulo baixo. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_INSTRUTOR_NOVATO
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_INSTRUTOR_NOVATO.webp
 ONDE APARECE: Exame ou duelo da Guilda: Instrutor Novato
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: instrutor adulto veterano de sorriso confiante, espada de treino, pátio da Guilda. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_JAVALI_BLINDADO_ALFA
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_JAVALI_BLINDADO_ALFA.webp
 ONDE APARECE: Exame ou duelo da Guilda: Javali Blindado Alfa
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: javali blindado maior, com cicatrizes e placas escuras, clareira de prova. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_EXAMINADOR_DE_KAELIS
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_EXAMINADOR_DE_KAELIS.webp
 ONDE APARECE: Exame ou duelo da Guilda: Examinador de Kaelis
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: examinadora ou examinador adulto arcano com óculos e cajado, torre de Kaelis. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_COMANDANTE_DA_GUILDA
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_COMANDANTE_DA_GUILDA.webp
 ONDE APARECE: Exame ou duelo da Guilda: Comandante da Guilda
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: comandante adulto de armadura e manto com brasão original, salão da Guilda. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_MERCENARIO_RIVAL
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_MERCENARIO_RIVAL.webp
 ONDE APARECE: Exame ou duelo da Guilda: Mercenário Rival
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: mercenário adulto de sorriso desafiador, espada no ombro, estrada. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_LIDER_DOS_SALTEADORES
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_LIDER_DOS_SALTEADORES.webp
 ONDE APARECE: Exame ou duelo da Guilda: Líder dos Salteadores
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: líder de salteadores adulto, casaco pesado, lâminas, acampamento no desfiladeiro. Composição: Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4). Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_MONSTER_CACADORA_DE_RECOMPENSAS
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_MONSTER_CACADORA_DE_RECOMPENSAS.webp
 ONDE APARECE: Exame ou duelo da Guilda: Caçadora de Recompensas
 TAMANHO: 768x768 (1:1)
@@ -396,119 +396,119 @@ PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de a
 ==================== 3. Regiões, lugares e telas ====================
 
 IMG_REGION_SUBMAP_01_EMERALD_FIELDS
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_REGION_SUBMAP_01_EMERALD_FIELDS.webp
 ONDE APARECE: Cabeçalho da região na tela Caçar: Campos Esmeralda
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Campos Esmeralda: colinas de capim vivo, flores brancas, rochas e ruínas distantes, dia claro. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_REGION_SUBMAP_02_WHISPER_WOODS
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_REGION_SUBMAP_02_WHISPER_WOODS.webp
 ONDE APARECE: Cabeçalho da região na tela Caçar: Bosque das Sombras
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Bosque das Sombras: árvores antigas e retorcidas, névoa, feixes de luz esverdeada. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_REGION_SUBMAP_03_ANCIENT_RUINS
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_REGION_SUBMAP_03_ANCIENT_RUINS.webp
 ONDE APARECE: Cabeçalho da região na tela Caçar: Ruínas do Antigo Altar
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Ruínas do Antigo Altar: colunas quebradas, altar de pedra com runas, entardecer. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_REGION_SUBMAP_04_FROST_PINES
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_REGION_SUBMAP_04_FROST_PINES.webp
 ONDE APARECE: Cabeçalho da região na tela Caçar: Pinheiros Gélidos
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Pinheiros Gélidos: floresta nevada, céu azul frio, rastros na neve. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_REGION_SUBMAP_05_GALE_CANYON
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_REGION_SUBMAP_05_GALE_CANYON.webp
 ONDE APARECE: Cabeçalho da região na tela Caçar: Desfiladeiro do Vento
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Desfiladeiro do Vento: paredões ocres, pontes de corda, nuvens velozes. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_REGION_SUBMAP_06_CRYSTAL_MINES
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_REGION_SUBMAP_06_CRYSTAL_MINES.webp
 ONDE APARECE: Cabeçalho da região na tela Caçar: Mina Cristalina
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Mina Cristalina: galerias com cristais azuis enormes, trilhos antigos. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_REGION_SUBMAP_07_CRIMSON_ASHLANDS
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_REGION_SUBMAP_07_CRIMSON_ASHLANDS.webp
 ONDE APARECE: Cabeçalho da região na tela Caçar: Planície de Cinzas
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Planície de Cinzas: solo cinzento, brasas, céu vermelho. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_REGION_SUBMAP_08_DRAKKAR_CRATER
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_REGION_SUBMAP_08_DRAKKAR_CRATER.webp
 ONDE APARECE: Cabeçalho da região na tela Caçar: Cratera de Drakkar
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Cratera de Drakkar: caldeira vulcânica, rios de lava, ossos gigantes de pedra. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_REGION_SUBMAP_09_ECLIPSE_CITADEL
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_REGION_SUBMAP_09_ECLIPSE_CITADEL.webp
 ONDE APARECE: Cabeçalho da região na tela Caçar: Cidadela do Eclipse
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Cidadela do Eclipse: castelo negro sob eclipse, pontes sobre o abismo. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_PLACE_TAVERN_VERENA
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_PLACE_TAVERN_VERENA.webp
 ONDE APARECE: Cidade: O Javali Dourado
 TAMANHO: 1600x900 (16:9)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: interior da taverna O Javali Dourado: madeira clara, lareira, mesas fartas, placa com javali sem texto. Composição: Paisagem com ponto focal central. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_PLACE_INN_VERENA
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_PLACE_INN_VERENA.webp
 ONDE APARECE: Cidade: Descanso da Lua
 TAMANHO: 1600x900 (16:9)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: quarto da hospedaria Descanso da Lua: cama aconchegante, janela com luar. Composição: Paisagem com ponto focal central. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_PLACE_TAVERN_KAELIS
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_PLACE_TAVERN_KAELIS.webp
 ONDE APARECE: Cidade: Cálice Congelado
 TAMANHO: 1600x900 (16:9)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: interior da taverna Cálice Congelado: pedra cinza, lustre de cristal frio, bebidas fumegantes. Composição: Paisagem com ponto focal central. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_PLACE_INN_KAELIS
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_PLACE_INN_KAELIS.webp
 ONDE APARECE: Cidade: Torre Azul
 TAMANHO: 1600x900 (16:9)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: quarto na hospedaria Torre Azul: sala circular em torre, tapeçaria azul, livros. Composição: Paisagem com ponto focal central. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_PLACE_TAVERN_ZARIK
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_PLACE_TAVERN_ZARIK.webp
 ONDE APARECE: Cidade: Brasa Viva
 TAMANHO: 1600x900 (16:9)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: interior da taverna Brasa Viva: ferro negro, grande braseiro, soldados ao fundo. Composição: Paisagem com ponto focal central. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_PLACE_INN_ZARIK
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_PLACE_INN_ZARIK.webp
 ONDE APARECE: Cidade: Refúgio de Ferro
 TAMANHO: 1600x900 (16:9)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: quarto na hospedaria Refúgio de Ferro: paredes fortificadas, peles, lamparina quente. Composição: Paisagem com ponto focal central. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_PLACE_MARKET
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_PLACE_MARKET.webp
 ONDE APARECE: Cidade: Mercado
 TAMANHO: 1600x900 (16:9)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: barraca de mercado de fantasia com mercadorias variadas, dia movimentado. Composição: Paisagem com ponto focal central. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_PLACE_WORKSHOP
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_PLACE_WORKSHOP.webp
 ONDE APARECE: Cidade: Oficina
 TAMANHO: 1600x900 (16:9)
@@ -522,42 +522,42 @@ TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: círculo de invocação luminoso no piso do templo, pilar de luz, visto de frente. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_BANNER_MEMORIAL
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_BANNER_MEMORIAL.webp
 ONDE APARECE: Morte por velhice
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: salão memorial do templo com velas e luar, tom sereno. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_BANNER_DECK
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_BANNER_DECK.webp
 ONDE APARECE: Tela Deck
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: mesa de aventureiro com cartas ornamentadas espalhadas em leque, sem texto. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_BANNER_INVENTORY
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_BANNER_INVENTORY.webp
 ONDE APARECE: Tela Bolsa
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: bolsa interdimensional aberta revelando espaço estrelado com itens flutuando. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_BANNER_HUNT
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_BANNER_HUNT.webp
 ONDE APARECE: Tela Caçar
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: grupo de equipamentos de caça e trilha rumo a campos selvagens ao entardecer. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_BANNER_WORK
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_BANNER_WORK.webp
 ONDE APARECE: Tela Trabalho
 TAMANHO: 1600x600 (8:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: trabalhadores adultos em campo produtivo de manhã. Composição: Elemento principal na metade direita; a esquerda fica calma e mais escura, pois recebe o título. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_BANNER_GUILD
-STATUS: PENDENTE
+STATUS: ENTREGUE
 ARQUIVO: IMG_BANNER_GUILD.webp
 ONDE APARECE: Tela Guilda
 TAMANHO: 1600x600 (8:3)

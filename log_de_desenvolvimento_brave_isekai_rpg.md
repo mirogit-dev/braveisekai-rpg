@@ -883,3 +883,26 @@ Aqui estão as respostas do questionário anterior:
 **Decisão — temas iniciais gratuitos e desbloqueio por nível (Pablo, 08/12/2026, mesma GDD 0.6.14, só documentação, sem mudança de código):** os 3 temas são oficializados como os **temas iniciais gratuitos**, disponíveis desde o nível 0. Novos temas no futuro serão **desbloqueados por nível, como os avatares**, e selecionados num **menu de personalização no perfil do personagem** (ficha do herói, junto com a troca de avatar) — a implementar. Os níveis exatos de cada pacote futuro ficam para definir quando os novos temas forem criados; por enquanto a troca segue na criação e em Ajustes. Registrado no GDD (revisão 0.6.14 e linha do Tema no Menu Barra Superior), no CHANGELOG e no GDD_GAPS.md como item pendente; `LOG_images.txt` não muda (sem arte nova).
 
 **Status:** commit local na branch `feature/temas-tematicos`, sem push nem PR — o envio para o GitHub é feito pelo chat principal. Próximo passo sugerido: Pablo testar ao vivo na criação (trocar os 3 temas e ver o jogo inteiro mudar) e em Ajustes.
+
+---
+
+## Monstros, regiões, locais e banners de telas — 54 artes (08/12/2026)
+
+**Base:** `main` em 5362198 (merge da PR #20, temas temáticos, Beta 0.7). Clone limpo novo (`~/workspace/brave-isekai-monstros-locais`); os clones anteriores não foram tocados. Decisão do Pablo (08/12/2026): "Gere essas imagens e upei para a Main" — monstros que faltavam + banners de locais e mapas.
+
+**Feito — 54 artes (WebP qualidade 82, tamanhos exatos da ficha, prompt completo do `LOG_images.txt`):**
+* Monstros, lote A (9, 768x768, ~1,5 MB): Goblin Batedor, Javali Blindado, Treant Jovem, Esqueleto Guardião, Gárgula de Pedra, Minotauro de Pedra, Lobo Invernal, Elemental de Gelo, Yeti das Neves. Referências: Slime Azul, Lobo Cinzento, Coelho Chifrudo.
+* Monstros, lote B (12, 768x768, ~2,0 MB): Harpia Tempestuosa, Bandido Renegado, Grifo Real, Golem de Mitril, Wyvern Glacial, Hidra Criogênica, Cão Infernal, Cavaleiro do Abismo, Quimera Ígnea, Salamandra Gigante, Golem de Obsidiana, Dragão Vermelho Jovem. O Golem de Obsidiana foi refeito 1 vez (a 1ª versão veio com prado verde em vez da cratera vulcânica da ficha).
+* Monstros, lote C (10, 768x768, ~1,6 MB): General Demônio, Arquilich Abissal, Ignis (Dragão Imperador), Instrutor Novato, Javali Blindado Alfa, Examinador de Kaelis, Comandante da Guilda, Mercenário Rival, Líder dos Salteadores, Caçadora de Recompensas. Observação: a ficha do Examinador dizia "examinadora ou examinador" — foi gerada a versão feminina; trocar para a masculina é só pedir.
+* Regiões (9, 1600x600, ~1,9 MB): Campos Esmeralda, Bosque das Sombras, Ruínas do Antigo Altar, Pinheiros Gélidos, Desfiladeiro do Vento, Mina Cristalina, Planície de Cinzas, Cratera de Drakkar, Cidadela do Eclipse. Locais (8, 1600x900, ~2,7 MB): tavernas e estalagens de Verena, Kaelis e Zarik, Mercado e Oficina. Referência: IMG_CITY_VERENA.
+* Banners das telas (6, 1600x600, ~1,0 MB): Memorial, Deck, Bolsa, Caçar, Trabalho, Guilda. Referência: IMG_BANNER_SUMMON; composição com elemento principal à direita e esquerda calma para o título, como no banner de invocação.
+* Total do pacote: ~10,4 MB. Todas verificadas visualmente (sem texto legível, logotipo, marca d'água ou gore; duelistas/examinadores adultos). Sem texto, letras, logotipos ou marca d'água.
+* IDs registrados em `src/data/art.ts` (`ART_READY`, em ordem alfabética, 24 → 78); os slots já existiam gerados em `src/data/art-slots.ts` (a partir de `REGIONS`/`EXAMINERS`/`DUELISTS`/`CITIES`) — nenhum slot novo foi preciso. Nenhum código de tela foi alterado (as telas já usavam os IDs).
+* `LOG_images.txt` regerado com `bun scripts/art-log.ts`: 347 espaços, 78 entregues, 269 pendentes (grupo 2, monstros: 0 pendentes; grupo 3: 16 pendentes — profissões, emblemas e resultados).
+* Documentação (regra dos cinco arquivos): GDD revisão 0.6.14 → 0.6.15, CHANGELOG, GDD_GAPS.md, `LOG_images.txt` e este log.
+
+**Não foram mexidos:** `src/data/i18n/*`, cartas, parser de efeitos, `src/data/art-slots.ts`, `scripts/art-specs-*.txt` e nenhum outro ID de arte. Fora do escopo, como pedido: 5 `IMG_JOB_*`, 7 `IMG_EMBLEM_RANK_*` e 4 `IMG_RESULT_*`.
+
+**Testes:** `npm test` (vitest) — 202 testes, todos passando; `npm run build` (tsc + vite) OK. **Verificação por render:** as telas de Caçar, arena e telas com banner exibem as artes em vez das etiquetas de espaço reservado (teste temporário, removido após o uso).
+
+**Status:** enviado direto para a `main` por decisão do Pablo. Textos e código via snapshot do conector GitHub; as 54 imagens WebP não passam pelo conector (o snapshot só aceita UTF-8) e foram enviadas pelo navegador no github.com, como nas entregas anteriores — 5 commits (um por lote) + 1 commit de textos.
