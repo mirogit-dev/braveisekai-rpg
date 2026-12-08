@@ -8,7 +8,7 @@
 - Testes: `npm test` 311 passando (298 + 13 novos em `src/core/work-events-v2.test.ts`); testes antigos de trabalho atualizados para o modelo com decisão (trava de HP, pausa no evento, sementes sem evento nos testes de efeito de XP); `npm run build` OK. GDD 0.6.18. Sem arte nova (`LOG_images.txt` sem alteração).
 
 ## Beta 0.7 — Errata 0.6.17: correções de redação pós-auditoria (V-01 a V-11)
-- Errata da GDD 0.6.17 (08/12/2026, auditoria pós-merge da PR #21, `main` em `a2422b5`): só redação — nenhum comportamento de código muda e a revisão do GDD NÃO sobe (a 0.6.18 ficou para a PR #22, dos mini eventos do trabalho (mergeada em 08/12/2026)).
+- Errata da GDD 0.6.17 (08/12/2026, auditoria pós-merge da PR #21, `main` em `a2422b5`): só redação — nenhum comportamento de código muda e a revisão do GDD NÃO sobe (a 0.6.18 já está reservada para a PR #22, dos mini eventos do trabalho).
 - V-01 — contagem do "Maná" em ES corrigida de 3 para 16 chaves (GDD, CHANGELOG e dev log): o diff da correção tocou 16 chaves com `Mana` → `Maná` (19 no tema Maná, contando 3 ajustes de concordância de gênero); 37 chaves com "Maná" em ES = 37 com "Mana" em pt-BR/EN.
 - V-02 — desconto de 5% mantido/documentado para os ranks **E, D e C** (antes "D e C", omitindo o E), alinhado ao código (`rules.ts`) e à tabela da Guilda.
 - V-03 — `GDD_GAPS.md`: nota de reconciliação dos "31 monstros" (24 monstros + 7 duelistas/examinadores; 3 de Campos Esmeralda já entregues na 0.6.2; grupo 2 do LOG com 34 espaços, 0 pendentes) e do backlog de 250 artes (195 cartas + 55 itens; os outros 3 pendentes dos 253 são Kaelis, Zarik e o emblema da marca).
