@@ -28,7 +28,6 @@ export const EXAMINERS: Monster[] = [
 /** Rivais dos contratos de Duelo & Escolta: NPCs com decks completos de classe. */
 const duelist = (name: string, level: number, gameClass: string) => m(name, level, '', { npc: true, duel: true, classes: ['basic', gameClass] });
 export const DUELISTS: Monster[] = [duelist('Mercenário Rival', 14, 'physical'), duelist('Líder dos Salteadores', 48, 'renegade'), duelist('Caçadora de Recompensas', 82, 'magical')];
-export const ALL_MONSTERS: Monster[] = [...REGIONS.flatMap((r) => r.monsters), ...EXAMINERS, ...DUELISTS];
 export function findMonsterById(id: string): { monster: Monster; region?: Region } {
   for (const region of REGIONS) {
     const monster = region.monsters.find((x) => x.id === id);

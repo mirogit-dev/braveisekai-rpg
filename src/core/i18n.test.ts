@@ -3,6 +3,9 @@ import { detectLanguage, getLanguage, initLanguage, isLanguage, parityIssues, re
 import { createCharacter, shortGold } from './rules';
 import { heirBenefits } from './lineage';
 import { loadSave, migrate, saveCharacter } from './save';
+import pt from '../data/i18n/pt-BR.json';
+import en from '../data/i18n/en.json';
+import es from '../data/i18n/es.json';
 
 const hero = () => createCharacter({ name: 'Teste', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
 
@@ -17,9 +20,10 @@ describe('paridade entre os idiomas (Fase 0)', () => {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
   });
-  it('detecta placeholder diferente entre idiomas', () => {
-    // Chave com placeholder a mais num idioma seria pega pelo teste acima;
-    // aqui o mecanismo: dicionários sintéticos, sem tocar nos arquivos.
+  it('resolveKey com dicionários sintéticos: placeholder ausente e fallback', () => {
+    // Só exercita o mecanismo (dicionários sintéticos, sem tocar nos
+    // arquivos): a detecção de placeholder divergente nos dicionários
+    // reais é feita por parityIssues, testada no `it` anterior.
     const base = { 'a.b': 'Olá {name}.' };
     const other = { 'a.b': 'Hello.' };
     expect(resolveKey(other, base, 'a.b', { name: 'Lia' })).toBe('Hello.');
@@ -62,9 +66,11 @@ describe('tradução para English (Fase 2)', () => {
       'Contract delivered: X (+10 Gold, +20 XP, +5 PMG).',
     );
   });
-  it('nenhum valor do en.json ainda contém "Ouro"', () => {
+  it('nenhum "Ouro" nas 5 chaves que o continham em PT (varredura total em fase6.test.ts)', () => {
     setLanguage('en');
-    // Checagem indireta via chaves que continham Ouro em pt-BR.
+    // Checagem por amostra, não varredura total: a varredura de "Ouro" em
+    // TODOS os valores vive em fase6.test.ts ("'Ouro' e 'Guilda' não
+    // aparecem em EN/ES").
     for (const key of ['lineage.heir', 'combat.death', 'guild.ready', 'core.error.no_gold', 'ui.currency.gold']) {
       expect(t(key, { name: 'N', gold: 1, monster: 'M', city: 'V', contract: 'C', xp: 1, merit: 1 })).not.toContain('Ouro');
     }
@@ -82,9 +88,11 @@ describe('tradução para Español (Fase 3)', () => {
       'Contrato entregado: X (+10 Oro, +20 XP, +5 PMG).',
     );
   });
-  it('nenhum valor do es.json ainda contém "Ouro"', () => {
+  it('nenhum "Ouro" nas 5 chaves que o continham em PT (varredura total em fase6.test.ts)', () => {
     setLanguage('es');
-    // Checagem indireta via chaves que continham Ouro em pt-BR.
+    // Checagem por amostra, não varredura total: a varredura de "Ouro" em
+    // TODOS os valores vive em fase6.test.ts ("'Ouro' e 'Guilda' não
+    // aparecem em EN/ES").
     for (const key of ['lineage.heir', 'combat.death', 'guild.ready', 'core.error.no_gold', 'ui.currency.gold']) {
       expect(t(key, { name: 'N', gold: 1, monster: 'M', city: 'V', contract: 'C', xp: 1, merit: 1 })).not.toContain('Ouro');
     }
@@ -157,6 +165,9 @@ describe('textos do follow-up da Fase 2', () => {
     expect(t('ui.create.sex.other')).toBe('Other');
     // "Selos" é termo mantido por decisão do Pablo (07/12/2026), como PMG.
     expect(t('ui.currency.seals')).toBe('Selos');
+    // Sufixo vazio intencional: em EN o talismã de Sorte não leva preposição
+    // ("+5 Luck", nunca "+5 de Luck") — ver também fase6.test.ts.
+    expect(t('data.recipe.talisman_luck_suffix')).toBe('');
     expect(t('ui.hero.age_years', { age: 18 })).toBe('18 years old');
     expect(t('ui.hero.lived_years', { age: 90 })).toBe('lived 90 years');
     expect(t('ui.hero.effect_until', { date: 'x' })).toBe('until x');
@@ -180,6 +191,27 @@ describe('textos do follow-up da Fase 2', () => {
       'Começa no Rank E com 150 PMG',
       '5% de desconto permanente nas hospedarias',
     ]);
+  });
+});
+
+describe('valores vazios ou não traduzidos em EN/ES (M-06)', () => {
+  // Allowlist de valores vazios: o único é intencional — em EN o talismã
+  // de Sorte não leva preposição ("+5 Luck", nunca "+5 de Luck").
+  const EMPTY_ALLOWLIST = ['data.recipe.talisman_luck_suffix'];
+  // "Selos" e "PMG" são termos mantidos por decisão do Pablo, mas não
+  // contêm ã/õ/ç — nenhum valor em EN/ES pode conter esses caracteres.
+  const PT_ONLY = /[ãõç]/u;
+
+  it('nenhum valor vazio em EN fora do allowlist; nenhum em ES ou PT', () => {
+    expect(Object.entries(en).filter(([, v]) => v === '').map(([k]) => k)).toEqual(EMPTY_ALLOWLIST);
+    expect(Object.entries(es).filter(([, v]) => v === '')).toEqual([]);
+    expect(Object.entries(pt).filter(([, v]) => v === '')).toEqual([]);
+  });
+
+  it('nenhum caractere só-PT (ã/õ/ç) em nenhum valor de EN/ES', () => {
+    for (const dict of [en, es]) {
+      expect(Object.entries(dict).filter(([, v]) => PT_ONLY.test(v)).map(([k]) => k)).toEqual([]);
+    }
   });
 });
 

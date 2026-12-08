@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CURRENT_VERSION, hasUnreadableSave, loadSave, migrate, readLineage, saveCharacter } from './save';
-import { addGold, createCharacter } from './rules';
+import { CURRENT_VERSION, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './save';
+import { addGold, createCharacter, TOTAL_XP_TO_100 } from './rules';
+import type { Lineage, Transaction } from './types';
 
 const hero = () => createCharacter({ name: 'Teste', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
 const store = new Map<string, string>();
@@ -97,6 +98,12 @@ describe('save v4 (Fase 4, lote 1)', () => {
     expect(readLineage({ heroes: [{ name: 'A' }], lastDeath: 1 })).toEqual({ heroes: [], pending: undefined });
   });
 
+  it('migrate limita XP acima do teto e ouro negativo (save adulterado)', () => {
+    const c = migrate({ version: 4, character: { ...hero(), xp: 999_999_999, gold: -50 } }).character;
+    expect(c.xp).toBe(TOTAL_XP_TO_100);
+    expect(c.gold).toBe(0);
+  });
+
   it('loadSave carrega save v4 do localStorage', () => {
     store.set('brave-isekai-save', JSON.stringify({ version: 4, character: { ...hero(), gold: 123 } }));
     const loaded = loadSave()!;
@@ -105,8 +112,38 @@ describe('save v4 (Fase 4, lote 1)', () => {
   });
 });
 
+describe('linhagem: round-trip de persistência (M-21)', () => {
+  const lineage: Lineage = {
+    heroes: [
+      { id: 'h1', name: 'Aldric', sex: 'Masculino', avatar: 'avatar_01', gameClass: 'physical', level: 10, age: 90, rank: 'B', gold: 1000, inheritance: 250, diedAt: 123 },
+    ],
+    pending: 'h1',
+  };
+
+  it('saveLineage → loadLineage preserva heróis e pendente', () => {
+    saveLineage(lineage);
+    expect(loadLineage()).toEqual(lineage);
+  });
+
+  it('deleteSave apaga só o save do personagem, não a linhagem', () => {
+    saveCharacter(hero());
+    saveLineage(lineage);
+    deleteSave();
+    expect(loadSave()).toBeNull();
+    expect(loadLineage()).toEqual(lineage);
+    expect(store.get('brave-isekai-save')).toBeUndefined();
+  });
+
+  it('loadLineage com dado corrompido devolve linhagem vazia', () => {
+    store.set('brave-isekai-lineage', '{invalid json');
+    expect(loadLineage()).toEqual({ heroes: [] });
+    store.set('brave-isekai-lineage', JSON.stringify({ heroes: [{ name: 'Sem id' }] }));
+    expect(loadLineage()).toEqual({ heroes: [], pending: undefined });
+  });
+});
+
 describe('carteira com parâmetros por id (Fase 4, lote 1)', () => {
-  const txs = (list: any[]) => migrate({ version: 4, character: { ...hero(), transactions: list } }).character.transactions;
+  const txs = (list: Transaction[]) => migrate({ version: 4, character: { ...hero(), transactions: list } }).character.transactions;
 
   it('preserva transação com parâmetros por id', () => {
     const [v] = txs([{ label: 'Vitória: Slime Azul', key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 30, at: 1 }]);

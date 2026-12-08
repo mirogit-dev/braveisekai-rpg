@@ -79,12 +79,23 @@ export function previewWork(c: Character, now = Date.now()) {
 export const summarizeEvents = (events: string[]) =>
   [...new Set(events)].map((id) => `${events.filter((x) => x === id).length}x ${eventName(id)}`).join(', ') || t('core.work.no_events');
 
+/**
+ * Unidade de Mana no idioma ativo ("Mana" em PT/EN, "Maná" em ES).
+ * Não há chave avulsa para a unidade: ela é extraída de
+ * `core.combat.mana_note` ("+{amount} Mana" / "+{amount} Maná"), a chave
+ * que já carrega a unidade traduzida (a grafia "Maná" em ES vem da F2).
+ */
+export const manaUnit = () => {
+  const unit = t('core.combat.mana_note', { amount: 0 }).replace(/^\+0\s*/, '');
+  return unit === 'Mana' || unit === 'Maná' ? unit : 'Mana';
+};
+
 /** Texto de um mini evento com o efeito que ele teve ("Desmoronamento Leve: -7% HP, -8 Mana"). */
 export function eventLine(profession: Profession, eventId: string) {
   const job = JOBS[profession];
   const bad = job.bad.find((x) => x.id === eventId);
   if (bad) {
-    const effects = [bad.hpPct && `-${bad.hpPct}% HP`, bad.mana && `-${bad.mana} Mana`].filter(Boolean).join(', ');
+    const effects = [bad.hpPct && `-${bad.hpPct}% HP`, bad.mana && `-${bad.mana} ${manaUnit()}`].filter(Boolean).join(', ');
     return t('core.work.event_bad', { name: eventName(eventId), effects });
   }
   return t('core.work.event_good', { name: eventName(eventId), extra: job.good.extra });

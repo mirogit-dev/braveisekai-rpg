@@ -399,7 +399,7 @@
     "id": "mage_30_apocalypse_nova",
     "name": "Cataclismo Supremo",
     "level": 100,
-    "mana": 1,
+    "mana": 1000,
     "effect": "Magia de rank máximo: causa 3.000 + (Poder × 10) de dano mágico absoluto com +30% de chance de crítico.",
     "class": "magical",
     "number": 30

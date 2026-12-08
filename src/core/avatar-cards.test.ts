@@ -128,12 +128,14 @@ describe('cartas de lore dos avatares na criação de personagem', () => {
     // especificidade e os retratos da arena no modal de batalha cresceriam
     // de 130px para 220px — regressão que a primeira versão da PR tinha.
     const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-    expect(css).toContain('.modal.avatar-card .art.portrait{max-width:220px');
-    expect(css).not.toContain('.modal .art.portrait{');
-    expect(css).toContain('.fighter .art{max-width:130px');
+    // Comparação sem espaços: uma reformatada do CSS não deve quebrar a trava.
+    const flat = css.replace(/\s+/g, '');
+    expect(flat).toContain('.modal.avatar-card.art.portrait{max-width:220px');
+    expect(flat).not.toContain('.modal.art.portrait{');
+    expect(flat).toContain('.fighter.art{max-width:130px');
     // O botão "Conhecer o herói" também é escopado (.pick ...) e a regra
     // da dica genérica removida não existe mais.
-    expect(css).toContain('.pick .avatar-meet-btn{width:100%');
+    expect(flat).toContain('.pick.avatar-meet-btn{width:100%');
     expect(css).not.toContain('.avatar-hint');
   });
 });

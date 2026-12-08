@@ -4,7 +4,7 @@ import { REGIONS, findMonsterById } from '../core/monsters';
 import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, professionName, regionName, resolveParams, scrollLabel, statLabel, targetName } from '../core/data-names';
 import { huntBlock, type Frame, type Outcome, type Side } from '../core/combat';
 import { parseEffect } from '../core/effects';
-import { JOBS, TIERS, CYCLE_MS, previewWork, summarizeEvents } from '../core/work';
+import { JOBS, TIERS, CYCLE_MS, manaUnit, previewWork, summarizeEvents } from '../core/work';
 import { SCROLLS, board, categoryOf, contractById, contractLimit, nextPromotion, progressOf, refreshFee } from '../core/guild';
 import { LANGUAGES, LANGUAGE_LABELS, getLanguage, locale, t } from '../core/i18n';
 import { THEMES, type ThemeId } from '../core/themes';
@@ -153,7 +153,7 @@ function deckView(c: Character, ui: UiState) {
   const unique = [...new Set(c.deck)];
   const cost = c.deck.length ? Math.round(c.deck.reduce((a, id) => a + CARD_BY_ID.get(id)!.mana, 0) / c.deck.length) : 0;
   return `${banner('IMG_BANNER_DECK', t('ui.deck.banner_kicker'), t('ui.deck.title'), t('ui.deck.banner_text'), 'cards')}
-  ${panel(t('ui.deck.equipped'), `<div class="meter-line"><i style="width:${c.deck.length * 5}%"></i></div><p class="hint">${t('ui.deck.avg_cost', { cost })}</p><div class="equipped">${unique.map((id) => { const x = CARD_BY_ID.get(id)!; const kind = cardKind(x); return `<button class="slot ${kind}" data-remove="${c.deck.lastIndexOf(id)}">${icon(KINDS[kind].glyph)}<span>${esc(cardName(x.id))}<small>${x.mana} Mana</small></span><b>×${c.deck.filter((d) => d === id).length}</b></button>`; }).join('') || `<p class="hint">${t('ui.deck.empty')}</p>`}</div>`, `${c.deck.length}/20`)}
+  ${panel(t('ui.deck.equipped'), `<div class="meter-line"><i style="width:${c.deck.length * 5}%"></i></div><p class="hint">${t('ui.deck.avg_cost', { cost })}</p><div class="equipped">${unique.map((id) => { const x = CARD_BY_ID.get(id)!; const kind = cardKind(x); return `<button class="slot ${kind}" data-remove="${c.deck.lastIndexOf(id)}">${icon(KINDS[kind].glyph)}<span>${esc(cardName(x.id))}<small>${x.mana} ${manaUnit()}</small></span><b>×${c.deck.filter((d) => d === id).length}</b></button>`; }).join('') || `<p class="hint">${t('ui.deck.empty')}</p>`}</div>`, `${c.deck.length}/20`)}
   <div class="tabs">${filters.map(([id, l]) => `<button data-deck-filter="${id}" class="${ui.deckFilter === id ? 'active' : ''}">${l}</button>`).join('')}</div>
   <div class="card-grid">${shown.map((x) => { const n = c.deck.filter((id) => id === x.id).length, locked = x.level > c.level; return gameCard(x, `<button class="btn small ${locked ? '' : 'primary'}" data-add="${x.id}" ${off(locked || n >= 5 || c.deck.length >= 20)}>${locked ? `${icon('lock')} ${t('ui.deck.level_lock', { level: x.level })}` : t('ui.deck.equip', { n })}</button>`, locked ? 'locked' : n ? 'owned' : ''); }).join('') || `<p class="hint">${t('ui.deck.no_cards')}</p>`}</div>`;
 }
@@ -189,7 +189,7 @@ export function workTimer(c: Character) {
   const left = Math.max(0, c.idle.startedAt + total - Date.now());
   const next = Math.max(0, c.idle.startedAt + (r.cycles + 1) * CYCLE_MS - Date.now());
   const clock = (ms: number) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
-  return `<div class="clock">${clock(left)}</div><div class="meter-line"><i style="width:${pct(total - left, total)}%"></i></div><p class="hint">${t('ui.work.next_cycle', { time: clock(next) })}</p><div class="stats"><span><small>${t('ui.work.cycles_label')}</small>${r.cycles}/${r.total}</span><span><small>${itemName(r.item)}</small>${r.items}</span><span><small>XP</small>${r.xp}</span><span><small>Mana</small>${fmt(r.mana)}</span><span><small>HP</small>${fmt(r.hp)}</span></div><p class="hint">${t('ui.work.events', { events: summarizeEvents(r.events) })}</p>`;
+  return `<div class="clock">${clock(left)}</div><div class="meter-line"><i style="width:${pct(total - left, total)}%"></i></div><p class="hint">${t('ui.work.next_cycle', { time: clock(next) })}</p><div class="stats"><span><small>${t('ui.work.cycles_label')}</small>${r.cycles}/${r.total}</span><span><small>${itemName(r.item)}</small>${r.items}</span><span><small>XP</small>${r.xp}</span><span><small>${manaUnit()}</small>${fmt(r.mana)}</span><span><small>HP</small>${fmt(r.hp)}</span></div><p class="hint">${t('ui.work.events', { events: summarizeEvents(r.events) })}</p>`;
 }
 function workView(c: Character) {
   const tier = TIERS[c.city];

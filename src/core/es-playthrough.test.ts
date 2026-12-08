@@ -108,7 +108,7 @@ describe('playthrough ES (Fase 3)', () => {
     const r = fight(c, 'slime_azul', () => 0.5);
     const log = r.log.join('\n');
     const summary = r.summary.join('\n');
-    // Notas do log em ES (nomes das cartas são dados, Fase 5, e ficam em PT).
+    // Notas do log em ES (na Fase 5 os nomes das cartas traduzem na exibição; o que fica em PT é o `effect` do cards.json, lido pelo parser).
     expect(log).toMatch(/barrera de \d+|curó \d+ HP|\d+ de daño/);
     expect(log).not.toContain('barreira de');
     expect(summary).toMatch(/Victoria en \d+ turnos|Derrota|Huiste|Empate tras 50 turnos/);
@@ -131,7 +131,7 @@ describe('playthrough ES (Fase 3)', () => {
     expect(guildHtml).toContain(' Oro</span>');
     expect(guildHtml).not.toContain('Ouro');
     // Extrato: transação de vitória renderizada em ES.
-    const c2 = { ...c, transactions: [{ key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() }] } as any;
+    const c2 = { ...c, transactions: [{ label: 'Vitória: Slime Azul', key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() }] };
     const html = page(c2, ui('personagem', 'wallet'));
     expect(html).toContain('Victoria: Slime Azul');
   });
@@ -327,7 +327,7 @@ describe('playthrough ES (Fase 4, lote 5)', () => {
     // El parámetro guarda el ID; la línea solo se resuelve al renderizar.
     expect(note.params?.event).toBe('minerios.bad.desmoronamento_leve');
     const notices = page(after, ui('personagem', 'notices'));
-    expect(notices).toContain('Minievento (Minerales): Derrumbe Leve: -7% HP, -8 Mana.');
+    expect(notices).toContain('Minievento (Minerales): Derrumbe Leve: -7% HP, -8 Maná.');
     expect(notices).not.toContain('Desmoronamento Leve');
     expect(notices).not.toContain('Minérios');
     // Informe final: la profesión se traduce y el resumen de eventos se re-traduce.
