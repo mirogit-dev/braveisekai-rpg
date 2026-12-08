@@ -1,10 +1,18 @@
-/** Trabalho Idle (GDD 0.2): ciclos de 15 min por horário real, até 6 h, com mini-eventos de Sorte. */
-import type { Character, City, Profession } from './types';
+/** Trabalho Idle (GDD 0.2, revisão 0.6.18): ciclos de 15 min por horário real, até 6 h, com mini-eventos de Sorte.
+ * Revisão 0.6.18 — redesenho dos mini eventos: postura ao iniciar (Cauteloso/Equilibrado/Ambicioso),
+ * trava de HP (não começa com HP ≤ 30% do máx; o trabalho encerra quando um evento deixa o HP ≤ 30%),
+ * eventos com escolha na volta (o trabalho pausa no evento até o jogador decidir) e sem repetição do
+ * mesmo evento ruim em ciclos consecutivos. */
+import type { Character, City, Profession, WorkChoice, WorkPendingEvent, WorkPosture } from './types';
 import { addItem, addXp, countStats, notice } from './rules';
 import { eventName } from './data-names';
 import { t } from './i18n';
 
 export const CYCLE_MS = 15 * 60_000;
+/** Piso de HP do trabalho: abaixo disto não se começa nem se continua a trabalhar. */
+export const HP_FLOOR_PCT = 30;
+/** XP da troca do evento bom: cada item extra vira 5 XP em vez de item. */
+export const TRADE_XP_PER_ITEM = 5;
 export const TIERS: Record<City, { mana: number; items: [number, number]; xp: number; value: number }> = {
   Verena: { mana: 2, items: [1, 2], xp: 15, value: 5 },
   Kaelis: { mana: 5, items: [2, 3], xp: 45, value: 16 },
@@ -21,8 +29,31 @@ export const JOBS: Record<Profession, { items: Record<City, string>; bad: Bad[];
   lenhador: { items: { Verena: 'madeira_de_carvalho', Kaelis: 'pinho_prateado', Zarik: 'ebano_vulcanico' }, bad: [{ id: 'lenhador.bad.galho_cadente', hpPct: 6, mana: 6 }, { id: 'lenhador.bad.farpas_profundas', hpPct: 4, mana: 0 }], good: { id: 'lenhador.good.tronco_nobre', extra: 2 } },
   algodao: { items: { Verena: 'algodao_macio', Kaelis: 'la_flor_termica', Zarik: 'seda_ignifuga' }, bad: [{ id: 'algodao.bad.picada_de_insetos', hpPct: 3, mana: 6 }, { id: 'algodao.bad.alergia_a_fibra', hpPct: 0, mana: 10 }], good: { id: 'algodao.good.fardo_intacto', extra: 2 } },
 };
+/** Posturas (0.6.18): multiplicadores de chance de evento, de dano dos eventos ruins e de recompensa. */
+export const POSTURES: Record<WorkPosture, { bad: number; good: number; damage: number; reward: number }> = {
+  cautious: { bad: 0.5, good: 0.8, damage: 0.5, reward: 0.9 },
+  balanced: { bad: 1, good: 1, damage: 1, reward: 1 },
+  ambitious: { bad: 1.5, good: 1.5, damage: 1.5, reward: 1.2 },
+};
+export const isWorkPosture = (v: unknown): v is WorkPosture => v === 'cautious' || v === 'balanced' || v === 'ambitious';
 export function eventOdds(luck: number) {
   return luck <= 20 ? { bad: 0.25, good: 0.03 } : luck <= 50 ? { bad: 0.16, good: 0.08 } : luck <= 80 ? { bad: 0.09, good: 0.14 } : { bad: 0.04, good: 0.22 };
+}
+/** Chances já com a postura; ruim + bom nunca passa de 0,59. */
+export function postureOdds(luck: number, posture: WorkPosture = 'balanced') {
+  const base = eventOdds(luck);
+  const p = POSTURES[posture];
+  let bad = base.bad * p.bad;
+  let good = base.good * p.good;
+  if (bad + good >= 0.6) { const s = 0.59 / (bad + good); bad *= s; good *= s; }
+  return { bad, good };
+}
+/** Efeito de um evento ruim já com o multiplicador de dano da postura (valores inteiros, para baixo). */
+export function adjustedBadEffect(profession: Profession, eventId: string, posture: WorkPosture = 'balanced') {
+  const ev = JOBS[profession].bad.find((x) => x.id === eventId);
+  if (!ev) return null;
+  const d = POSTURES[posture].damage;
+  return { hpPct: Math.floor(ev.hpPct * d), mana: Math.floor(ev.mana * d) };
 }
 /** Sorteio com semente: recarregar a página não permite "rolar de novo" o resultado. */
 export function seeded(seed: number) {
@@ -34,46 +65,94 @@ export function seeded(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-export function startWork(c: Character, profession: Profession, duration: number, now = Date.now()): Character {
+export function startWork(c: Character, profession: Profession, duration: number, now = Date.now(), posture: WorkPosture = 'balanced'): Character {
   if (c.idle) throw Error(t('core.error.already_working'));
   if (c.mana < TIERS[c.city].mana) throw Error(t('core.error.work_mana'));
+  if (c.hp <= (c.maxHp * HP_FLOOR_PCT) / 100) throw Error(t('core.error.work_low_hp'));
   const buffs = c.activeEffects.filter((e) => e.endsAt > now).map((e) => ({ effectId: e.effectId, stat: e.stat, value: e.value, from: now, to: e.endsAt }));
-  return { ...c, idle: { profession, city: c.city, startedAt: now, duration: Math.min(360, duration), luck: c.luck, buffs, baseHp: c.hp, baseMana: c.mana, notified: 0 } };
+  return { ...c, idle: { profession, city: c.city, startedAt: now, duration: Math.min(360, duration), luck: c.luck, buffs, baseHp: c.hp, baseMana: c.mana, notified: 0, posture: isWorkPosture(posture) ? posture : 'balanced', decisions: {} } };
 }
 export function previewWork(c: Character, now = Date.now()) {
   const idle = c.idle!;
   const tier = TIERS[idle.city];
   const job = JOBS[idle.profession];
+  const posture = idle.posture ?? 'balanced';
+  const post = POSTURES[posture];
   const total = Math.floor(idle.duration / 15);
   const elapsed = Math.min(total, Math.max(0, Math.floor((now - idle.startedAt) / CYCLE_MS)));
   const rng = seeded(idle.startedAt);
   // Trabalhos iniciados antes da 0.6.1 não têm a fotografia dos efeitos.
   const buffs = idle.buffs ?? c.activeEffects.map((e) => ({ ...e, from: 0, to: e.endsAt }));
   const bonusAt = (stat: 'XP' | 'luck', at: number) => buffs.filter((b) => b.stat === stat && b.from <= at && at < b.to).reduce((a, b) => a + b.value, 0);
+  const decisions = idle.decisions ?? {};
   // HP e Mana de partida ficam guardados no trabalho, pois c.hp e c.mana passam a refletir cada ciclo na hora.
-  let mana = idle.baseMana ?? c.mana, hp = idle.baseHp ?? c.hp, items = 0, cycles = 0, exhausted = false, xp = 0;
+  let mana = idle.baseMana ?? c.mana, hp = idle.baseHp ?? c.hp, itemsFloat = 0, cycles = 0, exhausted = false, hpPaused = false, xp = 0;
   const events: string[] = [];
-  while (cycles < elapsed && !exhausted) {
+  let pendingEvent: WorkPendingEvent | null = null;
+  let lastBadId: string | undefined;
+  while (cycles < elapsed && !exhausted && !hpPaused && !pendingEvent) {
+    const cycleNo = cycles + 1;
     const at = idle.startedAt + cycles * CYCLE_MS;
-    const odds = eventOdds(Math.min(100, (idle.luck ?? c.luck) + bonusAt('luck', at)));
-    cycles++;
-    xp += tier.xp * (1 + bonusAt('XP', at) / 100);
-    items += tier.items[0] + Math.floor(rng() * (tier.items[1] - tier.items[0] + 1));
-    mana -= tier.mana;
+    const odds = postureOdds(Math.min(100, (idle.luck ?? c.luck) + bonusAt('luck', at)), posture);
+    const cycleXp = tier.xp * (1 + bonusAt('XP', at) / 100) * post.reward;
+    const cycleItems = tier.items[0] + Math.floor(rng() * (tier.items[1] - tier.items[0] + 1));
     const roll = rng();
+    let eventId: string | undefined;
+    let kind: 'bad' | 'good' | undefined;
     if (roll < odds.bad) {
       const ev = job.bad[Math.floor(rng() * job.bad.length)];
-      mana -= ev.mana;
-      hp = Math.max(1, hp - Math.floor((c.maxHp * ev.hpPct) / 100));
-      events.push(ev.id);
+      // Sem repetição: o mesmo evento ruim não sai em ciclos consecutivos.
+      if (ev.id !== lastBadId) { eventId = ev.id; kind = 'bad'; }
     } else if (roll < odds.bad + odds.good) {
-      items += job.good.extra;
-      events.push(job.good.id);
+      eventId = job.good.id; kind = 'good';
+    }
+    if (eventId && kind) {
+      const decision = decisions[String(cycleNo)];
+      if (!decision) {
+        // O ciclo ainda não valeu: o evento só se aplica depois da escolha.
+        pendingEvent = { cycle: cycleNo, eventId, kind };
+        break;
+      }
+      let xpGain = cycleXp;
+      let itemsGain = cycleItems;
+      if (kind === 'bad') {
+        const adj = adjustedBadEffect(idle.profession, eventId, posture)!;
+        if (decision === 'safe') {
+          // Segura: metade do dano, mas perde o XP do ciclo.
+          hp = Math.max(1, hp - Math.floor((c.maxHp * Math.floor(adj.hpPct / 2)) / 100));
+          mana -= Math.floor(adj.mana / 2);
+          xpGain = 0;
+        } else {
+          // Ousada: dano total, +25% de XP no ciclo.
+          hp = Math.max(1, hp - Math.floor((c.maxHp * adj.hpPct) / 100));
+          mana -= adj.mana;
+          xpGain = cycleXp * 1.25;
+        }
+        lastBadId = eventId;
+      } else if (decision === 'trade') {
+        // Trocar: os itens extra viram XP, em vez de itens.
+        xpGain = cycleXp + job.good.extra * TRADE_XP_PER_ITEM;
+      } else {
+        // Guardar: os itens extra entram como sempre.
+        itemsGain = cycleItems + job.good.extra;
+      }
+      events.push(eventId);
+      mana -= tier.mana;
+      xp += xpGain;
+      itemsFloat += itemsGain * post.reward;
+      cycles++;
+      if (kind === 'bad' && hp <= (c.maxHp * HP_FLOOR_PCT) / 100) hpPaused = true;
+    } else {
+      mana -= tier.mana;
+      xp += cycleXp;
+      itemsFloat += cycleItems * post.reward;
+      cycles++;
     }
     if (mana <= 0) { mana = 0; exhausted = true; }
   }
+  const items = Math.floor(itemsFloat + 1e-9);
   const bonus = c.goddessBonus === 'worker' ? Math.ceil(items * 0.15) : 0;
-  return { cycles, total, items: items + bonus, bonus, mana, hp, events, exhausted, done: exhausted || elapsed >= total, item: job.items[idle.city], value: tier.value, xp: Math.floor(xp + 1e-9) };
+  return { cycles, total, items: items + bonus, bonus, mana, hp, events, exhausted, hpPaused, pendingEvent, done: !pendingEvent && (exhausted || hpPaused || elapsed >= total), item: job.items[idle.city], value: tier.value, xp: Math.floor(xp + 1e-9) };
 }
 /** Resumo de eventos por ID (o nome exibido vem de `data.event.<id>`). */
 export const summarizeEvents = (events: string[]) =>
@@ -91,34 +170,66 @@ export const manaUnit = () => {
 };
 
 /** Texto de um mini evento com o efeito que ele teve ("Desmoronamento Leve: -7% HP, -8 Mana"). */
-export function eventLine(profession: Profession, eventId: string) {
+export function eventLine(profession: Profession, eventId: string, posture: WorkPosture = 'balanced') {
   const job = JOBS[profession];
   const bad = job.bad.find((x) => x.id === eventId);
   if (bad) {
-    const effects = [bad.hpPct && `-${bad.hpPct}% HP`, bad.mana && `-${bad.mana} ${manaUnit()}`].filter(Boolean).join(', ');
+    const adj = adjustedBadEffect(profession, eventId, posture)!;
+    const effects = [adj.hpPct && `-${adj.hpPct}% HP`, adj.mana && `-${adj.mana} ${manaUnit()}`].filter(Boolean).join(', ');
     return t('core.work.event_bad', { name: eventName(eventId), effects });
   }
   return t('core.work.event_good', { name: eventName(eventId), extra: job.good.extra });
 }
 
+/** Opções de um evento pendente, com o efeito concreto de cada uma (para a UI). */
+export function eventChoices(c: Character) {
+  const pending = c.idle ? previewWork(c).pendingEvent : null;
+  if (!pending || !c.idle) return null;
+  const posture = c.idle.posture ?? 'balanced';
+  if (pending.kind === 'bad') {
+    const adj = adjustedBadEffect(c.idle.profession, pending.eventId, posture)!;
+    return {
+      kind: 'bad' as const, eventId: pending.eventId,
+      safe: { hpPct: Math.floor(adj.hpPct / 2), mana: Math.floor(adj.mana / 2) },
+      bold: { hpPct: adj.hpPct, mana: adj.mana },
+    };
+  }
+  const extra = JOBS[c.idle.profession].good.extra;
+  return { kind: 'good' as const, eventId: pending.eventId, keep: { extra }, trade: { xp: extra * TRADE_XP_PER_ITEM } };
+}
+
 /**
- * Aplica na hora o que cada ciclo concluído já causou: HP e Mana do personagem acompanham o trabalho
- * e cada mini evento novo vira uma notificação com os detalhes. É idempotente (o resultado vem sempre da
- * mesma conta do relatório final) e devolve o próprio `c` quando nada mudou.
+ * Decide um mini evento pendente e retoma o trabalho a partir desse ciclo.
+ * A decisão fica guardada em `idle.decisions[ciclo]`; como o sorteio é
+ * determinístico (semente = início do trabalho), o próximo `previewWork`
+ * reproduz os mesmos sorteios e continua depois do evento decidido.
+ */
+export function resolveWorkEvent(c: Character, choice: WorkChoice): Character {
+  if (!c.idle) throw Error(t('core.error.work_no_pending'));
+  const r = previewWork(c);
+  if (!r.pendingEvent) throw Error(t('core.error.work_no_pending'));
+  const valid = r.pendingEvent.kind === 'bad' ? choice === 'safe' || choice === 'bold' : choice === 'keep' || choice === 'trade';
+  if (!valid) throw Error(t('core.error.work_bad_choice'));
+  return { ...c, idle: { ...c.idle, decisions: { ...(c.idle.decisions ?? {}), [r.pendingEvent.cycle]: choice }, pendingNotified: undefined } };
+}
+
+/**
+ * Aplica na hora o que cada ciclo concluído já causou: HP e Mana do personagem acompanham o trabalho.
+ * Um evento novo não é aplicado na hora: o trabalho pausa nele, gera UMA só notificação
+ * (`work.event_pending`) e só continua depois da decisão (`resolveWorkEvent`).
+ * É idempotente e devolve o próprio `c` quando nada mudou.
  */
 export function progressWork(c: Character, now = Date.now()): Character {
   if (!c.idle) return c;
   const idle = { ...c.idle, baseHp: c.idle.baseHp ?? c.hp, baseMana: c.idle.baseMana ?? c.mana };
   const r = previewWork({ ...c, idle }, now);
-  const seen = Math.min(idle.notified ?? 0, r.events.length);
-  const fresh = r.events.slice(seen);
-  if (!fresh.length && c.hp === r.hp && c.mana === r.mana && c.idle.baseHp !== undefined && c.idle.baseMana !== undefined && c.idle.notified === r.events.length) return c;
-  let n: Character = { ...c, hp: r.hp, mana: r.mana, idle: { ...idle, notified: r.events.length } };
-  for (const id of fresh) {
-    const bad = JOBS[idle.profession].bad.some((x) => x.id === id);
-    // O parâmetro guarda o ID do evento (plano § 3.5): a linha com os
-    // efeitos só é resolvida na renderização (`resolveParams`).
-    n = notice(n, 'work.event', 'work', bad ? 2 : 1, { profession: idle.profession, event: id });
+  const pending = r.pendingEvent;
+  const pendingNew = !!pending && idle.pendingNotified !== pending.cycle;
+  if (!pendingNew && c.hp === r.hp && c.mana === r.mana && c.idle.baseHp !== undefined && c.idle.baseMana !== undefined && c.idle.notified === r.events.length) return c;
+  let n: Character = { ...c, hp: r.hp, mana: r.mana, idle: { ...idle, notified: r.events.length, pendingNotified: pending ? pending.cycle : undefined } };
+  if (pendingNew && pending) {
+    // A postura vai no parâmetro para a linha do evento sair com os números ajustados.
+    n = notice(n, 'work.event_pending', 'work', pending.kind === 'bad' ? 2 : 1, { profession: idle.profession, event: pending.eventId, posture: idle.posture ?? 'balanced' });
   }
   return n;
 }
@@ -132,10 +243,17 @@ export function finishWork(c: Character, now = Date.now()): Character {
   if (r.items) n = addItem(n, r.item, 'coletaveis', r.items, r.value);
   if (r.xp) n = addXp(n, r.xp).character;
   const hurt = r.hp < n.maxHp * 0.3 && lostHp > 0;
-  const key = r.exhausted ? 'work.exhausted' : r.cycles < r.total ? 'work.stopped' : 'work.completed';
+  // Um evento pendente no fim não valeu: só os ciclos decididos entram no relatório.
+  const key = r.exhausted ? 'work.exhausted' : r.hpPaused ? 'work.hp_low' : r.cycles < r.total ? 'work.stopped' : 'work.completed';
   // `events` guarda a lista de IDs (plano § 3.5): o resumo só é montado
   // na renderização (`resolveParams`), no idioma ativo.
   return notice(n, key, 'work', r.exhausted || hurt ? 3 : 2, { profession, item: r.item, amount: r.items, bonus: r.bonus, xp: r.xp, mana: spent, hp: lostHp, events: r.events.join(',') }, n.hp < n.maxHp * 0.5 ? 'cidade' : 'inventario');
 }
-/** Encerra sozinho quando o prazo acaba ou a Mana zera. */
-export const settleWork = (c: Character, now = Date.now()) => (c.idle && previewWork(c, now).done ? finishWork(c, now) : c);
+/** Encerra sozinho quando o prazo acaba, a Mana zera ou o HP bate no piso — nunca com evento pendente:
+ * nesse caso o trabalho fica pausado até a decisão (`resolveWorkEvent`) ou o encerramento manual. */
+export function settleWork(c: Character, now = Date.now()): Character {
+  if (!c.idle) return c;
+  const r = previewWork(c, now);
+  if (r.done) return finishWork(c, now);
+  return c;
+}

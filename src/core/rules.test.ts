@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { addCardToDeck, addEffect, addItem, addXp, ALL_CARDS, attributeCap, CARD_BY_ID, consumeItem, craft, createCharacter, clearReadNotices, getCardsForClass, notice, rankTitle, serviceCost, shortGold, spendAttributePoint, xpToNext, TOTAL_XP_TO_100 } from './rules';
 import { parseEffect } from './effects';
 import { activityKey, clock, ifaStatus } from '../ui/ifa';
-import { finishWork, previewWork, progressWork, seeded, startWork, CYCLE_MS, TIERS } from './work';
+import { finishWork, previewWork, progressWork, resolveWorkEvent, seeded, startWork, CYCLE_MS, TIERS } from './work';
 import { buildMonster, fight, makeFighter, playCard, playerFighter, xpReward } from './combat';
 import { findMonsterById, REGIONS } from './monsters';
 import { accept, board, categoryOf, checkDeliveries, claim, hunt, recordKill, refreshBoard, refreshFee, register, BOARD_SIZE, ROTATION_MS } from './guild';
@@ -16,6 +16,16 @@ import { migrate, readLineage } from './save';
 import { advanceTime, createSuccessor, heirTitle, pendingAncestor, recordDeath, YEAR_MS } from './lineage';
 
 const hero = () => createCharacter({ name: 'Teste', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
+/** Resolve todos os eventos pendentes (ousada/guardar) para testes que assumem o turno completo. */
+const decided = (c: ReturnType<typeof hero>, now = Date.now()) => {
+  let n = c;
+  for (let i = 0; i < 40; i++) {
+    const r = previewWork(n, now);
+    if (!r.pendingEvent) return n;
+    n = resolveWorkEvent(n, r.pendingEvent.kind === 'bad' ? 'bold' : 'keep');
+  }
+  throw Error('eventos demais');
+};
 const effect = (id: string) => parseEffect(CARD_BY_ID.get(id)!);
 const dummy = () => makeFighter({ name: 'Alvo', hp: 5000, maxHp: 5000, mana: 5000, maxMana: 5000, power: 10, resistance: 0, luck: 0, deck: [] });
 
@@ -141,15 +151,18 @@ describe('curva de XP (rebalanceamento Beta 0.7)', () => {
 describe('trabalho idle', () => {
   it('cobra 2 de Mana por ciclo em Verena e para em 6 h', () => {
     const c = startWork({ ...hero(), luck: 100 }, 'minerios', 360, 1000);
-    const r = previewWork(c, 1000 + CYCLE_MS * 100);
+    const r = previewWork(decided(c, 1000 + CYCLE_MS * 100), 1000 + CYCLE_MS * 100);
     expect(r.cycles).toBe(24);
     expect(c.mana - r.mana).toBeGreaterThanOrEqual(48);
   });
   it('resultado não muda ao recarregar e não mata', () => {
-    const c = startWork({ ...hero(), hp: 5 }, 'minerios', 360, 7777);
+    const c = startWork(hero(), 'minerios', 360, 7777);
     const end = 7777 + CYCLE_MS * 24;
     expect(previewWork(c, end)).toEqual(previewWork(c, end));
-    expect(finishWork(c, end).hp).toBeGreaterThanOrEqual(1);
+    expect(finishWork(decided(c, end), end).hp).toBeGreaterThanOrEqual(1);
+  });
+  it('começar com HP ≤ 30% é recusado (trava de HP, 0.6.18)', () => {
+    expect(() => startWork({ ...hero(), hp: 5 }, 'minerios', 360, 7777)).toThrow('HP abaixo de 30%');
   });
   it('encerrar cedo não dá itens de ciclo incompleto', () => {
     const c = startWork(hero(), 'flores', 360, 0);
@@ -309,13 +322,14 @@ describe('beta 0.6.1', () => {
   const H = 3600_000;
   const worker = () => ({ ...hero(), level: 20, mana: 400, maxMana: 400 });
   it('efeito ativo no início do trabalho vale só enquanto dura, mesmo depois de expirar', () => {
-    const c = startWork(addEffect(worker(), 'talisma_do_saber', 'XP', 100, 60, 0), 'flores', 120, 0);
-    const done = previewWork({ ...c, activeEffects: [] }, 2 * H);
+    // Semente 4885: 8 ciclos de Flores sem mini evento, para o XP medir só o efeito.
+    const c = startWork(addEffect(worker(), 'talisma_do_saber', 'XP', 100, 60, 4885), 'flores', 120, 4885);
+    const done = previewWork({ ...c, activeEffects: [] }, 4885 + 2 * H);
     expect(done.xp).toBe(4 * 30 + 4 * 15);
   });
   it('efeito usado no meio do trabalho não é retroativo', () => {
-    const c = addEffect(startWork(worker(), 'flores', 120, 0), 'talisma_do_saber', 'XP', 100, 600, H);
-    expect(previewWork(c, 2 * H).xp).toBe(4 * 15 + 4 * 30);
+    const c = addEffect(startWork(worker(), 'flores', 120, 4885), 'talisma_do_saber', 'XP', 100, 600, 4885 + H);
+    expect(previewWork(c, 4885 + 2 * H).xp).toBe(4 * 15 + 4 * 30);
   });
   it('gastar ponto de Sorte durante o trabalho não refaz os sorteios', () => {
     const c = startWork(worker(), 'minerios', 360, 5);
@@ -380,44 +394,51 @@ describe('Indicador Flutuante de Atividade', () => {
   });
 });
 
-describe('Mini eventos aplicados na hora', () => {
+describe('Mini eventos com escolha (0.6.18)', () => {
   const base = createCharacter({ name: 'Ev', sex: 'Masculino', avatar: 'x', gameClass: 'physical', goddessBonus: 'worker' });
   const c0 = { ...base, mana: 200, luck: 0 };
-  // Procura um início cujo primeiro ciclo tenha evento ruim, para testar o efeito imediato.
+  // Procura um início cujo primeiro ciclo tenha evento ruim, para testar a pausa e a decisão.
   const findStart = () => {
     for (let i = 0; i < 5000; i++) {
       const s = 1_700_000_000_000 + i;
       const w = startWork(c0, 'minerios', 120, s);
       const r = previewWork(w, s + CYCLE_MS);
-      if (r.events.length === 1 && r.hp < c0.hp) return s;
+      if (r.pendingEvent?.kind === 'bad') return s;
     }
     throw Error('sem semente');
   };
-  it('HP, Mana e notificação mudam assim que o ciclo com evento termina', () => {
+  it('o evento pausa o trabalho sem aplicar o dano e avisa uma só vez', () => {
     const s = findStart();
     const w = startWork(c0, 'minerios', 120, s);
     const before = progressWork(w, s + CYCLE_MS - 1000);
     expect(before.mana).toBe(c0.mana);
     expect(before.notices.length).toBe(c0.notices.length);
     const after = progressWork(w, s + CYCLE_MS + 1000);
-    expect(after.hp).toBeLessThan(c0.hp);
-    expect(after.mana).toBeLessThan(c0.mana - 2);
+    expect(after.hp).toBe(c0.hp);
+    expect(after.mana).toBe(c0.mana);
+    expect(after.notices).toHaveLength(1);
     const note = after.notices[0];
-    expect(note.key).toBe('work.event');
+    expect(note.key).toBe('work.event_pending');
     // Fase 4, lote 5: o parâmetro guarda o ID do evento (plano § 3.5) e a
     // linha com os efeitos só é resolvida na renderização, no idioma ativo.
     expect(note.params?.event).toMatch(/^minerios\.(bad|good)\./);
     expect(t(note.key, resolveParams(note.params ?? {}))).toMatch(/Mana|HP/);
+    expect(previewWork(after, s + CYCLE_MS + 1000).pendingEvent?.kind).toBe('bad');
+    // Idempotente: sem segunda notificação nem mudança de HP/Mana.
+    expect(progressWork(after, s + CYCLE_MS + 2000)).toBe(after);
   });
-  it('é idempotente e o relatório final bate com o que já foi aplicado', () => {
+  it('segura perde menos HP e menos XP que ousada, e o trabalho retoma', () => {
     const s = findStart();
-    const once = progressWork(startWork(c0, 'minerios', 120, s), s + 2 * CYCLE_MS + 5000);
-    expect(progressWork(once, s + 2 * CYCLE_MS + 6000)).toBe(once);
-    const done = finishWork(once, s + 2 * CYCLE_MS + 7000);
-    const direct = finishWork(startWork(c0, 'minerios', 120, s), s + 2 * CYCLE_MS + 7000);
-    expect(done.hp).toBe(direct.hp);
-    expect(done.mana).toBe(direct.mana);
-    expect(done.idle).toBeUndefined();
+    const safe = resolveWorkEvent(progressWork(startWork(c0, 'minerios', 120, s), s + CYCLE_MS + 1000), 'safe');
+    const bold = resolveWorkEvent(progressWork(startWork(c0, 'minerios', 120, s), s + CYCLE_MS + 1000), 'bold');
+    const rs = previewWork(safe, s + 2 * CYCLE_MS);
+    const rb = previewWork(bold, s + 2 * CYCLE_MS);
+    expect(rs.cycles).toBeGreaterThanOrEqual(1);
+    expect(rb.cycles).toBeGreaterThanOrEqual(1);
+    expect(rs.hp).toBeGreaterThan(rb.hp);
+    expect(rs.xp).toBeLessThan(rb.xp);
+    expect(rs.events).toEqual(rb.events);
+    expect(() => resolveWorkEvent(progressWork(startWork(c0, 'minerios', 120, s), s + CYCLE_MS + 1000), 'keep')).toThrow('Escolha inválida');
   });
   it('trabalho antigo, sem HP/Mana de partida, é adotado sem perder nada', () => {
     const s = findStart();
@@ -425,6 +446,8 @@ describe('Mini eventos aplicados na hora', () => {
     legacy.idle = { ...legacy.idle!, baseHp: undefined, baseMana: undefined, notified: undefined };
     const n = progressWork(legacy, s + CYCLE_MS + 1000);
     expect(n.idle!.baseMana).toBe(c0.mana);
-    expect(n.mana).toBeLessThan(c0.mana);
+    expect(n.idle!.baseHp).toBe(c0.hp);
+    const done = finishWork(resolveWorkEvent(n, 'bold'), s + 2 * CYCLE_MS);
+    expect(done.mana).toBeLessThan(c0.mana);
   });
 });
