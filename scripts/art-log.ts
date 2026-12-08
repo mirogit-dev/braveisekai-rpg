@@ -15,6 +15,9 @@ const NEVER = 'Sem texto, letras, números, logotipos, marca d’água ou interf
 const FORMATS = {
   avatar: ['768x1024 (3:4)', 'Retrato em busto, rosto no terço superior, olhando para o observador.'],
   class: ['1024x1024 (1:1)', 'Personagem centralizado, da cintura para cima, com a mesma moldura ornamental dourada das 4 classes.'],
+  // As 4 imagens de classe foram entregues em 768x768 (só o retrato da
+  // Deusa tem 1024x1024): formato próprio para não declarar tamanho errado.
+  'class-768': ['768x768 (1:1)', 'Personagem centralizado, da cintura para cima, com a mesma moldura ornamental dourada das 4 classes.'],
   monster: ['768x768 (1:1)', 'Corpo inteiro e centralizado, dentro dos 70% centrais da largura (a arena corta as laterais para 3:4).'],
   card: ['800x600 (4:3)', 'Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura.'],
   back: ['800x1200 (2:3)', 'Simétrico, ocupando a carta inteira.'],

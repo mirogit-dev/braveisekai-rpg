@@ -151,11 +151,13 @@ describe('brilho da Deusa no lugar da aura', () => {
     expect(css).not.toContain('goddess-glow');
     expect(css).not.toContain('#ffd97a');
     expect(css).not.toContain('#fff0b3');
-    expect(css).toContain('@keyframes goddess-shine');
-    expect(css).toContain('.art.goddess::after,.art.goddess-banner::after');
-    // A moldura e o brilho seguem a cor do tema, e o cartão selecionado também.
-    expect(css).toContain('color-mix(in srgb,var(--gold) 55%,transparent)');
-    expect(css).toContain('color-mix(in srgb,var(--pink) 25%,transparent)');
     expect(css).not.toContain('#e8418b40');
+    // Comparação sem espaços: uma reformatada do CSS não deve quebrar a trava.
+    const flat = css.replace(/\s+/g, '');
+    expect(flat).toContain('@keyframesgoddess-shine');
+    expect(flat).toContain('.art.goddess::after,.art.goddess-banner::after');
+    // A moldura e o brilho seguem a cor do tema, e o cartão selecionado também.
+    expect(flat).toContain('color-mix(insrgb,var(--gold)55%,transparent)');
+    expect(flat).toContain('color-mix(insrgb,var(--pink)25%,transparent)');
   });
 });

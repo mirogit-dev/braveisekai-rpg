@@ -1,24 +1,19 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { artSlots } from '../data/art-slots';
 import { ART_READY } from '../data/art';
-import { addEffect } from './rules';
 import { resolveParams } from './data-names';
 import { t } from './i18n';
-import { checkDeliveries } from './guild';
 import { describe, it, expect } from 'vitest';
-import { addCardToDeck, addXp, ALL_CARDS, CARD_BY_ID, createCharacter, getCardsForClass, notice, clearReadNotices, shortGold } from './rules';
+import { addCardToDeck, addEffect, addItem, addXp, ALL_CARDS, attributeCap, CARD_BY_ID, consumeItem, craft, createCharacter, clearReadNotices, getCardsForClass, notice, rankTitle, serviceCost, shortGold, spendAttributePoint, xpToNext, TOTAL_XP_TO_100 } from './rules';
 import { parseEffect } from './effects';
 import { activityKey, clock, ifaStatus } from '../ui/ifa';
-import { finishWork, previewWork, progressWork, startWork, CYCLE_MS } from './work';
-import { buildMonster, fight, makeFighter, playCard } from './combat';
+import { finishWork, previewWork, progressWork, seeded, startWork, CYCLE_MS, TIERS } from './work';
+import { buildMonster, fight, makeFighter, playCard, playerFighter, xpReward } from './combat';
 import { findMonsterById, REGIONS } from './monsters';
-import { CYCLE_MS, finishWork, previewWork, seeded, startWork } from './work';
-import { accept, board, categoryOf, claim, hunt, recordKill, refreshBoard, refreshFee, register, BOARD_SIZE, ROTATION_MS } from './guild';
+import { accept, board, categoryOf, checkDeliveries, claim, hunt, recordKill, refreshBoard, refreshFee, register, BOARD_SIZE, ROTATION_MS } from './guild';
 import { milestones } from './events';
-import { consumeItem, craft, addItem, rankTitle } from './rules';
 import { migrate, readLineage } from './save';
 import { advanceTime, createSuccessor, heirTitle, pendingAncestor, recordDeath, YEAR_MS } from './lineage';
-import { serviceCost } from './rules';
 
 const hero = () => createCharacter({ name: 'Teste', sex: 'Outros', avatar: 'avatar_01', gameClass: 'physical', goddessBonus: 'worker' });
 const effect = (id: string) => parseEffect(CARD_BY_ID.get(id)!);
@@ -95,6 +90,52 @@ describe('combate', () => {
     expect(r.outcome).toBe('defeat');
     expect(r.character).toMatchObject({ gold: 180, hp: 1, city: 'Verena' });
   });
+  it('Poder Divino dá +20% contra chefes e +15% contra monstros comuns', () => {
+    const c = { ...hero(), goddessBonus: 'divine_power' as const };
+    expect(playerFighter(c, findMonsterById('minotauro_de_pedra').monster).damageBonus).toBe(20);
+    expect(playerFighter(c, findMonsterById('slime_azul').monster).damageBonus).toBe(15);
+    expect(playerFighter({ ...hero(), goddessBonus: 'wealth' }, findMonsterById('minotauro_de_pedra').monster).damageBonus).toBe(0);
+  });
+});
+
+describe('curva de XP (rebalanceamento Beta 0.7)', () => {
+  /** Dias até o nível 100 lutando só contra monstros comuns do próprio nível
+   * (sem chefes, contratos ou talismã: o piso da progressão). */
+  const daysTo100 = (fightsPerDay: number, workDay: boolean) => {
+    let c = hero();
+    let days = 0;
+    while (c.level < 100) {
+      days++;
+      for (let i = 0; i < fightsPerDay && c.level < 100; i++) c = addXp(c, xpReward({ ...findMonsterById('slime_azul').monster, level: c.level })).character;
+      if (workDay && c.level < 100) {
+        const tier = c.level < 36 ? TIERS.Verena : c.level < 71 ? TIERS.Kaelis : TIERS.Zarik;
+        c = addXp(c, 24 * tier.xp).character;
+      }
+      if (days > 2000) throw Error('simulação não convergiu');
+    }
+    return days;
+  };
+
+  it('xpToNext achatada: total 0→100 é 3.590.500 XP', () => {
+    expect(xpToNext(0)).toBe(100);
+    expect(xpToNext(50)).toBe(28100);
+    expect(xpToNext(99)).toBe(104050);
+    expect(Array.from({ length: 100 }, (_, l) => xpToNext(l)).reduce((a, b) => a + b, 0)).toBe(3590500);
+    expect(TOTAL_XP_TO_100).toBe(3590500);
+  });
+
+  it('20 lutas/dia levam ao 100 em ~6 meses (meio da meta de 4–8 meses do GDD)', () => {
+    const days = daysTo100(20, false);
+    expect(days).toBeGreaterThanOrEqual(120);
+    expect(days).toBeLessThanOrEqual(240);
+  });
+
+  it('ritmo moderado (10 lutas/dia + 6 h de trabalho) chega ao 100 dentro da vida do herói', () => {
+    const fast = daysTo100(20, false);
+    const slow = daysTo100(10, true);
+    expect(slow).toBeGreaterThan(fast);
+    expect(slow).toBeLessThan(504); // 18→90 anos; na curva antiga o herói morria antes do 100
+  });
 });
 
 describe('trabalho idle', () => {
@@ -127,6 +168,14 @@ describe('guilda', () => {
     expect(c.gold).toBe(110);
     expect(() => accept(c, 'slimes', at)).toThrow('rotação');
   });
+  it('aceitar acima do limite informa o limite e a quantidade atual de contratos', () => {
+    const base = register({ ...hero(), level: 1 });
+    const ids = board(base, 0).slice(0, 3).map((e) => e.contract.id);
+    expect(ids).toHaveLength(3);
+    let c = accept(base, ids[0], 0);
+    c = accept(c, ids[1], 0);
+    expect(() => accept(c, ids[2], 0)).toThrow('Limite de 2 contratos ativos');
+  });
 });
 
 describe('save e personagem', () => {
@@ -138,9 +187,38 @@ describe('save e personagem', () => {
     expect(migrate({ version: 4, character: { ...old, gold: 999 } }).character.gold).toBe(999);
   });
   it('rejeita arquivo inválido', () => { expect(() => migrate({})).toThrow(); });
-  it('HP e Mana seguem a classe no nível 100', () => { expect(addXp(hero(), 1e9).character).toMatchObject({ level: 100, maxHp: 10000, maxMana: 3500 }); });
+  it('HP e Mana seguem a classe no nível 100 e são restaurados ao subir (M-17)', () => {
+    // Sem o hp/mana aqui, o teste passaria mesmo sem a restauração.
+    const hurt = { ...hero(), hp: 10, mana: 5 };
+    const maxed = addXp(hurt, 1e9).character;
+    expect(maxed).toMatchObject({ level: 100, maxHp: 10000, maxMana: 3500 });
+    expect(maxed.hp).toBe(maxed.maxHp);
+    expect(maxed.mana).toBe(maxed.maxMana);
+  });
   it('limpar lidas mantém não lidas', () => { expect(clearReadNotices(notice(hero(), 'x', 'system', 3)).notices).toHaveLength(1); });
   it('abrevia o ouro', () => { expect([shortGold(1500), shortGold(12400), shortGold(1200000)]).toEqual(['1.500', '12,4k', '1,2M']); });
+});
+
+describe('atributos e restauração ao subir de nível (M-17)', () => {
+  it('spendAttributePoint gasta 1 ponto livre por atributo', () => {
+    const c = spendAttributePoint(hero(), 'power');
+    expect(c).toMatchObject({ power: 1, freeAttributePoints: 9 });
+    expect(spendAttributePoint(spendAttributePoint(c, 'luck'), 'resistance')).toMatchObject({ luck: 1, resistance: 1, freeAttributePoints: 7 });
+  });
+  it('attributeCap é nível + 10, até 100', () => {
+    expect([attributeCap(0), attributeCap(50), attributeCap(89), attributeCap(90), attributeCap(100)]).toEqual([10, 60, 99, 100, 100]);
+  });
+  it('não gasta sem ponto livre nem acima do teto', () => {
+    expect(() => spendAttributePoint({ ...hero(), freeAttributePoints: 0 }, 'power')).toThrow('Sem pontos livres.');
+    expect(() => spendAttributePoint({ ...hero(), power: 10 }, 'power')).toThrow('Limite do atributo para seu nível atingido.');
+  });
+  it('subir de nível restaura HP e Mana mesmo sem chegar ao 100', () => {
+    const hurt = { ...hero(), hp: 50, mana: 10 };
+    const up = addXp(hurt, xpToNext(0)).character;
+    expect(up.level).toBe(1);
+    expect(up.hp).toBe(up.maxHp);
+    expect(up.mana).toBe(up.maxMana);
+  });
 });
 
 describe('idade e linhagem', () => {
@@ -165,7 +243,7 @@ describe('idade e linhagem', () => {
     const hall = recordDeath({ heroes: [] }, advanceTime({ ...born(), gold: 1000, guildRank: 'B' }, YEAR_MS * 80).death!);
     const heir = createSuccessor({ name: 'Lia', sex: 'Feminino', avatar: 'avatar_02', gameClass: 'blessed', goddessBonus: 'wealth' }, pendingAncestor(hall)!);
     expect(heir).toMatchObject({ gold: 300, guildRank: 'E', guildMerit: 150, heirSex: 'Feminino', heirAncestor: 'Teste', age: 18, level: 0 });
-    expect(heirTitle('Feminino', 'Teste')).toBe('Filha de Teste');;
+    expect(heirTitle('Feminino', 'Teste')).toBe('Filha de Teste');
     expect(serviceCost(heir, 100, true)).toBe(90);
     expect(serviceCost(heir, 100)).toBe(95);
     expect(readLineage(JSON.parse(JSON.stringify(hall)))).toEqual(hall);
@@ -181,11 +259,15 @@ describe('beta 0.6', () => {
     expect(c.stats.crafted).toBe(1);
     expect(() => consumeItem(c, 'pacote_comercial_de_verena')).toThrow('venda');
   });
-  it('mural tem tamanho limitado, variedade e atualização paga crescente', () => {
+  it('mural tem tamanho exato, variedade e atualização paga crescente', () => {
     const c = member();
     const list = board(c, 0);
-    expect(list.length).toBeLessThanOrEqual(BOARD_SIZE);
+    // Tamanho exato (não só ≤): um mural vazio passava no teste antigo.
+    expect(list).toHaveLength(BOARD_SIZE);
+    expect(new Set(list.map((e) => e.contract.id)).size).toBe(BOARD_SIZE);
     expect(new Set(list.map((e) => categoryOf(e.contract))).size).toBe(4);
+    // Só contratos da cidade e do Rank permitido (Verena, até D no Rank E).
+    expect(list.every((e) => e.contract.city === 'Verena' && ['F', 'E', 'D'].includes(e.contract.rank))).toBe(true);
     const r = refreshBoard({ ...c, contractsDone: { slimes: 0 } }, 0);
     expect(r).toMatchObject({ gold: 970, contractsDone: { slimes: 0 } });
     expect(refreshFee(r, 0)).toBe(60);

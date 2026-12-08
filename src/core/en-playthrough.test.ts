@@ -110,7 +110,7 @@ describe('playthrough EN (Fase 2)', () => {
     const r = fight(c, 'slime_azul', () => 0.5);
     const log = r.log.join('\n');
     const summary = r.summary.join('\n');
-    // Notas do log em EN (nomes das cartas são dados, Fase 5, e ficam em PT).
+    // Notas do log em EN (na Fase 5 os nomes das cartas traduzem na exibição; o que fica em PT é o `effect` do cards.json, lido pelo parser).
     expect(log).toMatch(/barrier of \d+|healed \d+ HP|\d+ damage/);
     expect(log).not.toContain('barreira de');
     expect(summary).toMatch(/Victory in \d+ turns|Defeat|You fled|Draw after 50 turns/);
@@ -133,7 +133,7 @@ describe('playthrough EN (Fase 2)', () => {
     expect(guildHtml).toContain(' Gold</span>');
     expect(guildHtml).not.toContain('Ouro');
     // Extrato: transação de vitória renderizada em EN.
-    const c2 = { ...c, transactions: [{ key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() }] } as any;
+    const c2 = { ...c, transactions: [{ label: 'Vitória: Slime Azul', key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() }] };
     const html = page(c2, ui('personagem', 'wallet'));
     expect(html).toContain('Victory: Blue Slime');
   });

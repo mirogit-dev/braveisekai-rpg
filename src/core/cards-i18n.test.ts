@@ -4,9 +4,8 @@
 // O combate não muda: o parser e o cardKind continuam lendo o PT.
 import { describe, it, expect, afterEach } from 'vitest';
 import { setLanguage, t } from './i18n';
-import { ALL_CARDS } from './rules';
+import { ALL_CARDS, createCharacter } from './rules';
 import { cardEffectText, cardName } from './data-names';
-import { createCharacter } from './rules';
 import { fight } from './combat';
 import { seeded } from './work';
 import { page, type UiState } from '../ui/views';

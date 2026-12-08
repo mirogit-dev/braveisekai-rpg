@@ -1,5 +1,5 @@
 // Troque a versão do cache a cada release para os aparelhos instalados se atualizarem.
-const CACHE = 'brave-isekai-v0.6.6';
+const CACHE = 'brave-isekai-v0.7';
 self.addEventListener('install', (event) => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
   await cache.addAll(['/', '/manifest.webmanifest', '/icons/icon.svg']);

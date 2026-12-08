@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { setLanguage, t } from './i18n';
-import { slug } from './rules';
+import { createCharacter, RECIPES, slug } from './rules';
 import { JOBS } from './work';
 import { CONTRACTS, SCROLLS } from './guild';
 import { DUELISTS, EXAMINERS, REGIONS } from './monsters';
-import { RECIPES } from './rules';
 import { heirDisplayTitle, itemName, monsterName, resolveParams } from './data-names';
 import { migrate } from './save';
-import { createCharacter } from './rules';
 import pt from '../data/i18n/pt-BR.json';
 import en from '../data/i18n/en.json';
 import es from '../data/i18n/es.json';
@@ -363,8 +361,6 @@ describe('lote 5: contratos, profissões, eventos e promoções por chave', () =
       'data.event.algodao.good.fardo_intacto',
       'data.profession.agricultura',
       'data.profession.flores',
-      'data.promotion.c.benefit',
-      'data.promotion.s.benefit',
     ]);
   });
 
@@ -375,6 +371,10 @@ describe('lote 5: contratos, profissões, eventos e promoções por chave', () =
     expect(t('data.profession.minerios')).toBe('Minérios');
     expect(t('data.event.minerios.bad.desmoronamento_leve')).toBe('Desmoronamento Leve');
     expect(t('data.promotion.e.benefit')).toBe('5% de desconto na Taverna e Hospedaria');
+    expect(t('data.promotion.a.benefit')).toBe('Autorização para viajar a Zarik + Título Mestre de Armas');
+    expect(t('data.promotion.c.benefit')).toBe('Contratos de Kaelis + 5% de desconto na Taverna e Hospedaria + Título Veterano');
+    expect(t('data.promotion.d.benefit')).toBe('3º contrato simultâneo + 5% de desconto na Taverna e Hospedaria');
+    expect(t('data.promotion.s.benefit')).toBe('+10% de PMG + Título Lenda Viva');
     setLanguage('en');
     expect(t('data.contract.slimes')).toBe('Plague in the Fields');
     expect(t('data.contract.ignis')).toBe('The Scourge of Drakkar');
@@ -386,10 +386,11 @@ describe('lote 5: contratos, profissões, eventos e promoções por chave', () =
     expect(t('data.event.minerios.bad.desmoronamento_leve')).toBe('Minor Collapse');
     expect(t('data.event.flores.good.broto_raro')).toBe('Rare Sprout');
     expect(t('data.event.algodao.bad.picada_de_insetos')).toBe('Insect Bites');
-    expect(t('data.promotion.a.benefit')).toBe('Permission to travel to Zarik');
+    expect(t('data.promotion.a.benefit')).toBe('Permission to travel to Zarik + Title Weapons Master');
+    expect(t('data.promotion.c.benefit')).toBe('Kaelis contracts + 5% discount at the Tavern and Inn + Title Veteran');
     expect(t('data.promotion.e.benefit')).toBe('5% discount at the Tavern and Inn');
-    expect(t('data.promotion.d.benefit')).toBe('3rd simultaneous contract');
-    expect(t('data.promotion.s.benefit')).toBe('+10% PMG');
+    expect(t('data.promotion.d.benefit')).toBe('3rd simultaneous contract + 5% discount at the Tavern and Inn');
+    expect(t('data.promotion.s.benefit')).toBe('+10% PMG + Title Living Legend');
     setLanguage('es');
     expect(t('data.contract.slimes')).toBe('Plaga en los Campos');
     expect(t('data.contract.ignis')).toBe('El Azote de Drakkar');
@@ -399,9 +400,10 @@ describe('lote 5: contratos, profissões, eventos e promoções por chave', () =
     expect(t('data.profession.lenhador')).toBe('Leñador');
     expect(t('data.event.minerios.bad.desmoronamento_leve')).toBe('Derrumbe Leve');
     expect(t('data.event.flores.good.broto_raro')).toBe('Brote Raro');
-    expect(t('data.promotion.a.benefit')).toBe('Autorización para viajar a Zarik');
+    expect(t('data.promotion.a.benefit')).toBe('Autorización para viajar a Zarik + Título Maestro de Armas');
+    expect(t('data.promotion.c.benefit')).toBe('Contratos de Kaelis + 5% de descuento en la Taberna y el Hospedaje + Título Veterano');
     expect(t('data.promotion.e.benefit')).toBe('5% de descuento en la Taberna y el Hospedaje');
-    expect(t('data.promotion.d.benefit')).toBe('3.er contrato simultáneo');
+    expect(t('data.promotion.d.benefit')).toBe('3.er contrato simultáneo + 5% de descuento en la Taberna y el Hospedaje');
     setLanguage('pt-BR');
   });
 
@@ -432,7 +434,7 @@ describe('lote 5: contratos, profissões, eventos e promoções por chave', () =
       profession: 'Minerales',
     });
     expect(resolveParams({ event: 'minerios.bad.desmoronamento_leve' })).toEqual({
-      event: 'Derrumbe Leve: -7% HP, -8 Mana',
+      event: 'Derrumbe Leve: -7% HP, -8 Maná',
     });
     expect(resolveParams({ events: 'minerios.bad.desmoronamento_leve,minerios.bad.desmoronamento_leve' })).toEqual({
       events: '2x Derrumbe Leve',
@@ -580,8 +582,6 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
       'data.monster.wyvern_glacial',
       'data.profession.agricultura',
       'data.profession.flores',
-      'data.promotion.c.benefit',
-      'data.promotion.s.benefit',
       'data.rank_title.veteran',
       'data.recipe.talisman_luck_suffix',
       'data.recipe.talisman_text',

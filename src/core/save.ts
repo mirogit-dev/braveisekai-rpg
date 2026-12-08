@@ -1,9 +1,11 @@
 import type { Character, ItemCategory, Lineage, NoticeCategory, SaveData } from './types';
 import { t } from './i18n';
 import { getLanguage, isLanguage } from './i18n';
-import { CARD_BY_ID, CITIES, GODDESS_BONUSES, emptyStats, maxHpFor, maxManaFor } from './rules';
+import { CARD_BY_ID, CITIES, GODDESS_BONUSES, TOTAL_XP_TO_100, emptyStats, maxHpFor, maxManaFor } from './rules';
 import { CONTRACTS, RANKS } from './guild';
 const KEY = 'brave-isekai-save';
+/** Nome histórico, da v2: NÃO renomear — backups já guardados usam esta
+ * chave (o save atual é v4) e renomear órfã os backups existentes. */
 const BACKUP_KEY = 'brave-isekai-save-v2-backup';
 /** Versão atual do save (Fase 4, lote 1). Saves de versão anterior são
  * incompatíveis e começam do zero — decisão do Pablo (07/12/2026). */
@@ -51,7 +53,7 @@ export function migrate(data: any): SaveData {
     ...old,
     id: safeId(old.id), name: old.name.slice(0, 24), sex: oneOf(old.sex, ['Masculino', 'Feminino', 'Outros'] as const, 'Outros'), avatar: text(old.avatar),
     goddessBonus: GODDESS_BONUSES.includes(old.goddessBonus) ? old.goddessBonus : 'wealth',
-    level, xp: num(old.xp), gold: num(old.gold), seals: num(old.seals), age: num(old.age, 18), createdAt: num(old.createdAt, Date.now()),
+    level, xp: Math.min(TOTAL_XP_TO_100, Math.max(0, num(old.xp))), gold: Math.max(0, num(old.gold)), seals: num(old.seals), age: num(old.age, 18), createdAt: num(old.createdAt, Date.now()),
     maxHp, maxMana, hp: Math.min(maxHp, Math.max(1, num(old.hp, maxHp))), mana: Math.min(maxMana, Math.max(0, num(old.mana, maxMana))),
     heirSex: typeof old.heirSex === 'string' && ['Masculino', 'Feminino', 'Outros'].includes(old.heirSex) ? old.heirSex : undefined,
     heirAncestor: typeof old.heirAncestor === 'string' ? old.heirAncestor : undefined,

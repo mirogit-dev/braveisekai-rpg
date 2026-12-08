@@ -68,7 +68,11 @@ export const targetName = (id: string) => {
 };
 
 /** Título de herdeiro gerado na exibição (decisão do Pablo, § 7 do plano):
- * o save guarda `{ heirSex, ancestorName }`, nunca o texto. */
+ * o save guarda `{ heirSex, ancestorName }`, nunca o texto.
+ * Não existe chave base `data.heir_title` — só `.male`/`.female`/`.other`,
+ * e `.other` é variante de gênero, não plural: nunca chamar `t('data.heir_title')`
+ * nem passar `count`, pois com `count ≠ 1` o `resolveKey` resolveria `.other`
+ * como forma de plural (B-08 da auditoria). */
 export const heirDisplayTitle = (sex: 'Masculino' | 'Feminino' | 'Outros', ancestorName: string) =>
   t(`data.heir_title.${sex === 'Feminino' ? 'female' : sex === 'Masculino' ? 'male' : 'other'}`, { name: ancestorName });
 

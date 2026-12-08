@@ -2,7 +2,7 @@
 import type { Character, City, Rank } from './types';
 import { addEffect, addGold, addXp, countItem, countStats, notice, removeItem } from './rules';
 import { DUELISTS, findMonsterById } from './monsters';
-import { contractCategoryLabel, contractName, monsterName, promotionBenefit, targetName } from './data-names';
+import { promotionBenefit } from './data-names';
 import { fight, type Rng } from './combat';
 import { seeded } from './work';
 import { t } from './i18n';
@@ -17,7 +17,6 @@ export const PROMOTIONS: Record<string, { level: number; merit: number; exam: st
   A: { level: 65, merit: 5500, exam: 'comandante_da_guilda' },
   S: { level: 85, merit: 12000, exam: 'dragao_vermelho_jovem' },
 };
-export const promotionExamName = (rank: string) => monsterName(PROMOTIONS[rank].exam);
 /** `target` é o ID do monstro (kill) ou do item (deliver); o nome exibido vem de `data.*`. */
 export interface Contract { id: string; name: string; city: City; rank: Rank; kind: 'kill' | 'deliver'; target: string; amount: number; gold: number; xp: number; merit: number; seals: number; }
 const k = (id: string, name: string, city: City, rank: Rank, kind: Contract['kind'], target: string, amount: number, gold: number, xp: number, merit: number, seals = 0): Contract => ({ id, name, city, rank, kind, target, amount, gold, xp, merit, seals });
@@ -27,9 +26,6 @@ export function categoryOf(x: Contract): Category {
   if (DUELISTS.some((d) => d.id === x.target)) return 'duelo_escolta';
   return findMonsterById(x.target).monster.boss ? 'cacada_elite' : 'subjugacao';
 }
-export const categoryLabel = (category: Category) => contractCategoryLabel(category);
-export const contractDisplayName = (id: string) => contractName(id);
-export const contractTargetName = (x: Contract) => targetName(x.target);
 /** Os seis primeiros exemplos vêm do GDD; os demais completam o mural e são propostas. */
 export const CONTRACTS: Contract[] = [
   k('slimes', 'Praga nos Campos', 'Verena', 'F', 'kill', 'slime_azul', 5, 60, 40, 15),
@@ -88,7 +84,7 @@ export function accept(c: Character, id: string, now = Date.now()): Character {
   const entry = board(c, now).find((x) => x.contract.id === id);
   if (!entry) throw Error(t('core.error.contract_unavailable'));
   if (entry.active || entry.done) throw Error(t('core.error.contract_done_rotation'));
-  if (c.contracts.length >= contractLimit(c)) throw Error(t('core.error.contract_limit', { limit: contractLimit(c), count: contractLimit(c) }));
+  if (c.contracts.length >= contractLimit(c)) throw Error(t('core.error.contract_limit', { limit: contractLimit(c), count: c.contracts.length }));
   return { ...c, contracts: [...c.contracts, { id, progress: 0 }] };
 }
 export const abandon = (c: Character, id: string): Character => ({ ...c, contracts: c.contracts.filter((x) => x.id !== id) });

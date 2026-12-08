@@ -262,7 +262,7 @@ export function playerFighter(c: Character, foe: Monster): Fighter {
   return makeFighter({
     name: c.name, hp: c.hp, maxHp: c.maxHp, mana: c.mana, maxMana: c.maxMana, power: c.power, resistance: c.resistance,
     luck: c.luck + effectBonus(c, 'luck'), deck: c.deck.map((id) => CARD_BY_ID.get(id)!).filter(Boolean),
-    damageBonus: effectBonus(c, 'ATK') + (c.goddessBonus === 'divine_power' ? (foe.boss ? 5 : 15) : 0),
+    damageBonus: effectBonus(c, 'ATK') + (c.goddessBonus === 'divine_power' ? (foe.boss ? 20 : 15) : 0),
     mods: npcGuard ? [{ target: 'self', stat: 'resistance', value: 10, flat: false, turns: 999 }] : [],
   });
 }

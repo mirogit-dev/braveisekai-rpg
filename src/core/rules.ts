@@ -64,8 +64,17 @@ export function spendAttributePoint(c: Character, a: 'power' | 'resistance' | 'l
   return { ...c, [a]: c[a] + 1, freeAttributePoints: c.freeAttributePoints - 1 };
 }
 
-/** Curva provisória: o GDD define a meta (4 a 8 meses até o nível 100), mas não a fórmula. */
-export const xpToNext = (level: number) => Math.floor(100 + level * level * 35 + level * 120);
+/**
+ * Curva de XP (rebalanceada na Beta 0.7): o GDD define a meta (4 a 8 meses
+ * até o nível 100), mas não a fórmula. Total 0→100 = 3.590.500 XP.
+ * Simulação (luta vs monstro do próprio nível, sem chefes nem contratos):
+ * 20 lutas/dia → nível 100 em ~178 dias (~6 meses, meio da meta);
+ * 10 lutas/dia + 6 h de trabalho → ~306 dias. Nos dois ritmos o herói
+ * chega ao 100 antes dos 504 dias de vida (18→90 anos).
+ */
+export const xpToNext = (level: number) => Math.floor(100 + level * level * 10 + level * 60);
+/** XP total do nível 0 ao 100 (teto usado para validar saves importados). */
+export const TOTAL_XP_TO_100 = Array.from({ length: 100 }, (_, l) => xpToNext(l)).reduce((a, b) => a + b, 0);
 
 export function addXp(c: Character, amount: number) {
   const n = { ...c, xp: c.xp + amount };
@@ -130,10 +139,10 @@ export function removeItem(c: Character, id: string, qty: number): Character {
 }
 export const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_');
 
-export const CITIES: { name: City; min: number; max: number; desc: string; tavern: string; inn: string }[] = [
-  { name: 'Verena', min: 0, max: 35, desc: 'Cidade do Santuário. Templo da Deusa, taverna, hospedaria, mercado e Guilda (Ranks F–D).', tavern: 'O Javali Dourado', inn: 'Descanso da Lua' },
-  { name: 'Kaelis', min: 36, max: 70, desc: 'Metrópole das Torres Arcanas. Centro acadêmico e mercante; sem Templo da Deusa.', tavern: 'Cálice Congelado', inn: 'Torre Azul' },
-  { name: 'Zarik', min: 71, max: 100, desc: 'Fortaleza da Fronteira Abissal. Exige nível 71 e Rank A na Guilda.', tavern: 'Brasa Viva', inn: 'Refúgio de Ferro' },
+export const CITIES: { name: City; min: number; max: number; tavern: string; inn: string }[] = [
+  { name: 'Verena', min: 0, max: 35, tavern: 'O Javali Dourado', inn: 'Descanso da Lua' },
+  { name: 'Kaelis', min: 36, max: 70, tavern: 'Cálice Congelado', inn: 'Torre Azul' },
+  { name: 'Zarik', min: 71, max: 100, tavern: 'Brasa Viva', inn: 'Refúgio de Ferro' },
 ];
 export const TRAVEL_COST = 100;
 export function travelBlock(c: Character, city: City): string {

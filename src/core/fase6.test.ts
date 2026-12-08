@@ -12,6 +12,8 @@
 // "Aincrad" é idêntico nos 3 idiomas),
 // 972 após o rótulo curto ui.theme.label ("Tema"/"Theme") dos seletores
 // compactos de idioma e tema na criação (o rótulo é idêntico em PT e ES),
+// 969 após a correção da auditoria (M-04: 2 chaves mortas ui.deck.locked_level
+// e ui.hunt.locked; M-05: app.title morta, sem uso em runtime).
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -25,7 +27,7 @@ import { page, type UiState } from '../ui/views';
 import { fight } from './combat';
 import { startWork, finishWork } from './work';
 import { register, accept, board, claim, checkDeliveries, refreshBoard } from './guild';
-import { saveCharacter, loadSave } from './save';
+import { hasUnreadableSave, loadSave, migrate, saveCharacter } from './save';
 import { milestones } from './events';
 import { createSuccessor } from './lineage';
 import { contractName } from './data-names';
@@ -70,11 +72,11 @@ const visibleText = (html: string) =>
   html.replace(/<[^>]*>/g, ' ').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ');
 
 // Valores idênticos ao PT verificados um a um na varredura final da Fase 6:
-// EN — nome próprio ("Brave Isekai RPG"), templates sem texto ("T{turn}…",
+// EN — templates sem texto ("T{turn}…",
 // "{name}: {effects}", "+{amount} Mana"), "Drop"/"Deck"/"Rank" (mesma
 // grafia em EN) e "Selos" (termo mantido por decisão do Pablo).
 const EN_IDENTICAL = [
-  'app.title', 'core.combat.card_play', 'core.combat.drop', 'core.combat.mana_note', 'core.work.event_bad',
+  'core.combat.card_play', 'core.combat.drop', 'core.combat.mana_note', 'core.work.event_bad',
   'data.card.mage_28_supernova.name', 'data.stat.atk', 'data.stat.xp',
   'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09',
   'ui.currency.seals', 'ui.hero.rank', 'ui.nav.deck', 'ui.theme.aincrad.name',
@@ -84,7 +86,7 @@ const EN_IDENTICAL = [
 // "Derrota", "Mercado", "Poder", "Todas", "Sistema", "Contratos", "15 minutos",
 // "Deck" como empréstimo usado no jogo) ou templates sem texto.
 const ES_IDENTICAL = [
-  'app.title', 'core.combat.card_play', 'core.combat.dodged', 'core.combat.mana_note', 'core.work.event_bad',
+  'core.combat.card_play', 'core.combat.dodged', 'core.work.event_bad',
   'data.card.basic_01_strike.name', 'data.card.basic_07_adrenaline.name', 'data.card.basic_14_ambush.name',
   'data.card.bless_01_smite.name', 'data.card.bless_03_radiant_strike.name', 'data.card.bless_13_holy_nova.name',
   'data.card.bless_17_soothing_light.name', 'data.card.bless_21_cleanse_aura.name', 'data.card.bless_27_miracle_touch.name',
@@ -108,7 +110,6 @@ const ES_IDENTICAL = [
   'data.monster.lobo_invernal', 'data.monster.quimera_ignea', 'data.monster.salamandra_gigante',
   'data.monster.slime_azul', 'data.monster.wyvern_glacial',
   'data.profession.agricultura', 'data.profession.flores',
-  'data.promotion.c.benefit', 'data.promotion.s.benefit',
   'data.rank_title.veteran', 'data.recipe.talisman_luck_suffix', 'data.recipe.talisman_text',
   'data.region.submap_01_emerald_fields', 'data.region.submap_06_crystal_mines',
   'data.scroll.atk.label', 'data.scroll.xp.label', 'data.stat.atk', 'data.stat.xp',
@@ -138,10 +139,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 972 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(972);
-    expect(Object.keys(en)).toHaveLength(972);
-    expect(Object.keys(es)).toHaveLength(972);
+  it('os 3 arquivos têm 969 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(969);
+    expect(Object.keys(en)).toHaveLength(969);
+    expect(Object.keys(es)).toHaveLength(969);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -152,12 +153,12 @@ describe('paridade final (Fase 6)', () => {
   });
 
   it('valores idênticos ao PT são só o allowlist final (qualquer outro é vazamento)', () => {
-    const identical = (j: Record<string, unknown>) => Object.keys(pt).filter((k) => j[k] === pt[k]).sort();
+    const identical = (j: Record<string, string>) => Object.keys(pt as Record<string, string>).filter((k) => j[k] === (pt as Record<string, string>)[k]).sort();
     expect(identical(en)).toEqual([...EN_IDENTICAL].sort());
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 972 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 969 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });
@@ -196,6 +197,21 @@ describe('versão e metadados da release (Fase 6)', () => {
     // O manifest é estático: lang fica no idioma padrão (pt-BR). Não há
     // manifest por idioma num PWA estático — registrado no GDD_GAPS/log.
     expect(manifest.lang).toBe('pt-BR');
+    // O cache do service worker acompanha a release (M-15): um CACHE com a
+    // versão antiga quebra a convenção de invalidação por nome.
+    const sw = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8');
+    expect(sw).toContain("const CACHE = 'brave-isekai-v0.7'");
+    const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+    expect(pkg.version).toBe('0.7.0');
+    // B-20/B-21: theme-color dourado de Renascimento (sem roxo) e ícones
+    // PNG 192/512 — o SVG sozinho não garante o prompt de instalação
+    // (critério do Chrome e launchers Android; Safari não aceita SVG).
+    expect(html).toContain('content="#e89b00"');
+    expect(manifest.theme_color).toBe('#e89b00');
+    expect(manifest.background_color).toBe('#e89b00');
+    const iconSizes = manifest.icons.map((i: { sizes: string }) => i.sizes);
+    expect(iconSizes).toContain('192x192');
+    expect(iconSizes).toContain('512x512');
   });
 
   it('meta description existe traduzida nos 3 idiomas (o render a aplica)', () => {
@@ -204,23 +220,19 @@ describe('versão e metadados da release (Fase 6)', () => {
     expect(es['ui.meta.description']).toBe('Brave Isekai RPG — una nueva vida en otro mundo.');
   });
 
-  it('aviso de nova versão: save da Beta 0.6.6 recebe system.updated com BETA 0.7', () => {
-    // O mecanismo já existia (events.ts + PWA com auto-update): seenVersion
-    // diferente da atual gera a notificação uma única vez.
-    const now = Date.now();
-    const c = { ...hero(), seenVersion: 'BETA 0.6.6', createdAt: now, lastBackup: now };
-    const n = milestones(c, now);
-    const note = n.notices.find((x) => x.key === 'system.updated');
-    expect(note).toBeDefined();
-    expect(note!.params).toEqual({ version: 'BETA 0.7' });
-    expect(n.seenVersion).toBe('BETA 0.7');
-    expect(milestones(n, now)).toBe(n);
-    for (const [lang, text] of [['pt-BR', 'O jogo foi atualizado para a BETA 0.7. Seu progresso foi mantido.'],
-      ['en', 'The game was updated to BETA 0.7. Your progress was kept.'],
-      ['es', 'El juego se ha actualizado a la BETA 0.7. Tu progreso se ha mantenido.']] as const) {
-      setLanguage(lang);
-      expect(t('system.updated', { version: 'BETA 0.7' })).toBe(text);
-    }
+  it('save v3 da Beta 0.6.6 é descartado: sem aviso, sem progresso, backup bruto guardado (C-01)', () => {
+    // Cenário REAL da Beta 0.6.6: o save é v3 e migrate() o rejeita — o
+    // jogador nunca vê system.updated nem mantém o progresso (a frase "Seu
+    // progresso foi mantido" não vale para esse caminho). O jogo começa do
+    // zero (loadSave() null) e o save bruto fica preservado no backup.
+    const raw = JSON.stringify({ version: 3, character: hero() });
+    localStorage.setItem('brave-isekai-save', raw);
+    expect(() => migrate({ version: 3, character: hero() })).toThrow('Arquivo de save inválido.');
+    expect(loadSave()).toBeNull();
+    expect(hasUnreadableSave()).toBe(true);
+    expect(localStorage.getItem('brave-isekai-save-v2-backup')).toBe(raw);
+    // O save original não é apagado nem sobrescrito ao ser descartado.
+    expect(localStorage.getItem('brave-isekai-save')).toBe(raw);
   });
 });
 
@@ -304,7 +316,7 @@ describe('playthrough final nas 3 línguas (Fase 6)', () => {
       expect(guildHtml).toContain(e.guild);
       expect(guildHtml).toContain(contractName(b[0].contract.id));
       // Carteira: transação de vitória renderizada no idioma ativo.
-      const c2 = { ...c, transactions: [{ key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() }] } as any;
+      const c2 = { ...c, transactions: [{ label: 'Vitória: Slime Azul', key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() }] };
       expect(page(c2, ui('personagem', 'wallet'))).toContain(e.wallet);
       // Backup: salva e recarrega no idioma ativo, sem perder o personagem.
       saveCharacter(c);
@@ -364,8 +376,8 @@ describe('troca de idioma no meio do jogo (Fase 6)', () => {
     c = {
       ...c,
       transactions: [
-        { key: 'wallet.victory', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() },
-        { key: 'wallet.contract', params: { contract: 'slimes' }, amount: 100, at: Date.now() },
+        { key: 'wallet.victory', label: 'Vitória: Slime Azul', params: { monster: 'slime_azul' }, amount: 10, at: Date.now() },
+        { key: 'wallet.contract', label: 'Contrato: Praga nos Campos', params: { contract: 'slimes' }, amount: 100, at: Date.now() },
       ],
     };
     return c;
@@ -442,7 +454,7 @@ describe('reabertura com save v4 existente (Fase 6)', () => {
     const loaded = loadSave()!;
     expect(loaded.language).toBe('es');
     expect(loaded.character.name).toBe('Teste');
-    setLanguage(loaded.language);
+    setLanguage(loaded.language ?? 'pt-BR');
     expect(page(loaded.character, ui('deck'))).toContain('Tu Deck');
     expect(page(loaded.character, ui('deck'))).toContain('Postura de Guardia');
     // O jogador troca para PT no meio do jogo e salva: a próxima abertura é PT.
@@ -454,7 +466,11 @@ describe('reabertura com save v4 existente (Fase 6)', () => {
     expect(page(reopened.character, ui('deck'))).toContain('Postura de Guarda');
   });
 
-  it('save v4 da Beta 0.6.6 reabre na Beta 0.7 e avisa a atualização', () => {
+  it('save v4 com seenVersion antiga recebe system.updated uma única vez (caso legítimo)', () => {
+    // O aviso existe para saves v4: um save v4 com seenVersion diferente da
+    // atual (ex.: v4 da Beta 0.7 reaberto numa versão futura) gera a
+    // notificação uma vez. Um save real da Beta 0.6.6 é v3 e nunca chega
+    // aqui — ele é descartado (ver o teste acima).
     const now = Date.now();
     const c = { ...hero(), seenVersion: 'BETA 0.6.6', createdAt: now, lastBackup: now };
     setLanguage('pt-BR');
@@ -463,6 +479,16 @@ describe('reabertura com save v4 existente (Fase 6)', () => {
     expect(loaded.character.seenVersion).toBe('BETA 0.6.6');
     const n = milestones(loaded.character, now);
     expect(n.notices.some((x) => x.key === 'system.updated' && x.params?.version === 'BETA 0.7')).toBe(true);
+    expect(n.seenVersion).toBe('BETA 0.7');
+    expect(milestones(n, now)).toBe(n);
     expect(page(n, ui('personagem', 'notices'))).toContain('O jogo foi atualizado para a BETA 0.7. Seu progresso foi mantido.');
+    // Texto do aviso nos 3 idiomas (redação atual; a correção C-01 dos
+    // documentos é de outra frente — se a redação mudar, atualize aqui).
+    for (const [lang, text] of [['pt-BR', 'O jogo foi atualizado para a BETA 0.7. Seu progresso foi mantido.'],
+      ['en', 'The game was updated to BETA 0.7. Your progress was kept.'],
+      ['es', 'El juego se ha actualizado a la BETA 0.7. Tu progreso se ha mantenido.']] as const) {
+      setLanguage(lang);
+      expect(t('system.updated', { version: 'BETA 0.7' })).toBe(text);
+    }
   });
 });

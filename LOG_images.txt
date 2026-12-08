@@ -92,28 +92,28 @@ IMG_CLASS_MAGICAL
 STATUS: ENTREGUE
 ARQUIVO: IMG_CLASS_MAGICAL.webp
 ONDE APARECE: Escolha de classe
-TAMANHO: 1024x1024 (1:1)
+TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: conjurador arcano adulto, manto violeta, círculo mágico na mão, moldura ornamental dourada. Composição: Personagem centralizado, da cintura para cima, com a mesma moldura ornamental dourada das 4 classes. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_CLASS_PHYSICAL
 STATUS: ENTREGUE
 ARQUIVO: IMG_CLASS_PHYSICAL.webp
 ONDE APARECE: Escolha de classe
-TAMANHO: 1024x1024 (1:1)
+TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: combatente adulto de armadura e capa vermelha, punho cerrado, castelo ao fundo, moldura ornamental dourada. Composição: Personagem centralizado, da cintura para cima, com a mesma moldura ornamental dourada das 4 classes. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_CLASS_BLESSED
 STATUS: ENTREGUE
 ARQUIVO: IMG_CLASS_BLESSED.webp
 ONDE APARECE: Escolha de classe
-TAMANHO: 1024x1024 (1:1)
+TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: guardião sagrado adulto de branco e dourado com livro luminoso, moldura ornamental dourada. Composição: Personagem centralizado, da cintura para cima, com a mesma moldura ornamental dourada das 4 classes. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_CLASS_RENEGADE
 STATUS: ENTREGUE
 ARQUIVO: IMG_CLASS_RENEGADE.webp
 ONDE APARECE: Escolha de classe
-TAMANHO: 1024x1024 (1:1)
+TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: andarilho sombrio adulto encapuzado, noite de lua cheia e ruínas, moldura ornamental dourada. Composição: Personagem centralizado, da cintura para cima, com a mesma moldura ornamental dourada das 4 classes. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_CITY_VERENA

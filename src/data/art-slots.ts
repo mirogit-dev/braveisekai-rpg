@@ -5,7 +5,7 @@ import { DUELISTS, EXAMINERS, REGIONS } from '../core/monsters';
 import { JOBS } from '../core/work';
 import { SCROLLS } from '../core/guild';
 
-export type ArtFormat = 'avatar' | 'class' | 'monster' | 'card' | 'back' | 'wide' | 'banner' | 'icon' | 'icon-light' | 'emblem';
+export type ArtFormat = 'avatar' | 'class' | 'class-768' | 'monster' | 'card' | 'back' | 'wide' | 'banner' | 'icon' | 'icon-light' | 'emblem';
 export interface ArtSlot { id: string; group: string; format: ArtFormat; where: string; }
 const up = (s: string) => slug(s).replace(/^_+|_+$/g, '').toUpperCase();
 
@@ -20,7 +20,7 @@ function all(): ArtSlot[] {
   const g1 = '1. Personagem, cidades e identidade';
   for (const x of ['M01', 'F01', 'N01']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Criação, ficha do herói e arena');
   for (const x of ['M02', 'F02', 'N02', 'M03', 'F03', 'N03']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Criação, ficha do herói e arena');
-  for (const x of ['MAGICAL', 'PHYSICAL', 'BLESSED', 'RENEGADE']) add(g1, 'class', `IMG_CLASS_${x}`, 'Escolha de classe');
+  for (const x of ['MAGICAL', 'PHYSICAL', 'BLESSED', 'RENEGADE']) add(g1, 'class-768', `IMG_CLASS_${x}`, 'Escolha de classe');
   for (const c of CITIES) add(g1, 'wide', `IMG_CITY_${up(c.name)}`, `Tela Cidade e viagens: ${c.name}`);
   add(g1, 'back', 'IMG_CARD_BACK', 'Abertura da luta');
   add(g1, 'emblem', 'IMG_UI_BRAND_EMBLEM', 'Cabeçalho do jogo');
