@@ -3,6 +3,7 @@
 // de personagem e pode trocar depois em Ajustes; a escolha vive só no
 // localStorage (mesma chave de antes), sem mudança no save.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { setLanguage } from './i18n';
 import { THEMES, THEME_KEY, isTheme, resolveTheme, readTheme, storeTheme } from './themes';
 import { createCharacter } from './rules';
@@ -141,5 +142,20 @@ describe('seletor de tema na criação e em Ajustes', () => {
     expect(esHtml).toContain('Renacimiento');
     expect(esHtml).not.toContain('Claro y luminoso, como una nueva vida.');
     expect(page(c, ui('rebirth', 'settings'))).toContain('Claro y luminoso, como una nueva vida.');
+  });
+});
+
+describe('brilho da Deusa no lugar da aura', () => {
+  it('o CSS não tem mais a aura dourada e tem o brilho diagonal', () => {
+    const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+    expect(css).not.toContain('goddess-glow');
+    expect(css).not.toContain('#ffd97a');
+    expect(css).not.toContain('#fff0b3');
+    expect(css).toContain('@keyframes goddess-shine');
+    expect(css).toContain('.art.goddess::after,.art.goddess-banner::after');
+    // A moldura e o brilho seguem a cor do tema, e o cartão selecionado também.
+    expect(css).toContain('color-mix(in srgb,var(--gold) 55%,transparent)');
+    expect(css).toContain('color-mix(in srgb,var(--pink) 25%,transparent)');
+    expect(css).not.toContain('#e8418b40');
   });
 });

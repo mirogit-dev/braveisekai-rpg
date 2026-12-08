@@ -14,7 +14,7 @@ export type ThemeId = 'goblin' | 'rebirth' | 'aincrad';
 
 export const THEMES: readonly { id: ThemeId; nameKey: string; descKey: string; swatch: string }[] = [
   { id: 'goblin', nameKey: 'ui.theme.goblin.name', descKey: 'ui.theme.goblin.desc', swatch: 'linear-gradient(135deg,#5a4a33,#a31621)' },
-  { id: 'rebirth', nameKey: 'ui.theme.rebirth.name', descKey: 'ui.theme.rebirth.desc', swatch: 'linear-gradient(135deg,#6b46e5,#e8418b)' },
+  { id: 'rebirth', nameKey: 'ui.theme.rebirth.name', descKey: 'ui.theme.rebirth.desc', swatch: 'linear-gradient(135deg,#6b46e5,#e83a80)' },
   { id: 'aincrad', nameKey: 'ui.theme.aincrad.name', descKey: 'ui.theme.aincrad.desc', swatch: 'linear-gradient(135deg,#2a6fdb,#4dd0e1)' },
 ];
 
