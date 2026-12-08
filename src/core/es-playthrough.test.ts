@@ -7,7 +7,7 @@ import { setLanguage, t } from './i18n';
 import { createCharacter, addCardToDeck, addItem, craft, consumeItem, sellItem } from './rules';
 import { page, type UiState } from '../ui/views';
 import { fight } from './combat';
-import { startWork, finishWork, progressWork, previewWork, CYCLE_MS } from './work';
+import { startWork, finishWork, progressWork, previewWork, resolveWorkEvent, CYCLE_MS } from './work';
 import { register, accept, board, buyScroll, checkDeliveries, claim, refreshBoard } from './guild';
 import { contractName } from './data-names';
 import { saveCharacter, loadSave } from './save';
@@ -318,12 +318,12 @@ describe('playthrough ES (Fase 4, lote 5)', () => {
       const t0 = 1_700_000_000_000 + i;
       const w = startWork(c0, 'minerios', 120, t0);
       const r = previewWork(w, t0 + CYCLE_MS);
-      if (r.events.length === 1 && r.hp < c0.hp) { s = t0; break; }
+      if (r.pendingEvent?.kind === 'bad') { s = t0; break; }
     }
     expect(s).not.toBe(0);
     const after = progressWork(startWork(c0, 'minerios', 120, s), s + CYCLE_MS + 1000);
     const note = after.notices[0];
-    expect(note.key).toBe('work.event');
+    expect(note.key).toBe('work.event_pending');
     // El parámetro guarda el ID; la línea solo se resuelve al renderizar.
     expect(note.params?.event).toBe('minerios.bad.desmoronamento_leve');
     const notices = page(after, ui('personagem', 'notices'));
@@ -332,7 +332,7 @@ describe('playthrough ES (Fase 4, lote 5)', () => {
     expect(notices).not.toContain('Minérios');
     // Informe final: la profesión se traduce y el resumen de eventos se re-traduce.
     // (2 de 8 ciclos: el trabajo se termina, no se completa.)
-    const done = finishWork(after, s + 2 * CYCLE_MS + 7000);
+    const done = finishWork(resolveWorkEvent(after, 'bold'), s + 2 * CYCLE_MS + 7000);
     const doneNotices = page(done, ui('personagem', 'notices'));
     expect(doneNotices).toContain('Trabajo terminado (Minerales):');
     expect(doneNotices).toMatch(/Eventos: \d+x Derrumbe Leve/);
