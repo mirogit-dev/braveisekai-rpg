@@ -880,4 +880,6 @@ Aqui estão as respostas do questionário anterior:
 
 **Documentação (regra dos cinco arquivos):** GDD revisão 0.6.13 → 0.6.14, CHANGELOG, GDD_GAPS.md, `LOG_images.txt` (sem alteração) e este log.
 
+**Decisão — temas iniciais gratuitos e desbloqueio por nível (Pablo, 08/12/2026, mesma GDD 0.6.14, só documentação, sem mudança de código):** os 3 temas são oficializados como os **temas iniciais gratuitos**, disponíveis desde o nível 0. Novos temas no futuro serão **desbloqueados por nível, como os avatares**, e selecionados num **menu de personalização no perfil do personagem** (ficha do herói, junto com a troca de avatar) — a implementar. Os níveis exatos de cada pacote futuro ficam para definir quando os novos temas forem criados; por enquanto a troca segue na criação e em Ajustes. Registrado no GDD (revisão 0.6.14 e linha do Tema no Menu Barra Superior), no CHANGELOG e no GDD_GAPS.md como item pendente; `LOG_images.txt` não muda (sem arte nova).
+
 **Status:** commit local na branch `feature/temas-tematicos`, sem push nem PR — o envio para o GitHub é feito pelo chat principal. Próximo passo sugerido: Pablo testar ao vivo na criação (trocar os 3 temas e ver o jogo inteiro mudar) e em Ajustes.
