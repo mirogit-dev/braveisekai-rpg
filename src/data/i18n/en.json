@@ -512,7 +512,7 @@
   "data.event.minerios.bad.desmoronamento_leve": "Minor Collapse",
   "data.event.minerios.bad.picareta_presa": "Stuck Pickaxe",
   "data.event.minerios.good.veio_puro": "Pure Vein",
-  "data.goddess.divine_power.description": "+15% true damage against monsters and +5% additional against bosses.",
+  "data.goddess.divine_power.description": "+15% true damage against monsters and +5% additional against bosses (20% total against bosses).",
   "data.goddess.divine_power.name": "Divine Power",
   "data.goddess.wealth.description": "+15% monster drop chance and +12% gold from Guild contracts.",
   "data.goddess.wealth.name": "Wealth",
