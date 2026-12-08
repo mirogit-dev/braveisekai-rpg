@@ -7,6 +7,7 @@ import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, previewWork, summarizeEvents } from '../core/work';
 import { SCROLLS, board, categoryOf, contractById, contractLimit, nextPromotion, progressOf, refreshFee } from '../core/guild';
 import { LANGUAGES, LANGUAGE_LABELS, getLanguage, locale, t } from '../core/i18n';
+import { THEMES, type ThemeId } from '../core/themes';
 import { VERSION } from '../core/version';
 import { YEAR_MS, deathAt, heirBenefits, maxAge, pendingAncestor, warningAges } from '../core/lineage';
 import { ART_READY } from '../data/art';
@@ -14,7 +15,7 @@ import { cardId, itemId, jobId, monsterId } from '../data/art-slots';
 import { icon } from './icons';
 
 export interface Replay { monster: string; avatar: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; fast: boolean; }
-export interface UiState { lineage: Lineage; page: string; dark: boolean; toast: string; modal: string; filter: string; deckFilter: string; replay?: Replay; }
+export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; replay?: Replay; }
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString(locale());
 const date = (n: number) => new Date(n).toLocaleString(locale());
@@ -83,7 +84,7 @@ function topbar(c: Character | null, ui: UiState) {
   const unread = c?.notices.filter((n) => !n.read) ?? [];
   return `<header class="topbar"><button class="brand" data-page="personagem"><span class="brand-mark">${ART_READY.includes('IMG_UI_BRAND_EMBLEM') ? '<img src="/art/IMG_UI_BRAND_EMBLEM.webp" alt="">' : icon('spark')}</span><span><b>Brave Isekai</b><small>${VERSION}</small></span></button><div class="top-actions">
   ${c ? `<button class="wallet" data-modal="wallet" aria-label="${t('ui.aria.wallet')}">${icon('coin')}<b>${shortGold(c.gold)}</b></button><button class="icon-btn ${unread.some((n) => n.priority === 3) ? 'alert' : ''}" data-modal="notices" aria-label="${t('ui.aria.notices')}">${icon('bell')}${unread.length ? `<sup>${unread.length > 99 ? '99+' : unread.length}</sup>` : ''}</button>` : ''}
-  <button class="icon-btn" data-action="theme" aria-label="${t('ui.aria.theme')}">${icon(ui.dark ? 'sun' : 'moon')}</button><button class="icon-btn" data-modal="settings" aria-label="${t('ui.aria.settings')}">${icon('gear')}</button></div></header>`;
+  <button class="icon-btn" data-modal="settings" aria-label="${t('ui.aria.settings')}">${icon('gear')}</button></div></header>`;
 }
 const banner = (artId: string, kicker: string, title: string, text: string, glyph: string, cls = '') => `<section class="banner ${cls}">${backdrop(artId)}${icon(glyph, 'banner-glyph')}<span class="kicker">${kicker}</span><h1>${title}</h1><p>${text}</p></section>`;
 /** Imagem de fundo de banner; sem a arte, só a etiqueta com o ID. */
@@ -93,18 +94,24 @@ function backdrop(id: string) {
 const panel = (title: string, body: string, tag = '', cls = '') => `<section class="panel ${cls}"><div class="panel-head"><h2>${title}</h2>${tag ? `<span class="tag">${tag}</span>` : ''}</div>${body}</section>`;
 /** Seletor de idioma como controle segmentado — mesmo padrão visual das abas de filtro (`.tabs`): os 3 idiomas lado a lado, com o atual marcado. Um só componente, usado na criação de personagem e em Ajustes; o clique é tratado em `src/main.ts` (`data-language`). */
 const languagePicker = () => `<div class="lang-picker"><label>${t('ui.settings.language')}</label><div class="tabs" role="group" aria-label="${t('ui.settings.language')}">${LANGUAGES.map((l) => `<button type="button" data-language="${l}" class="${l === getLanguage() ? 'active' : ''}" aria-pressed="${l === getLanguage()}">${LANGUAGE_LABELS[l]}</button>`).join('')}</div></div>`;
+/** Seletor de tema — mesmo padrão do seletor de idioma (controle segmentado
+ *  com o atual marcado): um botão por tema (`data-theme`), com a descrição
+ *  do tema ativo abaixo. Um só componente, usado na criação de personagem
+ *  e em Ajustes; o clique é tratado em `src/main.ts` (`data-theme`). */
+const themePicker = (ui: UiState) => `<div class="theme-picker"><label>${t('ui.theme.title')}</label><div class="tabs" role="group" aria-label="${t('ui.theme.title')}">${THEMES.map((th) => `<button type="button" data-theme="${th.id}" class="${th.id === ui.theme ? 'active' : ''}" aria-pressed="${th.id === ui.theme}">${t(th.nameKey)}</button>`).join('')}</div><p class="hint">${t(THEMES.find((th) => th.id === ui.theme)!.descKey)}</p></div>`;
 
 function heroBook(l: Lineage) {
   if (!l.heroes.length) return '';
   return panel(t('ui.hero.book'), `<div class="list">${l.heroes.map((h) => `<div class="line"><span class="medal">${icon('crown')}</span><div><b>${esc(h.name)}${h.heirSex && h.heirAncestor ? ` · ${esc(heirDisplayTitle(h.heirSex, h.heirAncestor))}` : ''}</b><small>${esc(classLabel(h.gameClass))} · ${t('ui.hero.level', { level: h.level })} · ${h.rank === 'Sem registro' ? t('ui.hero.no_guild') : t('ui.hero.rank', { rank: h.rank })} · ${t('ui.hero.lived_years', { age: h.age })} · ${date(h.diedAt)}</small></div></div>`).join('')}</div>`, `${l.heroes.length}`);
 }
-function createView(l: Lineage) {
+function createView(l: Lineage, ui: UiState) {
   const ancestor = pendingAncestor(l);
   const intro = ancestor
     ? `${banner('IMG_BANNER_MEMORIAL', t('ui.create.memorial_kicker'), t('ui.create.memorial_title', { name: ancestor.name }), t('ui.create.memorial_text', { age: ancestor.age }), 'moon', 'big memorial')}`
     : banner('IMG_BANNER_SUMMON', t('ui.create.kicker'), t('ui.create.title'), t('ui.create.text'), 'spark', 'big');
   return `${intro}
   ${languagePicker()}
+  ${themePicker(ui)}
   <form id="create-form">
   ${ancestor ? panel(t('ui.create.lineage'), `<label class="check"><input type="checkbox" name="heir" checked> ${t('ui.create.heir', { name: esc(ancestor.name) })}</label><ul class="benefits">${heirBenefits(ancestor).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="hint">${t('ui.create.no_heir_hint')}</p>`) : ''}
   ${panel(t('ui.create.step1'), `<div class="form-grid"><label>${t('ui.create.name')}<input name="name" maxlength="24" required placeholder="${t('ui.create.name_ph')}"></label><label>${t('ui.create.sex')}<select name="sex"><option value="Masculino">${t('ui.create.sex.male')}</option><option value="Feminino">${t('ui.create.sex.female')}</option><option value="Outros">${t('ui.create.sex.other')}</option></select></label></div><div class="pick-grid three">${AVATARS.map((a, i) => `<label class="pick"><input type="radio" name="avatar" value="${a.id}" ${i ? '' : 'checked'}><button type="button" class="avatar-btn" data-modal="avatar:${a.id}" aria-label="${t(AVATAR_LABEL[a.id])} — ${t(AVATAR_CARD[a.id].title)}">${art(a.image, 'hero', 'portrait')}</button><b>${t(AVATAR_LABEL[a.id])}</b><button type="button" class="btn small ghost avatar-meet-btn" data-modal="avatar:${a.id}" aria-label="${t('ui.create.avatar.meet')} ${t(AVATAR_LABEL[a.id])}">${t('ui.create.avatar.meet')}</button></label>`).join('')}</div>`)}
@@ -228,7 +235,7 @@ const ACTION_LABEL: Record<string, string> = { inventario: 'ui.action.inventory'
 function modalView(c: Character | null, ui: UiState) {
   if (!ui.modal) return '';
   const wrap = (body: string, cls = '') => `<div class="backdrop"><section class="modal ${cls}" role="dialog" aria-modal="true"><button class="modal-close" data-close aria-label="${t('ui.modal.close')}">×</button>${body}</section></div>`;
-  if (ui.modal === 'settings') return wrap(`<h2>${t('ui.settings.title')}</h2>${languagePicker()}<div class="row">${c ? `<button class="btn" data-action="backup">${t('ui.settings.export')}</button>` : ''}<label class="btn file-btn">${t('ui.settings.import')}<input type="file" id="import-save" accept=".json,application/json"></label></div>${c ? `<button class="btn ghost danger" data-action="reset">${t('ui.settings.delete')}</button>` : ''}`);  if (ui.modal === 'goddess') return wrap(`${art('IMG_GODDESS_PORTRAIT', 'spark', 'square goddess')}<h2>${t('ui.create.goddess.lore.title')}</h2><p>${t('ui.create.goddess.lore.p1')}</p><p>${t('ui.create.goddess.lore.p2')}</p><p>${t('ui.create.goddess.lore.p3')}</p>`, 'goddess');  if (ui.modal.startsWith('avatar:')) { const a = avatarOf(ui.modal.slice('avatar:'.length)); const card = AVATAR_CARD[a.id]; return wrap(`<h2>${t(AVATAR_LABEL[a.id])}</h2>${art(a.image, 'hero', 'portrait')}<p class="avatar-title"><b>${t(card.title)}</b></p><p>${t(card.p1)}</p><p>${t(card.p2)}</p><div class="row"><button type="button" class="btn primary" data-choose-avatar="${a.id}">${t('ui.create.avatar.choose')}</button></div>`, 'avatar-card'); }  if (!c) return '';
+  if (ui.modal === 'settings') return wrap(`<h2>${t('ui.settings.title')}</h2>${languagePicker()}${themePicker(ui)}<div class="row">${c ? `<button class="btn" data-action="backup">${t('ui.settings.export')}</button>` : ''}<label class="btn file-btn">${t('ui.settings.import')}<input type="file" id="import-save" accept=".json,application/json"></label></div>${c ? `<button class="btn ghost danger" data-action="reset">${t('ui.settings.delete')}</button>` : ''}`);  if (ui.modal === 'goddess') return wrap(`${art('IMG_GODDESS_PORTRAIT', 'spark', 'square goddess')}<h2>${t('ui.create.goddess.lore.title')}</h2><p>${t('ui.create.goddess.lore.p1')}</p><p>${t('ui.create.goddess.lore.p2')}</p><p>${t('ui.create.goddess.lore.p3')}</p>`, 'goddess');  if (ui.modal.startsWith('avatar:')) { const a = avatarOf(ui.modal.slice('avatar:'.length)); const card = AVATAR_CARD[a.id]; return wrap(`<h2>${t(AVATAR_LABEL[a.id])}</h2>${art(a.image, 'hero', 'portrait')}<p class="avatar-title"><b>${t(card.title)}</b></p><p>${t(card.p1)}</p><p>${t(card.p2)}</p><div class="row"><button type="button" class="btn primary" data-choose-avatar="${a.id}">${t('ui.create.avatar.choose')}</button></div>`, 'avatar-card'); }  if (!c) return '';
   if (ui.modal === 'wallet') return wrap(`<h2>${t('ui.wallet.title')}</h2><div class="purse">${icon('coin')}<strong>${fmt(c.gold)}</strong><small>${t('ui.wallet.purse', { seals: c.seals })}</small></div><h3>${t('ui.wallet.recent')}</h3>${c.transactions.map((x) => `<div class="line"><div><b>${x.key ? esc(t(x.key, resolveParams(x.params))) : esc(x.label)}</b><small>${date(x.at)}</small></div><strong class="${x.amount >= 0 ? 'positive' : 'negative'}">${x.amount >= 0 ? '+' : ''}${fmt(x.amount)}</strong></div>`).join('')}`);
   if (ui.modal === 'notices') {
     // Filtro por id neutro (o valor da categoria é o ID interno e nunca é
@@ -250,5 +257,5 @@ function modalView(c: Character | null, ui: UiState) {
 export function page(c: Character | null, ui: UiState) {
   const views: Record<string, (c: Character, ui: UiState) => string> = { personagem: characterView, deck: deckView, inventario: inventoryView, cidade: cityView, cacar: huntView, trabalhar: workView, guilda: guildView };
   const nav = NAV.map(([id, g]) => `<button class="${ui.page === id ? 'active' : ''}" data-page="${id}">${icon(g)}<span>${t(NAV_LABEL[id])}</span></button>`).join('');
-  return `${topbar(c, ui)}<div class="layout ${c ? '' : 'solo'}">${c ? `<nav class="nav">${nav}</nav>` : ''}<main class="content">${c ? (views[ui.page] ?? characterView)(c, ui) : createView(ui.lineage)}<footer>${t('ui.footer', { version: VERSION })}</footer></main></div>${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}${modalView(c, ui)}`;
+  return `${topbar(c, ui)}<div class="layout ${c ? '' : 'solo'}">${c ? `<nav class="nav">${nav}</nav>` : ''}<main class="content">${c ? (views[ui.page] ?? characterView)(c, ui) : createView(ui.lineage, ui)}<footer>${t('ui.footer', { version: VERSION })}</footer></main></div>${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}${modalView(c, ui)}`;
 }

@@ -4,6 +4,7 @@ import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, cra
 import { closeIfa, syncIfa, tickIfa, toggleIfa } from './ui/ifa';
 import { milestones } from './core/events';
 import { LANGUAGE_KEY, getLanguage, initLanguage, isLanguage, setLanguage, t } from './core/i18n';
+import { THEME_KEY, isTheme, readTheme, storeTheme } from './core/themes';
 import { itemName, resolveParams } from './core/data-names';
 import { CURRENT_VERSION, SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
@@ -12,12 +13,11 @@ import { finishWork, progressWork, settleWork, startWork } from './core/work';
 import type { Character, City, Profession } from './core/types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
-const readTheme = () => { try { return localStorage.getItem('brave-isekai-theme') === 'dark'; } catch { return false; } };
 /** Idioma: escolha salva > idioma do save > detecção do navegador (só na primeira vez). */
 const saved = loadSave();
 initLanguage(saved?.language);
 let character: Character | null = saved?.character ?? null;
-const ui: UiState = { lineage: loadLineage(), page: 'personagem', dark: readTheme(), toast: '', modal: '', filter: 'all', deckFilter: 'livres' };
+const ui: UiState = { lineage: loadLineage(), page: 'personagem', theme: readTheme(), toast: '', modal: '', filter: 'all', deckFilter: 'livres' };
 let replayTimer = 0;
 let fastReplay = false;
 let toastTimer = 0;
@@ -35,7 +35,7 @@ function keepFields() {
   });
 }
 function render() {
-  document.documentElement.dataset.theme = ui.dark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = ui.theme;
   document.documentElement.lang = getLanguage();
   document.querySelector('meta[name="description"]')?.setAttribute('content', t('ui.meta.description'));
   const modalScroll = app.querySelector('.modal')?.scrollTop ?? 0;
@@ -122,6 +122,15 @@ function handle(el: HTMLElement) {
     if (character) update(character);
     return;
   }
+  if (d.theme) {
+    // Troca de tema pelo seletor (criação de personagem e Ajustes): aplica
+    // na hora e persiste só no navegador; o redesenho no fim do clique
+    // mostra a tela no novo tema. Sem mudança no save.
+    if (!isTheme(d.theme)) return;
+    ui.theme = d.theme;
+    storeTheme(d.theme);
+    return;
+  }
   if (d.page) return goTo(d.page);
   if (d.close !== undefined) return closeModal();
   if (d.deckFilter) { ui.deckFilter = d.deckFilter; return; }
@@ -140,11 +149,6 @@ function handle(el: HTMLElement) {
     return;
   }
   if (d.filter) { ui.filter = d.filter; return; }
-  if (d.action === 'theme') {
-    ui.dark = !ui.dark;
-    try { localStorage.setItem('brave-isekai-theme', ui.dark ? 'dark' : 'light'); } catch { /* tema não é essencial */ }
-    return;
-  }
   const c = character;
   if (!c) return;
   if (d.goto) { update({ ...c, notices: c.notices.map((n) => (n.id === d.notice ? { ...n, read: true } : n)) }); if (d.goto === 'ajustes') { closeModal(); ui.modal = 'settings'; return; }
@@ -266,11 +270,12 @@ app.addEventListener('submit', (event) => {
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && ui.modal) { closeModal(); render(); }
 });
-// Outra aba salvou ou trocou o idioma: recarrega para não sobrescrever o progresso dela.
+// Outra aba salvou, trocou o idioma ou o tema: recarrega para não sobrescrever o progresso dela.
 window.addEventListener('storage', (event) => {
-  if (event.key !== null && ![...SAVE_KEYS, LANGUAGE_KEY].includes(event.key)) return;
+  if (event.key !== null && ![...SAVE_KEYS, LANGUAGE_KEY, THEME_KEY].includes(event.key)) return;
   const reloaded = loadSave();
   initLanguage(reloaded?.language);
+  ui.theme = readTheme();
   character = reloaded?.character ?? null;
   ui.lineage = loadLineage();
   if (!character) { ui.page = 'personagem'; closeModal(); }

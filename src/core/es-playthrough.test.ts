@@ -22,7 +22,7 @@ const hero = () => {
   return c;
 };
 const ui = (pageName: string, modal = ''): UiState => ({
-  lineage: { heroes: [] }, page: pageName, dark: false, toast: '', modal, filter: '', deckFilter: '',
+  lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal, filter: '', deckFilter: '',
 });
 
 beforeEach(() => {

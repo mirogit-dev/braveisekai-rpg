@@ -1,10 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap');
 
-/* Direção C — anime vibrante. Cores e superfícies como tokens (claro padrão / escuro). */
+/* Direção C — anime vibrante. Cores e superfícies como tokens; o tema é
+   escolhido na criação/Ajustes (Renascimento = claro padrão; Caçador de
+   Goblins e Aincrad = escuros). */
 :root{--bg:#f1f0ff;--sky1:#c9e4ff;--sky2:#ffe1f1;--card:#ffffff;--soft:#f0edff;--ink:#241c4d;--muted:#675f8f;--line:#ded8f7;
 --violet:#6b46e5;--pink:#e8418b;--cyan:#1497d4;--gold:#f6a800;--green:#12a36d;--red:#e4405a;
 --shadow:0 10px 28px #4b32a01f;--grad:linear-gradient(120deg,#6b46e5,#e8418b);color-scheme:light}
-:root[data-theme=dark]{--bg:#130f2b;--sky1:#1f1a52;--sky2:#3a1743;--card:#201a42;--soft:#2d2558;--ink:#f4f1ff;--muted:#b2aad8;--line:#3b3270;--shadow:0 10px 28px #0006;color-scheme:dark}
+:root[data-theme=rebirth]{--bg:#f1f0ff;--sky1:#c9e4ff;--sky2:#ffe1f1;--card:#ffffff;--soft:#f0edff;--ink:#241c4d;--muted:#675f8f;--line:#ded8f7;
+--violet:#6b46e5;--pink:#e8418b;--cyan:#1497d4;--gold:#f6a800;--green:#12a36d;--red:#e4405a;
+--shadow:0 10px 28px #4b32a01f;--grad:linear-gradient(120deg,#6b46e5,#e8418b);color-scheme:light}
+/* Caçador de Goblins, inspirado em Goblin Slayer: aço e couro escuros, texto osso, vermelho sangue. */
+:root[data-theme=goblin]{--bg:#191410;--sky1:#2a2118;--sky2:#3d0f0f;--card:#241d17;--soft:#2f261c;--ink:#ece0c8;--muted:#b8a888;--line:#4a3a28;
+--violet:#8a7a5a;--pink:#a31621;--cyan:#6b8e7a;--gold:#c9a227;--green:#7a8b3d;--red:#c0392b;
+--shadow:0 10px 28px #0006;--grad:linear-gradient(120deg,#5a4a33,#a31621);color-scheme:dark}
+/* Aincrad, inspirado em Sword Art Online: azul-aço e ciano, o castelo flutuante. */
+:root[data-theme=aincrad]{--bg:#0e1e33;--sky1:#16324f;--sky2:#0a3a4a;--card:#12283f;--soft:#1a3550;--ink:#e8f4ff;--muted:#9db8d2;--line:#2c4a68;
+--violet:#4a7fd4;--pink:#4dd0e1;--cyan:#4dd0e1;--gold:#ffd166;--green:#2ec4b6;--red:#ef476f;
+--shadow:0 10px 28px #0006;--grad:linear-gradient(120deg,#2a6fdb,#4dd0e1);color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font:600 15px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--sky1),var(--bg) 38%,var(--bg) 70%,var(--sky2)) fixed var(--bg)}
 h1,h2,h3,.kicker,.btn,.brand b,strong{font-family:Fredoka,Nunito,system-ui,sans-serif}
@@ -95,7 +107,8 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .effect{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:3px}
-.lang-picker{display:flex;flex-direction:column;gap:8px}
+.lang-picker,.theme-picker{display:flex;flex-direction:column;gap:8px}
+.theme-picker .hint{margin:0}
 .tabs button{flex:none;padding:8px 16px;border-radius:30px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:13px}.tabs button.active{background:var(--grad);border-color:transparent;color:#fff}
 .attack{--k1:#d6304f;--k2:#f6820c}.defense{--k1:#3347c4;--k2:#1497d4}.heal{--k1:#0b8f68;--k2:#58b52a}.support{--k1:#6b2fc4;--k2:#d9418f}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}

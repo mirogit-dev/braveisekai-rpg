@@ -8,7 +8,7 @@ import { setLanguage } from './i18n';
 import { page, type UiState } from '../ui/views';
 
 const ui = (modal = ''): UiState => ({
-  lineage: { heroes: [] }, page: 'personagem', dark: false, toast: '', modal, filter: '', deckFilter: '',
+  lineage: { heroes: [] }, page: 'personagem', theme: 'rebirth', toast: '', modal, filter: '', deckFilter: '',
 });
 
 beforeEach(() => {
@@ -52,7 +52,7 @@ describe('seletor de idioma na criação de personagem', () => {
     setLanguage('en');
     const htmlEn = page(null, ui());
     expect(htmlEn).toContain('You have been summoned!');
-    expect(htmlEn).toContain('Who are you?');
+    expect(htmlEn).toContain('What would you like to be called in your new life?');
     expect(htmlEn).toContain('Choose your class');
     expect(htmlEn).toContain('Language');
     expect(htmlEn).toContain('data-language="en" class="active"');

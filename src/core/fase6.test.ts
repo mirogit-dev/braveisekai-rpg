@@ -7,6 +7,9 @@
 // do retrato, mantendo 5 chaves e 945 no total);
 // 965 após as 20 chaves das cartas de lore dos avatares (6 títulos + 12 parágrafos
 // de lore + botão "Escolher" + botão "Conhecer o herói"; os 6 nomes próprios são idênticos nos 3 idiomas),
+// 971 após os temas temáticos (7 chaves ui.theme.* novas — título, 3 nomes e
+// 3 descrições — menos ui.aria.theme, apagada com o botão sol/lua; o nome
+// "Aincrad" é idêntico nos 3 idiomas),
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -37,7 +40,7 @@ const hero = () => {
   return c;
 };
 const ui = (pageName: string, modal = ''): UiState => ({
-  lineage: { heroes: [] }, page: pageName, dark: false, toast: '', modal, filter: '', deckFilter: 'livres',
+  lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal, filter: '', deckFilter: 'livres',
 });
 /** Todas as telas + modais de carteira, notificações e ajustes. */
 const allScreens = (c: ReturnType<typeof hero>) =>
@@ -72,7 +75,7 @@ const EN_IDENTICAL = [
   'app.title', 'core.combat.card_play', 'core.combat.drop', 'core.combat.mana_note', 'core.work.event_bad',
   'data.card.mage_28_supernova.name', 'data.stat.atk', 'data.stat.xp',
   'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09',
-  'ui.currency.seals', 'ui.hero.rank', 'ui.nav.deck',
+  'ui.currency.seals', 'ui.hero.rank', 'ui.nav.deck', 'ui.theme.aincrad.name',
 ];
 // ES — os 74 cognatos legítimos de data.* (já listados em data-names.test.ts)
 // + 55 valores fora de data.* que são grafia correta em ES (ex.: "Atributos",
@@ -116,7 +119,7 @@ const ES_IDENTICAL = [
   'ui.ifa.cycle', 'ui.ifa.cycle_count', 'ui.ifa.left',
   'ui.inv.discard', 'ui.inv.kicker', 'ui.inv.sell_one', 'ui.inv.use',
   'ui.life.days', 'ui.nav.deck', 'ui.nav.inventory', 'ui.notices.all', 'ui.notices.cat_system',
-  'ui.settings.title', 'ui.settings.language', 'ui.stats.contracts', 'ui.stats.draws', 'ui.stats.losses',
+  'ui.settings.title', 'ui.settings.language', 'ui.stats.contracts', 'ui.stats.draws', 'ui.stats.losses', 'ui.theme.aincrad.name',
   'ui.toast.crafted', 'ui.work.cycles_label',
   'ui.work.dur_15m', 'ui.work.dur_1h', 'ui.work.dur_30m', 'ui.work.dur_3h', 'ui.work.dur_6h',
   'ui.work.events', 'ui.workshop.craft', 'wallet.contract',
@@ -133,10 +136,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 965 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(965);
-    expect(Object.keys(en)).toHaveLength(965);
-    expect(Object.keys(es)).toHaveLength(965);
+  it('os 3 arquivos têm 971 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(971);
+    expect(Object.keys(en)).toHaveLength(971);
+    expect(Object.keys(es)).toHaveLength(971);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -152,7 +155,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 965 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 971 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });
