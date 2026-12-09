@@ -34,6 +34,10 @@ export function advanceTime(c: Character, now = Date.now()): Passage {
     n = settleWork(n, deathAt(n));
     // A luta contínua também é liquidada no fim da vida, como o trabalho.
     n = settleFight(n, deathAt(n));
+    // O Clone morre junto com o herói (Lote 2b): as filas já foram
+    // liquidadas acima (o trabalho do clone, se houver, pelo `settleWork`);
+    // o preparo e o clone somem com o personagem.
+    n = { ...n, clone: undefined, clonePreparing: undefined };
     if (now >= deathAt(n)) return { death: remember(n, deathAt(n)) };
   }
   const age = ageAt(n, now);

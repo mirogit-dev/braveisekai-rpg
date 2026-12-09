@@ -7,6 +7,7 @@ import { bossCooldownLeft, fightStats, formatCooldown, huntBlock, scoutMonsterDe
 import { BATTLE_POSTURES, battlePostureOf, elementWeakness } from '../core/preparation';
 import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, eventChoices, eventLine, manaUnit, previewWork, summarizeEvents } from '../core/work';
+import { CLONE_COSTS, CLONE_DURATION_MS, CLONE_PREP_MS, cloneBlock, cloneLeft, clonePreparingLeft } from '../core/clone';
 import type { WorkPosture } from '../core/types';
 import { RANKS, SCROLLS, board, categoryOf, contractById, contractLimit, nextPromotion, progressOf, refreshFee, type Contract } from '../core/guild';
 import { LANGUAGES, LANGUAGE_LABELS, getLanguage, locale, t } from '../core/i18n';
@@ -242,7 +243,35 @@ function inventoryView(c: Character) {
 
 function workshop(c: Character) {
   const groups = [['food', t('ui.workshop.food'), 'drop'], ['talisman', t('ui.workshop.talisman'), 'spark'], ['package', t('ui.workshop.package'), 'bag']] as const;
-  return panel(t('ui.workshop.title'), art('IMG_PLACE_WORKSHOP', 'spark', 'wide cover') + groups.map(([kind, title, glyph]) => `<h3>${title}</h3><div class="list">${RECIPES.filter((r) => r.kind === kind).map((r) => { const ok = r.needs.every(([n, q]) => countItem(c, n) >= q) && c.gold >= r.fee; return `<div class="line">${art(itemId(r.id), glyph, 'thumb')}<div><b>${itemName(r.id)}</b><small>${r.text} ${r.needs.map(([n, q]) => `${itemName(n)} ${countItem(c, n)}/${q}`).join(' · ')} · ${r.fee} ${t('ui.currency.gold')}</small></div><button class="btn small primary" data-craft="${r.id}" ${off(!ok)}>${t('ui.workshop.craft')}</button></div>`; }).join('')}</div>`).join(''));
+  return panel(t('ui.workshop.title'), art('IMG_PLACE_WORKSHOP', 'spark', 'wide cover') + groups.map(([kind, title, glyph]) => `<h3>${title}</h3><div class="list">${RECIPES.filter((r) => r.kind === kind).map((r) => { const ok = r.needs.every(([n, q]) => countItem(c, n) >= q) && c.gold >= r.fee; return `<div class="line">${art(itemId(r.id), glyph, 'thumb')}<div><b>${itemName(r.id)}</b><small>${r.text} ${r.needs.map(([n, q]) => `${itemName(n)} ${countItem(c, n)}/${q}`).join(' · ')} · ${r.fee} ${t('ui.currency.gold')}</small></div><button class="btn small primary" data-craft="${r.id}" ${off(!ok)}>${t('ui.workshop.craft')}</button></div>`; }).join('')}</div>`).join('') + cloneSection(c));
+}
+/** Clone (Luta Contínua, Lote 2b): seção nova na Oficina — criar (ouro +
+ * materiais da cidade, sem reembolso), preparo de 2 min com contagem
+ * regressiva, ou o tempo restante do clone ativo. Sem botão "dispensar"
+ * nesta versão (decisão C5). */
+function cloneSection(c: Character) {
+  if (c.clonePreparing || c.clone) return `<h3>${t(c.clonePreparing ? 'ui.clone.preparing_title' : 'ui.clone.title')}</h3><div id="clone-timer">${cloneTimer(c)}</div>`;
+  const cost = CLONE_COSTS[c.city];
+  const afford = c.gold >= cost.fee && cost.needs.every(([n, q]) => countItem(c, n) >= q);
+  const blocked = cloneBlock(c);
+  return `<h3>${t('ui.clone.title')}</h3><div class="line"><div><b>${t('ui.clone.title')}</b><small>${t('ui.clone.text')} ${cost.needs.map(([n, q]) => `${itemName(n)} ${countItem(c, n)}/${q}`).join(' · ')} · ${cost.fee} ${t('ui.currency.gold')}</small><small>${t('ui.clone.no_refund')}</small></div><button class="btn small primary" data-action="create-clone" ${off(!afford || blocked)}>${t('ui.clone.create')}</button></div>${blocked ? `<p class="hint">${esc(blocked)}</p>` : ''}`;
+}
+/** Contagem regressiva do preparo do Clone (2 min) ou o tempo restante do
+ * clone ativo (6 h) — mesmo relógio `h:mm:ss` do trabalho; atualizado a
+ * cada segundo pelo `tick()` em `main.ts` (`#clone-timer`). */
+export function cloneTimer(c: Character) {
+  const clock = (ms: number) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  // O preparo dura só 2 min: a contagem é em `mm:ss` ("02:00" → "00:00").
+  const short = (ms: number) => { const s = Math.ceil(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  if (c.clonePreparing) {
+    const left = clonePreparingLeft(c);
+    return `<div class="clock">${short(left)}</div><div class="meter-line"><i style="width:${pct(CLONE_PREP_MS - left, CLONE_PREP_MS)}%"></i></div><p class="hint">${t('ui.clone.ready_in', { time: short(left) })}</p><p class="hint">${t('ui.clone.allows')}</p><p class="hint">${t('ui.clone.no_refund')}</p>`;
+  }
+  if (c.clone) {
+    const left = cloneLeft(c);
+    return `<div class="clock">${clock(left)}</div><div class="meter-line"><i style="width:${pct(left, CLONE_DURATION_MS)}%"></i></div><p class="hint">${t('ui.clone.active', { time: clock(left) })}</p>`;
+  }
+  return '';
 }
 function cityView(c: Character) {
   const service = (artId: string, glyph: string, title: string, text: string, attr: string) => `<button class="service" ${attr}>${art(artId, glyph, 'wide place')}<b>${title}</b><small>${text}</small></button>`;

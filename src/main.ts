@@ -1,5 +1,5 @@
 import './style.css';
-import { arena, page, workTimer, type UiState } from './ui/views';
+import { arena, cloneTimer, page, workTimer, type UiState } from './ui/views';
 import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
 import { closeIfa, syncIfa, tickIfa, toggleIfa } from './ui/ifa';
 import { milestones } from './core/events';
@@ -14,6 +14,7 @@ import { clearWaifu, selectWaifu } from './core/waifus';
 import { loadDeckPreset, saveDeckPreset, setBattlePosture } from './core/preparation';
 import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
 import { progressFight, settleFight } from './core/fightIdle';
+import { createClone, settleClone } from './core/clone';
 import type { Character, City, Profession, WorkChoice, WorkPosture } from './core/types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -73,7 +74,7 @@ function passTime() {
     goTo('personagem');
     return true;
   }
-  const next = milestones(expireEffects(settleFight(progressFight(settleWork(progressWork(passage.character))))));
+  const next = milestones(expireEffects(settleClone(settleFight(progressFight(settleWork(progressWork(passage.character)))))));
   if (next !== character) update(next);
   return false;
 }
@@ -89,6 +90,8 @@ function tick() {
   } else {
     const timer = app.querySelector('#work-timer');
     if (timer) timer.innerHTML = workTimer(character);
+    const ctimer = app.querySelector('#clone-timer');
+    if (ctimer) ctimer.innerHTML = cloneTimer(character);
   }
 }
 /** Texto do aviso mais recente criado entre dois estados, para o toast. */
@@ -244,6 +247,7 @@ function handle(el: HTMLElement) {
       update({ ...paid, hp: full ? c.maxHp : Math.min(c.maxHp, c.hp + Math.floor(c.maxHp * 0.35)), mana: full ? c.maxMana : Math.min(c.maxMana, c.mana + Math.floor(c.maxMana * 0.2)) });
       return ping(full ? t('ui.toast.restored') : t('ui.toast.meal_done'));
     }
+    case 'create-clone': { update(createClone(c)); return ping(t('ui.toast.clone_created')); }
     case 'start-work':
       return update(startWork(c, app.querySelector<HTMLInputElement>('input[name=profession]:checked')!.value as Profession, Number(app.querySelector<HTMLSelectElement>('#duration')!.value), undefined, app.querySelector<HTMLInputElement>('input[name=posture]:checked')?.value as WorkPosture | undefined));
     case 'resolve-work-event': return update(resolveWorkEvent(c, d.choice as WorkChoice));

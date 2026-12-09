@@ -70,6 +70,11 @@
 // `ui.arena.last_cards`, `ui.arena.stats_crits`, `ui.arena.stats_foe` e
 // `ui.arena.stats_turns` (idênticos ao PT) e saem `ui.arena.continue` e
 // `ui.arena.full_log`; `data.*` segue 624.
+// 1140 após a Luta Contínua, Lote 2b — o Clone (0.6.28, sem revisão nova):
+// saldo +13 — 13 chaves novas (2 `core.error.clone_*`, `clone.ready`,
+// `wallet.clone`, 8 `ui.clone.*` e `ui.toast.clone_created`; `data.*` segue
+// 624). "Clone" é idêntico em EN (`ui.clone.title` e `wallet.clone` entram
+// no allowlist EN); em ES vira "Clon".
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -137,7 +142,8 @@ const EN_IDENTICAL = [
   'data.stat.atk', 'data.stat.xp',
   'data.waifu.elena.name', 'data.waifu.freya.name', 'data.waifu.ignis_lia.name', 'data.waifu.kaelen.name', 'data.waifu.morgana.name', 'data.waifu.sylphie.name',
   'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09',
-  'ui.arena.log', 'ui.currency.seals', 'ui.hero.rank', 'ui.hunt.species_element', 'ui.nav.deck', 'ui.theme.aincrad.name',
+  'ui.arena.log', 'ui.clone.title', 'ui.currency.seals', 'ui.hero.rank', 'ui.hunt.species_element', 'ui.nav.deck', 'ui.theme.aincrad.name',
+  'wallet.clone',
 ];
 // ES — os 92 cognatos legítimos de data.* (já listados em data-names.test.ts)
 // + 56 valores fora de data.* que são grafia correta em ES (ex.: "Atributos",
@@ -207,10 +213,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1127 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1127);
-    expect(Object.keys(en)).toHaveLength(1127);
-    expect(Object.keys(es)).toHaveLength(1127);
+  it('os 3 arquivos têm 1140 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1140);
+    expect(Object.keys(en)).toHaveLength(1140);
+    expect(Object.keys(es)).toHaveLength(1140);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -226,7 +232,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1127 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1140 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });

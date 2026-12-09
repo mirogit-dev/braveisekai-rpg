@@ -46,7 +46,11 @@ export const isContinuousFightTarget = (monsterId: string) => {
 export function startContinuousFight(c: Character, monsterId: string, duration: number, now = Date.now()): Character {
   const { monster } = findMonsterById(monsterId);
   if (monster.boss || monster.npc || monster.duel) throw Error(t('core.error.fight_ineligible'));
-  if (c.idle) throw Error(t('core.error.already_working'));
+  // Clone (Luta Contínua, Lote 2b): durante o preparo de 2 min o jogador
+  // não pode iniciar luta nem trabalho; com o Clone ativo, o trabalho do
+  // clone já está rodando e o herói pode lutar — a segunda fila.
+  if (c.clonePreparing) throw Error(t('core.error.clone_preparing'));
+  if (c.idle && !(c.idle.owner === 'clone' && c.clone && now < c.clone.expiresAt)) throw Error(t('core.error.already_working'));
   if (c.idleFight) throw Error(t('core.error.already_fighting'));
   const blocked = huntBlock(c);
   if (blocked) throw Error(blocked);

@@ -34,7 +34,10 @@ export type WorkChoice = 'safe' | 'bold' | 'keep' | 'trade';
  * (PR #23), com multiplicadores de dano [PROV] em `BATTLE_POSTURES`. */
 export type BattlePosture = 'cautious' | 'balanced' | 'ambitious';
 export interface WorkPendingEvent { cycle: number; eventId: string; kind: 'bad' | 'good'; }
-export interface IdleJob { profession: Profession; city: City; startedAt: number; duration: number; luck?: number; buffs?: Buff[]; baseHp?: number; baseMana?: number; notified?: number; posture?: WorkPosture; decisions?: Record<string, WorkChoice>; pendingNotified?: number; }
+/** Dono da fila de trabalho (Luta Contínua, Lote 2b — GDD 0.6.28): sem o
+ * campo = o herói; `'clone'` = a fila é do Clone (só existe com Clone
+ * ativo — a luta do herói + o trabalho do clone, 2 filas ao mesmo tempo). */
+export interface IdleJob { profession: Profession; city: City; startedAt: number; duration: number; luck?: number; buffs?: Buff[]; baseHp?: number; baseMana?: number; notified?: number; posture?: WorkPosture; decisions?: Record<string, WorkChoice>; pendingNotified?: number; owner?: 'hero' | 'clone'; }
 /** Luta contínua (Luta Contínua, Lote 2 — GDD 0.6.28): o mesmo molde do
  * `IdleJob`, mas para lutas — 1 luta por ciclo de 15 min, máx. 24 em 6 h,
  * contra um monstro comum. Deck, postura e Waifu são fotografados no início
@@ -42,6 +45,12 @@ export interface IdleJob { profession: Profession; city: City; startedAt: number
  * `baseLevel`/`baseXp` são o estado de partida da simulação. `notified`
  * é reservado para as notificações do Lote 3. */
 export interface IdleFight { monster: string; city: City; startedAt: number; duration: number; baseHp?: number; baseMana?: number; baseLevel?: number; baseXp?: number; deck?: string[]; posture?: BattlePosture; waifu?: string; notified?: number; }
+/** Preparo do Clone (Luta Contínua, Lote 2b): 2 min fixos em tempo real —
+ * fechar o jogo não cancela nem pausa; ao fim vira `Clone` (6 h a partir
+ * de quando ficou pronto, não de quando foi pago). */
+/** Clone ativo: 6 h a partir de `createdAt` (quando ficou pronto). */
+export interface ClonePreparing { startedAt: number; readyAt: number; city: City; }
+export interface Clone { createdAt: number; expiresAt: number; }
 export interface ActiveContract { id: string; progress: number; notified?: boolean; }
 
 export interface Stats { fights: number; wins: number; losses: number; draws: number; fled: number; bosses: number; contracts: number; workCycles: number; itemsGathered: number; crafted: number; goldEarned: number; }
@@ -76,6 +85,9 @@ export interface Character {
    * Cooldown global do chefe (decisão D11): instante do início da última
    * luta contra chefe — um só relógio de 12 h para todos os chefes. */
   idleFight?: IdleFight; bossFoughtAt?: number;
+  /** Clone (Luta Contínua, Lote 2b): sem os campos = sem clone e sem
+   * preparo em andamento (saves antigos continuam válidos, sem quebra). */
+  clonePreparing?: ClonePreparing; clone?: Clone;
 }
 export interface Hero { id: string; name: string; heirSex?: Character['sex']; heirAncestor?: string; sex: Character['sex']; avatar: string; gameClass: GameClass; level: number; age: number; rank: Rank; gold: number; inheritance: number; diedAt: number; }
 /** Sobrevive à morte do personagem. `pending` é o antecessor que ainda pode deixar sucessor. */
