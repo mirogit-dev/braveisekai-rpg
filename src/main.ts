@@ -10,6 +10,7 @@ import { CURRENT_VERSION, SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage,
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
 import { selectWaifu } from './core/waifus';
+import { loadDeckPreset, saveDeckPreset, setBattlePosture } from './core/preparation';
 import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
 import type { Character, City, Profession, WorkChoice, WorkPosture } from './core/types';
 
@@ -158,6 +159,9 @@ function handle(el: HTMLElement) {
   if (d.remove) return update({ ...c, deck: removeCardFromDeck(c.deck, Number(d.remove)) });
   if (d.attribute) return update(spendAttributePoint(c, d.attribute as 'power' | 'resistance' | 'luck'));
   if (d.waifu) return update(selectWaifu(c, d.waifu));
+  if (d.battlePosture) return update(setBattlePosture(c, d.battlePosture));
+  if (d.savePreset !== undefined) return update(saveDeckPreset(c, Number(d.savePreset)));
+  if (d.loadPreset !== undefined) return update(loadDeckPreset(c, Number(d.loadPreset)));
   if (d.fight || d.exam || d.duel) {
     const target = (d.fight ?? d.exam ?? d.duel)!;
     const r = hunt(c, target, !!d.exam);

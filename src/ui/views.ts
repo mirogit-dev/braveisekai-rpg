@@ -3,7 +3,8 @@ import { CITIES, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, empt
 import { REGIONS, findMonsterById } from '../core/monsters';
 import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, professionName, regionName, resolveParams, scrollLabel, speciesName, statLabel, targetName, waifuDescription, waifuName, waifuRole, waifuUnlock } from '../core/data-names';
 import { WAIFUS, affinityOf, isWaifuUnlocked } from '../core/waifus';
-import { huntBlock, type Frame, type Outcome, type Side } from '../core/combat';
+import { huntBlock, scoutMonsterDeck, type Frame, type Outcome, type Side } from '../core/combat';
+import { BATTLE_POSTURES, battlePostureOf, elementWeakness } from '../core/preparation';
 import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, eventChoices, eventLine, manaUnit, previewWork, summarizeEvents } from '../core/work';
 import type { WorkPosture } from '../core/types';
@@ -170,6 +171,7 @@ function deckView(c: Character, ui: UiState) {
   const cost = c.deck.length ? Math.round(c.deck.reduce((a, id) => a + CARD_BY_ID.get(id)!.mana, 0) / c.deck.length) : 0;
   return `${banner('IMG_BANNER_DECK', t('ui.deck.banner_kicker'), t('ui.deck.title'), t('ui.deck.banner_text'), 'cards')}
   ${panel(t('ui.deck.equipped'), `<div class="meter-line"><i style="width:${c.deck.length * 5}%"></i></div><p class="hint">${t('ui.deck.avg_cost', { cost })}</p><div class="equipped">${unique.map((id) => { const x = CARD_BY_ID.get(id)!; const kind = cardKind(x); return `<button class="slot ${kind}" data-remove="${c.deck.lastIndexOf(id)}">${icon(KINDS[kind].glyph)}<span>${esc(cardName(x.id))}<small>${x.mana} ${manaUnit()}</small></span><b>×${c.deck.filter((d) => d === id).length}</b></button>`; }).join('') || `<p class="hint">${t('ui.deck.empty')}</p>`}</div>`, `${c.deck.length}/20`)}
+  ${panel(t('ui.deck.preset_title'), `<div class="list">${[0, 1, 2].map((i) => { const p = c.deckPresets?.[i]; return `<div class="line"><div><b>${t('ui.deck.preset_slot', { slot: i + 1 })}</b><small>${p?.length ? t('ui.deck.preset_cards', { count: p.length }) : t('ui.deck.preset_empty')}</small></div><div class="row"><button class="btn small" data-save-preset="${i}">${t('ui.deck.preset_save')}</button><button class="btn small primary" data-load-preset="${i}" ${off(!p?.length)}>${t('ui.deck.preset_load')}</button></div></div>`; }).join('')}</div><p class="hint">${t('ui.deck.preset_hint')}</p>`)}
   <div class="tabs">${filters.map(([id, l]) => `<button data-deck-filter="${id}" class="${ui.deckFilter === id ? 'active' : ''}">${l}</button>`).join('')}</div>
   <div class="card-grid">${shown.map((x) => { const n = c.deck.filter((id) => id === x.id).length, locked = x.level > c.level; return gameCard(x, `<button class="btn small ${locked ? '' : 'primary'}" data-add="${x.id}" ${off(locked || n >= 5 || c.deck.length >= 20)}>${locked ? `${icon('lock')} ${t('ui.deck.level_lock', { level: x.level })}` : t('ui.deck.equip', { n })}</button>`, locked ? 'locked' : n ? 'owned' : ''); }).join('') || `<p class="hint">${t('ui.deck.no_cards')}</p>`}</div>`;
 }
@@ -194,8 +196,18 @@ function cityView(c: Character) {
 
 function huntView(c: Character) {
   const blocked = huntBlock(c);
+  const posture = battlePostureOf(c);
+  /** Reconhecimento (Opção 2, Fase 2): fraqueza elemental + tendência do deck,
+   * derivadas dos dados reais do monstro — sem fraqueza quando o elemento é Neutro. */
+  const scout = (m: (typeof REGIONS)[number]['monsters'][number], r: (typeof REGIONS)[number]) => {
+    if (!m.species || !m.element) return '';
+    const weak = elementWeakness(m.element);
+    const tendency = scoutMonsterDeck(m, r);
+    return `<small>${weak ? t('ui.hunt.scout_weakness', { element: elementName(weak) }) : t('ui.hunt.scout_no_weakness')} · ${t('ui.hunt.scout_deck', { tendency: t('ui.hunt.scout_deck_' + tendency.dominant) })}</small>`;
+  };
   return `${banner('IMG_BANNER_HUNT', t('ui.hunt.kicker', { city: c.city }), t('ui.hunt.title'), t('ui.hunt.text'), 'swords', 'hunt')}${vitals(c)}${blocked ? `<p class="warning">${blocked}</p>` : ''}
-  ${REGIONS.filter((r) => r.city === c.city).map((r) => { const locked = c.level < r.min - 1; return panel(regionName(r.id), `${art(`IMG_REGION_${r.id.toUpperCase()}`, 'swords', 'region')}<div class="monsters">${r.monsters.map((m) => `<button class="monster ${m.boss ? 'boss' : ''}" data-fight="${esc(m.id)}" ${off(blocked || locked)}>${art(monsterArt(m.id), m.boss ? 'crown' : 'skull', 'square')}<b>${monsterName(m.id)}</b><small>${m.boss ? t('ui.hunt.boss_level', { level: m.level }) : t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small><span>${locked ? `${icon('lock')} ${t('ui.hunt.level_lock', { level: r.min - 1 })}` : `${icon('swords')} ${t('ui.hunt.fight')}`}</span></button>`).join('')}</div>`, t('ui.hunt.level_range', { min: r.min, max: r.max })); }).join('')}`;
+  ${panel(t('ui.hunt.posture_title'), `<div class="tabs" role="group" aria-label="${t('ui.hunt.posture_title')}">${BATTLE_POSTURES.map((p) => `<button type="button" data-battle-posture="${p}" class="${posture === p ? 'active' : ''}" aria-pressed="${posture === p}">${t('ui.hunt.posture_' + p)}</button>`).join('')}</div><p class="hint">${t('ui.hunt.posture_' + posture + '_desc')}</p>`)}
+  ${REGIONS.filter((r) => r.city === c.city).map((r) => { const locked = c.level < r.min - 1; return panel(regionName(r.id), `${art(`IMG_REGION_${r.id.toUpperCase()}`, 'swords', 'region')}<div class="monsters">${r.monsters.map((m) => `<button class="monster ${m.boss ? 'boss' : ''}" data-fight="${esc(m.id)}" ${off(blocked || locked)}>${art(monsterArt(m.id), m.boss ? 'crown' : 'skull', 'square')}<b>${monsterName(m.id)}</b><small>${m.boss ? t('ui.hunt.boss_level', { level: m.level }) : t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small>${scout(m, r)}<span>${locked ? `${icon('lock')} ${t('ui.hunt.level_lock', { level: r.min - 1 })}` : `${icon('swords')} ${t('ui.hunt.fight')}`}</span></button>`).join('')}</div>`, t('ui.hunt.level_range', { min: r.min, max: r.max })); }).join('')}`;
 }
 
 export function workTimer(c: Character) {

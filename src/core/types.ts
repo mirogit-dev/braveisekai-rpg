@@ -26,6 +26,9 @@ export interface Buff { effectId: string; stat: ActiveEffect['stat']; value: num
 export type WorkPosture = 'cautious' | 'balanced' | 'ambitious';
 /** Escolha num mini evento: ruins têm `safe`/`bold`; bons têm `keep`/`trade`. */
 export type WorkChoice = 'safe' | 'bold' | 'keep' | 'trade';
+/** Postura de batalha (Opção 2, Fase 2 — GDD 0.6.21): mesmas 3 do trabalho
+ * (PR #23), com multiplicadores de dano [PROV] em `BATTLE_POSTURES`. */
+export type BattlePosture = 'cautious' | 'balanced' | 'ambitious';
 export interface WorkPendingEvent { cycle: number; eventId: string; kind: 'bad' | 'good'; }
 export interface IdleJob { profession: Profession; city: City; startedAt: number; duration: number; luck?: number; buffs?: Buff[]; baseHp?: number; baseMana?: number; notified?: number; posture?: WorkPosture; decisions?: Record<string, WorkChoice>; pendingNotified?: number; }
 export interface ActiveContract { id: string; progress: number; notified?: boolean; }
@@ -49,6 +52,12 @@ export interface Character {
    * os campos = sem companheira; nenhum dos dois quebra o save. */
   waifu?: string;
   waifuAffinity?: Record<string, number>;
+  /** Postura de batalha escolhida na tela de Caçar (Opção 2, Fase 2 — GDD
+   * 0.6.21): persiste no save; sem o campo = Equilibrado. 3 presets de deck
+   * (cada um é um deck válido de 1–20 cartas); sem os campos = sem presets.
+   * Nenhum dos dois quebra o save. */
+  battlePosture?: BattlePosture;
+  deckPresets?: string[][];
   stats: Stats; boardRefresh?: { window: number; count: number };
   examNotified?: Rank; boardWindow?: number; seenVersion?: string; lastBackup?: number; backupReminder?: number;
   idle?: IdleJob; activeEffects: ActiveEffect[];

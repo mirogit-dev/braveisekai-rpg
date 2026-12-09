@@ -1,5 +1,5 @@
 /** Guilda dos Aventureiros: registro, mural, contratos rastreados, exames de rank e selos. */
-import type { Character, City, Rank } from './types';
+import type { BattlePosture, Character, City, Rank } from './types';
 import { addEffect, addGold, addXp, countItem, countStats, notice, removeItem } from './rules';
 import { DUELISTS, findMonsterById } from './monsters';
 import { promotionBenefit } from './data-names';
@@ -136,13 +136,14 @@ export function nextPromotion(c: Character) {
   const p = PROMOTIONS[rank];
   return { rank, ...p, benefit: promotionBenefit(rank), ready: c.level >= p.level && c.guildMerit >= p.merit };
 }
-/** Caçada comum ou exame: a vitória atualiza contratos e, no exame, o Rank. */
-export function hunt(c: Character, monsterId: string, exam = false, rng: Rng = Math.random) {
+/** Caçada comum ou exame: a vitória atualiza contratos e, no exame, o Rank.
+ * A postura de batalha (Opção 2, Fase 2) pode vir por parâmetro ou do save. */
+export function hunt(c: Character, monsterId: string, exam = false, rng: Rng = Math.random, posture?: BattlePosture) {
   const p = exam ? nextPromotion(c) : undefined;
   if (exam && (!p?.ready || p.exam !== monsterId)) throw Error(t('core.error.exam_locked'));
   const foe = findMonsterById(monsterId).monster;
   if (foe.duel && !c.contracts.some((a) => contractById(a.id).target === monsterId && contractById(a.id).city === c.city)) throw Error(t('core.error.duel_needs_contract'));
-  const r = fight(c, monsterId, rng);
+  const r = fight(c, monsterId, rng, posture);
   if (r.outcome !== 'victory') return r;
   let n = recordKill(r.character, monsterId);
   if (p) {
