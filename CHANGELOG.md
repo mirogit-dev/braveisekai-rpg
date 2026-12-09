@@ -1,3 +1,8 @@
+## Beta 0.7 — Cartas renegadas 01-45: artes em estilo vibrante (09/12/2026, pedido do Pablo)
+- Artes das 45 cartas renegadas geradas no estilo novo vibrante (anime raiz, traço limpo + cel shading, não painterly) e enviadas direto para a main, em `public/art/`, 800x600 WebP 80%: `IMG_CARD_RENEG_01_SERRATED_CUT` a `45_LORD_OF_CURSES`.
+- Upload dos binários: commit `55305d0` via upload no github.com (o conector GitHub não aceita WebP binário). Registro em `src/data/art.ts` (`ART_READY`): commit `c34b6c9`. Com o registro, `LOG_images.txt` passa a mostrar as 45 como ENTREGUE ao ser regenerado por `bun scripts/art-log.ts` (295 entregues / 58 pendentes, de 353).
+- Nenhum número do jogo muda (dano, deck, recompensa, save). **Todas as 195 artes de cartas estão completas**: 15 básicas + 45 mágicas + 45 físicas + 45 abençoadas + 45 renegadas.
+
 ## Beta 0.7 — Cartas abençoadas 01-45: artes em estilo vibrante (09/12/2026, pedido do Pablo)
 - Artes das 45 cartas abençoadas geradas no estilo novo vibrante (anime raiz, traço limpo + cel shading, não painterly) e enviadas direto para a main, em `public/art/`, 800x600 WebP 80%: `IMG_CARD_BLESS_01_SMITE` a `45_GODDESS_AEGIS`.
 - Upload dos binários: commit `5de9e19` via upload no github.com (o conector GitHub não aceita WebP binário; pai `ebc0e7e`, merge da batalha polida PR #31, que entrou na main durante o lote). Registro em `src/data/art.ts` (`ART_READY`): commit `da46a08`. Com o registro, `LOG_images.txt` passa a mostrar as 45 como ENTREGUE ao ser regenerado por `bun scripts/art-log.ts` (250 entregues / 103 pendentes, de 353).
