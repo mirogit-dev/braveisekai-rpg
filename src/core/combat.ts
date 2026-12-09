@@ -493,13 +493,14 @@ export function fightStats(frames: Frame[], start: [Side, Side]): FightStats {
 }
 
 /** Revanche (notas de arena, GDD 0.6.28): `''` = pode lutar de novo contra
- * o mesmo monstro; `'boss'` = chefe — o botão nem aparece (o cooldown
- * global de 12 h é do Lote 2 — TODO); qualquer outra string = motivo para
- * o botão ficar desabilitado (a guarda existente da caça: HP < 25% ou sem
- * deck; ou Mana abaixo da carta mais barata do deck — com Mana 0 as cartas
- * viram Golpe Exausto, então a revanche exige ao menos uma carta jogável). */
+ * o mesmo monstro; `'boss'` = chefe em cooldown — o botão nem aparece
+ * (o cooldown global de 12 h é do Lote 2: com ele expirado, a revanche
+ * contra chefe segue as guardas normais); qualquer outra string = motivo
+ * para o botão ficar desabilitado (a guarda existente da caça: HP < 25% ou
+ * sem deck; ou Mana abaixo da carta mais barata do deck — com Mana 0 as
+ * cartas viram Golpe Exausto, então a revanche exige ao menos uma carta jogável). */
 export function rematchBlock(c: Character, monsterId: string): string {
-  if (findMonsterById(monsterId).monster.boss) return 'boss';
+  if (findMonsterById(monsterId).monster.boss && bossCooldownLeft(c) > 0) return 'boss';
   const blocked = huntBlock(c);
   if (blocked) return blocked;
   const cheapest = Math.min(...c.deck.map((id) => CARD_BY_ID.get(id)?.mana ?? 0));
@@ -509,10 +510,25 @@ export function rematchBlock(c: Character, monsterId: string): string {
 
 export function huntBlock(c: Character) {
   if (c.idle) return t('core.error.stop_work_hunt');
+  if (c.idleFight) return t('core.error.stop_fight_hunt');
   if (!c.deck.length) return t('core.error.no_deck');
   if (c.hp < c.maxHp * 0.25) return t('core.error.low_hp_hunt');
   return '';
 }
+
+/** Cooldown global do chefe (Luta Contínua, Lote 2 — GDD 0.6.28, decisão
+ * D11): 12 h a partir do início da luta, valendo para TODOS os chefes —
+ * lutou contra um chefe, todos ficam travados por 12 h (a luta com o chefe
+ * é única). A tentativa bloqueada não reinicia o relógio: `hunt()` só grava
+ * `bossFoughtAt` quando a luta realmente começa. */
+export const BOSS_COOLDOWN_MS = 12 * 3600_000;
+export const bossCooldownLeft = (c: Character, now = Date.now()) =>
+  c.bossFoughtAt === undefined ? 0 : Math.max(0, c.bossFoughtAt + BOSS_COOLDOWN_MS - now);
+/** Tempo restante do cooldown no formato `h:mm:ss` (mesmo formato do relógio do trabalho). */
+export const formatCooldown = (ms: number) => {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+};
 
 export function playerFighter(c: Character, foe: Monster, posture?: BattlePosture): Fighter {
   const npcGuard = c.goddessBonus === 'worker' && foe.npc;
@@ -576,8 +592,10 @@ export interface FightResolution {
 }
 /** Opções do núcleo puro. `grantAffinity: false` é o que a luta contínua
  * usa (decisão D5: a Waifu participa, mas a contínua não dá afinidade);
- * a luta manual usa o padrão (`true`). */
-export interface ResolveFightOptions { grantAffinity?: boolean; }
+ * a luta manual usa o padrão (`true`). `skipGuards: true` é o que a luta
+ * contínua usa a partir da 2ª luta da sequência (decisão D3: dentro da
+ * sequência não há piso de HP — a guarda de entrada só vale para a 1ª luta). */
+export interface ResolveFightOptions { grantAffinity?: boolean; skipGuards?: boolean; }
 
 /** Núcleo puro da luta (Luta Contínua, Lote 1 — GDD 0.6.28): simula a luta
  * e calcula todas as consequências, sem nenhum efeito colateral — não
@@ -588,8 +606,10 @@ export interface ResolveFightOptions { grantAffinity?: boolean; }
  * A postura de batalha (Opção 2, Fase 2) pode vir por parâmetro ou da
  * postura guardada no save do herói (`playerFighter` resolve o padrão). */
 export function resolveFight(c: Character, monsterId: string, rng: Rng = Math.random, posture?: BattlePosture, options: ResolveFightOptions = {}): FightResolution {
-  const blocked = huntBlock(c);
-  if (blocked) throw Error(blocked);
+  if (!options.skipGuards) {
+    const blocked = huntBlock(c);
+    if (blocked) throw Error(blocked);
+  }
   const { monster, region } = findMonsterById(monsterId);
   const player = playerFighter(c, monster, posture);
   const result = simulate(player, buildMonster(monster, region, player.deck.length, rng), rng);
@@ -644,6 +664,19 @@ export function resolveFight(c: Character, monsterId: string, rng: Rng = Math.ra
   return { outcome: result.outcome, turns: result.turns, log: result.log, frames: result.frames, start: result.start, summary, character: n, notices, transactions, gold, xp, levels, drop };
 }
 
+/** Aplica os descritores de uma resolução pura (notificações e transações
+ * do extrato, na mesma ordem) — o que `fight()` faz depois de
+ * `resolveFight()` e o que a luta contínua faz ao encerrar a sequência
+ * (`finishFight()` aplica os descritores de todas as lutas da sequência). */
+export function applyFightResolution(n: Character, r: Pick<FightResolution, 'notices' | 'transactions'>): Character {
+  let out = n;
+  for (const tx of r.transactions) {
+    out = { ...out, transactions: [{ label: t(tx.key, resolveParams(tx.params ?? {})), key: tx.key, params: tx.params, amount: tx.amount, at: Date.now() }, ...out.transactions].slice(0, 20) };
+  }
+  for (const no of r.notices) out = notice(out, no.key, no.category, no.priority, no.params, no.action);
+  return out;
+}
+
 /** Luta completa e aplica consequências no personagem (recompensas, morte, avisos).
  * A postura de batalha (Opção 2, Fase 2) pode vir por parâmetro ou da postura
  * guardada no save do herói (`playerFighter` resolve o padrão). O cálculo
@@ -651,10 +684,5 @@ export function resolveFight(c: Character, monsterId: string, rng: Rng = Math.ra
  * as transações do extrato e as notificações, na mesma ordem de antes. */
 export function fight(c: Character, monsterId: string, rng: Rng = Math.random, posture?: BattlePosture) {
   const r = resolveFight(c, monsterId, rng, posture);
-  let n = r.character;
-  for (const tx of r.transactions) {
-    n = { ...n, transactions: [{ label: t(tx.key, resolveParams(tx.params ?? {})), key: tx.key, params: tx.params, amount: tx.amount, at: Date.now() }, ...n.transactions].slice(0, 20) };
-  }
-  for (const no of r.notices) n = notice(n, no.key, no.category, no.priority, no.params, no.action);
-  return { character: n, outcome: r.outcome, summary: r.summary, log: r.log, frames: r.frames, start: r.start };
+  return { character: applyFightResolution(r.character, r), outcome: r.outcome, summary: r.summary, log: r.log, frames: r.frames, start: r.start };
 }

@@ -148,6 +148,7 @@ export const TRAVEL_COST = 100;
 export function travelBlock(c: Character, city: City): string {
   const target = CITIES.find((x) => x.name === city)!;
   if (c.idle) return t('core.error.stop_work_travel');
+  if (c.idleFight) return t('core.error.stop_fight_travel');
   if (c.level < target.min) return t('core.error.req_level', { level: target.min });
   if (city === 'Zarik' && c.guildRank !== 'A' && c.guildRank !== 'S') return t('core.error.req_rank_a');
   return '';
@@ -199,6 +200,7 @@ export function consumeItem(c: Character, itemId: string, now = Date.now()): Cha
   const r = recipeOf(itemId);
   if (!r?.effect) {
     if (c.idle) throw Error(t('core.error.stop_work_eat'));
+    if (c.idleFight) throw Error(t('core.error.stop_fight_eat'));
     if (c.hp >= c.maxHp && c.mana >= c.maxMana) throw Error(t('core.error.hp_mana_full'));
   }
   const n = removeItem(c, itemId, 1);

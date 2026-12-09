@@ -67,6 +67,7 @@ export function seeded(seed: number) {
 }
 export function startWork(c: Character, profession: Profession, duration: number, now = Date.now(), posture: WorkPosture = 'balanced'): Character {
   if (c.idle) throw Error(t('core.error.already_working'));
+  if (c.idleFight) throw Error(t('core.error.already_fighting'));
   if (c.mana < TIERS[c.city].mana) throw Error(t('core.error.work_mana'));
   if (c.hp <= (c.maxHp * HP_FLOOR_PCT) / 100) throw Error(t('core.error.work_low_hp'));
   const buffs = c.activeEffects.filter((e) => e.endsAt > now).map((e) => ({ effectId: e.effectId, stat: e.stat, value: e.value, from: now, to: e.endsAt }));

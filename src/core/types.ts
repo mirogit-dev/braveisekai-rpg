@@ -35,6 +35,13 @@ export type WorkChoice = 'safe' | 'bold' | 'keep' | 'trade';
 export type BattlePosture = 'cautious' | 'balanced' | 'ambitious';
 export interface WorkPendingEvent { cycle: number; eventId: string; kind: 'bad' | 'good'; }
 export interface IdleJob { profession: Profession; city: City; startedAt: number; duration: number; luck?: number; buffs?: Buff[]; baseHp?: number; baseMana?: number; notified?: number; posture?: WorkPosture; decisions?: Record<string, WorkChoice>; pendingNotified?: number; }
+/** Luta contínua (Luta Contínua, Lote 2 — GDD 0.6.28): o mesmo molde do
+ * `IdleJob`, mas para lutas — 1 luta por ciclo de 15 min, máx. 24 em 6 h,
+ * contra um monstro comum. Deck, postura e Waifu são fotografados no início
+ * (mudanças no meio da sequência não a afetam); `baseHp`/`baseMana`/
+ * `baseLevel`/`baseXp` são o estado de partida da simulação. `notified`
+ * é reservado para as notificações do Lote 3. */
+export interface IdleFight { monster: string; city: City; startedAt: number; duration: number; baseHp?: number; baseMana?: number; baseLevel?: number; baseXp?: number; deck?: string[]; posture?: BattlePosture; waifu?: string; notified?: number; }
 export interface ActiveContract { id: string; progress: number; notified?: boolean; }
 
 export interface Stats { fights: number; wins: number; losses: number; draws: number; fled: number; bosses: number; contracts: number; workCycles: number; itemsGathered: number; crafted: number; goldEarned: number; }
@@ -65,6 +72,10 @@ export interface Character {
   stats: Stats; boardRefresh?: { window: number; count: number };
   examNotified?: Rank; boardWindow?: number; seenVersion?: string; lastBackup?: number; backupReminder?: number;
   idle?: IdleJob; activeEffects: ActiveEffect[];
+  /** Luta contínua em andamento (Lote 2): sem o campo = sem luta contínua.
+   * Cooldown global do chefe (decisão D11): instante do início da última
+   * luta contra chefe — um só relógio de 12 h para todos os chefes. */
+  idleFight?: IdleFight; bossFoughtAt?: number;
 }
 export interface Hero { id: string; name: string; heirSex?: Character['sex']; heirAncestor?: string; sex: Character['sex']; avatar: string; gameClass: GameClass; level: number; age: number; rank: Rank; gold: number; inheritance: number; diedAt: number; }
 /** Sobrevive à morte do personagem. `pending` é o antecessor que ainda pode deixar sucessor. */

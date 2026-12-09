@@ -3,7 +3,7 @@ import { CITIES, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, empt
 import { REGIONS, findMonsterById } from '../core/monsters';
 import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, professionName, regionName, resolveParams, scrollLabel, speciesName, statLabel, targetName, waifuDescription, waifuIntervention, waifuName, waifuPassive, waifuRole, waifuUnlock } from '../core/data-names';
 import { WAIFUS, affinityOf, isWaifuUnlocked } from '../core/waifus';
-import { fightStats, huntBlock, scoutMonsterDeck, type Frame, type Outcome, type Side } from '../core/combat';
+import { bossCooldownLeft, fightStats, formatCooldown, huntBlock, scoutMonsterDeck, type Frame, type Outcome, type Side } from '../core/combat';
 import { BATTLE_POSTURES, battlePostureOf, elementWeakness } from '../core/preparation';
 import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, eventChoices, eventLine, manaUnit, previewWork, summarizeEvents } from '../core/work';
@@ -265,7 +265,7 @@ function huntView(c: Character) {
   };
   return `${banner('IMG_BANNER_HUNT', t('ui.hunt.kicker', { city: c.city }), t('ui.hunt.title'), t('ui.hunt.text'), 'swords', 'hunt')}${vitals(c)}${blocked ? `<p class="warning">${blocked}</p>` : ''}
   ${panel(t('ui.hunt.posture_title'), `<div class="tabs" role="group" aria-label="${t('ui.hunt.posture_title')}">${BATTLE_POSTURES.map((p) => `<button type="button" data-battle-posture="${p}" class="${posture === p ? 'active' : ''}" aria-pressed="${posture === p}">${t('ui.hunt.posture_' + p)}</button>`).join('')}</div><p class="hint">${t('ui.hunt.posture_' + posture + '_desc')}</p>`)}
-  ${REGIONS.filter((r) => r.city === c.city).map((r) => { const locked = c.level < r.min - 1; return panel(regionName(r.id), `${art(`IMG_REGION_${r.id.toUpperCase()}`, 'swords', 'region')}<div class="monsters">${r.monsters.map((m) => `<button class="monster ${m.boss ? 'boss' : ''}" data-fight="${esc(m.id)}" ${off(blocked || locked)}>${art(monsterArt(m.id), m.boss ? 'crown' : 'skull', 'square')}<b>${monsterName(m.id)}</b><small>${m.boss ? t('ui.hunt.boss_level', { level: m.level }) : t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small>${scout(m, r)}<span>${locked ? `${icon('lock')} ${t('ui.hunt.level_lock', { level: r.min - 1 })}` : `${icon('swords')} ${t('ui.hunt.fight')}`}</span></button>`).join('')}</div>`, t('ui.hunt.level_range', { min: r.min, max: r.max })); }).join('')}`;
+  ${REGIONS.filter((r) => r.city === c.city).map((r) => { const locked = c.level < r.min - 1; return panel(regionName(r.id), `${art(`IMG_REGION_${r.id.toUpperCase()}`, 'swords', 'region')}<div class="monsters">${r.monsters.map((m) => { const cd = m.boss ? bossCooldownLeft(c) : 0; return `<button class="monster ${m.boss ? 'boss' : ''}" data-fight="${esc(m.id)}" ${off(blocked || locked || cd > 0)}>${art(monsterArt(m.id), m.boss ? 'crown' : 'skull', 'square')}<b>${monsterName(m.id)}</b><small>${m.boss ? t('ui.hunt.boss_level', { level: m.level }) : t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small>${scout(m, r)}<span>${locked ? `${icon('lock')} ${t('ui.hunt.level_lock', { level: r.min - 1 })}` : cd > 0 ? `${icon('lock')} ${t('ui.hunt.boss_cooldown', { time: formatCooldown(cd) })}` : `${icon('swords')} ${t('ui.hunt.fight')}`}</span></button>`; }).join('')}</div>`, t('ui.hunt.level_range', { min: r.min, max: r.max })); }).join('')}`;
 }
 
 export function workTimer(c: Character) {
@@ -417,7 +417,7 @@ export function arena(r: Replay) {
   // Fim de luta (notas de arena, GDD 0.6.28): na vitória da caça normal,
   // dois botões — "Lutar novamente" (mesmo monstro, mesma postura e deck
   // salvos) e "Voltar a Caçar". No chefe o botão de revanche nem aparece
-  // (o cooldown global de 12 h é do Lote 2 — TODO); com bloqueio (HP/Mana),
+  // (o cooldown global de 12 h é do Lote 2); com bloqueio (HP/Mana),
   // o botão fica desabilitado com o motivo. Nos outros desfechos — derrota,
   // empate, fuga, exame ou duelo — só "Voltar a Caçar".
   const rematch = r.rematch ?? '';

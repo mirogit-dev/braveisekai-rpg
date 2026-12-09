@@ -3,6 +3,7 @@ import { t } from './i18n';
 import { getLanguage, isLanguage } from './i18n';
 import { CARD_BY_ID, CITIES, GODDESS_BONUSES, TOTAL_XP_TO_100, emptyStats, maxHpFor, maxManaFor } from './rules';
 import { CONTRACTS, RANKS } from './guild';
+import { findMonsterById } from './monsters';
 import { MAX_AFFINITY, WAIFU_IDS } from './waifus';
 const KEY = 'brave-isekai-save';
 /** Nome histórico, da v2: NÃO renomear — backups já guardados usam esta
@@ -29,6 +30,14 @@ const effects = (v: unknown) => list(v).filter((x) => typeof x.effectId === 'str
 function idleJob(v: any, city: Character['city']): Character['idle'] {
   if (!v || !PROFESSIONS.includes(v.profession) || !Number.isFinite(v.startedAt)) return undefined;
   return { profession: v.profession, city: CITIES.some((x) => x.name === v.city) ? v.city : city, startedAt: v.startedAt, duration: Math.min(360, Math.max(15, num(v.duration, 15))), luck: Number.isFinite(v.luck) ? v.luck : undefined, baseHp: Number.isFinite(v.baseHp) ? v.baseHp : undefined, baseMana: Number.isFinite(v.baseMana) ? v.baseMana : undefined, notified: Number.isFinite(v.notified) ? v.notified : undefined, buffs: Array.isArray(v.buffs) ? list(v.buffs).filter((b) => typeof b.effectId === 'string' && STATS.includes(b.stat)).map((b) => ({ effectId: b.effectId, stat: b.stat, value: num(b.value), from: num(b.from), to: num(b.to) })) : undefined };
+}
+
+/** Luta contínua (Lote 2): só monstros existentes; sem o campo = sem luta
+ * contínua (saves antigos sem o campo continuam válidos, sem quebra). */
+function idleFight(v: any, city: Character['city']): Character['idleFight'] {
+  if (!v || typeof v.monster !== 'string' || !Number.isFinite(v.startedAt)) return undefined;
+  try { findMonsterById(v.monster); } catch { return undefined; }
+  return { monster: v.monster, city: CITIES.some((x) => x.name === v.city) ? v.city : city, startedAt: v.startedAt, duration: Math.min(360, Math.max(15, num(v.duration, 15))), baseHp: Number.isFinite(v.baseHp) ? v.baseHp : undefined, baseMana: Number.isFinite(v.baseMana) ? v.baseMana : undefined, baseLevel: Number.isFinite(v.baseLevel) ? v.baseLevel : undefined, baseXp: Number.isFinite(v.baseXp) ? v.baseXp : undefined, deck: Array.isArray(v.deck) ? v.deck.filter((id: string) => CARD_BY_ID.has(id)).slice(0, 20) : undefined, posture: (BATTLE_POSTURES as readonly string[]).includes(v.posture) ? v.posture : undefined, waifu: typeof v.waifu === 'string' && (WAIFU_IDS as string[]).includes(v.waifu) ? v.waifu : undefined, notified: Number.isFinite(v.notified) ? v.notified : undefined };
 }
 
 /** Transações já guardam chave + parâmetros (Fase 1b); sem chave, fica só o
@@ -108,6 +117,11 @@ export function migrate(data: any): SaveData {
     contracts: list(old.contracts).filter((a) => CONTRACTS.some((x) => x.id === a.id)).map((a) => ({ id: a.id, progress: num(a.progress), notified: a.notified === true })),
     contractsDone: old.contractsDone && typeof old.contractsDone === 'object' ? old.contractsDone : {},
     idle: idleJob(old.idle, city),
+    // Luta contínua (Lote 2): luta em andamento validada; sem o campo = sem
+    // luta contínua. Cooldown global do chefe: instante da última luta
+    // contra chefe; sem o campo = nenhum chefe enfrentado (sem cooldown).
+    idleFight: idleFight(old.idleFight, city),
+    bossFoughtAt: Number.isFinite(old.bossFoughtAt) ? old.bossFoughtAt : undefined,
     // Companheira (Opção 2, Fase 1): ID desconhecido some; saves antigos
     // sem os campos = sem companheira (sem quebra de save).
     waifu: typeof old.waifu === 'string' && (WAIFU_IDS as string[]).includes(old.waifu) ? old.waifu : undefined,

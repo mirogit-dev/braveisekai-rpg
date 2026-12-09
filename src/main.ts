@@ -13,6 +13,7 @@ import { rematchBlock } from './core/combat';
 import { clearWaifu, selectWaifu } from './core/waifus';
 import { loadDeckPreset, saveDeckPreset, setBattlePosture } from './core/preparation';
 import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
+import { progressFight, settleFight } from './core/fightIdle';
 import type { Character, City, Profession, WorkChoice, WorkPosture } from './core/types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -72,7 +73,7 @@ function passTime() {
     goTo('personagem');
     return true;
   }
-  const next = milestones(expireEffects(settleWork(progressWork(passage.character))));
+  const next = milestones(expireEffects(settleFight(progressFight(settleWork(progressWork(passage.character))))));
   if (next !== character) update(next);
   return false;
 }
@@ -151,9 +152,9 @@ function handle(el: HTMLElement) {
       // Revanche (notas de arena, GDD 0.6.28): nova luta normal contra o
       // mesmo monstro, com a mesma postura e o mesmo deck salvos — o mesmo
       // caminho da caçada manual (`hunt()`), então as guardas valem de novo
-      // (HP < 25%, sem deck, Mana da carta mais barata; chefe nem chega
-      // aqui, porque o botão não aparece — o cooldown global de 12 h é do
-      // Lote 2 — TODO). A luta anterior já foi aplicada; esta é outra luta.
+      // (HP < 25%, sem deck, Mana da carta mais barata; chefe em cooldown
+      // nem chega aqui, porque o botão não aparece — o cooldown global de
+      // 12 h é do Lote 2). A luta anterior já foi aplicada; esta é outra luta.
       const target = ui.replay.monster;
       const cc = character;
       if (!cc) return;
@@ -236,6 +237,7 @@ function handle(el: HTMLElement) {
     case 'meal':
     case 'sleep': {
       if (c.idle) throw Error(t('core.error.stop_work_first'));
+      if (c.idleFight) throw Error(t('core.error.stop_fight_first'));
       if (c.hp >= c.maxHp && c.mana >= c.maxMana) throw Error(t('core.error.hp_mana_full'));
       const full = d.action === 'sleep';
       const paid = pay(c, serviceCost(c, full ? 50 : 20, full), { key: full ? 'wallet.inn' : 'wallet.tavern' });
