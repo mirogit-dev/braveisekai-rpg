@@ -230,6 +230,35 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .waifu-spotlight p{font-size:13px;color:var(--muted);max-width:340px}
 @keyframes spotlight-in{from{opacity:0;transform:scale(.92)}}
 
+/* Ajustes da batalha (0.6.27): barreira com valor e quebra, crítico com
+ * efeito próprio, Waifu como carta jogada, chip sem confusão e tela de log.
+ * Só tokens dos 3 temas; o HTML da arena é recriado a cada passo. */
+.shield-badge{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--cyan);color:#062a33;font:700 12px Fredoka,sans-serif;white-space:nowrap;z-index:1}
+.shield-badge svg{width:13px;height:13px}
+.fighter.shield-broke .art{animation:shieldbreak .5s ease}
+@keyframes shieldbreak{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{opacity:.6}}
+.break-label{position:absolute;top:38%;left:0;right:0;text-align:center;font:700 15px Fredoka,sans-serif;color:var(--cyan);text-shadow:0 0 4px #000,0 2px 0 #000;animation:rise 1.2s forwards;pointer-events:none}
+.float.crit{font-size:40px;color:var(--gold)}
+.crit-label{position:absolute;top:22%;left:0;right:0;text-align:center;font:700 17px Fredoka,sans-serif;color:var(--gold);text-shadow:0 0 6px #000,0 2px 0 #000;animation:rise 1.2s forwards;pointer-events:none}
+.fighter.crit-hit .art{animation:critshake .5s}
+@keyframes critshake{20%{transform:translateX(-9px) rotate(-2deg)}45%{transform:translateX(8px) rotate(2deg)}70%{transform:translateX(-4px)}}
+.waifu-spotlight .waifu-card-play{width:230px;padding:12px;border-radius:18px;border:3px solid var(--pink);background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 40%,transparent),0 0 32px color-mix(in srgb,var(--pink) 55%,transparent),var(--shadow);animation:waifu-card-in .5s ease both}
+.waifu-spotlight .waifu-card-play .art{width:100%;margin:8px 0;box-shadow:none}
+.waifu-spotlight .waifu-card-play .kicker{background:var(--grad)}
+.waifu-spotlight .waifu-card-play b{font:700 20px Fredoka,sans-serif}
+.waifu-spotlight .waifu-card-play p{font-size:13px;color:var(--muted);margin:6px 0 0}
+@keyframes waifu-card-in{from{transform:translateY(48px) rotate(-7deg) scale(.82);opacity:0}}
+.waifu-chip .waifu-passive-label{font-weight:800;color:var(--muted);text-transform:uppercase;font-size:10px;letter-spacing:.4px}
+.battle-log{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto;padding:12px;border-radius:18px;background:var(--card);text-align:left}
+.battle-log h2{margin:0 0 4px;font:700 20px Fredoka,sans-serif;text-align:center}
+.battle-log h3{margin:8px 0 2px;font:700 13px Fredoka,sans-serif;color:var(--muted)}
+.battle-log p{margin:0;font-size:13px;color:var(--muted)}
+.battle-log p.waifu-line{color:var(--pink);font-weight:800}
+.battle-log p.crit-line{color:var(--gold);font-weight:800}
+.battle-log p.break-line{color:var(--cyan);font-weight:800}
+.log p.crit-line,.mini-log p.crit-line{color:var(--gold);font-weight:800}
+.log p.break-line,.mini-log p.break-line{color:var(--cyan);font-weight:800}
+
 .toast{position:fixed;z-index:30;right:20px;top:78px;max-width:360px;padding:12px 18px;border-radius:16px;background:#241c4d;color:#fff;border:2px solid var(--gold);box-shadow:var(--shadow);font-size:13px;pointer-events:none}
 
 @media(max-width:860px){
