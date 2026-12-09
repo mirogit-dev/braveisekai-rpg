@@ -1,11 +1,13 @@
 /** Combate automático por cartas (GDD 0.2): turnos alternados, sorteio sem reposição, até 50 turnos. */
-import type { Card, Character } from './types';
+import type { Card, Character, BattlePosture } from './types';
 import { ALL_CARDS, CARD_BY_ID, addGold, addItem, addXp, countStats, effectBonus, notice } from './rules';
 import { parseEffect, type Dot, type Mod, type Stat } from './effects';
 import { t } from './i18n';
 import { cardName, itemName, monsterName, waifuName } from './data-names';
 import { findMonsterById, type Monster, type Region } from './monsters';
 import { MAX_AFFINITY, WAIFU_BY_ID, affinityOf, affinityScale, waifuPassiveMods } from './waifus';
+import { BATTLE_POSTURE_MULTS, battlePostureOf, isBattlePosture } from './preparation';
+import { seeded } from './work';
 
 export type Rng = () => number;
 export type Outcome = 'victory' | 'defeat' | 'draw' | 'fled';
@@ -17,12 +19,16 @@ export interface Fighter {
   potions: number; lastTaken: number; damageBonus: number; guard: number; boss: boolean; npc: boolean;
   /** Companheira (Opção 2, Fase 1): ativa em `playerFighter`; `waifuUsed`
    * marca a intervenção única por luta; `critDamageBonus` é o +10% de dano
-   * crítico da Morgana (a passiva não cabe em `Mod`, que não tem `critDamage`). */
+   * crítico da Morgana (a passiva não cabe em `Mod`, que não tem `critDamage`).
+   * Postura de batalha (Opção 2, Fase 2): `dealtMul`/`takenMul` são os
+   * multiplicadores de dano causado/recebido do lutador (só o jogador tem
+   * postura; o monstro fica em 1/1). */
   waifu?: { id: string; affinity: number; level: number }; waifuUsed?: boolean; critDamageBonus?: number;
+  dealtMul?: number; takenMul?: number;
 }
 
 export function makeFighter(p: Partial<Fighter> & Pick<Fighter, 'name' | 'hp' | 'maxHp' | 'mana' | 'maxMana' | 'power' | 'resistance' | 'luck' | 'deck'>): Fighter {
-  return { pile: [], shields: [], dots: [], mods: [], dodge: 0, stunned: false, immune: 0, hots: [], potions: 0, lastTaken: 0, damageBonus: 0, guard: 0, boss: false, npc: false, critDamageBonus: 0, ...p };
+  return { pile: [], shields: [], dots: [], mods: [], dodge: 0, stunned: false, immune: 0, hots: [], potions: 0, lastTaken: 0, damageBonus: 0, guard: 0, boss: false, npc: false, critDamageBonus: 0, dealtMul: 1, takenMul: 1, ...p };
 }
 
 /** Monstro segue a lógica de personagem: mesmos pontos de atributo, cartas por nível e deck do mesmo tamanho. */
@@ -52,8 +58,14 @@ const stat = (f: Fighter, s: Stat) => {
 };
 const isMagic = (c: Card) => /mágic|arcan|sagrado/i.test(c.effect) || c.class === 'magical';
 
-/** Aplica dano passando por esquiva e barreiras. `ignore` é a fração (%) que atravessa a defesa. */
-function hurt(target: Fighter, attacker: Fighter, amount: number, magic: boolean, ignore: number, log: string[]) {
+/** Aplica dano passando por esquiva e barreiras. `ignore` é a fração (%) que atravessa a defesa.
+ * A postura de batalha (Opção 2, Fase 2) multiplica o dano direto: o que o atacante
+ * causa (`dealtMul`) e o que o alvo recebe (`takenMul`). Só o jogador tem postura
+ * (o monstro fica em 1/1); `applyPosture: false` é para o dano da intervenção da
+ * Waifu, que age sozinha e não segue a postura do herói. DoTs não passam por
+ * aqui (são descontados direto em `startTurn`), então a postura não os afeta. */
+function hurt(target: Fighter, attacker: Fighter, amount: number, magic: boolean, ignore: number, log: string[], applyPosture = true) {
+  if (applyPosture) amount *= (attacker.dealtMul ?? 1) * (target.takenMul ?? 1);
   const through = (amount * ignore) / 100;
   let blockable = amount - through;
   let returned = 0;
@@ -263,7 +275,8 @@ function triggerWaifu(self: Fighter, foe: Fighter, turn: number, log: string[]) 
   }
   const f = WAIFU_DAMAGE[w.id];
   if (w.id === 'morgana') foe.shields = []; // destrói 100% das barreiras antes do dano
-  const dealt = hurt(foe, self, Math.floor((w.level * f.perLevel + power * f.perPower) * scale), true, 0, log);
+  // A intervenção da Waifu não segue a postura do herói (`applyPosture: false`).
+  const dealt = hurt(foe, self, Math.floor((w.level * f.perLevel + power * f.perPower) * scale), true, 0, log, false);
   if (w.id === 'ignis_lia') {
     // Queimadura (Nv × 1,6/turno por 3 turnos).
     foe.dots.push({ kind: 'burn', perTurn: Math.floor(w.level * 1.6 * scale), turns: 3, stacks: 1 });
@@ -344,31 +357,58 @@ export function huntBlock(c: Character) {
   return '';
 }
 
-export function playerFighter(c: Character, foe: Monster): Fighter {
+export function playerFighter(c: Character, foe: Monster, posture?: BattlePosture): Fighter {
   const npcGuard = c.goddessBonus === 'worker' && foe.npc;
   const waifu = c.waifu ? WAIFU_BY_ID[c.waifu as keyof typeof WAIFU_BY_ID] : undefined;
   const mods: Mod[] = [];
   if (npcGuard) mods.push({ target: 'self', stat: 'resistance', value: 10, flat: false, turns: 999 });
   if (waifu) mods.push(...waifuPassiveMods(waifu.id));
+  // Postura de batalha (Opção 2, Fase 2): o parâmetro vence a postura
+  // guardada no save; sem nenhum dos dois, Equilibrado (1/1).
+  const mults = BATTLE_POSTURE_MULTS[isBattlePosture(posture) ? posture : battlePostureOf(c)];
   return makeFighter({
     name: c.name, hp: c.hp, maxHp: c.maxHp, mana: c.mana, maxMana: c.maxMana, power: c.power, resistance: c.resistance,
     luck: c.luck + effectBonus(c, 'luck'), deck: c.deck.map((id) => CARD_BY_ID.get(id)!).filter(Boolean),
     damageBonus: effectBonus(c, 'ATK') + (c.goddessBonus === 'divine_power' ? (foe.boss ? 20 : 15) : 0),
     mods,
     critDamageBonus: waifu?.id === 'morgana' ? 10 : 0,
+    dealtMul: mults.dealt, takenMul: mults.taken,
     waifu: waifu ? { id: waifu.id, affinity: affinityOf(c, waifu.id), level: c.level } : undefined,
   });
+}
+
+/** Tendência do deck de um monstro, para o reconhecimento na tela de Caçar
+ * (Opção 2, Fase 2): amostra determinística do deck procedural — o mesmo
+ * `buildMonster` da luta, com um RNG de semente fixa derivada do ID do
+ * monstro (a luta real sorteia; o reconhecimento mostra a tendência, não o
+ * deck exato da próxima luta). Cartas de ataque contam como físicas ou
+ * mágicas (`isMagic`); as demais contam como suporte. Dominante é o tipo de
+ * ataque com 60% ou mais das cartas de ataque; sem maioria, equilibrado. */
+export interface DeckTendency { physical: number; magical: number; support: number; dominant: 'physical' | 'magical' | 'balanced'; }
+const hashSeed = (id: string) => { let h = 2166136261; for (const ch of id) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+export function scoutMonsterDeck(monster: Monster, region: Region | undefined, deckSize = 20): DeckTendency {
+  const deck = buildMonster(monster, region, deckSize, seeded(hashSeed(monster.id))).deck;
+  let physical = 0, magical = 0, support = 0;
+  for (const card of deck) {
+    if (parseEffect(card).damage) (isMagic(card) ? magical++ : physical++);
+    else support++;
+  }
+  const attacks = physical + magical;
+  const dominant: DeckTendency['dominant'] = attacks === 0 ? 'balanced' : physical / attacks >= 0.6 ? 'physical' : magical / attacks >= 0.6 ? 'magical' : 'balanced';
+  return { physical, magical, support, dominant };
 }
 
 export const goldReward = (m: Monster) => Math.floor((8 + m.level * 4) * (m.boss ? 5 : 1));
 export const xpReward = (m: Monster) => Math.floor((35 + m.level * 15) * (m.boss ? 4 : 1));
 
-/** Luta completa e aplica consequências no personagem (recompensas, morte, avisos). */
-export function fight(c: Character, monsterId: string, rng: Rng = Math.random) {
+/** Luta completa e aplica consequências no personagem (recompensas, morte, avisos).
+ * A postura de batalha (Opção 2, Fase 2) pode vir por parâmetro ou da postura
+ * guardada no save do herói (`playerFighter` resolve o padrão). */
+export function fight(c: Character, monsterId: string, rng: Rng = Math.random, posture?: BattlePosture) {
   const blocked = huntBlock(c);
   if (blocked) throw Error(blocked);
   const { monster, region } = findMonsterById(monsterId);
-  const player = playerFighter(c, monster);
+  const player = playerFighter(c, monster, posture);
   const result = simulate(player, buildMonster(monster, region, player.deck.length, rng), rng);
   let n: Character = { ...c, hp: Math.max(1, Math.floor(player.hp)), mana: Math.max(0, Math.floor(player.mana)) };
   const summary: string[] = [];

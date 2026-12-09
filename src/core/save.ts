@@ -53,6 +53,32 @@ const waifuAffinity = (v: unknown) => {
   return Object.keys(out).length ? out : undefined;
 };
 
+/** Postura de batalha (Opção 2, Fase 2): só os 3 valores conhecidos; qualquer
+ * outro some e o jogo volta para Equilibrado. */
+const BATTLE_POSTURES = ['cautious', 'balanced', 'ambitious'] as const;
+
+/** Presets de deck (Opção 2, Fase 2): até 3 espaços; cada preset fica só com
+ * cartas existentes (no máximo 5 cópias de cada, 20 cartas) e espaços vazios
+ * somem; sem nenhum preset válido, o campo some do save. */
+const deckPresets = (v: unknown) => {
+  if (!Array.isArray(v)) return undefined;
+  const out: string[][] = [];
+  for (const slot of v.slice(0, 3)) {
+    if (!Array.isArray(slot)) continue;
+    const copies = new Map<string, number>();
+    const kept: string[] = [];
+    for (const id of slot) {
+      if (typeof id !== 'string' || !CARD_BY_ID.has(id)) continue;
+      const n = (copies.get(id) ?? 0) + 1;
+      if (n > 5) continue;
+      copies.set(id, n);
+      kept.push(id);
+    }
+    if (kept.length) out.push(kept.slice(0, 20));
+  }
+  return out.length ? out : undefined;
+};
+
 /** Valida e normaliza um save da versão atual (4). Saves de versão anterior
  * são incompatíveis e rejeitados — o jogo começa do zero (decisão do Pablo,
  * 07/12/2026: beta em que só ele joga para testar). */
@@ -86,6 +112,10 @@ export function migrate(data: any): SaveData {
     // sem os campos = sem companheira (sem quebra de save).
     waifu: typeof old.waifu === 'string' && (WAIFU_IDS as string[]).includes(old.waifu) ? old.waifu : undefined,
     waifuAffinity: waifuAffinity(old.waifuAffinity),
+    // Preparação de batalha (Opção 2, Fase 2): postura e presets validados;
+    // saves antigos sem os campos = Equilibrado e sem presets (sem quebra).
+    battlePosture: (BATTLE_POSTURES as readonly string[]).includes(old.battlePosture) ? old.battlePosture : undefined,
+    deckPresets: deckPresets(old.deckPresets),
   };
   // Idioma do save (Fase 0): saves antigos não têm o campo e ficam em pt-BR.
   const language = isLanguage(data?.language) ? data.language : 'pt-BR';

@@ -25,6 +25,9 @@
 // 24 data.waifu.*, 8 ui.hero.waifu_*, 6 core.combat.waifu_* e 2
 // core.error.waifu_*; os 6 nomes são idênticos em EN/ES e os 6 papéis e a
 // "Luz" são idênticos em ES).
+// 1074 após a Opção 2, Fase 2 (0.6.21): 22 chaves novas (7 ui.hunt.posture_*,
+// 6 ui.hunt.scout_*, 7 ui.deck.preset_* e 2 core.error.preset_*; "Cauteloso"/
+// "Equilibrado"/"Ambicioso", "equilibrado" e "{count} cartas" são idênticos em ES).
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -139,6 +142,8 @@ const ES_IDENTICAL = [
   'ui.guild.abandon', 'ui.guild.claim', 'ui.guild.deliver_target', 'ui.guild.kill_target', 'ui.guild.register_title',
   'ui.work.posture', 'ui.work.posture_ambitious', 'ui.work.posture_balanced', 'ui.work.posture_cautious', 'ui.work.posture_current',
   'ui.hero.open_deck', 'ui.hero.waifu_locked', 'ui.hunt.level', 'ui.hunt.level_range', 'ui.hunt.species_element',
+  'ui.hunt.posture_ambitious', 'ui.hunt.posture_balanced', 'ui.hunt.posture_cautious', 'ui.hunt.scout_deck_balanced',
+  'ui.deck.preset_cards',
   'ui.ifa.cycle', 'ui.ifa.cycle_count', 'ui.ifa.left',
   'ui.inv.discard', 'ui.inv.kicker', 'ui.inv.sell_one', 'ui.inv.use',
   'ui.life.days', 'ui.nav.deck', 'ui.nav.inventory', 'ui.notices.all', 'ui.notices.cat_system',
@@ -159,10 +164,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1052 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1052);
-    expect(Object.keys(en)).toHaveLength(1052);
-    expect(Object.keys(es)).toHaveLength(1052);
+  it('os 3 arquivos têm 1074 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1074);
+    expect(Object.keys(en)).toHaveLength(1074);
+    expect(Object.keys(es)).toHaveLength(1074);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -178,7 +183,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1052 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1074 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });
