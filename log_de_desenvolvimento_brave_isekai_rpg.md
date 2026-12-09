@@ -1222,3 +1222,21 @@ Aqui estão as respostas do questionário anterior:
 **Documentação:** CHANGELOG e este log. GDD sem alteração (só correção de CSS, sem revisão nova — segue 0.6.27).
 
 **Status:** branch `fix/avatar-criacao-centralizado`, sem merge e sem PR — aguardando validação (testes/build + conferência visual da criação no PC) e decisão do Pablo para PR/merge.
+
+## Itens finais: 55 itens, Kaelis, Zarik e emblema da marca (GDD 0.6.29) (09/12/2026)
+
+**Pedido do Pablo:** gerar num único lote as 58 imagens restantes do LOG e enviar para a main ("Pode começar o lote de 58").
+
+**O que foi feito:** as 58 últimas artes do `LOG_images.txt`, geradas a partir do PROMPT completo de cada ficha, em 5 sublotes (materiais 16, drops 13 + 13, consumíveis/talismãs/pacotes 13, cidades + emblema 3), com as artes já entregues como referência de estilo (Verena para Kaelis e Zarik; bênçãos e emblemas de rank para os itens). Formato: WebP qualidade 82 — 55 itens em 512x512, Kaelis e Zarik em 1600x900, emblema da marca em 512x512. O gerador entregou tudo em 1600x1600 (cidades em 2096x1184, emblema em 1600x1600) e cada arquivo foi ajustado para o tamanho exato com PIL e regravado em WebP 82.
+
+**Integração (clone novo, base main `7d312fe`):** 58 arquivos em `public/art/`; registro em `src/data/art.ts` (`ART_READY`, 295 → 353 IDs, em ordem alfabética); `LOG_images.txt` regenerado com `bun scripts/art-log.ts` — **353 espaços, 353 entregues, 0 pendentes** (o LOG na main ainda marcava 253 pendentes porque não tinha sido regenerado após o merge das 195 cartas).
+
+**Retrabalhos para fidelidade à ficha:** pacotes comerciais de Verena e Zarik vieram como baús abertos cheios de moedas — refeitos como caixotes fechados; Ébano Vulcânico veio como tigre/pantera (duas vezes) — refeito como tora negra com fissuras de brasa; Escama de Wyvern veio como balança de gelo — refeita como escama. Versões descartadas guardadas em `backup-v1/` no staging.
+
+**Testes e build:** `npm test` com 424 passando e 6 falhando — os 6 são pré-existentes na main `7d312fe` (`src/core/batalha-polida.test.ts`: botão 2×, mini-log, rótulo da carta e brilho da barreira), confirmados rodando os testes no clone limpo antes da integração; `npm run build` OK.
+
+**Arte:** 58 artes novas — `LOG_images.txt` sem pendências.
+
+**Documentação:** GDD 0.6.29, CHANGELOG, GDD_GAPS, `LOG_images.txt` regenerado e este log. **Atenção — versão 0.6.28 pulada:** a branch `feature/luta-continua` (não mergeada) já usa 0.6.28; este lote usa 0.6.29 para não colidir.
+
+**Status:** tudo pronto localmente no clone `~/workspace/brave-isekai-itens-finais`, sem envio ao GitHub — aguardando o envio para a main, com o Pablo.

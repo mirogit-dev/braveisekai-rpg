@@ -1,3 +1,12 @@
+## Beta 0.7 — Itens finais: 55 itens, Kaelis, Zarik e emblema da marca (GDD 0.6.29)
+
+- Últimas 58 artes do `LOG_images.txt` (09/12/2026, pedido do Pablo — "Pode começar o lote de 58"), a partir da main `7d312fe`: 55 itens `IMG_ITEM_*` em 512x512, `IMG_CITY_KAELIS` e `IMG_CITY_ZARIK` em 1600x900 (Verena como referência de estilo) e `IMG_UI_BRAND_EMBLEM` em 512x512, todas WebP qualidade 82, geradas a partir do PROMPT completo de cada ficha, com as artes já entregues como referência (bênçãos e emblemas de rank para os itens).
+- Registro em `src/data/art.ts` (`ART_READY`, 295 → 353 IDs, em ordem alfabética) e `LOG_images.txt` regenerado com `bun scripts/art-log.ts`: **353 espaços, 353 entregues, 0 pendentes**. O LOG na main ainda marcava 253 pendentes porque não tinha sido regenerado após o merge das 195 cartas — a regeneração corrige também as cartas.
+- Retrabalhos para fidelidade à ficha (versões descartadas guardadas em `backup-v1/` no staging): os pacotes comerciais de Verena e Zarik vieram como baús abertos cheios de moedas e foram refeitos como caixotes fechados; o Ébano Vulcânico veio como tigre/pantera (duas vezes) e foi refeito como tora negra com fissuras de brasa; a Escama de Wyvern veio como balança de gelo e foi refeita como escama.
+- Nenhum número do jogo muda (dano, deck, recompensa, save, i18n, curvas). Testes: 424 passando, 6 falhando — os 6 são pré-existentes na main `7d312fe` (`src/core/batalha-polida.test.ts`: botão 2×, mini-log, rótulo da carta e brilho da barreira), confirmados rodando os testes no clone limpo antes da integração; `npm run build` OK.
+- **Atenção — versão do GDD:** a próxima livre na main seria 0.6.28, mas a branch `feature/luta-continua` (não mergeada) já usa 0.6.28; este lote usa **0.6.29** para não colidir. Se a luta contínua for renumerada no merge, revisar.
+- Sem envio ao GitHub nesta sessão: imagens, registro e documentação prontos localmente; o envio para a main (upload dos binários + textos) fica para depois, com o Pablo.
+
 ## Beta 0.7 — Avatar da criação centralizado no PC (GDD 0.6.27, sem revisão nova)
 
 - Correção só de CSS (09/12/2026, pedido do Pablo após ver o print da criação no PC), na branch `fix/avatar-criacao-centralizado`, a partir da main `42e008a` (GDD 0.6.27). Os 6 retratos da criação (Ren, Aiko, Sora, Malik, Amara, Noa) ficavam alinhados à esquerda dentro do card, com um vazio escuro à direita, em vez de centralizados.
