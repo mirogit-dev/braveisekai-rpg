@@ -8,7 +8,8 @@ export type Rank = 'Sem registro' | 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
 export type Profession = 'flores' | 'minerios' | 'agricultura' | 'lenhador' | 'algodao';
 /** ID neutro da categoria de notificação (Fase 4, lote 1). */
 export type NoticeCategory = 'work' | 'guild' | 'character' | 'system';
-export type NoticeAction = 'inventario' | 'cidade' | 'personagem' | 'deck' | 'guilda' | 'ajustes';
+export type NoticeAction = 'inventario' | 'cidade' | 'personagem' | 'deck' | 'guilda' | 'ajustes' | 'cacar';
+/** `'cacar'` (Luta Contínua, Lote 3): ação da notificação final da luta contínua — leva à tela de Caçar. */
 /** ID neutro da categoria de item (Fase 4, lote 1). */
 export type ItemCategory = 'coletaveis' | 'drops' | 'fabricados';
 export type Params = Record<string, string | number>;
@@ -43,7 +44,7 @@ export interface IdleJob { profession: Profession; city: City; startedAt: number
  * contra um monstro comum. Deck, postura e Waifu são fotografados no início
  * (mudanças no meio da sequência não a afetam); `baseHp`/`baseMana`/
  * `baseLevel`/`baseXp` são o estado de partida da simulação. `notified`
- * é reservado para as notificações do Lote 3. */
+ * não é usado: a notificação final é única porque `finishFight` limpa o `idleFight`. */
 export interface IdleFight { monster: string; city: City; startedAt: number; duration: number; baseHp?: number; baseMana?: number; baseLevel?: number; baseXp?: number; deck?: string[]; posture?: BattlePosture; waifu?: string; notified?: number; }
 /** Preparo do Clone (Luta Contínua, Lote 2b): 2 min fixos em tempo real —
  * fechar o jogo não cancela nem pausa; ao fim vira `Clone` (6 h a partir

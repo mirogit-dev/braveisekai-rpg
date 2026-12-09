@@ -251,7 +251,10 @@ describe('cooldown global do chefe (D11)', () => {
     const verena = page({ ...archmage(), bossFoughtAt: T0 - 60_000 }, ui('cacar'));
     expect(verena).toContain('Minotauro de Pedra');
     expect(verena).toContain('Chefe em espera · 11:59:00');
-    expect(verena).toContain('data-fight="minotauro_de_pedra" disabled');
+    // Lote 3: o card do monstro virou <article> com botões internos — em
+    // cooldown não há botão de luta (nem de luta contínua) para o chefe.
+    expect(verena).not.toContain('data-fight="minotauro_de_pedra"');
+    expect(verena).not.toContain('data-fight-continuous="minotauro_de_pedra"');
     const kaelis = page({ ...archmage(), city: 'Kaelis', bossFoughtAt: T0 - 60_000 }, ui('cacar'));
     expect(kaelis).toContain('Hidra Criogênica');
     expect(kaelis).toContain('Chefe em espera · 11:59:00');

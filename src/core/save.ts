@@ -25,7 +25,7 @@ const CATEGORIES: ItemCategory[] = ['coletaveis', 'drops', 'fabricados'];
 const NOTICE_CATEGORIES: NoticeCategory[] = ['work', 'guild', 'character', 'system'];
 
 const items = (v: unknown) => list(v).filter((x) => typeof x.id === 'string' && num(x.quantity) >= 1).map((x) => ({ id: x.id, category: oneOf(x.category, CATEGORIES, 'coletaveis'), quantity: Math.floor(num(x.quantity)), value: Math.max(0, num(x.value)) }));
-const notices = (v: unknown) => list(v).filter((x) => typeof x.key === 'string').slice(0, 50).map((x) => ({ ...x, id: safeId(x.id), category: oneOf(x.category, NOTICE_CATEGORIES, 'system'), priority: ([1, 2, 3].includes(x.priority) ? x.priority : 1) as 1 | 2 | 3, action: oneOf(x.action, ['inventario', 'cidade', 'personagem', 'deck', 'guilda', 'ajustes', ''] as const, '') || undefined, read: x.read === true, at: num(x.at) }));
+const notices = (v: unknown) => list(v).filter((x) => typeof x.key === 'string').slice(0, 50).map((x) => ({ ...x, id: safeId(x.id), category: oneOf(x.category, NOTICE_CATEGORIES, 'system'), priority: ([1, 2, 3].includes(x.priority) ? x.priority : 1) as 1 | 2 | 3, action: oneOf(x.action, ['inventario', 'cidade', 'personagem', 'deck', 'guilda', 'ajustes', 'cacar', ''] as const, '') || undefined, read: x.read === true, at: num(x.at) }));
 const effects = (v: unknown) => list(v).filter((x) => typeof x.effectId === 'string' && STATS.includes(x.stat)).map((x) => ({ effectId: x.effectId, stat: x.stat, value: num(x.value), endsAt: num(x.endsAt) }));
 function idleJob(v: any, city: Character['city']): Character['idle'] {
   if (!v || !PROFESSIONS.includes(v.profession) || !Number.isFinite(v.startedAt)) return undefined;

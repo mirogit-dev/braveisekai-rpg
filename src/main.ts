@@ -1,5 +1,5 @@
 import './style.css';
-import { arena, cloneTimer, page, workTimer, type UiState } from './ui/views';
+import { arena, cloneTimer, fightTimer, page, workTimer, type UiState } from './ui/views';
 import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
 import { closeIfa, syncIfa, tickIfa, toggleIfa } from './ui/ifa';
 import { milestones } from './core/events';
@@ -13,7 +13,7 @@ import { rematchBlock } from './core/combat';
 import { clearWaifu, selectWaifu } from './core/waifus';
 import { loadDeckPreset, saveDeckPreset, setBattlePosture } from './core/preparation';
 import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
-import { progressFight, settleFight } from './core/fightIdle';
+import { finishFight, progressFight, settleFight, startContinuousFight } from './core/fightIdle';
 import { createClone, settleClone } from './core/clone';
 import type { Character, City, Profession, WorkChoice, WorkPosture } from './core/types';
 
@@ -27,7 +27,7 @@ let replayTimer = 0;
 let toastTimer = 0;
 
 /** O render recria o HTML; guarda o que o jogador já preencheu nos formulários. */
-const FIELDS = '#create-form input, #create-form select, input[name=profession], #duration';
+const FIELDS = '#create-form input, #create-form select, input[name=profession], #duration, #fight-duration';
 const fieldKey = (el: HTMLInputElement) => `${el.id || el.name}|${el.type === 'radio' ? el.value : ''}`;
 function keepFields() {
   const kept = new Map([...app.querySelectorAll<HTMLInputElement>(FIELDS)].map((el) => [fieldKey(el), { value: el.value, checked: el.checked }]));
@@ -90,6 +90,8 @@ function tick() {
   } else {
     const timer = app.querySelector('#work-timer');
     if (timer) timer.innerHTML = workTimer(character);
+    const ftimer = app.querySelector('#fight-timer');
+    if (ftimer) ftimer.innerHTML = fightTimer(character);
     const ctimer = app.querySelector('#clone-timer');
     if (ctimer) ctimer.innerHTML = cloneTimer(character);
   }
@@ -202,8 +204,10 @@ function handle(el: HTMLElement) {
   if (d.battlePosture) return update(setBattlePosture(c, d.battlePosture));
   if (d.savePreset !== undefined) return update(saveDeckPreset(c, Number(d.savePreset)));
   if (d.loadPreset !== undefined) return update(loadDeckPreset(c, Number(d.loadPreset)));
+  if (d.fightContinuous) { ui.fightTarget = d.fightContinuous; return goTo('cacar'); }
   if (d.fight || d.exam || d.duel) {
     const target = (d.fight ?? d.exam ?? d.duel)!;
+    ui.fightTarget = undefined;
     const r = hunt(c, target, !!d.exam);
     update(r.character);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -252,6 +256,15 @@ function handle(el: HTMLElement) {
       return update(startWork(c, app.querySelector<HTMLInputElement>('input[name=profession]:checked')!.value as Profession, Number(app.querySelector<HTMLSelectElement>('#duration')!.value), undefined, app.querySelector<HTMLInputElement>('input[name=posture]:checked')?.value as WorkPosture | undefined));
     case 'resolve-work-event': return update(resolveWorkEvent(c, d.choice as WorkChoice));
     case 'stop-work': { update(finishWork(c)); return ping(t('ui.toast.work_done')); }
+    case 'start-fight': {
+      const target = ui.fightTarget;
+      if (!target) return;
+      const dur = Number(app.querySelector<HTMLSelectElement>('#fight-duration')!.value);
+      update(startContinuousFight(c, target, dur));
+      ui.fightTarget = undefined;
+      return ping(t('ui.toast.fight_started'));
+    }
+    case 'stop-fight': { update(finishFight(c, Date.now(), true)); return ping(t('ui.toast.fight_done')); }
     case 'backup': {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: CURRENT_VERSION, language: getLanguage(), character: c, lineage: ui.lineage }, null, 2)], { type: 'application/json' }));
@@ -267,9 +280,12 @@ function handle(el: HTMLElement) {
 
 document.querySelector('#ifa-host')?.addEventListener('click', (event) => {
   // O IFA mostra detalhes e leva à tela da atividade; iniciar ou encerrar continua na própria tela.
+  // Com duas atividades (Clone), cada balão leva à sua tela.
   const t = event.target as HTMLElement;
-  if (t.closest('[data-ifa-open]')) { closeIfa(); if (character?.idle) { goTo('trabalhar'); render(); } return; }
-  if (t.closest('.ifa')) toggleIfa();
+  const openBtn = t.closest<HTMLElement>('[data-ifa-open]');
+  if (openBtn) { closeIfa(); const target = openBtn.dataset.ifaTarget; if (target === 'cacar') goTo('cacar'); else if (target === 'trabalhar' || character?.idle) goTo('trabalhar'); render(); return; }
+  const balloon = t.closest<HTMLElement>('.ifa');
+  if (balloon) toggleIfa(balloon.dataset.key);
 });
 document.addEventListener('click', (event) => { if (!(event.target as HTMLElement).closest('#ifa-host')) closeIfa(); });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeIfa(); });

@@ -1,13 +1,14 @@
 import type { Card, Character, GameClass, GoddessBonus, Lineage, NoticeCategory } from '../core/types';
 import { CITIES, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, emptyStats, isUsable, rankTitle, getCardsForClass, serviceCost, shortGold, travelBlock, xpToNext } from '../core/rules';
 import { REGIONS, findMonsterById } from '../core/monsters';
-import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, professionName, regionName, resolveParams, scrollLabel, speciesName, statLabel, targetName, waifuDescription, waifuIntervention, waifuName, waifuPassive, waifuRole, waifuUnlock } from '../core/data-names';
+import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, noticeText, professionName, regionName, resolveParams, scrollLabel, speciesName, statLabel, targetName, waifuDescription, waifuIntervention, waifuName, waifuPassive, waifuRole, waifuUnlock } from '../core/data-names';
 import { WAIFUS, affinityOf, isWaifuUnlocked } from '../core/waifus';
-import { bossCooldownLeft, fightStats, formatCooldown, huntBlock, scoutMonsterDeck, type Frame, type Outcome, type Side } from '../core/combat';
+import { bossCooldownLeft, fightStats, formatCooldown, goldReward, huntBlock, scoutMonsterDeck, xpReward, type Frame, type Outcome, type Side } from '../core/combat';
 import { BATTLE_POSTURES, battlePostureOf, elementWeakness } from '../core/preparation';
 import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, eventChoices, eventLine, manaUnit, previewWork, summarizeEvents } from '../core/work';
 import { CLONE_COSTS, CLONE_DURATION_MS, CLONE_PREP_MS, cloneBlock, cloneLeft, clonePreparingLeft } from '../core/clone';
+import { fightStartBlock, isContinuousFightTarget, previewFight } from '../core/fightIdle';
 import type { WorkPosture } from '../core/types';
 import { RANKS, SCROLLS, board, categoryOf, contractById, contractLimit, nextPromotion, progressOf, refreshFee, type Contract } from '../core/guild';
 import { LANGUAGES, LANGUAGE_LABELS, getLanguage, locale, t } from '../core/i18n';
@@ -24,7 +25,7 @@ import { icon } from './icons';
  * outra string = motivo para o botão ficar desabilitado); `stats` abre a
  * tela de Estatísticas da luta. */
 export interface Replay { monster: string; avatar: string; waifu?: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; log?: boolean; kind?: 'hunt' | 'exam' | 'duel'; rematch?: string; stats?: boolean; }
-export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; }
+export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; fightTarget?: string; }
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString(locale());
 const date = (n: number) => new Date(n).toLocaleString(locale());
@@ -281,9 +282,15 @@ function cityView(c: Character) {
   ${panel(t('ui.city.travel'), `<div class="travel">${CITIES.filter((x) => x.name !== c.city).map((x) => { const why = travelBlock(c, x.name); return `<article class="dest city-${x.name.toLowerCase()}">${art(`IMG_CITY_${x.name.toUpperCase()}`, 'city', 'wide')}<h3>${x.name}</h3><small>${t('ui.city.levels', { min: x.min, max: x.max })}</small><button class="btn small primary" data-travel="${x.name}" ${off(why)}>${why ? `${icon('lock')} ${why}` : t('ui.city.travel_cost', { cost: TRAVEL_COST })}</button></article>`; }).join('')}</div>`)}`;
 }
 
-function huntView(c: Character) {
+function huntView(c: Character, ui: UiState) {
   const blocked = huntBlock(c);
   const posture = battlePostureOf(c);
+  // Luta contínua (Lote 3): com a sequência em andamento, a Caçar mostra o
+  // placar com o botão de encerrar; sem ela, o botão "Luta contínua" de um
+  // monstro abre o painel de início (alvo + duração).
+  const fightBlocked = fightStartBlock(c);
+  const active = !c.idleFight ? '' : fightActivePanel(c);
+  const setup = !ui.fightTarget || c.idleFight ? '' : fightSetupPanel(c, ui.fightTarget, fightBlocked);
   /** Reconhecimento (Opção 2, Fase 2): fraqueza elemental + tendência do deck,
    * derivadas dos dados reais do monstro — sem fraqueza quando o elemento é Neutro. */
   const scout = (m: (typeof REGIONS)[number]['monsters'][number], r: (typeof REGIONS)[number]) => {
@@ -292,9 +299,39 @@ function huntView(c: Character) {
     const tendency = scoutMonsterDeck(m, r);
     return `<small>${weak ? t('ui.hunt.scout_weakness', { element: elementName(weak) }) : t('ui.hunt.scout_no_weakness')} · ${t('ui.hunt.scout_deck', { tendency: t('ui.hunt.scout_deck_' + tendency.dominant) })}</small>`;
   };
-  return `${banner('IMG_BANNER_HUNT', t('ui.hunt.kicker', { city: c.city }), t('ui.hunt.title'), t('ui.hunt.text'), 'swords', 'hunt')}${vitals(c)}${blocked ? `<p class="warning">${blocked}</p>` : ''}
+  return `${banner('IMG_BANNER_HUNT', t('ui.hunt.kicker', { city: c.city }), t('ui.hunt.title'), t('ui.hunt.text'), 'swords', 'hunt')}${vitals(c)}${blocked ? `<p class="warning">${blocked}</p>` : ''}${active}${setup}
   ${panel(t('ui.hunt.posture_title'), `<div class="tabs" role="group" aria-label="${t('ui.hunt.posture_title')}">${BATTLE_POSTURES.map((p) => `<button type="button" data-battle-posture="${p}" class="${posture === p ? 'active' : ''}" aria-pressed="${posture === p}">${t('ui.hunt.posture_' + p)}</button>`).join('')}</div><p class="hint">${t('ui.hunt.posture_' + posture + '_desc')}</p>`)}
-  ${REGIONS.filter((r) => r.city === c.city).map((r) => { const locked = c.level < r.min - 1; return panel(regionName(r.id), `${art(`IMG_REGION_${r.id.toUpperCase()}`, 'swords', 'region')}<div class="monsters">${r.monsters.map((m) => { const cd = m.boss ? bossCooldownLeft(c) : 0; return `<button class="monster ${m.boss ? 'boss' : ''}" data-fight="${esc(m.id)}" ${off(blocked || locked || cd > 0)}>${art(monsterArt(m.id), m.boss ? 'crown' : 'skull', 'square')}<b>${monsterName(m.id)}</b><small>${m.boss ? t('ui.hunt.boss_level', { level: m.level }) : t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small>${scout(m, r)}<span>${locked ? `${icon('lock')} ${t('ui.hunt.level_lock', { level: r.min - 1 })}` : cd > 0 ? `${icon('lock')} ${t('ui.hunt.boss_cooldown', { time: formatCooldown(cd) })}` : `${icon('swords')} ${t('ui.hunt.fight')}`}</span></button>`; }).join('')}</div>`, t('ui.hunt.level_range', { min: r.min, max: r.max })); }).join('')}`;
+  ${REGIONS.filter((r) => r.city === c.city).map((r) => { const locked = c.level < r.min - 1; return panel(regionName(r.id), `${art(`IMG_REGION_${r.id.toUpperCase()}`, 'swords', 'region')}<div class="monsters">${r.monsters.map((m) => { const cd = m.boss ? bossCooldownLeft(c) : 0; const eligible = isContinuousFightTarget(m.id); return `<article class="monster ${m.boss ? 'boss' : ''} ${ui.fightTarget === m.id ? 'selected' : ''}">${art(monsterArt(m.id), m.boss ? 'crown' : 'skull', 'square')}<b>${monsterName(m.id)}</b><small>${m.boss ? t('ui.hunt.boss_level', { level: m.level }) : t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small>${scout(m, r)}${locked ? `<span>${icon('lock')} ${t('ui.hunt.level_lock', { level: r.min - 1 })}</span>` : cd > 0 ? `<span>${icon('lock')} ${t('ui.hunt.boss_cooldown', { time: formatCooldown(cd) })}</span>` : `<div class="row"><button class="btn small primary" data-fight="${esc(m.id)}" ${off(blocked)}>${icon('swords')} ${t('ui.hunt.fight')}</button>${eligible ? `<button class="btn small" data-fight-continuous="${esc(m.id)}" ${off(fightBlocked)}>${icon('swords')} ${t('ui.hunt.fight_continuous')}</button>` : ''}</div>`}</article>`; }).join('')}</div>`, t('ui.hunt.level_range', { min: r.min, max: r.max })); }).join('')}`;
+}
+
+/** Painel de início da luta contínua (Lote 3): alvo, recompensa por luta,
+ * duração (as mesmas 5 do trabalho, padrão 6 h) e o aviso de que não há
+ * parada de segurança — a derrota encerra a caçada e custa 10% do ouro. */
+function fightSetupPanel(c: Character, monsterId: string, blocked: string) {
+  let m;
+  try { m = findMonsterById(monsterId).monster; } catch { return ''; }
+  if (!isContinuousFightTarget(monsterId)) return '';
+  return panel(t('ui.hunt.fight_setup_title', { monster: monsterName(m.id) }), `<p class="hint">${t('ui.hunt.level', { level: m.level })} · ${fmt(goldReward(m))} ${t('ui.currency.gold')} · ${fmt(xpReward(m))} XP</p><p class="hint">${t('ui.hunt.fight_no_safety')}</p><label>${t('ui.work.duration')}<select id="fight-duration"><option value="360">${t('ui.work.dur_6h')}</option><option value="180">${t('ui.work.dur_3h')}</option><option value="60">${t('ui.work.dur_1h')}</option><option value="30">${t('ui.work.dur_30m')}</option><option value="15">${t('ui.work.dur_15m')}</option></select></label><button class="btn primary huge" data-action="start-fight" ${off(blocked)}>${icon('swords')} ${t('ui.hunt.fight_start')}</button>${blocked ? `<p class="hint">${esc(blocked)}</p>` : ''}`);
+}
+
+/** Placar da luta contínua em andamento (Lote 3): relógio, lutas, ouro, XP,
+ * drops, HP/Mana e o botão de encerrar manual (recebe o que as lutas
+ * completas já renderam). */
+function fightActivePanel(c: Character) {
+  return panel(t('ui.hunt.fight_active_title'), `<div id="fight-timer">${fightTimer(c)}</div><button class="btn primary huge" data-action="stop-fight">${t('ui.hunt.fight_stop')}</button><p class="hint">${t('ui.hunt.fight_stop_hint')}</p>`, c.idleFight!.city);
+}
+
+/** Relógio/placar da luta contínua (Lote 3) — espelho do `workTimer`;
+ * atualizado a cada segundo pelo `tick()` em `main.ts` (`#fight-timer`). */
+export function fightTimer(c: Character) {
+  if (!c.idleFight) return '';
+  const r = previewFight(c);
+  const total = c.idleFight.duration * 60_000;
+  const left = Math.max(0, c.idleFight.startedAt + total - Date.now());
+  const next = r.done ? left : Math.max(0, c.idleFight.startedAt + (r.fights + 1) * CYCLE_MS - Date.now());
+  const clock = (ms: number) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  const drops = r.drops.length ? r.drops.map((d) => `${d.qty}× ${itemName(d.id)}`).join(' · ') : t('fight.drops_none');
+  return `<div class="clock">${clock(left)}</div><div class="meter-line"><i style="width:${pct(total - left, total)}%"></i></div><p class="hint">${t('ui.hunt.fight_next', { time: clock(next) })}</p><div class="stats"><span><small>${t('ui.stats.fights')}</small>${r.fights}/${r.total}</span><span><small>${t('ui.stats.wins')}</small>${r.wins}</span><span><small>${t('ui.currency.gold')}</small>${fmt(r.gold)}</span><span><small>XP</small>${fmt(r.xp)}</span><span><small>${manaUnit()}</small>${fmt(r.mana)}</span><span><small>HP</small>${fmt(r.hp)}</span></div><p class="hint">${t('ui.ifa.drops')}: ${drops}</p>`;
 }
 
 export function workTimer(c: Character) {
@@ -461,7 +498,7 @@ export function arena(r: Replay) {
   ${done ? `<div class="row center"><button class="btn small" data-replay="log">${t('ui.arena.log')}</button><button class="btn small" data-replay="stats">${t('ui.arena.stats')}</button>${endButtons}</div>` : `<div class="row center"><button class="btn small ghost" data-replay="flee">${t('ui.arena.flee')}</button><button class="btn small" data-replay="stats">${t('ui.arena.stats')}</button><button class="btn small" data-replay="log">${t('ui.arena.log')}</button></div>`}${spotlight}`;
 }
 
-const ACTION_LABEL: Record<string, string> = { inventario: 'ui.action.inventory', cidade: 'ui.action.city', personagem: 'ui.action.character', deck: 'ui.action.deck', guilda: 'ui.action.guild', ajustes: 'ui.action.settings' };
+const ACTION_LABEL: Record<string, string> = { inventario: 'ui.action.inventory', cidade: 'ui.action.city', personagem: 'ui.action.character', deck: 'ui.action.deck', guilda: 'ui.action.guild', ajustes: 'ui.action.settings', cacar: 'ui.action.hunt' };
 function modalView(c: Character | null, ui: UiState) {
   if (!ui.modal) return '';
   const wrap = (body: string, cls = '') => `<div class="backdrop"><section class="modal ${cls}" role="dialog" aria-modal="true"><button class="modal-close" data-close aria-label="${t('ui.modal.close')}">×</button>${body}</section></div>`;
@@ -479,7 +516,7 @@ function modalView(c: Character | null, ui: UiState) {
     ];
     const active = CATEGORY_FILTERS.find((f) => f.id === ui.filter) ?? CATEGORY_FILTERS[0];
     const list = c.notices.filter((n) => !active.category || n.category === active.category);
-    return wrap(`<h2>${t('ui.notices.title')}</h2><div class="tabs">${CATEGORY_FILTERS.map((f) => `<button data-filter="${f.id}" class="${ui.filter === f.id ? 'active' : ''}">${t(f.key)}</button>`).join('')}</div><div class="row"><button class="btn small" data-action="read-all">${t('ui.notices.read_all')}</button><button class="btn small ghost" data-action="clear-read">${t('ui.notices.clear_read')}</button></div>${list.map((n) => `<article class="notice p${n.priority} ${n.read ? 'read' : ''}"><p>${esc(t(n.key, resolveParams(n.params)))}</p>${n.key.startsWith('work.') && n.key !== 'work.event' && n.key !== 'work.event_pending' ? `<details><summary>${t('ui.notices.view_summary')}</summary><p>${esc(t('work.details', resolveParams(n.params)))}</p></details>` : ''}<small>${date(n.at)}</small><div class="row">${n.read ? '' : `<button class="btn small ghost" data-read="${n.id}">${t('ui.notices.mark_read')}</button>`}${n.action ? `<button class="btn small primary" data-goto="${n.action}" data-notice="${n.id}">${t(ACTION_LABEL[n.action])}</button>` : ''}</div></article>`).join('') || `<p class="hint">${t('ui.notices.none')}</p>`}`, 'drawer');
+    return wrap(`<h2>${t('ui.notices.title')}</h2><div class="tabs">${CATEGORY_FILTERS.map((f) => `<button data-filter="${f.id}" class="${ui.filter === f.id ? 'active' : ''}">${t(f.key)}</button>`).join('')}</div><div class="row"><button class="btn small" data-action="read-all">${t('ui.notices.read_all')}</button><button class="btn small ghost" data-action="clear-read">${t('ui.notices.clear_read')}</button></div>${list.map((n) => `<article class="notice p${n.priority} ${n.read ? 'read' : ''}"><p>${esc(noticeText(n))}</p>${n.key.startsWith('work.') && n.key !== 'work.event' && n.key !== 'work.event_pending' ? `<details><summary>${t('ui.notices.view_summary')}</summary><p>${esc(t('work.details', resolveParams(n.params)))}</p></details>` : n.key.startsWith('fight.') ? `<details><summary>${t('ui.notices.view_summary')}</summary><p>${esc(t('fight.details', resolveParams(n.params)))}</p></details>` : ''}<small>${date(n.at)}</small><div class="row">${n.read ? '' : `<button class="btn small ghost" data-read="${n.id}">${t('ui.notices.mark_read')}</button>`}${n.action ? `<button class="btn small primary" data-goto="${n.action}" data-notice="${n.id}">${t(ACTION_LABEL[n.action])}</button>` : ''}</div></article>`).join('') || `<p class="hint">${t('ui.notices.none')}</p>`}`, 'drawer');
   }
   return ui.replay ? wrap(`<div id="arena">${arena(ui.replay)}</div>`, 'battle') : '';
 }

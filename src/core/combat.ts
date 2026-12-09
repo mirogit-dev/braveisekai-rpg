@@ -508,8 +508,14 @@ export function rematchBlock(c: Character, monsterId: string): string {
   return '';
 }
 
-export function huntBlock(c: Character) {
-  if (c.idle) return t('core.error.stop_work_hunt');
+export function huntBlock(c: Character, now = Date.now()) {
+  // Clone (Luta Contínua, Lote 3): o trabalho do clone não trava o herói —
+  // com o Clone ativo, o herói luta (manual ou contínua) enquanto o clone
+  // trabalha; sem clone, qualquer trabalho em andamento trava a caça. O
+  // `now` explícito é para os testes (o relógio do jogo é `Date.now()`).
+  // Antes deste lote o `huntBlock` travava até a luta contínua com o clone
+  // trabalhando — a segunda fila do Lote 2b não funcionava nesse sentido.
+  if (c.idle && !(c.idle.owner === 'clone' && c.clone && now < c.clone.expiresAt)) return t('core.error.stop_work_hunt');
   if (c.idleFight) return t('core.error.stop_fight_hunt');
   if (!c.deck.length) return t('core.error.no_deck');
   if (c.hp < c.maxHp * 0.25) return t('core.error.low_hp_hunt');

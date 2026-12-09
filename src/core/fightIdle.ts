@@ -8,11 +8,14 @@
  * intervenção, mas a contínua não dá afinidade). Sem parada em 30% de HP
  * (decisão D3): a sequência continua até a derrota, que segue o caminho
  * que já existe (10% do ouro, HP 1, volta a Verena, uma única vez).
- * A notificação final da sequência (`fight.completed`/`stopped`/
- * `exhausted`) é do Lote 3 — aqui só se aplicam os descritores de cada
- * luta (`level.up`, `combat.death`, `combat.lowhp`), como `fight()` faz. */
+ * A notificação final única da sequência (`fight.completed`/`stopped`/
+ * `exhausted`, Lote 3) é emitida aqui, em `finishFight` — além dos
+ * descritores de cada luta (`level.up`, `combat.death`, `combat.lowhp`),
+ * como `fight()` faz. Na derrota não há notificação final duplicada
+ * (decisão D7): só a `combat.death` normal. */
 import type { BattlePosture, Character } from './types';
 import { applyFightResolution, huntBlock, resolveFight, type FightNotice, type FightTransaction } from './combat';
+import { notice } from './rules';
 import { findMonsterById } from './monsters';
 import { recordKill } from './guild';
 import { battlePostureOf } from './preparation';
@@ -43,16 +46,25 @@ export const isContinuousFightTarget = (monsterId: string) => {
   return !m.boss && !m.npc && !m.duel;
 };
 
-export function startContinuousFight(c: Character, monsterId: string, duration: number, now = Date.now()): Character {
-  const { monster } = findMonsterById(monsterId);
-  if (monster.boss || monster.npc || monster.duel) throw Error(t('core.error.fight_ineligible'));
+/** Motivo para não poder começar a luta contínua (`''` = pode começar) —
+ * espelho sem exceção de `startContinuousFight`, sem o alvo: a Caçar usa
+ * para desabilitar o botão de início com o motivo (Lote 3). O `huntBlock`
+ * aqui é o mesmo da caça manual, mas consciente do Clone (o trabalho do
+ * clone não trava o herói — ver `huntBlock` em `combat.ts`). */
+export function fightStartBlock(c: Character, now = Date.now()): string {
   // Clone (Luta Contínua, Lote 2b): durante o preparo de 2 min o jogador
   // não pode iniciar luta nem trabalho; com o Clone ativo, o trabalho do
   // clone já está rodando e o herói pode lutar — a segunda fila.
-  if (c.clonePreparing) throw Error(t('core.error.clone_preparing'));
-  if (c.idle && !(c.idle.owner === 'clone' && c.clone && now < c.clone.expiresAt)) throw Error(t('core.error.already_working'));
-  if (c.idleFight) throw Error(t('core.error.already_fighting'));
-  const blocked = huntBlock(c);
+  if (c.clonePreparing) return t('core.error.clone_preparing');
+  if (c.idle && !(c.idle.owner === 'clone' && c.clone && now < c.clone.expiresAt)) return t('core.error.already_working');
+  if (c.idleFight) return t('core.error.already_fighting');
+  return huntBlock(c, now);
+}
+
+export function startContinuousFight(c: Character, monsterId: string, duration: number, now = Date.now()): Character {
+  const { monster } = findMonsterById(monsterId);
+  if (monster.boss || monster.npc || monster.duel) throw Error(t('core.error.fight_ineligible'));
+  const blocked = fightStartBlock(c, now);
   if (blocked) throw Error(blocked);
   return { ...c, idleFight: { monster: monsterId, city: c.city, startedAt: now, duration: Math.min(360, duration), baseHp: c.hp, baseMana: c.mana, baseLevel: c.level, baseXp: c.xp, deck: [...c.deck], posture: battlePostureOf(c), waifu: c.waifu, notified: 0 } };
 }
@@ -118,14 +130,19 @@ export function progressFight(c: Character, now = Date.now()): Character {
  * personagem simulado do preview), as notificações de cada luta (`level.up`,
  * `combat.death`, `combat.lowhp`, na ordem, via `applyFightResolution`) e o
  * progresso dos contratos por vitória (`recordKill`, como a caça manual —
- * resgatar continua manual na Guilda).
- * TODO (Lote 3): emitir aqui a notificação final da sequência
- * (`fight.completed`/`stopped`/`exhausted`) — na derrota (D7), NÃO emitir
- * `fight.defeated`: só a `combat.death` já aplicada acima. */
-export function finishFight(c: Character, now = Date.now()): Character {
+ * resgatar continua manual na Guilda). Por fim, a notificação final única
+ * da sequência (Lote 3): `fight.completed` (duração cumprida), `fight.stopped`
+ * (encerramento manual, `manual: true`) ou `fight.exhausted` (Mana zerada);
+ * na derrota (decisão D7) NÃO há notificação final — só a `combat.death`
+ * normal, já aplicada acima. A ação da notificação é Caçar (`'cacar'`). */
+export function finishFight(c: Character, now = Date.now(), manual = false): Character {
   const r = previewFight(c, now);
   let n: Character = applyFightResolution({ ...r.character, idleFight: undefined }, r);
   for (let i = 0; i < r.wins; i++) n = recordKill(n, c.idleFight!.monster);
+  if (r.stopReason !== 'defeated') {
+    const key = r.stopReason === 'completed' ? 'fight.completed' : r.stopReason === 'exhausted' ? 'fight.exhausted' : manual ? 'fight.stopped' : undefined;
+    if (key) n = notice(n, key, 'guild', r.stopReason === 'exhausted' ? 3 : 2, { monster: c.idleFight!.monster, fights: r.fights, wins: r.wins, losses: r.losses, draws: r.draws, gold: r.gold, xp: r.xp, drops: r.drops.map((d) => `${d.id}:${d.qty}`).join(','), hp: r.hp, mana: r.mana }, 'cacar');
+  }
   return n;
 }
 
