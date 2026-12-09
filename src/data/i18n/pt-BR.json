@@ -870,7 +870,7 @@
   "ui.deck.tab_companion": "Companheira",
   "ui.deck.tab_preparation": "Preparação",
   "ui.deck.title": "Seu Deck",
-  "ui.footer": "Brave Isekai RPG · {version} · Progresso salvo neste navegador",
+  "ui.footer": "Brave Isekai RPG · {version} · rev. {revision} · Progresso salvo neste navegador",
   "ui.guild.abandon": "Abandonar",
   "ui.guild.accept": "Aceitar",
   "ui.guild.active": "Contratos ativos: {active}/{limit}. O mural renova a cada 6 horas.",

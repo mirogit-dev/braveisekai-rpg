@@ -1,3 +1,9 @@
+## Beta 0.7 — Rodapé com a versão do jogo e a revisão do GDD (GDD 0.6.29, sem revisão nova)
+
+- O rodapé do jogo agora exibe as duas numerações juntas (09/12/2026, pedido do Pablo): "Brave Isekai RPG · BETA 0.7 · rev. 0.6.29 · Progresso salvo neste navegador" (nos 3 idiomas; "rev." igual nos 3). Antes mostrava só a versão do jogo, o que gerava confusão com a revisão do documento.
+- Por que não é uma correção de número: o projeto usa duas numerações de propósito — Beta 0.7 é a versão do jogo (`src/core/version.ts`, `VERSION = 'BETA 0.7'`, confirmada pelo teste de `fase6.test.ts`) e 0.6.29 é a revisão do GDD (o cabeçalho do GDD diz "Revisão: 0.6.29 · Jogo correspondente: Beta 0.7"). A mudança é só de exibição.
+- Nova constante `GDD_REVISION = '0.6.29'` em `src/core/version.ts`, com comentário de que deve ser atualizada junto com o cabeçalho do GDD a cada revisão nova. A topbar continua só com a versão do jogo; título, manifest, `package.json` e cache do `sw.js` não mudam. Sem mudança de texto além do rodapé, de save ou de mecânica. **Testes e build NÃO executados nesta sessão** (implementação via conector GitHub, sem clone — validar `npm test` e `npm run build` num ambiente seguro antes do merge, junto com a conferência visual do rodapé nos 3 idiomas). Sem arte nova (`LOG_images.txt` sem alteração). Sem revisão nova do GDD (segue 0.6.29).
+
 ## Beta 0.7 — Itens finais: 55 itens, Kaelis, Zarik e emblema da marca (GDD 0.6.29)
 
 - Últimas 58 artes do `LOG_images.txt` (09/12/2026, pedido do Pablo — "Pode começar o lote de 58"), a partir da main `7d312fe`: 55 itens `IMG_ITEM_*` em 512x512, `IMG_CITY_KAELIS` e `IMG_CITY_ZARIK` em 1600x900 (Verena como referência de estilo) e `IMG_UI_BRAND_EMBLEM` em 512x512, todas WebP qualidade 82, geradas a partir do PROMPT completo de cada ficha, com as artes já entregues como referência (bênçãos e emblemas de rank para os itens).

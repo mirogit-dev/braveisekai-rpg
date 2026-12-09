@@ -11,7 +11,7 @@ import type { WorkPosture } from '../core/types';
 import { RANKS, SCROLLS, board, categoryOf, contractById, contractLimit, nextPromotion, progressOf, refreshFee, type Contract } from '../core/guild';
 import { LANGUAGES, LANGUAGE_LABELS, getLanguage, locale, t } from '../core/i18n';
 import { THEMES, type ThemeId } from '../core/themes';
-import { VERSION } from '../core/version';
+import { GDD_REVISION, VERSION } from '../core/version';
 import { YEAR_MS, deathAt, heirBenefits, maxAge, pendingAncestor, warningAges } from '../core/lineage';
 import { ART_READY } from '../data/art';
 import { cardId, itemId, jobId, monsterId } from '../data/art-slots';
@@ -402,5 +402,5 @@ function modalView(c: Character | null, ui: UiState) {
 export function page(c: Character | null, ui: UiState) {
   const views: Record<string, (c: Character, ui: UiState) => string> = { personagem: characterView, deck: deckView, inventario: inventoryView, cidade: cityView, cacar: huntView, trabalhar: workView, guilda: guildView };
   const nav = NAV.map(([id, g]) => `<button class="${ui.page === id ? 'active' : ''}" data-page="${id}">${icon(g)}<span>${t(NAV_LABEL[id])}</span></button>`).join('');
-  return `${topbar(c, ui)}<div class="layout ${c ? '' : 'solo'}">${c ? `<nav class="nav">${nav}</nav>` : ''}<main class="content">${c ? (views[ui.page] ?? characterView)(c, ui) : createView(ui.lineage, ui)}<footer>${t('ui.footer', { version: VERSION })}</footer></main></div>${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}${modalView(c, ui)}`;
+  return `${topbar(c, ui)}<div class="layout ${c ? '' : 'solo'}">${c ? `<nav class="nav">${nav}</nav>` : ''}<main class="content">${c ? (views[ui.page] ?? characterView)(c, ui) : createView(ui.lineage, ui)}<footer>${t('ui.footer', { version: VERSION, revision: GDD_REVISION })}</footer></main></div>${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}${modalView(c, ui)}`;
 }

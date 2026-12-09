@@ -870,7 +870,7 @@
   "ui.deck.tab_companion": "Companion",
   "ui.deck.tab_preparation": "Preparation",
   "ui.deck.title": "Your Deck",
-  "ui.footer": "Brave Isekai RPG · {version} · Progress saved in this browser",
+  "ui.footer": "Brave Isekai RPG · {version} · rev. {revision} · Progress saved in this browser",
   "ui.guild.abandon": "Abandon",
   "ui.guild.accept": "Accept",
   "ui.guild.active": "Active contracts: {active}/{limit}. The board refreshes every 6 hours.",

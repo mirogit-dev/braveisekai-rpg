@@ -1240,3 +1240,19 @@ Aqui estão as respostas do questionário anterior:
 **Documentação:** GDD 0.6.29, CHANGELOG, GDD_GAPS, `LOG_images.txt` regenerado e este log. **Atenção — versão 0.6.28 pulada:** a branch `feature/luta-continua` (não mergeada) já usa 0.6.28; este lote usa 0.6.29 para não colidir.
 
 **Status:** tudo pronto localmente no clone `~/workspace/brave-isekai-itens-finais`, sem envio ao GitHub — aguardando o envio para a main, com o Pablo.
+
+## Rodapé com a versão do jogo e a revisão do GDD (GDD 0.6.29, sem revisão nova) (09/12/2026)
+
+**Pedido do Pablo:** mostrar as duas numerações juntas no rodapé — "Beta 0.7 · rev. 0.6.29" — depois de ver que o jogo exibe 0.7 enquanto o GDD está na revisão 0.6.29.
+
+**O que foi feito:** nova constante `GDD_REVISION = '0.6.29'` em `src/core/version.ts`, com comentário de que deve ser atualizada junto com o cabeçalho do GDD a cada revisão nova (e que a revisão da branch `feature/luta-continua`, 0.6.28, a renumerar no merge, não vale aqui — vale a da main). O rodapé (`src/ui/views.ts`) passa a chamar `t('ui.footer', { version: VERSION, revision: GDD_REVISION })` e as chaves `ui.footer` nos 3 idiomas passam a "Brave Isekai RPG · {version} · rev. {revision} · Progresso salvo neste navegador" (EN: "Progress saved in this browser"; ES: "Progreso guardado en este navegador"; "rev." igual nos 3).
+
+**O que não muda:** `VERSION` continua `'BETA 0.7'` (o teste de `fase6.test.ts` a confirma), então o rodapé exibe "BETA 0.7" como antes; a topbar continua só com a versão do jogo; título, manifest, `package.json` e cache do `sw.js` não mudam. Sem mudança de save ou de mecânica; nenhuma chave i18n criada ou removida (1105 por idioma, paridade mantida).
+
+**Testes e build NÃO executados nesta sessão** (implementação via conector GitHub, sem clone — `npm test` e `npm run build` não rodaram; validar num ambiente seguro antes do merge, junto com a conferência visual do rodapé nos 3 idiomas).
+
+**Arte:** sem arte nova — `LOG_images.txt` sem alteração.
+
+**Documentação:** CHANGELOG e este log. GDD sem alteração (só exibição, sem revisão nova — segue 0.6.29).
+
+**Status:** branch `fix/versao-exibida`, sem merge e sem PR — aguardando validação (testes/build + conferência visual do rodapé) e decisão do Pablo para PR/merge.
