@@ -52,26 +52,26 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); setLanguage('pt-BR'); });
 
 describe('CLONE_COSTS: a tabela por cidade', () => {
-  it('Verena 300 + 5 flores + 5 cobre; Kaelis 1200; Zarik 3000, sem selos', () => {
-    expect(CLONE_COSTS.Verena).toEqual({ fee: 300, needs: [['flor_de_orvalho', 5], ['minerio_de_cobre', 5]] });
-    expect(CLONE_COSTS.Kaelis).toEqual({ fee: 1200, needs: [['lotus_glacial', 5], ['minerio_de_mitril', 5]] });
-    expect(CLONE_COSTS.Zarik).toEqual({ fee: 3000, needs: [['orquidea_de_sangue', 5], ['minerio_de_orichalcum', 5]] });
+  it('Verena 50 + 5 flores + 5 cobre; Kaelis 350; Zarik 1500, sem selos', () => {
+    expect(CLONE_COSTS.Verena).toEqual({ fee: 50, needs: [['flor_de_orvalho', 5], ['minerio_de_cobre', 5]] });
+    expect(CLONE_COSTS.Kaelis).toEqual({ fee: 350, needs: [['lotus_glacial', 5], ['minerio_de_mitril', 5]] });
+    expect(CLONE_COSTS.Zarik).toEqual({ fee: 1500, needs: [['orquidea_de_sangue', 5], ['minerio_de_orichalcum', 5]] });
   });
 });
 
 describe('createClone: cobrança e preparo', () => {
   it('cobra ouro + materiais, abre o preparo de 2 min e registra a carteira', () => {
     const c = createClone(stocked(), T0);
-    expect(c.gold).toBe(700);
+    expect(c.gold).toBe(950);
     expect(countItem(c, 'flor_de_orvalho')).toBe(0);
     expect(countItem(c, 'minerio_de_cobre')).toBe(0);
     expect(c.clonePreparing).toEqual({ startedAt: T0, readyAt: T0 + 2 * 60_000, city: 'Verena' });
     expect(c.clone).toBeUndefined();
-    expect(c.transactions[0]).toMatchObject({ key: 'wallet.clone', amount: -300, params: { city: 'Verena' } });
+    expect(c.transactions[0]).toMatchObject({ key: 'wallet.clone', amount: -50, params: { city: 'Verena' } });
   });
 
   it('sem ouro ou sem materiais recusa com as mensagens do craft()', () => {
-    expect(() => createClone(stocked({ gold: 299 }), T0)).toThrow('Ouro insuficiente.');
+    expect(() => createClone(stocked({ gold: 49 }), T0)).toThrow('Ouro insuficiente.');
     expect(() => createClone(hero(), T0)).toThrow('Faltam itens');
     expect(() => createClone(addItem(hero(), 'flor_de_orvalho', 'coletaveis', 5, 5), T0)).toThrow('Faltam itens');
   });
@@ -100,14 +100,14 @@ describe('createClone: cobrança e preparo', () => {
     k = addItem(k, 'lotus_glacial', 'coletaveis', 5, 16);
     k = addItem(k, 'minerio_de_mitril', 'coletaveis', 5, 16);
     const kc = createClone(k, T0);
-    expect(kc.gold).toBe(800);
+    expect(kc.gold).toBe(1650);
     expect(countItem(kc, 'lotus_glacial')).toBe(0);
     expect(kc.clonePreparing?.city).toBe('Kaelis');
     let z = hero({ city: 'Zarik', gold: 5000 });
     z = addItem(z, 'orquidea_de_sangue', 'coletaveis', 5, 45);
     z = addItem(z, 'minerio_de_orichalcum', 'coletaveis', 5, 45);
     const zc = createClone(z, T0);
-    expect(zc.gold).toBe(2000);
+    expect(zc.gold).toBe(3500);
     expect(zc.clonePreparing?.city).toBe('Zarik');
   });
 });
@@ -240,9 +240,9 @@ describe('morte por idade liquida as duas filas e o clone morre junto', () => {
     expect(f.idle?.owner).toBe('clone');
     const p = advanceTime(f, deathAtMs);
     expect(p.death).toBeDefined();
-    // Ouro: 1000 − 300 (clone) + 24 vitórias × 12 (luta liquidada no deathAt).
-    expect(p.death!.gold).toBe(988);
-    expect(p.death!.inheritance).toBe(Math.floor(988 * 0.25));
+    // Ouro: 1000 − 50 (clone) + 24 vitórias × 12 (luta liquidada no deathAt).
+    expect(p.death!.gold).toBe(1238);
+    expect(p.death!.inheritance).toBe(Math.floor(1238 * 0.25));
   });
 });
 

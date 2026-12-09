@@ -22,13 +22,21 @@ import { t } from './i18n';
 /** Preparo fixo: 2 min. Duração do clone: 6 h. Limite: 1 clone por vez. */
 export const CLONE_PREP_MS = 2 * 60_000;
 export const CLONE_DURATION_MS = 6 * 3600_000;
-/** Custo por cidade (decisão C3 — proposta, a calibrar no Lote 4): ~1 h da
- * renda da segunda fila; coletáveis das duas profissões mais "materiais"
- * (flores e minérios), que existem nas 3 cidades, sem criar item novo. */
+/** Custo por cidade (decisão C3 — calibrado no Lote 4, GDD 0.6.28): a
+ * taxa é ~1 h da renda em ouro da segunda fila (trabalho, 30/160/630
+ * ouro/h em Verena/Kaelis/Zarik) e os materiais (5+5 coletáveis das duas
+ * profissões mais "materiais" — flores e minérios — que existem nas 3
+ * cidades, sem criar item novo) são a porta de coleta. Custo total em
+ * ouro (taxa + materiais ao valor de venda): 100/510/1950 — o clone se
+ * paga em ouro em ~3,1–3,3 h, metade das 6 h de vida dele; o resto é
+ * lucro em ouro, mais todo o XP e os itens da segunda fila. A tabela
+ * anterior (300/1200/3000) só se pagava em 11,7 h / 8,5 h / 5,5 h — em
+ * Verena e Kaelis o clone nunca se pagava em ouro dentro da vida dele
+ * (ver `luta-continua-calibracao.test.ts` e o GDD §Batalhas, Lote 4). */
 export const CLONE_COSTS: Record<City, { fee: number; needs: [string, number][] }> = {
-  Verena: { fee: 300, needs: [['flor_de_orvalho', 5], ['minerio_de_cobre', 5]] },
-  Kaelis: { fee: 1200, needs: [['lotus_glacial', 5], ['minerio_de_mitril', 5]] },
-  Zarik: { fee: 3000, needs: [['orquidea_de_sangue', 5], ['minerio_de_orichalcum', 5]] },
+  Verena: { fee: 50, needs: [['flor_de_orvalho', 5], ['minerio_de_cobre', 5]] },
+  Kaelis: { fee: 350, needs: [['lotus_glacial', 5], ['minerio_de_mitril', 5]] },
+  Zarik: { fee: 1500, needs: [['orquidea_de_sangue', 5], ['minerio_de_orichalcum', 5]] },
 };
 export const cloneCost = (c: Character) => CLONE_COSTS[c.city];
 
