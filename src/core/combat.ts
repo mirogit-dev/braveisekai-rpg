@@ -3,7 +3,8 @@ import type { Card, Character, BattlePosture } from './types';
 import { ALL_CARDS, CARD_BY_ID, addGold, addItem, addXp, countStats, effectBonus, notice } from './rules';
 import { parseEffect, type Dot, type Mod, type Stat } from './effects';
 import { t } from './i18n';
-import { cardName, itemName, monsterName, waifuName } from './data-names';
+import { cardName, itemName, monsterName, waifuName, governanceName } from './data-names';
+import { GOVERNANCE_BY_MONSTER } from './governance';
 import { findMonsterById, type Monster, type Region } from './monsters';
 import { MAX_AFFINITY, WAIFU_BY_ID, affinityOf, affinityScale, waifuPassiveMods } from './waifus';
 import { BATTLE_POSTURE_MULTS, battlePostureOf, elementalDamageMul, isBattlePosture } from './preparation';
@@ -25,6 +26,10 @@ export interface Fighter {
    * postura; o monstro fica em 1/1). */
   waifu?: { id: string; affinity: number; level: number }; waifuUsed?: boolean; critDamageBonus?: number;
   dealtMul?: number; takenMul?: number;
+  /** Governança do chefe (Opção 2, Fase 4): `monsterId` identifica o chefe
+   * na tabela de Governança (`governance.ts`); `governanceUsed` marca o
+   * uso único por luta. Monstros sem Governança não usam nada no turno 8. */
+  monsterId?: string; governanceUsed?: boolean;
   /** Espécie e elemento do lutador (Opção 2, Fases 0 e 3): o monstro traz os
    * dois de `Monster` (sem eles = Neutro/sem espécie); o jogador não tem
    * elemento nem espécie — a vantagem elemental e o bônus contra espécie só
@@ -50,7 +55,7 @@ export function buildMonster(monster: Monster, region: Region | undefined, deckS
   const hp = Math.round((230 + L * 48) * (boss ? 2 : 1));
   const mana = Math.round((250 + L * 55) * (boss ? 1.5 : 1));
   const cap = (v: number) => Math.min(100, Math.round(v * (boss ? 1.2 : 1)));
-  return makeFighter({ name: monsterName(monster.id), hp, maxHp: hp, mana, maxMana: mana, power: cap(points * 0.45), resistance: cap(points * 0.35), luck: cap(points * 0.2), deck, boss, npc: !!monster.npc, element: monster.element ?? 'neutro', species: monster.species });
+  return makeFighter({ name: monsterName(monster.id), hp, maxHp: hp, mana, maxMana: mana, power: cap(points * 0.45), resistance: cap(points * 0.35), luck: cap(points * 0.2), deck, boss, npc: !!monster.npc, element: monster.element ?? 'neutro', species: monster.species, monsterId: monster.id });
 }
 
 const stat = (f: Fighter, s: Stat) => {
@@ -316,6 +321,37 @@ function triggerWaifu(self: Fighter, foe: Fighter, turn: number, log: string[]) 
   }
 }
 
+/** Governança do chefe (Opção 2, Fase 4): 1x por luta, no início do turno
+ * do chefe no turno 8 — espelho da intervenção da Waifu (Fase 1), que
+ * dispara no início do turno do jogador. Não dispara se a luta já acabou
+ * (o chamador verifica `over()` antes) e dispara mesmo se o chefe estiver
+ * atordoado (o chefe age sozinho, como a Waifu). A Governança é o ataque
+ * do próprio chefe, então a postura do herói se aplica ao dano recebido
+ * (`hurt` com o padrão `applyPosture: true`) — diferente da intervenção
+ * da Waifu, que age sozinha e não segue a postura. Valores [PROV]. */
+export function triggerGovernance(self: Fighter, foe: Fighter, turn: number, log: string[]) {
+  if (!self.boss || self.governanceUsed) return;
+  const gov = self.monsterId ? GOVERNANCE_BY_MONSTER[self.monsterId] : undefined;
+  if (!gov || turn < 8) return;
+  self.governanceUsed = true;
+  const base = { turn, name: self.name, governance: governanceName(gov.id) };
+  const dealt = hurt(foe, self, gov.damage, gov.magic, 0, log);
+  if (gov.weaken) {
+    // +1 porque a contagem diminui no início do turno de quem carrega o
+    // efeito (mesmo padrão de `playCard`): turns 4 cobre 3 turnos do herói.
+    foe.mods.push(
+      { target: 'foe', stat: 'power', value: -gov.weaken.power, flat: false, turns: gov.weaken.turns + 1 },
+      { target: 'foe', stat: 'resistance', value: -gov.weaken.resistance, flat: false, turns: gov.weaken.turns + 1 },
+    );
+    log.push(t('core.combat.governance_weaken', { ...base, damage: dealt, target: foe.name }));
+  } else if (gov.burn) {
+    foe.dots.push({ kind: 'burn', perTurn: gov.burn.perTurn, turns: gov.burn.turns, stacks: 1 });
+    log.push(t('core.combat.governance_burn', { ...base, damage: dealt }));
+  } else {
+    log.push(t('core.combat.governance_damage', { ...base, damage: dealt }));
+  }
+}
+
 /** Um passo da luta, usado para reproduzir o combate na tela. */
 export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; }
 export interface Side { name: string; maxHp: number; maxMana: number; hp: number; mana: number; }
@@ -342,6 +378,12 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
       if (self === player) {
         mark = log.length;
         triggerWaifu(self, foe, turn, log);
+        record(self, mark);
+        if (over()) break;
+      }
+      if (self === enemy) {
+        mark = log.length;
+        triggerGovernance(self, foe, turn, log);
         record(self, mark);
         if (over()) break;
       }

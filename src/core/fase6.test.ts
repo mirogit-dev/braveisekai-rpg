@@ -28,6 +28,9 @@
 // 1074 após a Opção 2, Fase 2 (0.6.21): 22 chaves novas (7 ui.hunt.posture_*,
 // 6 ui.hunt.scout_*, 7 ui.deck.preset_* e 2 core.error.preset_*; "Cauteloso"/
 // "Equilibrado"/"Ambicioso", "equilibrado" e "{count} cartas" são idênticos em ES).
+// 1086 após a Opção 2, Fase 4 (0.6.23): 12 chaves novas (4 data.contract.*,
+// 3 data.governance.*.name, 3 core.combat.governance_* e 2 ui.guild.kill_*;
+// "Colapso Sísmico" e "Derrotar {amount}× {species}" são idênticos em ES).
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -120,6 +123,7 @@ const ES_IDENTICAL = [
   'data.class.magical', 'data.class.physical', 'data.class.renegade',
   'data.element.luz', 'data.element.neutro',
   'data.event.algodao.good.fardo_intacto',
+  'data.governance.colapso_sismico.name',
   'data.item.escama_de_wyvern', 'data.item.escama_ignea', 'data.item.fragmento_runico', 'data.item.garra_de_yeti',
   'data.item.gel_de_slime', 'data.item.nucleo_de_mitril', 'data.item.pluma_de_grifo', 'data.item.seda_ignifuga',
   'data.item_category.fabricados',
@@ -139,7 +143,7 @@ const ES_IDENTICAL = [
   'ui.arena.continue', 'ui.arena.defeat', 'ui.arena.draw', 'ui.arena.full_log', 'ui.arena.turn',
   'ui.aria.settings', 'ui.attr.power', 'ui.attr.title', 'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09', 'ui.cardkind.attack', 'ui.city.market',
   'ui.create.sex.male', 'ui.deck.equip', 'ui.deck.equipped', 'ui.deck.filter.all',
-  'ui.guild.abandon', 'ui.guild.claim', 'ui.guild.deliver_target', 'ui.guild.kill_target', 'ui.guild.register_title',
+  'ui.guild.abandon', 'ui.guild.claim', 'ui.guild.deliver_target', 'ui.guild.kill_target', 'ui.guild.kill_species', 'ui.guild.register_title',
   'ui.work.posture', 'ui.work.posture_ambitious', 'ui.work.posture_balanced', 'ui.work.posture_cautious', 'ui.work.posture_current',
   'ui.hero.open_deck', 'ui.hero.waifu_locked', 'ui.hunt.level', 'ui.hunt.level_range', 'ui.hunt.species_element',
   'ui.hunt.posture_ambitious', 'ui.hunt.posture_balanced', 'ui.hunt.posture_cautious', 'ui.hunt.scout_deck_balanced',
@@ -164,17 +168,17 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1074 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1074);
-    expect(Object.keys(en)).toHaveLength(1074);
-    expect(Object.keys(es)).toHaveLength(1074);
+  it('os 3 arquivos têm 1086 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1086);
+    expect(Object.keys(en)).toHaveLength(1086);
+    expect(Object.keys(es)).toHaveLength(1086);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
     const dataKeys = (j: Record<string, unknown>) => Object.keys(j).filter((k) => k.startsWith('data.')).length;
-    expect(dataKeys(pt)).toBe(617);
-    expect(dataKeys(en)).toBe(617);
-    expect(dataKeys(es)).toBe(617);
+    expect(dataKeys(pt)).toBe(624);
+    expect(dataKeys(en)).toBe(624);
+    expect(dataKeys(es)).toBe(624);
   });
 
   it('valores idênticos ao PT são só o allowlist final (qualquer outro é vazamento)', () => {
@@ -183,7 +187,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1074 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1086 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });

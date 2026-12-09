@@ -32,6 +32,8 @@ export const waifuRole = (id: string) => t(`data.waifu.${id}.role`);
 export const waifuDescription = (id: string) => t(`data.waifu.${id}.desc`);
 /** Requisito de desbloqueio da Waifu (rank + nível). */
 export const waifuUnlock = (id: string) => t(`data.waifu.${id}.unlock`);
+/** Nome da Governança do chefe (Opção 2, Fase 4 — GDD 0.6.23; `data.governance.*`). */
+export const governanceName = (id: string) => t(`data.governance.${id}.name`);
 export const itemName = (id: string) => t(`data.item.${id}`);
 export const regionName = (id: string) => t(`data.region.${id}`);
 export const professionName = (id: string) => t(`data.profession.${id}`);
@@ -141,6 +143,12 @@ export function resolveParams(params?: Params): Params {
       }
       case 'target':
         out[k] = targetName(v);
+        break;
+      case 'species':
+        out[k] = hasDataKey(`data.species.${v}`) ? speciesName(v) : v;
+        break;
+      case 'element':
+        out[k] = hasDataKey(`data.element.${v}`) ? elementName(v) : v;
         break;
       default:
         out[k] = v;

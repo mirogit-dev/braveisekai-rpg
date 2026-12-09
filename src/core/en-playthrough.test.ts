@@ -266,6 +266,7 @@ describe('playthrough EN (Fase 4, lote 5)', () => {
     'Estrada Segura', 'O Flagelo de Drakkar', 'Uivos no Vale', 'Mantimentos da Patrulha',
     'Batedores no Bosque', 'Pegadas na Neve', 'Cinzas Inquietas', 'Coração sob o Gelo',
     'Escolta da Caravana', 'Procurado: Salteadores', 'Duelo na Fronteira',
+    'Feras à Solta', 'Mortos que Andam', 'Maré Hostil', 'Filhos do Abismo',
   ];
 
   it('lote 5: mural, exame e tela de trabalho traduzidos, sem vazar PT', () => {

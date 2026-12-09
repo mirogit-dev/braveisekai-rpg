@@ -17,12 +17,16 @@ export const PROMOTIONS: Record<string, { level: number; merit: number; exam: st
   A: { level: 65, merit: 5500, exam: 'comandante_da_guilda' },
   S: { level: 85, merit: 12000, exam: 'dragao_vermelho_jovem' },
 };
-/** `target` é o ID do monstro (kill) ou do item (deliver); o nome exibido vem de `data.*`. */
-export interface Contract { id: string; name: string; city: City; rank: Rank; kind: 'kill' | 'deliver'; target: string; amount: number; gold: number; xp: number; merit: number; seals: number; }
-const k = (id: string, name: string, city: City, rank: Rank, kind: Contract['kind'], target: string, amount: number, gold: number, xp: number, merit: number, seals = 0): Contract => ({ id, name, city, rank, kind, target, amount, gold, xp, merit, seals });
+/** `target` é o ID do monstro (kill) ou do item (deliver); o nome exibido vem de `data.*`.
+ * Contratos por espécie/elemento (Opção 2, Fase 4, GDD 0.6.23): `target` é o
+ * slug da espécie ou do elemento, e `species`/`element` dizem o que casa em
+ * `recordKill` — qualquer monstro da espécie ou do elemento conta. */
+export interface Contract { id: string; name: string; city: City; rank: Rank; kind: 'kill' | 'deliver'; target: string; amount: number; gold: number; xp: number; merit: number; seals: number; species?: string; element?: string; }
+const k = (id: string, name: string, city: City, rank: Rank, kind: Contract['kind'], target: string, amount: number, gold: number, xp: number, merit: number, seals = 0, extra: Pick<Contract, 'species' | 'element'> = {}): Contract => ({ id, name, city, rank, kind, target, amount, gold, xp, merit, seals, ...extra });
 export type Category = 'subjugacao' | 'suprimentos' | 'duelo_escolta' | 'cacada_elite';
 export function categoryOf(x: Contract): Category {
   if (x.kind === 'deliver') return 'suprimentos';
+  if (x.species || x.element) return 'subjugacao';
   if (DUELISTS.some((d) => d.id === x.target)) return 'duelo_escolta';
   return findMonsterById(x.target).monster.boss ? 'cacada_elite' : 'subjugacao';
 }
@@ -43,6 +47,12 @@ export const CONTRACTS: Contract[] = [
   k('rival', 'Escolta da Caravana', 'Verena', 'E', 'kill', 'mercenario_rival', 1, 220, 200, 60),
   k('raiders', 'Procurado: Salteadores', 'Kaelis', 'C', 'kill', 'lider_dos_salteadores', 1, 1100, 900, 170, 12),
   k('bounty', 'Duelo na Fronteira', 'Zarik', 'S', 'kill', 'cacadora_de_recompensas', 1, 5200, 4500, 450, 35),
+  // Contratos por espécie/elemento (Opção 2, Fase 4): o alvo é a espécie ou
+  // o elemento — qualquer monstro que confira conta (ver `recordKill`).
+  k('feras', 'Feras à Solta', 'Verena', 'F', 'kill', 'fera', 6, 130, 100, 30, 0, { species: 'fera' }),
+  k('mortos', 'Mortos que Andam', 'Verena', 'D', 'kill', 'morto_vivo', 3, 420, 340, 75, 0, { species: 'morto_vivo' }),
+  k('aguas', 'Maré Hostil', 'Kaelis', 'C', 'kill', 'agua', 4, 1000, 850, 160, 0, { element: 'agua' }),
+  k('demonios', 'Filhos do Abismo', 'Zarik', 'B', 'kill', 'demonio', 4, 2600, 2200, 300, 0, { species: 'demonio' }),
 ];
 export const ROTATION_MS = 6 * 3600_000;
 export const window6h = (now: number) => Math.floor(now / ROTATION_MS);
@@ -108,11 +118,17 @@ export function checkDeliveries(c: Character): Character {
   });
   return changed ? { ...n, contracts } : c;
 }
+/** Abate registrado: o contrato casa pelo nome exato do monstro (comportamento
+ * antigo, preservado) ou pela espécie/elemento do abatido (Opção 2, Fase 4) —
+ * um contrato de espécie/elemento aceita qualquer monstro que confira. */
 export function recordKill(c: Character, monsterId: string): Character {
   let n = c;
+  const killed = findMonsterById(monsterId).monster;
   const contracts = c.contracts.map((a) => {
     const x = contractById(a.id);
-    if (x.kind !== 'kill' || x.target !== monsterId || a.progress >= x.amount) return a;
+    if (x.kind !== 'kill' || a.progress >= x.amount) return a;
+    const match = x.target === monsterId || (x.species !== undefined && killed.species === x.species) || (x.element !== undefined && killed.element === x.element);
+    if (!match) return a;
     if (a.progress + 1 === x.amount) n = readyNotice(n, x);
     return { ...a, progress: a.progress + 1 };
   });

@@ -124,9 +124,10 @@ describe('identidade de render (nada visível muda)', () => {
     // Fase 5: 184 + 390 chaves de carta (195 nomes + 195 efeitos).
     // Opção 2, Fase 0 (0.6.19): +18 (12 data.species.* + 6 data.element.*).
     // Opção 2, Fase 1 (0.6.20): +25 (1 data.element.luz + 24 data.waifu.*).
-    expect(count(pt)).toBe(617);
-    expect(count(en)).toBe(617);
-    expect(count(es)).toBe(617);
+    // Opção 2, Fase 4 (0.6.23): +7 (4 data.contract.* + 3 data.governance.*.name).
+    expect(count(pt)).toBe(624);
+    expect(count(en)).toBe(624);
+    expect(count(es)).toBe(624);
   });
 });
 
@@ -347,6 +348,8 @@ describe('lote 4: itens, receitas e pergaminhos por chave', () => {
 describe('lote 5: contratos, profissões, eventos e promoções por chave', () => {
   // Escopo do lote: 15 nomes de contrato + 5 profissões + 15 eventos de
   // trabalho + 6 benefícios de promoção; nenhuma chave nova.
+  // Opção 2, Fase 4 (0.6.23): +4 nomes de contrato (feras, mortos, aguas,
+  // demonios) — 19 nomes de contrato, 45 chaves no lote.
   const lote5Keys = (j: Record<string, unknown>) =>
     Object.keys(j).filter(
       (k) =>
@@ -357,7 +360,7 @@ describe('lote 5: contratos, profissões, eventos e promoções por chave', () =
     );
 
   it('varredura: em EN nenhuma chave do lote 5 fica em PT; em ES só os cognatos', () => {
-    expect(lote5Keys(pt)).toHaveLength(41);
+    expect(lote5Keys(pt)).toHaveLength(45);
     expect(lote5Keys(pt).filter((k) => en[k as keyof typeof en] === pt[k as keyof typeof pt])).toEqual([]);
     expect(lote5Keys(pt).filter((k) => es[k as keyof typeof es] === pt[k as keyof typeof pt])).toEqual([
       'data.event.algodao.good.fardo_intacto',
@@ -512,7 +515,8 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
     // Fase 5: 184 + 390 chaves de carta (195 nomes + 195 efeitos).
     // Opção 2, Fase 0 (0.6.19): +18 (12 data.species.* + 6 data.element.*).
     // Opção 2, Fase 1 (0.6.20): +25 (1 data.element.luz + 24 data.waifu.*).
-    expect(dataKeys(pt)).toHaveLength(617);
+    // Opção 2, Fase 4 (0.6.23): +7 (4 data.contract.* + 3 data.governance.*.name).
+    expect(dataKeys(pt)).toHaveLength(624);
     // "Supernova" tem a mesma grafia em EN e PT (cognato legítimo).
     // Opção 2, Fase 0: "Slime", "Goblin" e "Elemental" também são iguais.
     // Opção 2, Fase 1: os 6 nomes de Waifu são nomes próprios, iguais em EN.
@@ -537,6 +541,8 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
     // (Constructo, Elemental, Goblin, Mítico, Planta, Slime).
     // Opção 2, Fase 1 (0.6.20): +13 — data.element.luz, 6 nomes de Waifu
     // e 6 papéis ("Serena"/"Brava"/"Equilibrada" são grafia correta em ES).
+    // Opção 2, Fase 4 (0.6.23): +1 — data.governance.colapso_sismico.name
+    // ("Colapso Sísmico" é grafia correta em ES).
     expect(dataKeys(pt).filter((k) => es[k as keyof typeof es] === pt[k as keyof typeof pt])).toEqual([
       'data.card.basic_01_strike.name',
       'data.card.basic_07_adrenaline.name',
@@ -584,6 +590,7 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
       'data.element.luz',
       'data.element.neutro',
       'data.event.algodao.good.fardo_intacto',
+      'data.governance.colapso_sismico.name',
       'data.item.escama_de_wyvern',
       'data.item.escama_ignea',
       'data.item.fragmento_runico',
