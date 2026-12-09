@@ -1128,3 +1128,21 @@ Aqui estão as respostas do questionário anterior:
 **Documentação (regra dos cinco arquivos):** GDD revisão 0.6.24 → 0.6.25 (tabela de revisões, bloco dos ajustes em §Batalhas, Estado do Projeto), CHANGELOG, GDD_GAPS.md, este log. `LOG_images.txt` sem alteração (sem arte nova).
 
 **Status:** branch `feature/companheira-deck-compacta`, sem merge — aguardando validação (testes/build + playthrough) e decisão do Pablo para PR/merge.
+
+## Correção dos 2 testes falhando após o merge da Companheira (GDD 0.6.25, sem revisão nova) (09/12/2026)
+
+**Pedido do Pablo após o merge da PR #29:** rodar os testes na main. Resultado: `npm test` 405 passando e 2 falhando (407 no total); `npm run build` OK.
+
+**Falha 1 — `src/core/preparacao.test.ts` ("render da preparação"):** o teste esperava "Presets de deck" na página padrão do Deck, mas desde o redesign o Deck abre na aba Cartas e os presets vivem na aba Preparação. Correção só no teste: ele agora renderiza o Deck na aba Preparação para os presets e afirma que a aba padrão não os mostra; o helper `ui` do arquivo ganhou o parâmetro `deckTab`.
+
+**Falha 2 — `src/core/waifus.test.ts` ("passiva e intervenção se separam da descrição nos 3 idiomas"):** o teste esperava "regenera 8% del HP máximo" em ES, mas o texto real do jogo é "regenera el 8% del HP máximo por turno…". Correção só no teste: passou a esperar a frase real, com o artigo "el" (espanhol natural). O texto do jogo não foi alterado.
+
+**Sem mudança no jogo:** nenhum arquivo de produção foi alterado e nenhum comportamento muda — por isso não há revisão nova do GDD (segue 0.6.25).
+
+**Verificação:** `npm test` 407 passando (407 no total, 23 arquivos) e `npm run build` OK, em clone fresco da main (`3322aef`).
+
+**Arte:** sem arte nova — `LOG_images.txt` sem alteração.
+
+**Documentação:** CHANGELOG e este log. GDD sem alteração (só ajuste de teste, sem revisão nova).
+
+**Status:** branch `fix/testes-companheira-0-6-25`, sem merge e sem PR — aguardando decisão do Pablo para PR/merge do conserto.

@@ -18,7 +18,7 @@ const hero = () => {
   }
   return c;
 };
-const ui = (pageName: string): UiState => ({ lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal: '', filter: '', deckFilter: '' });
+const ui = (pageName: string, deckTab?: 'cards' | 'preparation' | 'companion'): UiState => ({ lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal: '', filter: '', deckFilter: '', deckTab });
 const slime = findMonsterById('slime_azul').monster;
 const slimeRegion = findMonsterById('slime_azul').region;
 const strike = CARD_BY_ID.get('basic_01_strike')!;
@@ -222,10 +222,13 @@ describe('render da preparação', () => {
     expect(huntHtml).toContain('Fraqueza: Terra');
     expect(huntHtml).toContain('Deck:');
     const deckHtml = page(c, ui('deck'));
-    expect(deckHtml).toContain('Presets de deck');
-    expect(deckHtml).toContain('Espaço 1');
-    expect(deckHtml).toContain('2 cartas');
-    expect(deckHtml).toContain('Espaço 2');
-    expect(deckHtml).toContain('Vazio');
+    // O Deck abre na aba Cartas; os presets vivem na aba Preparação (GDD 0.6.25).
+    expect(deckHtml).not.toContain('Presets de deck');
+    const prepHtml = page(c, ui('deck', 'preparation'));
+    expect(prepHtml).toContain('Presets de deck');
+    expect(prepHtml).toContain('Espaço 1');
+    expect(prepHtml).toContain('2 cartas');
+    expect(prepHtml).toContain('Espaço 2');
+    expect(prepHtml).toContain('Vazio');
   });
 });

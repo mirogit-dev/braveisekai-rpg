@@ -317,7 +317,7 @@ describe('i18n e UI', () => {
     expect(waifuIntervention('ignis_lia')).toContain('Fire magic damage');
     setLanguage('es');
     expect(waifuPassive('sylphie')).toBe('+5 de Suerte.');
-    expect(waifuIntervention('sylphie')).toContain('regenera 8% del HP máximo');
+    expect(waifuIntervention('sylphie')).toContain('regenera el 8% del HP máximo');
   });
 
   it('a escolha das 6 Waifus vive na aba Companheira do Deck; o Herói não lista mais', () => {
