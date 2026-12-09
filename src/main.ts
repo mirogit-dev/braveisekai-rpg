@@ -98,17 +98,21 @@ function freshNotice(before: Character, after: Character, keys?: string[]) {
 }
 function goTo(target: string) { ui.page = target; closeModal(); window.scrollTo(0, 0); }
 function closeModal() { ui.modal = ''; ui.replay = undefined; clearTimeout(replayTimer); }
-/** Avança a luta um passo por vez, atualizando apenas a arena. */
+/** Avança a luta um passo por vez, atualizando apenas a arena. O passo
+ * da intervenção da companheira fica 2× mais tempo na tela (o destaque da
+ * Waifu precisa ser lido antes do próximo passo). */
 function playReplay() {
   clearTimeout(replayTimer);
   const r = ui.replay;
   if (!r || r.step >= r.frames.length) return;
+  const shown = r.frames[r.step - 1];
+  const wait = (r.fast ? 650 : 1300) * (shown?.waifu ? 2 : 1);
   replayTimer = window.setTimeout(() => {
     r.step++;
     const box = app.querySelector('#arena');
     if (box) box.innerHTML = arena(r);
     playReplay();
-  }, r.fast ? 650 : 1300);
+  }, wait);
 }
 
 function pay(c: Character, cost: number, tx: string | { key: string; params?: import('./core/types').Params }) {
@@ -138,8 +142,15 @@ function handle(el: HTMLElement) {
   if (d.close !== undefined) return closeModal();
   if (d.deckFilter) { ui.deckFilter = d.deckFilter; return; }
   if (d.replay && ui.replay) {
-    if (d.replay === 'skip') ui.replay.step = ui.replay.frames.length;
-    else ui.replay.fast = fastReplay = !ui.replay.fast;
+    if (d.replay === 'flee') {
+      // Fugir encerra a exibição da luta e volta para Caçar. A luta é
+      // pré-simulada (`fight()` já aplicou o resultado quando a caçada
+      // começou) e a arena só reproduz os passos — o botão abandona a
+      // exibição e não muda recompensa, HP ou Mana (ver GDD 0.6.26).
+      if (confirm(t('ui.arena.flee_confirm'))) closeModal();
+      return;
+    }
+    ui.replay.fast = fastReplay = !ui.replay.fast;
     return playReplay();
   }
   if (d.modal) { closeModal(); ui.modal = d.modal; return; }
@@ -169,7 +180,7 @@ function handle(el: HTMLElement) {
     const r = hunt(c, target, !!d.exam);
     update(r.character);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    ui.replay = { monster: target, avatar: c.avatar, summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0, fast: fastReplay };
+    ui.replay = { monster: target, avatar: c.avatar, waifu: c.waifu, summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0, fast: fastReplay };
     ui.modal = 'combat';
     return playReplay();
   }

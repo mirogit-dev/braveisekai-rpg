@@ -39,6 +39,11 @@
 // 1093 após os ajustes da Companheira (0.6.25): +1 chave nova
 // (`ui.hero.waifu_remove` — "Remover"/"Remove"/"Quitar", sem idênticos
 // em EN/ES; `data.*` segue 624).
+// 1097 após a batalha polida (0.6.26): saldo +4 — 5 chaves novas
+// (`ui.arena.flee`, `ui.arena.flee_confirm`, `ui.arena.waifu_intervention`,
+// `ui.arena.waifu_ready` e `ui.arena.waifu_used`) menos a morta
+// `ui.arena.skip` (o botão Pular saiu da arena); nenhum idêntico em EN/ES
+// ("Usada" em ES virou "Utilizada" para não colidir com o PT; `data.*` segue 624).
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -176,10 +181,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1093 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1093);
-    expect(Object.keys(en)).toHaveLength(1093);
-    expect(Object.keys(es)).toHaveLength(1093);
+  it('os 3 arquivos têm 1097 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1097);
+    expect(Object.keys(en)).toHaveLength(1097);
+    expect(Object.keys(es)).toHaveLength(1097);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -195,7 +200,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1093 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1097 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });

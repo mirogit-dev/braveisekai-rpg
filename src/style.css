@@ -190,6 +190,46 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .log{max-height:180px;overflow:auto;padding:10px;border-radius:12px;background:var(--soft);font-size:12px}details summary{cursor:pointer;font-size:13px}
 .modal.battle #arena{display:flex;flex-direction:column}
 
+/* Batalha polida (0.6.26): animações por passo da arena, chip e destaque da
+ * companheira. Só tokens dos 3 temas (`--pink`, `--gold`, `--cyan`, `--red`,
+ * `--card`, `--soft`, `--muted`, `--line`); o HTML da arena é recriado a
+ * cada passo, então as animações de um passo só repetem sozinhas e o balanço
+ * contínuo usa `--bob-phase` (fase em ms, vinda do `arena()`) para não
+ * reiniciar do zero a cada passo. */
+.modal.battle #arena{position:relative}
+.turn{animation:turnpop .35s ease}
+@keyframes turnpop{from{transform:scale(.7);opacity:0}}
+.fighter .art{animation:bob 2.6s ease-in-out infinite;animation-delay:var(--bob-phase,0ms)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.fighter.acting .art{animation:lunge .45s ease-out}
+@keyframes lunge{30%{transform:translateX(10px) scale(1.04)}}
+.fighter:last-child.acting .art{animation:lunge-enemy .45s ease-out}
+@keyframes lunge-enemy{30%{transform:translateX(-10px) scale(1.04)}}
+.fighter.hit .art{animation:shake .4s}
+.fighter.shielded .art{box-shadow:0 0 0 3px var(--cyan),0 0 18px color-mix(in srgb,var(--cyan) 55%,transparent);animation:shieldglow 1.2s ease-in-out infinite}
+@keyframes shieldglow{50%{box-shadow:0 0 0 5px var(--cyan),0 0 26px color-mix(in srgb,var(--cyan) 75%,transparent)}}
+.play .tcg.defense{box-shadow:0 0 0 3px var(--cyan),0 0 18px color-mix(in srgb,var(--cyan) 55%,transparent),var(--shadow)}
+@keyframes barfill{from{width:var(--from)}to{width:var(--to)}}
+.bar.hp.low>div{border-color:var(--red);animation:lowpulse 1.3s ease-in-out infinite}
+@keyframes lowpulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 35%,transparent)}}
+.mini-log{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;padding:8px 10px;border-radius:12px;background:var(--soft);font-size:12px;color:var(--muted)}
+.mini-log p{margin:0}
+.log p.waifu-line,.mini-log p.waifu-line{color:var(--pink);font-weight:800}
+.waifu-chip{display:flex;align-items:center;gap:10px;margin:0 auto 10px;padding:6px 12px 6px 6px;border-radius:999px;border:2px solid var(--pink);background:var(--soft);max-width:100%}
+.waifu-chip .art{width:44px;height:44px;flex:none;border-radius:50%;padding:0}
+.waifu-chip .art small{display:none}
+.waifu-chip-body{flex:1;min-width:0;text-align:left}
+.waifu-chip-body b{display:block;font:600 13px Fredoka,sans-serif}
+.waifu-chip-body small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.waifu-chip.used{opacity:.75}
+.waifu-chip .tag{flex:none}
+.waifu-spotlight{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(2px);border-radius:26px;animation:spotlight-in .45s ease both}
+.waifu-spotlight .art{width:150px;box-shadow:0 0 0 3px var(--pink),0 0 32px color-mix(in srgb,var(--pink) 60%,transparent)}
+.waifu-spotlight .kicker{background:var(--grad)}
+.waifu-spotlight b{font:700 22px Fredoka,sans-serif}
+.waifu-spotlight p{font-size:13px;color:var(--muted);max-width:340px}
+@keyframes spotlight-in{from{opacity:0;transform:scale(.92)}}
+
 .toast{position:fixed;z-index:30;right:20px;top:78px;max-width:360px;padding:12px 18px;border-radius:16px;background:#241c4d;color:#fff;border:2px solid var(--gold);box-shadow:var(--shadow);font-size:13px;pointer-events:none}
 
 @media(max-width:860px){
