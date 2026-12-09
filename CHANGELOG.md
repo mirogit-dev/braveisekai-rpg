@@ -1,3 +1,8 @@
+## Beta 0.7 — Cartas abençoadas 01-45: artes em estilo vibrante (09/12/2026, pedido do Pablo)
+- Artes das 45 cartas abençoadas geradas no estilo novo vibrante (anime raiz, traço limpo + cel shading, não painterly) e enviadas direto para a main, em `public/art/`, 800x600 WebP 80%: `IMG_CARD_BLESS_01_SMITE` a `45_GODDESS_AEGIS`.
+- Upload dos binários: commit `5de9e19` via upload no github.com (o conector GitHub não aceita WebP binário; pai `ebc0e7e`, merge da batalha polida PR #31, que entrou na main durante o lote). Registro em `src/data/art.ts` (`ART_READY`): commit `da46a08`. Com o registro, `LOG_images.txt` passa a mostrar as 45 como ENTREGUE ao ser regenerado por `bun scripts/art-log.ts` (250 entregues / 103 pendentes, de 353).
+- Nenhum número do jogo muda (dano, deck, recompensa, save). Faltam 45 artes de cartas: as renegadas.
+
 ## Beta 0.7 — Cartas físicas 01-45: artes em estilo vibrante (09/12/2026, pedido do Pablo)
 - Artes das 45 cartas físicas geradas no estilo novo vibrante (anime raiz, traço limpo + cel shading, não painterly) e enviadas direto para a main, em `public/art/`, 800x600 WebP 80%: `IMG_CARD_PHYS_01_HEAVY_SLASH` a `45_ABSOLUTE_CITADEL`.
 - Upload dos binários: commit `7a17666` via upload no github.com (o conector GitHub não aceita WebP binário). Registro em `src/data/art.ts` (`ART_READY`): commit `a881eb4`. Com o registro, `LOG_images.txt` passa a mostrar as 45 como ENTREGUE ao ser regenerado por `bun scripts/art-log.ts` (205 entregues / 148 pendentes, de 353).
