@@ -32,6 +32,18 @@ export const waifuRole = (id: string) => t(`data.waifu.${id}.role`);
 export const waifuDescription = (id: string) => t(`data.waifu.${id}.desc`);
 /** Requisito de desbloqueio da Waifu (rank + nível). */
 export const waifuUnlock = (id: string) => t(`data.waifu.${id}.unlock`);
+/** Passiva da Waifu em bloco próprio (0.6.24): separada da `desc` por
+ * marcador, sem chave nova — os valores continuam os da Fase 1. */
+export const waifuPassive = (id: string) => splitWaifuDesc(waifuDescription(id)).passive;
+/** Intervenção da Waifu em bloco próprio (0.6.24). */
+export const waifuIntervention = (id: string) => splitWaifuDesc(waifuDescription(id)).intervention;
+/** Separa "Passiva: … Intervenção…: …" da `data.waifu.*.desc` nos 3
+ * idiomas; sem os marcadores, devolve tudo como intervenção. */
+const splitWaifuDesc = (desc: string) => {
+  const m = desc.match(/^(?:[^.]*\.\s*)?(?:Passiva|Passive|Pasiva):\s*(.*?)\s*(?:Intervenção|Intervention|Intervención)[^:]*:\s*(.*)$/s);
+  if (!m) return { passive: '', intervention: desc };
+  return { passive: m[1].trim(), intervention: m[2].trim() };
+};
 /** Nome da Governança do chefe (Opção 2, Fase 4 — GDD 0.6.23; `data.governance.*`). */
 export const governanceName = (id: string) => t(`data.governance.${id}.name`);
 export const itemName = (id: string) => t(`data.item.${id}`);

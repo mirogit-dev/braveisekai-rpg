@@ -9,7 +9,7 @@ import { itemName, resolveParams } from './core/data-names';
 import { CURRENT_VERSION, SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
-import { selectWaifu } from './core/waifus';
+import { clearWaifu, selectWaifu } from './core/waifus';
 import { loadDeckPreset, saveDeckPreset, setBattlePosture } from './core/preparation';
 import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
 import type { Character, City, Profession, WorkChoice, WorkPosture } from './core/types';
@@ -19,7 +19,7 @@ const app = document.querySelector<HTMLDivElement>('#app')!;
 const saved = loadSave();
 initLanguage(saved?.language);
 let character: Character | null = saved?.character ?? null;
-const ui: UiState = { lineage: loadLineage(), page: 'personagem', theme: readTheme(), toast: '', modal: '', filter: 'all', deckFilter: 'livres' };
+const ui: UiState = { lineage: loadLineage(), page: 'personagem', theme: readTheme(), toast: '', modal: '', filter: 'all', deckFilter: 'livres', deckTab: 'cards' };
 let replayTimer = 0;
 let fastReplay = false;
 let toastTimer = 0;
@@ -133,7 +133,8 @@ function handle(el: HTMLElement) {
     storeTheme(d.theme);
     return;
   }
-  if (d.page) return goTo(d.page);
+  if (d.page) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; return goTo(d.page); }
+  if (d.deckTab) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; return; }
   if (d.close !== undefined) return closeModal();
   if (d.deckFilter) { ui.deckFilter = d.deckFilter; return; }
   if (d.replay && ui.replay) {
@@ -158,6 +159,7 @@ function handle(el: HTMLElement) {
   if (d.add) return update({ ...c, deck: addCardToDeck(c.deck, d.add, c.level) });
   if (d.remove) return update({ ...c, deck: removeCardFromDeck(c.deck, Number(d.remove)) });
   if (d.attribute) return update(spendAttributePoint(c, d.attribute as 'power' | 'resistance' | 'luck'));
+  if (d.waifuRemove !== undefined) return update(clearWaifu(c));
   if (d.waifu) return update(selectWaifu(c, d.waifu));
   if (d.battlePosture) return update(setBattlePosture(c, d.battlePosture));
   if (d.savePreset !== undefined) return update(saveDeckPreset(c, Number(d.savePreset)));

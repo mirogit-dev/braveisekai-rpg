@@ -1,14 +1,14 @@
 import type { Card, Character, GameClass, GoddessBonus, Lineage, NoticeCategory } from '../core/types';
 import { CITIES, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, emptyStats, isUsable, rankTitle, getCardsForClass, serviceCost, shortGold, travelBlock, xpToNext } from '../core/rules';
 import { REGIONS, findMonsterById } from '../core/monsters';
-import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, professionName, regionName, resolveParams, scrollLabel, speciesName, statLabel, targetName, waifuDescription, waifuName, waifuRole, waifuUnlock } from '../core/data-names';
+import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, professionName, regionName, resolveParams, scrollLabel, speciesName, statLabel, targetName, waifuDescription, waifuIntervention, waifuName, waifuPassive, waifuRole, waifuUnlock } from '../core/data-names';
 import { WAIFUS, affinityOf, isWaifuUnlocked } from '../core/waifus';
 import { huntBlock, scoutMonsterDeck, type Frame, type Outcome, type Side } from '../core/combat';
 import { BATTLE_POSTURES, battlePostureOf, elementWeakness } from '../core/preparation';
 import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, eventChoices, eventLine, manaUnit, previewWork, summarizeEvents } from '../core/work';
 import type { WorkPosture } from '../core/types';
-import { SCROLLS, board, categoryOf, contractById, contractLimit, nextPromotion, progressOf, refreshFee, type Contract } from '../core/guild';
+import { RANKS, SCROLLS, board, categoryOf, contractById, contractLimit, nextPromotion, progressOf, refreshFee, type Contract } from '../core/guild';
 import { LANGUAGES, LANGUAGE_LABELS, getLanguage, locale, t } from '../core/i18n';
 import { THEMES, type ThemeId } from '../core/themes';
 import { VERSION } from '../core/version';
@@ -18,7 +18,7 @@ import { cardId, itemId, jobId, monsterId } from '../data/art-slots';
 import { icon } from './icons';
 
 export interface Replay { monster: string; avatar: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; fast: boolean; }
-export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; replay?: Replay; }
+export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; }
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString(locale());
 const date = (n: number) => new Date(n).toLocaleString(locale());
@@ -142,18 +142,55 @@ function statsPanel(c: Character) {
   const rows: [string, string][] = [[t('ui.stats.fights'), fmt(s.fights)], [t('ui.stats.wins'), fmt(s.wins)], [t('ui.stats.losses'), fmt(s.losses)], [t('ui.stats.draws'), fmt(s.draws)], [t('ui.stats.fled'), fmt(s.fled)], [t('ui.stats.winrate'), s.fights ? `${Math.round((100 * s.wins) / s.fights)}%` : '—'], [t('ui.stats.bosses'), fmt(s.bosses)], [t('ui.stats.contracts'), fmt(s.contracts)], [t('ui.stats.work_cycles'), fmt(s.workCycles)], [t('ui.stats.items_gathered'), fmt(s.itemsGathered)], [t('ui.stats.crafted'), fmt(s.crafted)], [t('ui.stats.gold_earned'), fmt(s.goldEarned)]];
   return panel(t('ui.stats.title'), `<div class="stats">${rows.map(([l, x]) => `<span><small>${l}</small>${x}</span>`).join('')}</div><p class="hint">${t('ui.stats.since')}</p>`);
 }
-/** Companheira (Opção 2, Fase 1): escolha/troca na ficha do herói. Só as
- * desbloqueadas são selecionáveis; as bloqueadas mostram o requisito. O
- * retrato usa o .webp quando entregue (`ART_READY`); antes disso, `art()`
- * mostra o glifo + ID — nunca uma imagem quebrada. */
-function waifuPanel(c: Character) {
-  const rows = WAIFUS.map((w) => {
-    const unlocked = isWaifuUnlocked(c, w.id);
-    const affinity = affinityOf(c, w.id);
-    const isActive = c.waifu === w.id;
-    return `<article class="pick waifu ${isActive ? 'active' : ''} ${unlocked ? '' : 'locked'}">${art(`IMG_WAIFU_${w.id.toUpperCase()}`, 'heart', 'portrait')}<b>${esc(waifuName(w.id))}</b><small>${esc(waifuRole(w.id))} · ${esc(elementName(w.element))} · ${esc(w.city)}</small><p>${esc(waifuDescription(w.id))}</p><small>${isActive ? t('ui.hero.waifu_active', { name: waifuName(w.id), level: affinity }) : unlocked ? t('ui.hero.waifu_affinity', { level: affinity }) : `${t('ui.hero.waifu_locked')} — ${esc(waifuUnlock(w.id))}`}</small><small>${t('ui.hero.waifu_skin')}</small><button class="btn small ${isActive ? '' : 'primary'}" data-waifu="${w.id}" ${off(!unlocked || isActive)}>${isActive ? t('ui.hero.waifu_chosen') : t('ui.hero.waifu_choose')}</button></article>`;
-  }).join('');
-  return panel(t('ui.hero.waifu_title'), `${c.waifu ? '' : `<p class="hint">${t('ui.hero.waifu_none')}</p>`}<div class="pick-grid three">${rows}</div>`);
+/** Companheira (0.6.24, ajustes 0.6.25): a escolha/troca saiu da ficha
+ * do herói e vive numa aba própria do Deck; no Herói só aparece a ativa,
+ * em resumo — e nada, se nenhuma foi escolhida. Só as desbloqueadas são
+ * selecionáveis; as bloqueadas mostram o requisito e o progresso até ele.
+ * A ativa pode ser removida (`clearWaifu`, botão Remover no resumo e no
+ * card da ativa). O card mostra papel · classe · cidade — nunca elemento
+ * (regra: só monstros e chefes têm elemento). O retrato usa
+ * o .webp quando entregue (`ART_READY`); antes disso, `art()` mostra o
+ * glifo + ID — nunca uma imagem quebrada. */
+const waifuHearts = (affinity: number) => '♥'.repeat(affinity) + '♡'.repeat(Math.max(0, 5 - affinity));
+/** Progresso (0–100) até o desbloqueio, só para exibição: nível para
+ * Sylphie/Freya (36) e Morgana/Kaelen (71, limitado pelo Rank A); rank
+ * para Elena (registro) e Ignis-Lia (Rank D). */
+function waifuProgress(c: Character, id: string): number {
+  if (isWaifuUnlocked(c, id)) return 100;
+  const rankPct = (target: string) => {
+    if (c.guildRank === 'Sem registro') return 0;
+    return Math.min(100, Math.round((100 * (RANKS.indexOf(c.guildRank as (typeof RANKS)[number]) + 1)) / (RANKS.indexOf(target as (typeof RANKS)[number]) + 1)));
+  };
+  switch (id) {
+    case 'elena': return 0;
+    case 'ignis_lia': return rankPct('D');
+    case 'sylphie':
+    case 'freya': return Math.min(100, Math.round((100 * c.level) / 36));
+    default: return Math.min(Math.round((100 * c.level) / 71), rankPct('A'));
+  }
+}
+function waifuCard(c: Character, w: (typeof WAIFUS)[number], mode: 'select' | 'summary') {
+  const unlocked = isWaifuUnlocked(c, w.id);
+  const affinity = affinityOf(c, w.id);
+  const isActive = c.waifu === w.id;
+  const progress = waifuProgress(c, w.id);
+  const removeBtn = isActive ? `<button class="btn small" data-waifu-remove="1">${t('ui.hero.waifu_remove')}</button>` : '';
+  const button = mode === 'summary'
+    ? `<div class="row"><button class="btn small" data-page="deck" data-deck-tab="companion">${t('ui.hero.waifu_change')}</button>${removeBtn}</div>`
+    : isActive
+      ? `<div class="row"><button class="btn small" disabled>${t('ui.hero.waifu_chosen')}</button>${removeBtn}</div>`
+      : `<button class="btn small ${unlocked ? 'primary' : ''}" data-waifu="${w.id}" ${off(!unlocked)}>${t('ui.hero.waifu_choose')}</button>`;
+  return `<article class="waifu-card ${isActive ? 'active' : ''} ${unlocked ? '' : 'locked'}"><div class="waifu-art">${art(`IMG_WAIFU_${w.id.toUpperCase()}`, 'heart', 'portrait')}${unlocked ? '' : `<span class="waifu-lock">${icon('lock')}</span>`}</div><div class="waifu-body"><div class="waifu-head"><b>${esc(waifuName(w.id))}</b>${isActive ? `<span class="tag">${t('ui.hero.waifu_chosen')}</span>` : ''}</div><small>${esc(waifuRole(w.id))} · ${esc(classLabel(w.gameClass))} · ${esc(w.city)}</small><p><b>${t('ui.hero.waifu_passive')}:</b> ${esc(waifuPassive(w.id))}</p><p><b>${t('ui.hero.waifu_intervention')}:</b> ${esc(waifuIntervention(w.id))}</p>${unlocked ? `<small><span class="hearts">${waifuHearts(affinity)}</span> ${isActive ? t('ui.hero.waifu_active', { name: waifuName(w.id), level: affinity }) : t('ui.hero.waifu_affinity', { level: affinity })} · ${t('ui.hero.waifu_skin')}</small>` : `<small>${icon('lock')} ${t('ui.hero.waifu_locked')} — ${esc(waifuUnlock(w.id))}</small><div class="meter-line"><i style="width:${progress}%"></i></div>`}${button}</div></article>`;
+}
+/** Seleção completa das 6 Waifus (aba Companheira do Deck). */
+function waifuSelectPanel(c: Character) {
+  return panel(t('ui.hero.waifu_title'), `<p class="hint">${t('ui.deck.companion_hint')}</p><div class="waifu-grid">${WAIFUS.map((w) => waifuCard(c, w, 'select')).join('')}</div>`);
+}
+/** Resumo da ativa na ficha do Herói — e nada, se nenhuma foi escolhida. */
+function waifuActiveSummary(c: Character) {
+  const w = WAIFUS.find((x) => x.id === c.waifu);
+  if (!w) return '';
+  return panel(t('ui.hero.waifu_title'), `<div class="waifu-grid single">${waifuCard(c, w, 'summary')}</div>`);
 }
 function characterView(c: Character) {
   const attrs = [[t('ui.attr.power'), 'power', c.power, 'swords', t('ui.attr.power_desc')], [t('ui.attr.resistance'), 'resistance', c.resistance, 'shield', t('ui.attr.resistance_desc')], [t('ui.attr.luck'), 'luck', c.luck, 'star', t('ui.attr.luck_desc')]] as const;
@@ -162,7 +199,7 @@ function characterView(c: Character) {
   ${lifePanel(c)}
   ${panel(t('ui.attr.title'), `<div class="attrs">${attrs.map(([n, k, v, g, d]) => `<div class="attr ${k}"><span class="medal">${icon(g)}</span><div><b>${n}</b><small>${d}</small><div class="pips"><i style="width:${pct(v, 100)}%"></i></div></div><strong>${v}</strong><button class="btn round" data-attribute="${k}" aria-label="${t('ui.attr.add_point', { name: n })}" ${off(c.freeAttributePoints <= 0 || v >= attributeCap(c.level))}>${icon('plus')}</button></div>`).join('')}</div><p class="hint">${t('ui.attr.cap', { cap: attributeCap(c.level) })}</p>`, t('ui.attr.free_points', { count: c.freeAttributePoints }))}
   ${panel(t('ui.hero.blessing'), `<p class="hint">${goddessDescription(c.goddessBonus)}</p><div class="stats"><span><small>${t('ui.currency.gold')}</small>${fmt(c.gold)}</span><span><small>PMG</small>${fmt(c.guildMerit)}</span><span><small>${t('ui.currency.seals')}</small>${c.seals}</span><span><small>${t('ui.hero.deck_cards')}</small>${c.deck.length}/20</span></div>`)}
-  ${waifuPanel(c)}
+  ${waifuActiveSummary(c)}
   ${statsPanel(c)}
   ${panel(t('ui.hero.effects'), c.activeEffects.map((e) => `<p class="effect">${icon('spark')}<b>${esc(effectName(e.effectId))}</b> +${e.value} ${statLabel(e.stat)} <small>${t('ui.hero.effect_until', { date: date(e.endsAt) })}</small></p>`).join('') || `<p class="hint">${t('ui.hero.no_effects')}</p>`)}`;
 }
@@ -173,11 +210,17 @@ function deckView(c: Character, ui: UiState) {
   const shown = all.filter((x) => (ui.deckFilter === 'todas' ? true : ui.deckFilter === 'livres' ? x.level <= c.level : cardKind(x) === ui.deckFilter));
   const unique = [...new Set(c.deck)];
   const cost = c.deck.length ? Math.round(c.deck.reduce((a, id) => a + CARD_BY_ID.get(id)!.mana, 0) / c.deck.length) : 0;
-  return `${banner('IMG_BANNER_DECK', t('ui.deck.banner_kicker'), t('ui.deck.title'), t('ui.deck.banner_text'), 'cards')}
-  ${panel(t('ui.deck.equipped'), `<div class="meter-line"><i style="width:${c.deck.length * 5}%"></i></div><p class="hint">${t('ui.deck.avg_cost', { cost })}</p><div class="equipped">${unique.map((id) => { const x = CARD_BY_ID.get(id)!; const kind = cardKind(x); return `<button class="slot ${kind}" data-remove="${c.deck.lastIndexOf(id)}">${icon(KINDS[kind].glyph)}<span>${esc(cardName(x.id))}<small>${x.mana} ${manaUnit()}</small></span><b>×${c.deck.filter((d) => d === id).length}</b></button>`; }).join('') || `<p class="hint">${t('ui.deck.empty')}</p>`}</div>`, `${c.deck.length}/20`)}
-  ${panel(t('ui.deck.preset_title'), `<div class="list">${[0, 1, 2].map((i) => { const p = c.deckPresets?.[i]; return `<div class="line"><div><b>${t('ui.deck.preset_slot', { slot: i + 1 })}</b><small>${p?.length ? t('ui.deck.preset_cards', { count: p.length }) : t('ui.deck.preset_empty')}</small></div><div class="row"><button class="btn small" data-save-preset="${i}">${t('ui.deck.preset_save')}</button><button class="btn small primary" data-load-preset="${i}" ${off(!p?.length)}>${t('ui.deck.preset_load')}</button></div></div>`; }).join('')}</div><p class="hint">${t('ui.deck.preset_hint')}</p>`)}
+  /** Abas do Deck (0.6.24): Cartas, Preparação (presets) e Companheira. */
+  const tab = ui.deckTab === 'companion' ? 'companion' : ui.deckTab === 'preparation' ? 'preparation' : 'cards';
+  const deckTabs: [string, string][] = [['cards', t('ui.deck.tab_cards')], ['preparation', t('ui.deck.tab_preparation')], ['companion', t('ui.deck.tab_companion')]];
+  const tabs = `<div class="tabs" role="tablist" aria-label="${t('ui.deck.title')}">${deckTabs.map(([id, l]) => `<button data-deck-tab="${id}" class="${tab === id ? 'active' : ''}" aria-pressed="${tab === id}">${l}</button>`).join('')}</div>`;
+  const cardsSection = `${panel(t('ui.deck.equipped'), `<div class="meter-line"><i style="width:${c.deck.length * 5}%"></i></div><p class="hint">${t('ui.deck.avg_cost', { cost })}</p><div class="equipped">${unique.map((id) => { const x = CARD_BY_ID.get(id)!; const kind = cardKind(x); return `<button class="slot ${kind}" data-remove="${c.deck.lastIndexOf(id)}">${icon(KINDS[kind].glyph)}<span>${esc(cardName(x.id))}<small>${x.mana} ${manaUnit()}</small></span><b>×${c.deck.filter((d) => d === id).length}</b></button>`; }).join('') || `<p class="hint">${t('ui.deck.empty')}</p>`}</div>`, `${c.deck.length}/20`)}
   <div class="tabs">${filters.map(([id, l]) => `<button data-deck-filter="${id}" class="${ui.deckFilter === id ? 'active' : ''}">${l}</button>`).join('')}</div>
   <div class="card-grid">${shown.map((x) => { const n = c.deck.filter((id) => id === x.id).length, locked = x.level > c.level; return gameCard(x, `<button class="btn small ${locked ? '' : 'primary'}" data-add="${x.id}" ${off(locked || n >= 5 || c.deck.length >= 20)}>${locked ? `${icon('lock')} ${t('ui.deck.level_lock', { level: x.level })}` : t('ui.deck.equip', { n })}</button>`, locked ? 'locked' : n ? 'owned' : ''); }).join('') || `<p class="hint">${t('ui.deck.no_cards')}</p>`}</div>`;
+  const prepSection = panel(t('ui.deck.preset_title'), `<div class="list">${[0, 1, 2].map((i) => { const p = c.deckPresets?.[i]; return `<div class="line"><div><b>${t('ui.deck.preset_slot', { slot: i + 1 })}</b><small>${p?.length ? t('ui.deck.preset_cards', { count: p.length }) : t('ui.deck.preset_empty')}</small></div><div class="row"><button class="btn small" data-save-preset="${i}">${t('ui.deck.preset_save')}</button><button class="btn small primary" data-load-preset="${i}" ${off(!p?.length)}>${t('ui.deck.preset_load')}</button></div></div>`; }).join('')}</div><p class="hint">${t('ui.deck.preset_hint')}</p>`);
+  return `${banner('IMG_BANNER_DECK', t('ui.deck.banner_kicker'), t('ui.deck.title'), t('ui.deck.banner_text'), 'cards')}
+  ${tabs}
+  ${tab === 'companion' ? waifuSelectPanel(c) : tab === 'preparation' ? prepSection : cardsSection}`;
 }
 
 const ITEM_GLYPH: Record<string, string> = { coletaveis: 'leaf', drops: 'skull', fabricados: 'drop' };

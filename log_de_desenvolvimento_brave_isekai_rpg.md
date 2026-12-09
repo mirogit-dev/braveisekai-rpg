@@ -1083,3 +1083,48 @@ Aqui estão as respostas do questionário anterior:
 **Documentação (regra dos cinco arquivos):** GDD revisão 0.6.22 → 0.6.23 (tabela de revisões, bloco da Governança em §Batalhas, Estado do Projeto), CHANGELOG, GDD_GAPS.md, este log. `LOG_images.txt` sem alteração (sem arte nova).
 
 **Status:** branch `feature/opcao2-fase4-governanca-contratos`, sem merge — Opção 2 completa (Fases 0–4), aguardando revisão do Pablo e merges juntos, em ordem, por decisão dele.
+
+
+## Redesign da Companheira — escolha no Deck, card compacto (GDD 0.6.24) (09/12/2026)
+
+**Base:** main `dc5f8d9` (Opção 2 completa, GDD 0.6.23, Beta 0.7). Decisão do Pablo (09/12/2026): o card de escolha de companheira na ficha do Herói estava ruim (print do celular — 3 colunas espremidas, parágrafo único com papel, passiva, intervenção e fórmula); o protótipo redesenhado ficou ótimo, com a ressalva do tamanho do card — resolvido com o card compacto (~245 px no protótipo) e com a mudança de lugar: a escolha vai para uma tela própria no Deck e o Herói só mostra a escolhida (nada, se nenhuma). Trabalho na branch `feature/companheira-deck-compacta`. **Implementação via conector GitHub, sem clone** (o clone fresco tentado antes foi interrompido por um aviso de segurança de risco de execução; Pablo escolheu tentar pelo conector).
+
+**Mudança:** a seleção completa das 6 Waifus sai de `characterView` e vive na aba `Companheira` do Deck (`waifuSelectPanel` em `src/ui/views.ts`); o Deck ganha abas Cartas / Preparação / Companheira (`deckTab` opcional em `UiState`, sem campo no save; Cartas é a padrão; a aba Preparação reúne os 3 presets de deck). Na ficha do Herói, `waifuActiveSummary` mostra só a ativa em resumo compacto (retrato, passiva, intervenção, afinidade em corações, botão "Trocar no Deck" que abre o Deck já na aba Companheira) — e retorna string vazia quando nenhuma foi escolhida, então nenhum painel de companheira aparece. O clique nas abas passa por `handle()` em `src/main.ts` (`data-deck-tab`, validado contra as 3 abas; combinado com `data-page` no botão do Herói).
+
+**Card compacto:** `waifuCard` + `.waifu-card` em `src/style.css` (~200 px, retrato lateral 96 px desktop / 76 px celular, 1 coluna no celular e 2 no desktop). Passiva e intervenção em blocos separados com rótulo — `waifuPassive`/`waifuIntervention` em `src/core/data-names.ts` separam a `data.waifu.*.desc` por marcador nos 3 idiomas (verificado nas 18 descrições), sem chave nova e sem mudar os valores. Bloqueada: cadeado sobre o retrato, requisito e barra de progresso até ele (`waifuProgress` — nível e/ou rank, só exibição). Ativa: selo "Ativa" e borda de destaque.
+
+**Sem mudança de mecânica:** desbloqueio, afinidade (1–5, skin no nível 5), seleção (`selectWaifu`), valores de passiva/intervenção, ouro/XP e save continuam os da Fase 1. Não há botão de remover companheira (não existe esse mecanismo — trocar é escolher outra desbloqueada). Sem quebra de save (nenhum campo novo no save — só `deckTab` em `UiState`, que não é persistido).
+
+**i18n:** saldo +6 chaves por idioma (1086 → 1092, paridade mantida — 7 novas: 3 `ui.deck.tab_*`, `ui.deck.companion_hint`, `ui.hero.waifu_change`, `ui.hero.waifu_passive`, `ui.hero.waifu_intervention`; menos a morta `ui.hero.waifu_none`, removida dos 3 arquivos; "Cartas" idêntico em ES, allowlist `ES_IDENTICAL` atualizada; `data.*` segue 624).
+
+**Testes:** `waifus.test.ts` atualizado para o novo lugar da escolha (seleção na aba Companheira do Deck; Herói sem lista quando nenhuma escolhida e só o resumo da ativa depois de escolher; abas Cartas/Preparação) + teste da separação passiva/intervenção nos 3 idiomas; contagens fixas em `fase6.test.ts` 1086 → 1092.
+
+**Testes e build NÃO executados nesta sessão** (implementação via conector GitHub, sem clone — `npm test` e `npm run build` não rodaram; validar num ambiente seguro antes do merge, junto com um playthrough renderizando Deck/Herói nos 3 idiomas).
+
+**Arte:** sem arte nova nesta fase — `LOG_images.txt` sem alteração.
+
+**Documentação (regra dos cinco arquivos):** GDD revisão 0.6.23 → 0.6.24 (tabela de revisões, bloco do redesign em §Batalhas, frase da Fase 1 corrigida, Estado do Projeto), CHANGELOG, GDD_GAPS.md, este log. `LOG_images.txt` sem alteração (sem arte nova).
+
+**Status:** branch `feature/companheira-deck-compacta`, sem merge — aguardando validação (testes/build + playthrough) e decisão do Pablo para PR/merge.
+
+## Ajustes da Companheira — botão Remover e classe no lugar do elemento (GDD 0.6.25) (09/12/2026)
+
+**Pedido do Pablo antes do merge:** (1) gerar o botão de remover para voltar a ficar sem nenhuma companheira; (2) tirar o elemento das Waifus — monstros e chefes têm elemento, personagens não.
+
+**Botão Remover:** `clearWaifu` novo em `src/core/waifus.ts` — zera `c.waifu` e mantém `waifuAffinity` intacto (a afinidade de cada Waifu sobrevive à remoção); idempotente quando já não há nenhuma. Botões "Remover" (`data-waifu-remove="1"`, tratado em `src/main.ts`) no resumo da ativa no Herói e no card da ativa na aba Companheira do Deck. Depois de remover, o Herói volta a não mostrar nenhum card de companheira. Nova chave de i18n `ui.hero.waifu_remove` nos 3 idiomas ("Remover"/"Remove"/"Quitar").
+
+**Classe no lugar do elemento:** regra do Pablo (ELEMENTS RULE) — só monstros e chefes têm elemento; Waifus têm classe, não elemento. Campo `gameClass` novo em `WAIFUS` (Elena Abençoada, Sylphie Mágica, Ignis-Lia Mágica, Morgana Renegada, Freya Abençoada, Kaelen Física), exibido via `classLabel` no lugar de `elementName(w.element)` — era a única exibição de elemento da companheira em `src/ui/views.ts`; monstros, chefes e cartas continuam exibindo elemento normalmente. O campo `element` interno foi mantido como dado legado, sem exibição e sem uso no cálculo (o dano da intervenção é uma tabela por ID em `src/core/combat.ts`, que nunca leu `w.element`).
+
+**Sem mudança de mecânica:** desbloqueio, afinidade, seleção, valores de passiva/intervenção, ouro/XP e save continuam os da Fase 1; nenhum campo novo no save.
+
+**i18n:** +1 chave por idioma (1092 → 1093, paridade mantida; `data.*` segue 624).
+
+**Testes:** `waifus.test.ts` com testes de remover (ativa zerada, afinidade preservada, idempotente, reescolha, sem passiva após remover) e de exibição (classe no lugar do elemento, botões Remover, Herói sem card após remover); contagens fixas em `fase6.test.ts` 1092 → 1093.
+
+**Testes e build NÃO executados nesta sessão** (implementação via conector GitHub, sem clone — `npm test` e `npm run build` não rodaram; validar num ambiente seguro antes do merge, junto com um playthrough renderizando Deck/Herói nos 3 idiomas).
+
+**Arte:** sem arte nova nesta fase — `LOG_images.txt` sem alteração.
+
+**Documentação (regra dos cinco arquivos):** GDD revisão 0.6.24 → 0.6.25 (tabela de revisões, bloco dos ajustes em §Batalhas, Estado do Projeto), CHANGELOG, GDD_GAPS.md, este log. `LOG_images.txt` sem alteração (sem arte nova).
+
+**Status:** branch `feature/companheira-deck-compacta`, sem merge — aguardando validação (testes/build + playthrough) e decisão do Pablo para PR/merge.
