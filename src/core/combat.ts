@@ -352,8 +352,10 @@ export function triggerGovernance(self: Fighter, foe: Fighter, turn: number, log
   }
 }
 
-/** Um passo da luta, usado para reproduzir o combate na tela. */
-export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; }
+/** Um passo da luta, usado para reproduzir o combate na tela. `waifu`
+ * marca o passo da intervenção da companheira (só apresentação: o
+ * gatilho, os valores e a afinidade não mudam). */
+export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; waifu?: string; }
 export interface Side { name: string; maxHp: number; maxMana: number; hp: number; mana: number; }
 
 export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random) {
@@ -362,9 +364,11 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
   const side = (f: Fighter): Side => ({ name: f.name, maxHp: f.maxHp, maxMana: f.maxMana, hp: f.hp, mana: f.mana });
   const start: [Side, Side] = [side(player), side(enemy)];
   let turn = 0;
-  const record = (actor: Fighter, from: number, card?: string) => {
+  const record = (actor: Fighter, from: number, card?: string, waifu?: string) => {
     if (log.length === from) return;
-    frames.push({ turn, side: actor === player ? 'player' : 'enemy', card, text: log.slice(from).join(' '), hp: [Math.max(0, Math.floor(player.hp)), Math.max(0, Math.floor(enemy.hp))], mana: [Math.floor(player.mana), Math.floor(enemy.mana)] });
+    const frame: Frame = { turn, side: actor === player ? 'player' : 'enemy', card, text: log.slice(from).join(' '), hp: [Math.max(0, Math.floor(player.hp)), Math.max(0, Math.floor(enemy.hp))], mana: [Math.floor(player.mana), Math.floor(enemy.mana)] };
+    if (waifu) frame.waifu = waifu;
+    frames.push(frame);
   };
   const over = () => player.hp <= 0 || enemy.hp <= 0;
   const end = (outcome: Outcome) => ({ outcome, turns: turn, log, frames, start });
@@ -377,8 +381,9 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
       if (over()) break;
       if (self === player) {
         mark = log.length;
+        const waifuBefore = self.waifuUsed;
         triggerWaifu(self, foe, turn, log);
-        record(self, mark);
+        record(self, mark, undefined, !waifuBefore && self.waifuUsed ? self.waifu?.id : undefined);
         if (over()) break;
       }
       if (self === enemy) {

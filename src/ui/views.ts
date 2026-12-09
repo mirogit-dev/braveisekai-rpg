@@ -17,7 +17,7 @@ import { ART_READY } from '../data/art';
 import { cardId, itemId, jobId, monsterId } from '../data/art-slots';
 import { icon } from './icons';
 
-export interface Replay { monster: string; avatar: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; fast: boolean; }
+export interface Replay { monster: string; avatar: string; waifu?: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; fast: boolean; }
 export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; }
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString(locale());
@@ -47,9 +47,9 @@ const AVATAR_CARD: Record<string, { title: string; p1: string; p2: string }> = {
 const SEX_LABEL: Record<Character['sex'], string> = { Masculino: 'ui.create.sex.male', Feminino: 'ui.create.sex.female', Outros: 'ui.create.sex.other' };
 const avatarOf = (id: string) => AVATARS.find((a) => a.id === id) ?? AVATARS[0];
 export const monsterArt = monsterId;
-/** Espaço de arte: mostra o .webp quando entregue; antes disso, um quadro colorido com o ID. */
-function art(id: string, glyph: string, cls = '') {
-  const img = ART_READY.includes(id) ? `<img src="/art/${id}.webp" alt="" loading="lazy">` : `${icon(glyph, 'art-glyph')}<small>${id.replace(/_/g, '_<wbr>')}</small>`;
+/** Espaço de arte: mostra o .webp quando entregue; antes disso, um quadro colorido com o ID (a carta jogada na batalha esconde o ID e mostra só o ícone). */
+function art(id: string, glyph: string, cls = '', showId = true) {
+  const img = ART_READY.includes(id) ? `<img src="/art/${id}.webp" alt="" loading="lazy">` : `${icon(glyph, 'art-glyph')}${showId ? `<small>${id.replace(/_/g, '_<wbr>')}</small>` : ''}`;
   return `<div class="art ${cls}">${img}</div>`;
 }
 const CLASS_INFO: Record<GameClass, { glyph: string; key: string }> = {
@@ -69,21 +69,27 @@ export function cardKind(card: Card): CardKind {
   if (e.heal) return 'heal';
   return e.dodge ? 'defense' : 'support';
 }
-function gameCard(card: Card, footer: string, cls = '') {
+function gameCard(card: Card, footer: string, cls = '', hideArtId = false) {
   const kind = cardKind(card);
   // Elemento da carta (Opção 2, Fase 3): mostra o nome do elemento ao lado
   // do tipo, para o jogador usar o reconhecimento do monstro; Neutro não
   // mostra nada (é o padrão e não muda o dano).
   const element = card.element && card.element !== 'neutro' ? ` · ${elementName(card.element)}` : '';
-  return `<article class="tcg ${kind} ${cls}"><header><span class="cost" title="${t('ui.card.cost_mana')}">${card.mana}</span><span class="lvl">${t('ui.hunt.level', { level: card.level })}</span></header>${art(cardId(card.id), KINDS[kind].glyph, 'tcg-art')}<b>${esc(cardName(card.id))}</b><em>${t(KINDS[kind].key)}${element}</em><p>${esc(cardEffectText(card.id))}</p>${footer ? `<footer>${footer}</footer>` : ''}</article>`;
+  return `<article class="tcg ${kind} ${cls}"><header><span class="cost" title="${t('ui.card.cost_mana')}">${card.mana}</span><span class="lvl">${t('ui.hunt.level', { level: card.level })}</span></header>${art(cardId(card.id), KINDS[kind].glyph, 'tcg-art', !hideArtId)}<b>${esc(cardName(card.id))}</b><em>${t(KINDS[kind].key)}${element}</em><p>${esc(cardEffectText(card.id))}</p>${footer ? `<footer>${footer}</footer>` : ''}</article>`;
 }
 
 const NAV: [string, string][] = [['personagem', 'hero'], ['deck', 'cards'], ['inventario', 'bag'], ['cidade', 'city'], ['cacar', 'swords'], ['trabalhar', 'leaf'], ['guilda', 'flag']];
 const NAV_LABEL: Record<string, string> = { personagem: 'ui.nav.hero', deck: 'ui.nav.deck', inventario: 'ui.nav.inventory', cidade: 'ui.nav.city', cacar: 'ui.nav.hunt', trabalhar: 'ui.nav.work', guilda: 'ui.nav.guild' };
 
-function bar(kind: 'hp' | 'mp' | 'xp', value: number, max: number) {
+/** Barra de HP/Mana/XP. Na arena, `from` é o valor do passo anterior e a
+ * barra anima do valor antigo ao novo (a arena recria o HTML a cada passo,
+ * então a transição é um keyframe `barfill` com o de/para em variáveis);
+ * HP ≤ 30% ganha a classe `low` (pulso vermelho). */
+function bar(kind: 'hp' | 'mp' | 'xp', value: number, max: number, from?: number) {
   const label = { hp: 'HP', mp: 'MP', xp: 'XP' }[kind];
-  return `<div class="bar ${kind}"><span>${label}</span><div><i style="width:${kind === 'xp' && !max ? 100 : pct(value, max)}%"></i><b>${max ? `${fmt(value)} / ${fmt(max)}` : t('ui.bar.max_level')}</b></div></div>`;
+  const width = kind === 'xp' && !max ? 100 : pct(value, max);
+  const fill = from === undefined ? `width:${width}%` : `--from:${pct(from, max)}%;--to:${width}%;width:${width}%;animation:barfill .6s ease both`;
+  return `<div class="bar ${kind}${kind === 'hp' && max && value <= max * 0.3 ? ' low' : ''}"><span>${label}</span><div><i style="${fill}"></i><b>${max ? `${fmt(value)} / ${fmt(max)}` : t('ui.bar.max_level')}</b></div></div>`;
 }
 const vitals = (c: Character) => `<section class="vitals">${bar('hp', c.hp, c.maxHp)}${bar('mp', c.mana, c.maxMana)}${bar('xp', c.xp, c.level >= 100 ? 0 : xpToNext(c.level))}</section>`;
 
@@ -303,24 +309,43 @@ function guildView(c: Character, ui: UiState) {
   ${heroBook(ui.lineage)}`;
 }
 
-/** Arena da luta no passo atual da reprodução. */
+/** Arena da luta no passo atual da reprodução (0.6.26, batalha polida):
+ * sem Pular (só Fugir + velocidade 2×); chip permanente da companheira
+ * com o estado Pronta/Usada; destaque da intervenção (retrato grande sobre
+ * a arena no passo marcado com `waifu`); carta jogada sem o rótulo
+ * `IMG_CARD_*`; mini-log das 3 últimas entradas com a intervenção em
+ * destaque; animações por passo (o HTML é recriado a cada passo, então as
+ * animações de um passo só — avanço, tremor, dano flutuante, virada da
+ * carta — repetem sozinhas; o balanço contínuo usa a fase em `--bob-phase`
+ * para não reiniciar do zero a cada passo). */
 export function arena(r: Replay) {
   const frame = r.frames[r.step - 1];
   const before = r.frames[r.step - 2];
   const done = r.step >= r.frames.length;
+  const card = frame?.card ? CARD_BY_ID.get(frame.card) : undefined;
+  const defense = !!card && cardKind(card) === 'defense';
+  const waifu = r.waifu ? WAIFUS.find((w) => w.id === r.waifu) : undefined;
+  const waifuUsed = r.frames.slice(0, r.step).some((f) => f.waifu);
+  const waifuFrame = frame?.waifu ? WAIFUS.find((w) => w.id === frame.waifu) : undefined;
+  const bobPhase = (r.step * (r.fast ? 650 : 1300)) % 2600;
   const fighter = (i: 0 | 1, image: string, glyph: string) => {
     const s = r.start[i];
     const hp = frame ? frame.hp[i] : s.hp;
-    const delta = frame ? hp - (before ? before.hp[i] : s.hp) : 0;
+    const prev = before ? before.hp[i] : s.hp;
+    const delta = frame ? hp - prev : 0;
     const acting = frame && (frame.side === 'player' ? 0 : 1) === i;
-    return `<div class="fighter ${acting ? 'acting' : ''} ${delta < 0 ? 'hit' : ''}">${art(image, glyph, 'portrait')}${delta ? `<span class="float ${delta < 0 ? 'neg' : 'pos'}">${delta > 0 ? '+' : ''}${fmt(delta)}</span>` : ''}<b>${esc(s.name)}</b>${bar('hp', hp, s.maxHp)}${bar('mp', frame ? frame.mana[i] : s.mana, s.maxMana)}</div>`;
+    const shielded = i === 0 && defense && frame?.side === 'player';
+    return `<div class="fighter ${acting ? 'acting' : ''} ${delta < 0 ? 'hit' : ''} ${shielded ? 'shielded' : ''}" style="--bob-phase:-${bobPhase}ms">${art(image, glyph, 'portrait')}${delta ? `<span class="float ${delta < 0 ? 'neg' : 'pos'}">${delta > 0 ? '+' : ''}${fmt(delta)}</span>` : ''}<b>${esc(s.name)}</b>${bar('hp', hp, s.maxHp, prev)}${bar('mp', frame ? frame.mana[i] : s.mana, s.maxMana)}</div>`;
   };
-  const card = frame?.card ? CARD_BY_ID.get(frame.card) : undefined;
+  const chip = waifu ? `<div class="waifu-chip ${waifuUsed ? 'used' : 'ready'}">${art(`IMG_WAIFU_${waifu.id.toUpperCase()}`, 'heart')}<div class="waifu-chip-body"><b>${esc(waifuName(waifu.id))}</b><small>${esc(waifuPassive(waifu.id))}</small></div><span class="tag">${waifuUsed ? t('ui.arena.waifu_used') : t('ui.arena.waifu_ready')}</span></div>` : '';
+  const spotlight = waifuFrame ? `<div class="waifu-spotlight" role="status">${art(`IMG_WAIFU_${waifuFrame.id.toUpperCase()}`, 'heart', 'portrait')}<div><span class="kicker">${t('ui.arena.waifu_intervention')}</span><b>${esc(waifuName(waifuFrame.id))}</b><p>${esc(waifuIntervention(waifuFrame.id))}</p></div></div>` : '';
+  const recent = r.frames.slice(Math.max(0, r.step - 3), r.step);
+  const miniLog = recent.length ? `<div class="mini-log">${recent.map((f) => `<p class="${f.waifu ? 'waifu-line' : ''}">${esc(f.text)}</p>`).join('')}</div>` : '';
   const title = { victory: t('ui.arena.victory'), defeat: t('ui.arena.defeat'), draw: t('ui.arena.draw'), fled: t('ui.arena.fled') }[r.outcome];
-  return `<div class="turn">${t('ui.arena.turn', { turn: frame?.turn ?? 0 })}</div><div class="versus">${fighter(0, avatarOf(r.avatar).image, 'hero')}<span class="vs">VS</span>${fighter(1, monsterArt(r.monster), findMonsterById(r.monster).monster.boss ? 'crown' : 'skull')}</div>
-  <div class="play ${frame?.side ?? ''}">${done ? `<div class="result ${r.outcome}">${art(`IMG_RESULT_${r.outcome.toUpperCase()}`, 'swords', 'wide cover')}<h2>${title}</h2>${r.summary.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : card ? gameCard(card, '', 'played') : frame ? '' : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>
+  return `<div class="turn">${t('ui.arena.turn', { turn: frame?.turn ?? 0 })}</div>${chip}<div class="versus">${fighter(0, avatarOf(r.avatar).image, 'hero')}<span class="vs">VS</span>${fighter(1, monsterArt(r.monster), findMonsterById(r.monster).monster.boss ? 'crown' : 'skull')}</div>
+  <div class="play ${frame?.side ?? ''}">${done ? `<div class="result ${r.outcome}">${art(`IMG_RESULT_${r.outcome.toUpperCase()}`, 'swords', 'wide cover')}<h2>${title}</h2>${r.summary.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : card ? gameCard(card, '', 'played', true) : frame ? '' : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>
   <p class="narration">${frame ? esc(frame.text) : t('ui.arena.starting')}</p>
-  ${done ? `<details><summary>${t('ui.arena.full_log')}</summary><div class="log">${r.frames.map((f) => `<p>${esc(f.text)}</p>`).join('')}</div></details><button class="btn primary huge" data-close>${t('ui.arena.continue')}</button>` : `<div class="row center"><button class="btn small" data-replay="speed">${r.fast ? t('ui.arena.speed2') : t('ui.arena.speed1')}</button><button class="btn small primary" data-replay="skip">${t('ui.arena.skip')}</button></div>`}`;
+  ${done ? `<details><summary>${t('ui.arena.full_log')}</summary><div class="log">${r.frames.map((f) => `<p class="${f.waifu ? 'waifu-line' : ''}">${esc(f.text)}</p>`).join('')}</div></details><button class="btn primary huge" data-close>${t('ui.arena.continue')}</button>` : `${miniLog}<div class="row center"><button class="btn small ghost" data-replay="flee">${t('ui.arena.flee')}</button><button class="btn small ${r.fast ? 'primary' : ''}" data-replay="speed" aria-pressed="${r.fast}">${r.fast ? t('ui.arena.speed2') : t('ui.arena.speed1')}</button></div>`}${spotlight}`;
 }
 
 const ACTION_LABEL: Record<string, string> = { inventario: 'ui.action.inventory', cidade: 'ui.action.city', personagem: 'ui.action.character', deck: 'ui.action.deck', guilda: 'ui.action.guild', ajustes: 'ui.action.settings' };

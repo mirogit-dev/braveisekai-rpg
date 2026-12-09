@@ -13,6 +13,16 @@
 - Upload dos binários: commit `a6b942a` via upload no github.com (o conector GitHub não aceita WebP binário). Registro em `src/data/art.ts` (`ART_READY`): commit `f9dd1f6`. Com o registro, `LOG_images.txt` passa a mostrar as 15 como ENTREGUE ao ser regenerado por `bun scripts/art-log.ts` (115 entregues / 238 pendentes, de 353).
 - Nenhum número do jogo muda (dano, deck, recompensa, save). Faltam 180 artes de cartas: 45 mágicas, 45 físicas, 45 abençoadas, 45 renegadas.
 
+## Beta 0.7 — Batalha polida: sem Pular, Fugir + 2×, destaque da companheira (GDD 0.6.26)
+
+- Batalha polida (09/12/2026, pedido do Pablo após ver o print da arena ao vivo), na branch `feature/batalha-polida-0-6-26`, a partir da main `b6dc1a3` (cartas básicas 01-15). Só apresentação — nenhum número de combate muda (dano, HP/Mana, deck, ouro/XP, save).
+- O botão Pular sai da arena: durante a luta só ficam Fugir (com confirmação, `data-replay="flee"`) e velocidade 2× (interruptor com estado ativo visível, `data-replay="speed"`). Fugir encerra a exibição da luta e volta para Caçar — a luta é pré-simulada e o resultado já foi aplicado quando a caçada começou, então o botão abandona a exibição e não muda recompensa, HP ou Mana; a fuga com recompensa zerada continua sendo só a da carta Fumaça de Fuga (`fled`).
+- Companheira em destaque: chip permanente ao lado do herói (retrato `IMG_WAIFU_*`, nome, passiva e estado Pronta/Usada; nada sem nenhuma escolhida) e, no passo da intervenção, a tela escurece e o retrato grande desliza com nome e descrição (`waifuIntervention`), ficando 2× mais tempo na tela; a entrada fica em destaque no log e no mini-log. O passo da intervenção ganha a marca `waifu` no `Frame` (`src/core/combat.ts`) e o `Replay` ganha a ativa (`waifu?`, só estado de UI); gatilho, valores, afinidade e desbloqueio não mudam.
+- Carta jogada sem o rótulo `IMG_CARD_*` (`gameCard` com `hideArtId` na arena; o deck mantém o rótulo) — com as 15 básicas já registradas em `ART_READY`, a Aura Protetora do print já aparece com a arte real.
+- Animações em `src/style.css` (só tokens dos 3 temas): balanço contínuo com fase em `--bob-phase`, avanço de quem ataca, tremor de quem recebe dano (regra já existente, mantida), dano flutuante, virada da carta, brilho da barreira em carta de defesa, barra de HP animando do valor antigo ao novo (`barfill`), pulso de HP baixo (≤ 30%) e pulso do selo de turno; mini-log com as 3 últimas entradas.
+- i18n: saldo +4 chaves por idioma (1093 → 1097, paridade mantida — 5 novas `ui.arena.flee`, `ui.arena.flee_confirm`, `ui.arena.waifu_intervention`, `ui.arena.waifu_ready`, `ui.arena.waifu_used`; menos a morta `ui.arena.skip`; `data.*` segue 624).
+- Testes: arquivo novo `src/core/batalha-polida.test.ts` (passo da intervenção marcado, arena sem Pular, Fugir + 2× com estado ativo, chip Pronta/Usada, destaque, mini-log, carta sem rótulo, HP baixo, barreira) e contagens fixas em `fase6.test.ts` 1093 → 1097. **Testes e build NÃO executados nesta sessão** (implementação via conector GitHub, sem clone — validar `npm test` e `npm run build` antes do merge). GDD 0.6.26. Sem arte nova (`LOG_images.txt` sem alteração).
+
 # Changelog
 
 ## Beta 0.7 — Correção dos 2 testes falhando após o merge da Companheira (GDD 0.6.25, sem revisão nova)

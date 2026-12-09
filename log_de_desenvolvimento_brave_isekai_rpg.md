@@ -1146,3 +1146,31 @@ Aqui estão as respostas do questionário anterior:
 **Documentação:** CHANGELOG e este log. GDD sem alteração (só ajuste de teste, sem revisão nova).
 
 **Status:** branch `fix/testes-companheira-0-6-25`, sem merge e sem PR — aguardando decisão do Pablo para PR/merge do conserto.
+
+## Batalha polida — sem Pular, Fugir + 2×, destaque da companheira (GDD 0.6.26) (09/12/2026)
+
+**Pedido do Pablo após ver o print da arena ao vivo:** deixar a tela de batalha mais bonita e polida, com boas animações e um destaque mostrando a Waifu sendo usada; remover o botão Pular e deixar só Fugir e 2×.
+
+**Sem Pular:** o botão `Pular` (`data-replay="skip"`, tratado em `src/main.ts`) sai da arena e a chave `ui.arena.skip` morre nos 3 idiomas. Durante a luta só ficam **Fugir** (`data-replay="flee"`, com `confirm()` — `ui.arena.flee_confirm`) e **velocidade 2×** (`data-replay="speed"`, agora com estado ativo visível: classe `primary` + `aria-pressed` quando ligada).
+
+**Fugir — o que ele faz de verdade:** a luta é pré-simulada — `fight()` calcula e aplica o resultado (recompensa, HP/Mana, morte) quando a caçada começa e a arena só reproduz os passos gravados em `frames`. Por isso Fugir **encerra a exibição da luta e volta para Caçar**, sem mudar recompensa, HP ou Mana; a fuga com recompensa zerada continua sendo só a da carta Fumaça de Fuga (`fled`, `core.combat.fled_summary`). Uma fuga "de verdade" (mudar o resultado no meio da exibição) exigiria adiar a aplicação de `fight()` para o fim da reprodução — fora do escopo desta mudança, que é só apresentação.
+
+**Companheira em destaque:** o `Replay` ganha a ativa (`waifu?`, só estado de UI, fora do save — preenchido em `src/main.ts` com `c.waifu`) e o passo da intervenção ganha a marca `waifu` no `Frame` (`src/core/combat.ts`: `record()` aceita o 4º parâmetro e `simulate()` passa o ID quando `triggerWaifu` dispara; só o passo marcado carrega a chave). Na arena (`arena()` em `src/ui/views.ts`): chip permanente ao lado do herói (retrato `IMG_WAIFU_*` já entregue, nome via `waifuName`, passiva via `waifuPassive`, estado **Pronta/Usada** — usado quando algum passo exibido tem a marca; nada se nenhuma foi escolhida) e **destaque na intervenção** (overlay `.waifu-spotlight`: tela escurece, retrato grande com nome e descrição via `waifuIntervention`); `playReplay()` (`src/main.ts`) deixa o passo da intervenção 2× mais tempo na tela (2.600 ms em 1×, 1.300 ms em 2×) para dar tempo de ler; a entrada da intervenção fica em destaque no registro completo e no mini-log (classe `waifu-line`). Gatilho (HP < 30% ou turno 8), valores, afinidade e desbloqueio **não mudam**.
+
+**Carta sem placeholder:** `gameCard()` ganha `hideArtId` e `art()` ganha `showId` (`src/ui/views.ts`) — na arena a carta jogada não mostra mais o rótulo `IMG_CARD_*`; sem arte entregue, aparece só o ícone do tipo. O deck mantém o rótulo. Com as 15 básicas registradas em `ART_READY` (main `b6dc1a3`), a Aura Protetora do print já aparece com a arte real.
+
+**Animações (`src/style.css`, só tokens dos 3 temas):** balanço contínuo do herói e do monstro (`bob` 2,6 s, fase em `--bob-phase` calculada do passo — a arena recria o HTML a cada passo, então a fase evita o reinício do zero), avanço de quem age (`lunge`, espelhado no monstro), tremor de quem recebe dano (`shake`, regra já existente, mantida e re-declarada depois do avanço para vencer o empate de especificidade), dano flutuante (`rise`, já existente), virada da carta jogada (`deal`, já existente), brilho da barreira em carta de defesa (`.fighter.shielded` + `.play .tcg.defense`), barra de HP animando do valor antigo ao novo (`barfill`, com de/para em `--from`/`--to` — a transição CSS sozinha não anima porque o elemento é recriado), pulso de HP baixo (`.bar.hp.low`, ≤ 30%) e pulso do selo de turno (`turnpop`); mini-log com as 3 últimas entradas. `prefers-reduced-motion` já pula a reprodução em `src/main.ts` e o CSS já zera as animações.
+
+**Sem mudança de mecânica:** dano, HP/Mana, deck, ouro/XP, save (só `Replay.waifu?` e `Frame.waifu?`, opcionais e fora do save), classes das Waifus (só as 4 do jogo) e elementos (só monstros e chefes) continuam iguais.
+
+**i18n:** saldo +4 chaves por idioma (1093 → 1097, paridade mantida — 5 novas: `ui.arena.flee` "Fugir"/"Flee"/"Huir", `ui.arena.flee_confirm`, `ui.arena.waifu_intervention` "Intervenção!"/"Intervention!"/"¡Intervención!", `ui.arena.waifu_ready` "Pronta"/"Ready"/"Lista", `ui.arena.waifu_used` "Usada"/"Used"/"Utilizada" — o ES usa "Utilizada" para não colidir com o PT; menos a morta `ui.arena.skip`; `data.*` segue 624).
+
+**Testes:** arquivo novo `src/core/batalha-polida.test.ts` (passo da intervenção marcado no `Frame` — 1x por luta, só com Waifu ativa e gatilho; arena sem Pular, Fugir + 2× com estado ativo, chip Pronta/Usada, destaque só no passo da intervenção, mini-log com a linha em destaque, carta sem rótulo `IMG_CARD_*`, HP baixo e barreira de defesa) e contagens fixas em `fase6.test.ts` 1093 → 1097.
+
+**Testes e build NÃO executados nesta sessão** (implementação via conector GitHub, sem clone — `npm test` e `npm run build` não rodaram; validar num ambiente seguro antes do merge, junto com um playthrough renderizando a arena nos 3 idiomas, com e sem companheira).
+
+**Arte:** sem arte nova nesta fase — `LOG_images.txt` sem alteração (as 15 básicas já estão em `ART_READY` desde a main `b6dc1a3`).
+
+**Documentação (regra dos cinco arquivos):** GDD revisão 0.6.25 → 0.6.26 (tabela de revisões, linha da arena e bloco da batalha polida em §Batalhas, Estado do Projeto), CHANGELOG, GDD_GAPS.md, este log. `LOG_images.txt` sem alteração (sem arte nova).
+
+**Status:** branch `feature/batalha-polida-0-6-26`, sem merge — aguardando validação (testes/build + playthrough) e decisão do Pablo para PR/merge.
