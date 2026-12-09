@@ -54,6 +54,18 @@
 // 1103 após a Luta Contínua, Lotes 0 e 1 (0.6.28): saldo −2 — as chaves
 // mortas `ui.arena.speed1`/`ui.arena.speed2` saem com o botão de velocidade
 // 2× da arena; `data.*` segue 624.
+// 1119 após as notas de arena (0.6.28): saldo +16 — 17 chaves novas
+// (1 `core.error.low_mana_hunt` e 16 `ui.arena.*`: `fight_again`,
+// `last_cards`, `last_cards_none`, `rematch_boss`, `stats`,
+// `stats_barrier_value`, `stats_barriers`, `stats_cards`, `stats_crits`,
+// `stats_damage_dealt`, `stats_damage_taken`, `stats_foe`, `stats_title`,
+// `stats_turns`, `stats_waifu`, `stats_you`) menos a morta `ui.arena.full_log`
+// (o `<details>` do registro completo sai da tela de fim de luta — o log
+// continua só na tela do Log, pelo botão Log); `ui.arena.continue` muda de
+// valor ("Continuar" → "Voltar a Caçar"); em ES entram no allowlist
+// `ui.arena.last_cards`, `ui.arena.stats_crits`, `ui.arena.stats_foe` e
+// `ui.arena.stats_turns` (idênticos ao PT) e saem `ui.arena.continue` e
+// `ui.arena.full_log`; `data.*` segue 624.
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -163,7 +175,7 @@ const ES_IDENTICAL = [
   'data.waifu.ignis_lia.name', 'data.waifu.ignis_lia.role', 'data.waifu.kaelen.name', 'data.waifu.kaelen.role',
   'data.waifu.morgana.name', 'data.waifu.morgana.role', 'data.waifu.sylphie.name', 'data.waifu.sylphie.role',
   'ui.action.deck', 'ui.action.inventory', 'ui.action.settings',
-  'ui.arena.continue', 'ui.arena.defeat', 'ui.arena.draw', 'ui.arena.full_log', 'ui.arena.turn',
+  'ui.arena.defeat', 'ui.arena.draw', 'ui.arena.last_cards', 'ui.arena.stats_crits', 'ui.arena.stats_foe', 'ui.arena.stats_turns', 'ui.arena.turn',
   'ui.aria.settings', 'ui.attr.power', 'ui.attr.title', 'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09', 'ui.cardkind.attack', 'ui.city.market',
   'ui.create.sex.male', 'ui.deck.equip', 'ui.deck.equipped', 'ui.deck.filter.all',
   'ui.guild.abandon', 'ui.guild.claim', 'ui.guild.deliver_target', 'ui.guild.kill_target', 'ui.guild.kill_species', 'ui.guild.register_title',
@@ -191,10 +203,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1103 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1103);
-    expect(Object.keys(en)).toHaveLength(1103);
-    expect(Object.keys(es)).toHaveLength(1103);
+  it('os 3 arquivos têm 1119 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1119);
+    expect(Object.keys(en)).toHaveLength(1119);
+    expect(Object.keys(es)).toHaveLength(1119);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -210,7 +222,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1103 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1119 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });

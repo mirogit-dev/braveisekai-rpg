@@ -9,6 +9,7 @@ import { itemName, resolveParams } from './core/data-names';
 import { CURRENT_VERSION, SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
+import { rematchBlock } from './core/combat';
 import { clearWaifu, selectWaifu } from './core/waifus';
 import { loadDeckPreset, saveDeckPreset, setBattlePosture } from './core/preparation';
 import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
@@ -104,9 +105,9 @@ function playReplay() {
   clearTimeout(replayTimer);
   const r = ui.replay;
   if (!r || r.step >= r.frames.length) return;
-  // Com o registro aberto a reprodução pausa: o jogador lê o log sem o
-  // passo seguinte recriar a tela e perder a rolagem.
-  if (r.log) { replayTimer = window.setTimeout(playReplay, 500); return; }
+  // Com o registro ou as estatísticas abertos a reprodução pausa: o jogador
+  // lê sem o passo seguinte recriar a tela e perder a rolagem.
+  if (r.log || r.stats) { replayTimer = window.setTimeout(playReplay, 500); return; }
   const shown = r.frames[r.step - 1];
   const wait = 1300 * (shown?.waifu ? 2 : 1);
   replayTimer = window.setTimeout(() => {
@@ -145,6 +146,27 @@ function handle(el: HTMLElement) {
   if (d.deckFilter) { ui.deckFilter = d.deckFilter; return; }
   if (d.replay && ui.replay) {
     if (d.replay === 'log') { ui.replay.log = !ui.replay.log; return; }
+    if (d.replay === 'stats') { ui.replay.stats = !ui.replay.stats; return; }
+    if (d.replay === 'again') {
+      // Revanche (notas de arena, GDD 0.6.28): nova luta normal contra o
+      // mesmo monstro, com a mesma postura e o mesmo deck salvos — o mesmo
+      // caminho da caçada manual (`hunt()`), então as guardas valem de novo
+      // (HP < 25%, sem deck, Mana da carta mais barata; chefe nem chega
+      // aqui, porque o botão não aparece — o cooldown global de 12 h é do
+      // Lote 2 — TODO). A luta anterior já foi aplicada; esta é outra luta.
+      const target = ui.replay.monster;
+      const cc = character;
+      if (!cc) return;
+      const blocked = rematchBlock(cc, target);
+      if (blocked === 'boss') throw Error(t('ui.arena.rematch_boss'));
+      if (blocked) throw Error(blocked);
+      const r = hunt(cc, target, false);
+      update(r.character);
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      ui.replay = { monster: target, avatar: cc.avatar, waifu: cc.waifu, kind: 'hunt', rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
+      ui.modal = 'combat';
+      return playReplay();
+    }
     if (d.replay === 'flee') {
       // Fugir encerra a exibição da luta e volta para Caçar. A luta é
       // pré-simulada (`fight()` já aplicou o resultado quando a caçada
@@ -181,7 +203,7 @@ function handle(el: HTMLElement) {
     const r = hunt(c, target, !!d.exam);
     update(r.character);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    ui.replay = { monster: target, avatar: c.avatar, waifu: c.waifu, summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
+    ui.replay = { monster: target, avatar: c.avatar, waifu: c.waifu, kind: d.exam ? 'exam' : d.duel ? 'duel' : 'hunt', rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
     ui.modal = 'combat';
     return playReplay();
   }

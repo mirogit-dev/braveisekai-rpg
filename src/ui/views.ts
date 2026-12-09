@@ -3,7 +3,7 @@ import { CITIES, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, empt
 import { REGIONS, findMonsterById } from '../core/monsters';
 import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, professionName, regionName, resolveParams, scrollLabel, speciesName, statLabel, targetName, waifuDescription, waifuIntervention, waifuName, waifuPassive, waifuRole, waifuUnlock } from '../core/data-names';
 import { WAIFUS, affinityOf, isWaifuUnlocked } from '../core/waifus';
-import { huntBlock, scoutMonsterDeck, type Frame, type Outcome, type Side } from '../core/combat';
+import { fightStats, huntBlock, scoutMonsterDeck, type Frame, type Outcome, type Side } from '../core/combat';
 import { BATTLE_POSTURES, battlePostureOf, elementWeakness } from '../core/preparation';
 import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, eventChoices, eventLine, manaUnit, previewWork, summarizeEvents } from '../core/work';
@@ -17,7 +17,12 @@ import { ART_READY } from '../data/art';
 import { cardId, itemId, jobId, monsterId } from '../data/art-slots';
 import { icon } from './icons';
 
-export interface Replay { monster: string; avatar: string; waifu?: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; log?: boolean; }
+/** `kind` distingue caça normal de exame/duelo (a revanche só existe na
+ * caça normal); `rematch` é o bloqueio da revanche calculado na criação do
+ * replay (`''` = pode lutar de novo, `'boss'` = chefe, sem botão, qualquer
+ * outra string = motivo para o botão ficar desabilitado); `stats` abre a
+ * tela de Estatísticas da luta. */
+export interface Replay { monster: string; avatar: string; waifu?: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; log?: boolean; kind?: 'hunt' | 'exam' | 'duel'; rematch?: string; stats?: boolean; }
 export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; }
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString(locale());
@@ -310,11 +315,10 @@ function guildView(c: Character, ui: UiState) {
 }
 
 /** Arena da luta no passo atual da reprodução (0.6.26, batalha polida):
- * sem Pular (só Fugir + velocidade 2×); chip permanente da companheira
+ * sem Pular (só Fugir); chip permanente da companheira
  * com o estado Pronta/Usada; destaque da intervenção (retrato grande sobre
  * a arena no passo marcado com `waifu`); carta jogada sem o rótulo
- * `IMG_CARD_*`; mini-log das 3 últimas entradas com a intervenção em
- * destaque; animações por passo (o HTML é recriado a cada passo, então as
+ * `IMG_CARD_*`; animações por passo (o HTML é recriado a cada passo, então as
  * animações de um passo só — avanço, tremor, dano flutuante, virada da
  * carta — repetem sozinhas; o balanço contínuo usa a fase em `--bob-phase`
  * para não reiniciar do zero a cada passo).
@@ -324,7 +328,13 @@ function guildView(c: Character, ui: UiState) {
  * CRÍTICO!); o chip separa a passiva (sempre ativa) do estado da
  * intervenção ("Intervenção pronta/usada"); a intervenção entra como uma carta jogada
  * (`waifu-card-play` sobre o fundo escurecido); e o botão Log abre a tela
- * só do log, com o histórico completo organizado por turno. */
+ * só do log, com o histórico completo organizado por turno.
+ * Notas de arena (0.6.28): o mini-log saiu da tela da luta (o log continua
+ * só na tela do Log, pelo botão Log); as cartas do turno aparecem lado a
+ * lado (uma de cada lado) e uma faixa fixa mostra a última carta de cada
+ * lado; o botão Estatísticas abre o comparativo jogador × oponente
+ * calculado dos `Frame`s; na vitória da caça normal, "Lutar novamente"
+ * refaz a luta contra o mesmo monstro e "Voltar a Caçar" fecha a arena. */
 export function arena(r: Replay) {
   const frame = r.frames[r.step - 1];
   const before = r.frames[r.step - 2];
@@ -359,8 +369,6 @@ export function arena(r: Replay) {
   // fica só como pano de fundo da carta.
   const spotlight = waifuFrame ? `<div class="waifu-spotlight" role="status"><div class="waifu-card-play"><span class="kicker">${t('ui.arena.waifu_intervention')}</span>${art(`IMG_WAIFU_${waifuFrame.id.toUpperCase()}`, 'heart', 'portrait')}<b>${esc(waifuName(waifuFrame.id))}</b><p>${esc(waifuIntervention(waifuFrame.id))}</p></div></div>` : '';
   const lineClass = (f: Frame) => [f.waifu ? 'waifu-line' : '', f.crit ? 'crit-line' : '', f.shieldBroke ? 'break-line' : ''].filter(Boolean).join(' ');
-  const recent = r.frames.slice(Math.max(0, r.step - 3), r.step);
-  const miniLog = recent.length ? `<div class="mini-log">${recent.map((f) => `<p class="${lineClass(f)}">${esc(f.text)}</p>`).join('')}</div>` : '';
   // Tela só do log (`data-replay="log"`): o histórico completo da luta,
   // organizado por turno, com intervenção, crítico e barreira quebrada
   // marcados. A reprodução pausa enquanto ela está aberta (`playReplay`).
@@ -369,11 +377,59 @@ export function arena(r: Replay) {
     for (const f of r.frames) { const list = byTurn.get(f.turn) ?? []; list.push(f); byTurn.set(f.turn, list); }
     return `<div class="battle-log"><h2>${t('ui.arena.log_title')}</h2>${[...byTurn.entries()].map(([turn, fs]) => `<h3>${t('ui.arena.turn', { turn })}</h3>${fs.map((f) => `<p class="${lineClass(f)}">${esc(f.text)}</p>`).join('')}`).join('') || `<p class="hint">${t('ui.arena.starting')}</p>`}<div class="row center"><button class="btn small primary" data-replay="log">${t('ui.arena.log_close')}</button></div></div>`;
   }
+  // Tela de Estatísticas (notas de arena, GDD 0.6.28): comparativo jogador ×
+  // oponente calculado dos `Frame`s por `fightStats` — nenhum número é
+  // inventado. A reprodução pausa enquanto ela está aberta (`playReplay`,
+  // como o log).
+  if (r.stats) {
+    const s = fightStats(r.frames, r.start);
+    const row = (label: string, a: number | string, b: number | string) => `<tr><th>${esc(label)}</th><td>${typeof a === 'number' ? fmt(a) : esc(a)}</td><td>${typeof b === 'number' ? fmt(b) : esc(b)}</td></tr>`;
+    return `<div class="battle-stats"><h2>${t('ui.arena.stats_title')}</h2><table><thead><tr><th></th><th>${esc(r.start[0].name)}</th><th>${esc(r.start[1].name)}</th></tr></thead><tbody>
+      ${row(t('ui.arena.stats_damage_dealt'), s.player.damageDealt, s.enemy.damageDealt)}
+      ${row(t('ui.arena.stats_damage_taken'), s.player.damageTaken, s.enemy.damageTaken)}
+      ${row(t('ui.arena.stats_barriers'), s.player.barriersUsed, s.enemy.barriersUsed)}
+      ${row(t('ui.arena.stats_barrier_value'), s.player.barrierAbsorbed, s.enemy.barrierAbsorbed)}
+      ${row(t('ui.arena.stats_crits'), s.player.crits, s.enemy.crits)}
+      ${row(t('ui.arena.stats_cards'), s.player.cardsPlayed, s.enemy.cardsPlayed)}
+      ${row(t('ui.arena.stats_waifu'), s.player.waifuInterventions, '—')}
+      </tbody></table><p class="stats-turns">${t('ui.arena.stats_turns')}: ${fmt(s.turns)}</p><div class="row center"><button class="btn small primary" data-replay="stats">${t('ui.arena.log_close')}</button></div></div>`;
+  }
+  // Cartas lado a lado (notas de arena, GDD 0.6.28): as cartas do turno
+  // atual, uma de cada lado, e a faixa fixa com a última carta de cada lado.
+  // Só contam os passos já exibidos (`step`), para a faixa não revelar a
+  // próxima jogada antes da hora.
+  const shown = r.frames.slice(0, r.step);
+  const lastCard = (side: 'player' | 'enemy') => [...shown].reverse().find((f) => f.side === side && f.card);
+  const turnCard = (side: 'player' | 'enemy') => [...shown].reverse().find((f) => f.side === side && f.card && f.turn === (frame?.turn ?? 0));
+  const lastCardSlot = (side: 'player' | 'enemy', label: string) => {
+    const f = lastCard(side);
+    const c = f?.card ? CARD_BY_ID.get(f.card) : undefined;
+    return `<div class="last-card ${side}"><span class="last-card-side">${esc(label)}</span>${c ? `<b>${esc(cardName(c.id))}</b><small>${esc(cardEffectText(c.id))}</small>` : `<b>—</b><small>${t('ui.arena.last_cards_none')}</small>`}</div>`;
+  };
+  const lastCards = `<div class="last-cards"><span class="last-cards-title">${t('ui.arena.last_cards')}</span>${lastCardSlot('player', t('ui.arena.stats_you'))}${lastCardSlot('enemy', t('ui.arena.stats_foe'))}</div>`;
+  const turnCardSlot = (side: 'player' | 'enemy', label: string) => {
+    const f = turnCard(side);
+    const c = f?.card ? CARD_BY_ID.get(f.card) : undefined;
+    return `<div class="turn-card ${side}"><span class="turn-card-side">${esc(label)}</span>${c ? gameCard(c, '', 'played', true) : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>`;
+  };
+  const turnCards = `<div class="turn-cards">${turnCardSlot('player', t('ui.arena.stats_you'))}${turnCardSlot('enemy', t('ui.arena.stats_foe'))}</div>`;
   const title = { victory: t('ui.arena.victory'), defeat: t('ui.arena.defeat'), draw: t('ui.arena.draw'), fled: t('ui.arena.fled') }[r.outcome];
+  // Fim de luta (notas de arena, GDD 0.6.28): na vitória da caça normal,
+  // dois botões — "Lutar novamente" (mesmo monstro, mesma postura e deck
+  // salvos) e "Voltar a Caçar". No chefe o botão de revanche nem aparece
+  // (o cooldown global de 12 h é do Lote 2 — TODO); com bloqueio (HP/Mana),
+  // o botão fica desabilitado com o motivo. Nos outros desfechos — derrota,
+  // empate, fuga, exame ou duelo — só "Voltar a Caçar".
+  const rematch = r.rematch ?? '';
+  const canRematch = r.outcome === 'victory' && (r.kind ?? 'hunt') === 'hunt' && rematch !== 'boss';
+  const endButtons = canRematch
+    ? `<button class="btn primary" data-replay="again" ${off(rematch)} ${rematch ? `title="${esc(rematch)}"` : ''}>${t('ui.arena.fight_again')}</button><button class="btn" data-close>${t('ui.arena.continue')}</button>`
+    : `<button class="btn primary huge" data-close>${t('ui.arena.continue')}</button>`;
   return `<div class="turn">${t('ui.arena.turn', { turn: frame?.turn ?? 0 })}</div>${chip}<div class="versus">${fighter(0, avatarOf(r.avatar).image, 'hero')}<span class="vs">VS</span>${fighter(1, monsterArt(r.monster), findMonsterById(r.monster).monster.boss ? 'crown' : 'skull')}</div>
-  <div class="play ${frame?.side ?? ''}">${done ? `<div class="result ${r.outcome}">${art(`IMG_RESULT_${r.outcome.toUpperCase()}`, 'swords', 'wide cover')}<h2>${title}</h2>${r.summary.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : card ? gameCard(card, '', 'played', true) : frame ? '' : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>
+  ${lastCards}
+  <div class="play ${frame?.side ?? ''}">${done ? `<div class="result ${r.outcome}">${art(`IMG_RESULT_${r.outcome.toUpperCase()}`, 'swords', 'wide cover')}<h2>${title}</h2>${r.summary.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : turnCards}</div>
   <p class="narration">${frame ? esc(frame.text) : t('ui.arena.starting')}</p>
-  ${done ? `<details><summary>${t('ui.arena.full_log')}</summary><div class="log">${r.frames.map((f) => `<p class="${lineClass(f)}">${esc(f.text)}</p>`).join('')}</div></details><div class="row center"><button class="btn small" data-replay="log">${t('ui.arena.log')}</button><button class="btn primary huge" data-close>${t('ui.arena.continue')}</button></div>` : `${miniLog}<div class="row center"><button class="btn small ghost" data-replay="flee">${t('ui.arena.flee')}</button><button class="btn small" data-replay="log">${t('ui.arena.log')}</button></div>`}${spotlight}`;
+  ${done ? `<div class="row center"><button class="btn small" data-replay="log">${t('ui.arena.log')}</button><button class="btn small" data-replay="stats">${t('ui.arena.stats')}</button>${endButtons}</div>` : `<div class="row center"><button class="btn small ghost" data-replay="flee">${t('ui.arena.flee')}</button><button class="btn small" data-replay="stats">${t('ui.arena.stats')}</button><button class="btn small" data-replay="log">${t('ui.arena.log')}</button></div>`}${spotlight}`;
 }
 
 const ACTION_LABEL: Record<string, string> = { inventario: 'ui.action.inventory', cidade: 'ui.action.city', personagem: 'ui.action.character', deck: 'ui.action.deck', guilda: 'ui.action.guild', ajustes: 'ui.action.settings' };

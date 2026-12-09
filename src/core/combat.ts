@@ -30,6 +30,11 @@ export interface Fighter {
    * que uma barreira do lutador quebrou neste passo. Ambos são consumidos
    * por `record()` em `simulate()` e zerados logo em seguida. */
   crits?: number; shieldBroke?: boolean;
+  /** Transitórios das estatísticas da luta (notas de arena, GDD 0.6.28):
+   * totais acumulados de barreiras — quantas foram erguidas, com que valor
+   * total e quanto dano absorveram. Só apresentação (`record()` fotografa
+   * os totais no `Frame`); nunca vão para o save. */
+  barriersUsed?: number; barriersValue?: number; barriersAbsorbed?: number;
   dealtMul?: number; takenMul?: number;
   /** Governança do chefe (Opção 2, Fase 4): `monsterId` identifica o chefe
    * na tabela de Governança (`governance.ts`); `governanceUsed` marca o
@@ -91,6 +96,7 @@ function hurt(target: Fighter, attacker: Fighter, amount: number, magic: boolean
     const used = Math.min(s.value, blockable);
     s.value -= used;
     blockable -= used;
+    target.barriersAbsorbed = (target.barriersAbsorbed ?? 0) + used;
     returned += (used * s.reflect) / 100 + s.counter;
     s.counter = 0;
     if (used > 0 && s.value <= 0) {
@@ -133,6 +139,7 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
   }
   if ((card.id === 'basic_04_heal_pot' && self.hp >= self.maxHp) || (card.id === 'basic_05_mana_pot' && self.mana >= self.maxMana)) {
     self.shields.push({ value: 50, turns: 1, vs: 'all', reflect: 0, counter: 0, critGuard: 0 });
+    self.barriersUsed = (self.barriersUsed ?? 0) + 1; self.barriersValue = (self.barriersValue ?? 0) + 50;
     log.push(t('core.combat.pot_shield', { turn, name: self.name, card: cardName(card.id) }));
     return;
   }
@@ -212,6 +219,7 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
     const value = e.shield ? e.shield.base + stat(self, 'resistance') * e.shield.per : 0;
     const counter = e.counter ? e.counter.base + stat(self, e.counter.scale) * e.counter.per : 0;
     self.shields.push({ value, turns: e.shield?.turns ?? 1, vs: e.shield?.vs ?? 'all', reflect: e.reflect, counter, critGuard: e.critGuard, breakHeal: e.shield?.breakHeal });
+    if (value > 0) { self.barriersUsed = (self.barriersUsed ?? 0) + 1; self.barriersValue = (self.barriersValue ?? 0) + value; }
     if (value) notes.push(t('core.combat.shield_note', { value: Math.floor(value) }));
     if (counter) notes.push(t('core.combat.counter_note'));
   }
@@ -324,6 +332,9 @@ function triggerWaifu(self: Fighter, foe: Fighter, turn: number, log: string[]) 
       { value, turns: 1, vs: 'physical', reflect: 0, counter: 0, critGuard: 0 },
       { value, turns: 1, vs: 'magical', reflect: 0, counter: 0, critGuard: 0 },
     );
+    // Uma barreira só no placar (física + mágica com o mesmo valor — o log
+    // anuncia um valor só e a maior barreira ativa é esse valor).
+    self.barriersUsed = (self.barriersUsed ?? 0) + 1; self.barriersValue = (self.barriersValue ?? 0) + value;
     if (w.id === 'freya') {
       log.push(t('core.combat.waifu_barrier', { ...base, damage: dealt, value }));
     } else {
@@ -370,9 +381,15 @@ export function triggerGovernance(self: Fighter, foe: Fighter, turn: number, log
  * marca o passo da intervenção da companheira; `shield` é a maior barreira
  * ativa de cada lado ao fim do passo; `shieldBroke` marca que uma barreira
  * quebrou neste passo; `crit` marca que a carta causou ao menos um acerto
- * crítico. Só apresentação: gatilho, valores, afinidade e dano não mudam,
+ * crítico. `barriers` fotografa os totais acumulados de barreiras de cada
+ * lado no passo, para as estatísticas (notas de arena, GDD 0.6.28).
+ * Só apresentação: gatilho, valores, afinidade e dano não mudam,
  * e nenhum dos campos vai para o save. */
-export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; waifu?: string; shield?: [number, number]; shieldBroke?: boolean; crit?: boolean; }
+/** Totais acumulados de barreiras no passo (notas de arena, GDD 0.6.28):
+ * quantas barreiras cada lado ergueu, com que valor total e quanto dano
+ * absorveram — fotografados do lutador no `Frame`, só para as estatísticas. */
+export interface FrameBarriers { used: [number, number]; value: [number, number]; absorbed: [number, number]; }
+export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; waifu?: string; shield?: [number, number]; shieldBroke?: boolean; crit?: boolean; barriers?: FrameBarriers; }
 export interface Side { name: string; maxHp: number; maxMana: number; hp: number; mana: number; }
 
 export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random) {
@@ -401,6 +418,8 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
     if (shield[0] > 0 || shield[1] > 0) frame.shield = shield;
     if (broke) frame.shieldBroke = true;
     if (crit) frame.crit = true;
+    const barriers: FrameBarriers = { used: [player.barriersUsed ?? 0, enemy.barriersUsed ?? 0], value: [player.barriersValue ?? 0, enemy.barriersValue ?? 0], absorbed: [player.barriersAbsorbed ?? 0, enemy.barriersAbsorbed ?? 0] };
+    if (barriers.used[0] + barriers.used[1] + barriers.absorbed[0] + barriers.absorbed[1] > 0) frame.barriers = barriers;
     frames.push(frame);
   };
   const over = () => player.hp <= 0 || enemy.hp <= 0;
@@ -443,6 +462,49 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
     if (over()) return end(player.hp > 0 ? 'victory' : 'defeat');
   }
   return end('draw');
+}
+
+/** Estatísticas da luta a partir dos `Frame`s (notas de arena, GDD 0.6.28):
+ * dano causado/recebido é a perda bruta de HP do oponente/de si (a cura não
+ * desconta dano); barreiras vêm dos totais acumulados no último `Frame` que
+ * os carrega; críticos, cartas e intervenções contam os passos marcados. */
+export interface FightSideStats { damageDealt: number; damageTaken: number; barriersUsed: number; barrierValue: number; barrierAbsorbed: number; crits: number; cardsPlayed: number; waifuInterventions: number; }
+export interface FightStats { turns: number; player: FightSideStats; enemy: FightSideStats; }
+export function fightStats(frames: Frame[], start: [Side, Side]): FightStats {
+  const blank = (): FightSideStats => ({ damageDealt: 0, damageTaken: 0, barriersUsed: 0, barrierValue: 0, barrierAbsorbed: 0, crits: 0, cardsPlayed: 0, waifuInterventions: 0 });
+  const stats: FightStats = { turns: 0, player: blank(), enemy: blank() };
+  const prevHp: [number, number] = [start[0].hp, start[1].hp];
+  for (const f of frames) {
+    stats.turns = Math.max(stats.turns, f.turn);
+    const loss: [number, number] = [Math.max(0, prevHp[0] - f.hp[0]), Math.max(0, prevHp[1] - f.hp[1])];
+    stats.player.damageTaken += loss[0]; stats.enemy.damageDealt += loss[0];
+    stats.enemy.damageTaken += loss[1]; stats.player.damageDealt += loss[1];
+    prevHp[0] = f.hp[0]; prevHp[1] = f.hp[1];
+    if (f.crit) (f.side === 'player' ? stats.player : stats.enemy).crits++;
+    if (f.card) (f.side === 'player' ? stats.player : stats.enemy).cardsPlayed++;
+    if (f.waifu) stats.player.waifuInterventions++;
+    if (f.barriers) {
+      stats.player.barriersUsed = f.barriers.used[0]; stats.enemy.barriersUsed = f.barriers.used[1];
+      stats.player.barrierValue = f.barriers.value[0]; stats.enemy.barrierValue = f.barriers.value[1];
+      stats.player.barrierAbsorbed = f.barriers.absorbed[0]; stats.enemy.barrierAbsorbed = f.barriers.absorbed[1];
+    }
+  }
+  return stats;
+}
+
+/** Revanche (notas de arena, GDD 0.6.28): `''` = pode lutar de novo contra
+ * o mesmo monstro; `'boss'` = chefe — o botão nem aparece (o cooldown
+ * global de 12 h é do Lote 2 — TODO); qualquer outra string = motivo para
+ * o botão ficar desabilitado (a guarda existente da caça: HP < 25% ou sem
+ * deck; ou Mana abaixo da carta mais barata do deck — com Mana 0 as cartas
+ * viram Golpe Exausto, então a revanche exige ao menos uma carta jogável). */
+export function rematchBlock(c: Character, monsterId: string): string {
+  if (findMonsterById(monsterId).monster.boss) return 'boss';
+  const blocked = huntBlock(c);
+  if (blocked) return blocked;
+  const cheapest = Math.min(...c.deck.map((id) => CARD_BY_ID.get(id)?.mana ?? 0));
+  if (c.mana < cheapest) return t('core.error.low_mana_hunt');
+  return '';
 }
 
 export function huntBlock(c: Character) {

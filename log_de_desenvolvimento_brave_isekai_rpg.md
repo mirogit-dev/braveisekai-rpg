@@ -1242,3 +1242,21 @@ Aqui estão as respostas do questionário anterior:
 **Documentação (regra dos cinco arquivos):** GDD revisão 0.6.27 → 0.6.28 (tabela de revisões, bloco dos lotes 0 e 1 em §Batalhas, resumo de combate sem o 2×), CHANGELOG, GDD_GAPS.md, este log. `LOG_images.txt` sem alteração (sem arte nova).
 
 **Status:** branch `feature/luta-continua`, sem merge e sem PR — aguardando validação (testes/build + playthrough) e decisão do Pablo para PR/merge. Lotes 2 em diante (luta contínua, Clone, IFA, cooldown do chefe) ainda não implementados.
+
+## Notas de arena — revanche, Estatísticas, mini-log fora e cartas lado a lado (GDD 0.6.28, sem revisão nova)
+
+- Notas de arena (09/12/2026, pedido do Pablo, no mesmo update da Luta Contínua, Lotes 0 e 1), na branch `feature/luta-continua`, a partir da main `7d312fe`. Sem revisão nova do GDD (segue 0.6.28 — as notas entram no bloco 0.6.28 do GDD e no CHANGELOG; é o mesmo update, na mesma branch, sem mudança de mecânica).
+- Nota 1 — revanche: na vitória da caça normal, o fim de luta mostra **Lutar novamente** e **Voltar a Caçar** (o antigo "Continuar" muda de rótulo nos 3 idiomas). `data-replay="again"` em `src/main.ts` refaz a luta pelo mesmo caminho da caçada manual (`hunt()`, mesma postura e deck salvos). A guarda vive em `rematchBlock()` (`src/core/combat.ts`): HP < 25%, sem deck, ou Mana abaixo da carta mais barata do deck → botão desabilitado com o motivo (a Mana usa a carta mais barata porque não há custo fixo de Mana por luta — com Mana 0 as cartas viram Golpe Exausto, então a revanche exige ao menos uma carta jogável; com carta de custo 0 no deck, Mana 0 não bloqueia). Contra chefe o botão nem aparece (`'boss'`) — o cooldown global de 12 h é do Lote 2 (TODO registrado no código e no plano). Exame e duelo também não têm revanche (`Replay.kind`).
+- Nota 2 — Estatísticas: botão **Estatísticas** na arena (durante a luta e no fim) abre o comparativo jogador × oponente: dano causado/recebido, barreiras usadas e valor total absorvido, críticos, cartas jogadas, intervenções da Waifu e turnos. Tudo calculado dos `Frame`s por `fightStats()` (`src/core/combat.ts`) — dano é a perda bruta de HP (a cura não desconta dano); o `Frame` ganha `barriers` (totais acumulados: usadas, valor, absorvido), contados na origem sem mudar nenhum número de combate (`hurt()` soma o absorvido; `playCard` e a intervenção da Waifu contam as erguidas; a intervenção da Freya/Kaelen conta como uma barreira só). A reprodução pausa com as Estatísticas abertas, como com o Log.
+- Nota 3 — mini-log fora: o mini-log (3 últimas entradas) sai da tela da luta e o CSS `.mini-log` é removido; o `<details>` do registro completo também sai da tela de fim de luta. O log continua acessível só na tela própria do Log, pelo botão **Log** (nada muda nele).
+- Nota 4 — cartas lado a lado: durante a luta, a área de jogo mostra as cartas do turno lado a lado (jogador e oponente, com o verso quando o lado ainda não jogou) e uma faixa fixa **Últimas cartas** mostra a última carta de cada lado (nome + efeito). Só contam os passos já exibidos (`step`) — a faixa não revela a próxima jogada.
+- i18n: saldo +16 chaves por idioma (1103 → 1119, paridade mantida — 17 novas, menos a morta `ui.arena.full_log`; `data.*` segue 624).
+- Testes: arquivo novo `src/core/arena-notas.test.ts` (revanche, `fightStats`, tela de Estatísticas, cartas lado a lado); `batalha-polida.test.ts` (o teste do mini-log vira o teste da remoção); contagens em `fase6.test.ts` 1103 → 1119 (allowlist de ES atualizado).
+
+**Testes e build NÃO executados nesta sessão** (implementação via conector GitHub, sem clone — `npm test` e `npm run build` não rodaram; validar num ambiente seguro antes do merge, junto com um playthrough renderizando a arena nos 3 idiomas, com e sem companheira).
+
+**Arte:** sem arte nova — `LOG_images.txt` sem alteração.
+
+**Documentação (regra dos cinco arquivos):** GDD segue 0.6.28 (bloco das notas em §Batalhas + linha da revisão), CHANGELOG, GDD_GAPS.md, este log. `LOG_images.txt` sem alteração (sem arte nova).
+
+**Status:** branch `feature/luta-continua`, sem merge e sem PR — aguardando validação (testes/build + playthrough) e decisão do Pablo para PR/merge. Lotes 2 em diante (luta contínua, Clone, IFA, cooldown do chefe) ainda não implementados.

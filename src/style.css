@@ -212,9 +212,7 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 @keyframes barfill{from{width:var(--from)}to{width:var(--to)}}
 .bar.hp.low>div{border-color:var(--red);animation:lowpulse 1.3s ease-in-out infinite}
 @keyframes lowpulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 35%,transparent)}}
-.mini-log{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;padding:8px 10px;border-radius:12px;background:var(--soft);font-size:12px;color:var(--muted)}
-.mini-log p{margin:0}
-.log p.waifu-line,.mini-log p.waifu-line{color:var(--pink);font-weight:800}
+.log p.waifu-line{color:var(--pink);font-weight:800}
 .waifu-chip{display:flex;align-items:center;gap:10px;margin:0 auto 10px;padding:6px 12px 6px 6px;border-radius:999px;border:2px solid var(--pink);background:var(--soft);max-width:100%}
 .waifu-chip .art{width:44px;height:44px;flex:none;border-radius:50%;padding:0}
 .waifu-chip .art small{display:none}
@@ -256,8 +254,32 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .battle-log p.waifu-line{color:var(--pink);font-weight:800}
 .battle-log p.crit-line{color:var(--gold);font-weight:800}
 .battle-log p.break-line{color:var(--cyan);font-weight:800}
-.log p.crit-line,.mini-log p.crit-line{color:var(--gold);font-weight:800}
-.log p.break-line,.mini-log p.break-line{color:var(--cyan);font-weight:800}
+.log p.crit-line{color:var(--gold);font-weight:800}
+.log p.break-line{color:var(--cyan);font-weight:800}
+
+/* Notas de arena (0.6.28): cartas do turno lado a lado, faixa fixa das
+ * últimas cartas e tela de Estatísticas. Só tokens dos 3 temas; o HTML da
+ * arena é recriado a cada passo. */
+.turn-cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
+.turn-card{display:flex;flex-direction:column;gap:4px;min-width:0}
+.turn-card-side,.last-card-side{font:700 11px Fredoka,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.turn-cards .tcg{width:100%;animation:deal .3s}
+.turn-cards .tcg-art{height:56px}
+.turn-cards .tcg p{font-size:10.5px}
+.last-cards{display:flex;align-items:stretch;gap:8px;margin-bottom:4px}
+.last-cards-title{align-self:center;font:700 11px Fredoka,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.last-card{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:12px;background:var(--soft);text-align:left}
+.last-card b{font:600 12.5px/1.2 Fredoka,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.last-card small{font-size:11px;line-height:1.3;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.battle-stats{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:18px;background:var(--card);text-align:left}
+.battle-stats h2{margin:0;font:700 20px Fredoka,sans-serif;text-align:center}
+.battle-stats table{width:100%;border-collapse:collapse;font-size:13px}
+.battle-stats th,.battle-stats td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+.battle-stats th:first-child,.battle-stats td:first-child{text-align:left}
+.battle-stats thead th{font:700 13px Fredoka,sans-serif}
+.battle-stats tbody th{font-weight:600;color:var(--muted)}
+.battle-stats tbody td{font-weight:700}
+.stats-turns{margin:0;text-align:center;font-size:13px;color:var(--muted)}
 
 .toast{position:fixed;z-index:30;right:20px;top:78px;max-width:360px;padding:12px 18px;border-radius:16px;background:#241c4d;color:#fff;border:2px solid var(--gold);box-shadow:var(--shadow);font-size:13px;pointer-events:none}
 

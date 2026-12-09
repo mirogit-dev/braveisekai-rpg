@@ -51,7 +51,9 @@ describe('barreira no Frame e na arena', () => {
     const auraFrame = r.frames.find((f) => f.card === 'basic_03_aura');
     expect(auraFrame).toBeDefined();
     expect(auraFrame!.shield).toEqual([90, 0]);
-    const html = arena(replay({ frames: [auraFrame!], step: 1 }));
+    // Meio da luta (a Aura é o passo 1 de 2): no fim de luta a área de jogo
+    // mostra o resultado, não a carta.
+    const html = arena(replay({ frames: [auraFrame!, frame({ turn: 2, text: 'T2 Teste: jogada.' })], step: 1 }));
     expect(html).toContain('Aura Protetora');
     expect(html).toContain('shield-badge');
     expect(html).toContain('Barreira 90');
