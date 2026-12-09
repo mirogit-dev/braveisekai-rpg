@@ -5,7 +5,7 @@
 // calibrar por simulação depois; nenhum deles muda curvas de HP/Mana, deck,
 // cartas, ouro/XP ou trabalho. Os IDs seguem o padrão da Fase 4 (slug do
 // nome canônico em PT) e os textos vivem em `data.waifu.*` (i18n).
-import type { Character } from './types';
+import type { Character, GameClass } from './types';
 import type { Mod } from './effects';
 import { RANKS } from './guild';
 import { t } from './i18n';
@@ -17,7 +17,13 @@ export type WaifuTrigger = 'lowHp' | 'turn8';
 export interface Waifu {
   id: WaifuId;
   role: WaifuRole;
-  /** ID do elemento (`data.element.*`) — Luz é a `data.element.luz` nova da Fase 1. */
+  /** Classe da Waifu (0.6.25, regra do Pablo: só monstros e chefes têm
+   * elemento — personagens e Waifus têm classe, não elemento). */
+  gameClass: GameClass;
+  /** Elemento legado dos dados da Fase 1 — NÃO é exibido em nenhum lugar
+   * da UI da companheira e não é usado no cálculo (o dano da intervenção
+   * é uma tabela por ID em `combat.ts`). Mantido para não quebrar dados
+   * e testes antigos. */
   element: string;
   city: string;
   /** Gatilho da intervenção: 'lowHp' = HP < 30% do máx; 'turn8' = turno 8. */
@@ -25,12 +31,12 @@ export interface Waifu {
 }
 
 export const WAIFUS: Waifu[] = [
-  { id: 'elena', role: 'serena', element: 'luz', city: 'Verena', trigger: 'lowHp' },
-  { id: 'sylphie', role: 'serena', element: 'vento', city: 'Kaelis', trigger: 'lowHp' },
-  { id: 'ignis_lia', role: 'brava', element: 'fogo', city: 'Verena', trigger: 'turn8' },
-  { id: 'morgana', role: 'brava', element: 'escuridao', city: 'Zarik', trigger: 'turn8' },
-  { id: 'freya', role: 'equilibrada', element: 'agua', city: 'Kaelis', trigger: 'turn8' },
-  { id: 'kaelen', role: 'equilibrada', element: 'terra', city: 'Zarik', trigger: 'turn8' },
+  { id: 'elena', role: 'serena', gameClass: 'blessed', element: 'luz', city: 'Verena', trigger: 'lowHp' },
+  { id: 'sylphie', role: 'serena', gameClass: 'magical', element: 'vento', city: 'Kaelis', trigger: 'lowHp' },
+  { id: 'ignis_lia', role: 'brava', gameClass: 'magical', element: 'fogo', city: 'Verena', trigger: 'turn8' },
+  { id: 'morgana', role: 'brava', gameClass: 'renegade', element: 'escuridao', city: 'Zarik', trigger: 'turn8' },
+  { id: 'freya', role: 'equilibrada', gameClass: 'blessed', element: 'agua', city: 'Kaelis', trigger: 'turn8' },
+  { id: 'kaelen', role: 'equilibrada', gameClass: 'physical', element: 'terra', city: 'Zarik', trigger: 'turn8' },
 ];
 
 export const WAIFU_BY_ID: Record<WaifuId, Waifu> = Object.fromEntries(
@@ -118,4 +124,13 @@ export function selectWaifu(c: Character, id: string): Character {
     waifu: id,
     waifuAffinity: { ...c.waifuAffinity, [id]: affinityOf(c, id) },
   };
+}
+
+/** Remove a companheira ativa (0.6.25, pedido do Pablo antes do merge).
+ * Zera `c.waifu` e mantém o mapa `waifuAffinity` intacto — a afinidade de
+ * cada Waifu sobrevive à remoção e volta quando ela for escolhida de novo.
+ * Idempotente: sem companheira, devolve o personagem sem mudar nada. */
+export function clearWaifu(c: Character): Character {
+  if (!c.waifu) return c;
+  return { ...c, waifu: undefined };
 }

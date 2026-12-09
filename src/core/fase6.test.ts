@@ -36,6 +36,9 @@
 // ui.hero.waifu_passive e ui.hero.waifu_intervention) menos a morta
 // ui.hero.waifu_none (o Herói não mostra mais "nenhuma escolhida");
 // "Cartas" é idêntico em ES.
+// 1093 após os ajustes da Companheira (0.6.25): +1 chave nova
+// (`ui.hero.waifu_remove` — "Remover"/"Remove"/"Quitar", sem idênticos
+// em EN/ES; `data.*` segue 624).
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -173,10 +176,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1092 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1092);
-    expect(Object.keys(en)).toHaveLength(1092);
-    expect(Object.keys(es)).toHaveLength(1092);
+  it('os 3 arquivos têm 1093 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1093);
+    expect(Object.keys(en)).toHaveLength(1093);
+    expect(Object.keys(es)).toHaveLength(1093);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -192,7 +195,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1092 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1093 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });

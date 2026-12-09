@@ -7,7 +7,7 @@ import { fight, makeFighter, playerFighter, simulate, type Fighter } from './com
 import { findMonsterById } from './monsters';
 import { loadSave, migrate, saveCharacter } from './save';
 import { setLanguage, t } from './i18n';
-import { WAIFUS, affinityOf, affinityScale, isWaifuUnlocked, selectWaifu } from './waifus';
+import { WAIFUS, affinityOf, affinityScale, clearWaifu, isWaifuUnlocked, selectWaifu } from './waifus';
 import { waifuDescription, waifuIntervention, waifuName, waifuPassive, waifuRole, waifuUnlock } from './data-names';
 import { page, type UiState } from '../ui/views';
 
@@ -40,11 +40,15 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('catálogo e desbloqueio', () => {
-  it('são 6 Waifus, com papel, elemento, cidade e gatilho', () => {
+  it('são 6 Waifus, com papel, classe, cidade e gatilho (elemento fica só nos dados)', () => {
     expect(WAIFUS).toHaveLength(6);
     expect(WAIFUS.map((w) => w.id)).toEqual(['elena', 'sylphie', 'ignis_lia', 'morgana', 'freya', 'kaelen']);
-    expect(WAIFUS.find((w) => w.id === 'elena')).toMatchObject({ role: 'serena', element: 'luz', city: 'Verena', trigger: 'lowHp' });
-    expect(WAIFUS.find((w) => w.id === 'ignis_lia')).toMatchObject({ role: 'brava', element: 'fogo', trigger: 'turn8' });
+    expect(WAIFUS.find((w) => w.id === 'elena')).toMatchObject({ role: 'serena', gameClass: 'blessed', element: 'luz', city: 'Verena', trigger: 'lowHp' });
+    expect(WAIFUS.find((w) => w.id === 'ignis_lia')).toMatchObject({ role: 'brava', gameClass: 'magical', element: 'fogo', trigger: 'turn8' });
+    expect(WAIFUS.find((w) => w.id === 'sylphie')).toMatchObject({ gameClass: 'magical' });
+    expect(WAIFUS.find((w) => w.id === 'morgana')).toMatchObject({ gameClass: 'renegade' });
+    expect(WAIFUS.find((w) => w.id === 'freya')).toMatchObject({ gameClass: 'blessed' });
+    expect(WAIFUS.find((w) => w.id === 'kaelen')).toMatchObject({ gameClass: 'physical' });
   });
 
   it('Elena desbloqueia ao se registrar na Guilda (Rank F)', () => {
@@ -108,6 +112,36 @@ describe('escolha e afinidade', () => {
     expect(affinityScale(1)).toBe(1);
     expect(affinityScale(3)).toBeCloseTo(1.1);
     expect(affinityScale(5)).toBeCloseTo(1.2);
+  });
+});
+
+describe('remover companheira', () => {
+  it('clearWaifu zera a ativa e preserva a afinidade', () => {
+    const c = { ...selectWaifu(registered(), 'elena'), waifuAffinity: { elena: 4 } };
+    const d = clearWaifu(c);
+    expect(d.waifu).toBeUndefined();
+    expect(d.waifuAffinity).toEqual({ elena: 4 });
+    expect(affinityOf(d, 'elena')).toBe(4);
+  });
+
+  it('clearWaifu sem companheira não muda nada (idempotente)', () => {
+    const c = registered();
+    expect(clearWaifu(c)).toBe(c);
+    expect(clearWaifu(c).waifu).toBeUndefined();
+  });
+
+  it('depois de remover, a Waifu pode ser escolhida de novo com a afinidade de antes', () => {
+    const c = { ...selectWaifu(registered(), 'elena'), waifuAffinity: { elena: 3 } };
+    const d = selectWaifu(clearWaifu(c), 'elena');
+    expect(d.waifu).toBe('elena');
+    expect(affinityOf(d, 'elena')).toBe(3);
+  });
+
+  it('sem companheira não há passiva nem bônus de crítico', () => {
+    const f = playerFighter(clearWaifu(selectWaifu(registered(), 'elena')), slime);
+    expect(f.mods).toEqual([]);
+    expect(f.critDamageBonus).toBe(0);
+    expect(f.waifu).toBeUndefined();
   });
 });
 
@@ -312,5 +346,29 @@ describe('i18n e UI', () => {
     expect(html).toContain('Ativa');
     expect(html).toContain('Trocar no Deck');
     expect(html).not.toContain('data-waifu=');
+  });
+
+  it('o card mostra a classe, não o elemento (regra: só monstros/chefes têm elemento)', () => {
+    const html = page(registered(), ui('deck', 'companion'));
+    expect(html).toContain('Serena · Abençoada · Verena');
+    expect(html).toContain('Brava · Mágica · Verena');
+    expect(html).not.toContain('Serena · Luz · Verena');
+    expect(html).not.toContain('Brava · Fogo · Verena');
+    setLanguage('en');
+    const enHtml = page(registered(), ui('deck', 'companion'));
+    expect(enHtml).toContain('Serene · Blessed · Verena');
+    expect(enHtml).not.toContain('Serene · Light · Verena');
+  });
+
+  it('botão Remover na ativa: no resumo do Herói e na aba Companheira; depois de remover, o Herói não mostra card', () => {
+    const c = selectWaifu(registered(), 'elena');
+    expect(page(c, ui('personagem'))).toContain('Remover');
+    expect(page(c, ui('personagem'))).toContain('data-waifu-remove');
+    expect(page(c, ui('deck', 'companion'))).toContain('Remover');
+    expect(page(c, ui('deck', 'companion'))).toContain('data-waifu-remove');
+    const cleared = clearWaifu(c);
+    expect(page(cleared, ui('personagem'))).not.toContain('Companheira');
+    expect(page(cleared, ui('personagem'))).not.toContain('data-waifu-remove');
+    expect(page(cleared, ui('deck', 'companion'))).not.toContain('data-waifu-remove');
   });
 });

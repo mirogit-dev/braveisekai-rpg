@@ -142,10 +142,13 @@ function statsPanel(c: Character) {
   const rows: [string, string][] = [[t('ui.stats.fights'), fmt(s.fights)], [t('ui.stats.wins'), fmt(s.wins)], [t('ui.stats.losses'), fmt(s.losses)], [t('ui.stats.draws'), fmt(s.draws)], [t('ui.stats.fled'), fmt(s.fled)], [t('ui.stats.winrate'), s.fights ? `${Math.round((100 * s.wins) / s.fights)}%` : '—'], [t('ui.stats.bosses'), fmt(s.bosses)], [t('ui.stats.contracts'), fmt(s.contracts)], [t('ui.stats.work_cycles'), fmt(s.workCycles)], [t('ui.stats.items_gathered'), fmt(s.itemsGathered)], [t('ui.stats.crafted'), fmt(s.crafted)], [t('ui.stats.gold_earned'), fmt(s.goldEarned)]];
   return panel(t('ui.stats.title'), `<div class="stats">${rows.map(([l, x]) => `<span><small>${l}</small>${x}</span>`).join('')}</div><p class="hint">${t('ui.stats.since')}</p>`);
 }
-/** Companheira (0.6.24): a escolha/troca saiu da ficha do herói e vive
- * numa aba própria do Deck; no Herói só aparece a ativa, em resumo — e
- * nada, se nenhuma foi escolhida. Só as desbloqueadas são selecionáveis;
- * as bloqueadas mostram o requisito e o progresso até ele. O retrato usa
+/** Companheira (0.6.24, ajustes 0.6.25): a escolha/troca saiu da ficha
+ * do herói e vive numa aba própria do Deck; no Herói só aparece a ativa,
+ * em resumo — e nada, se nenhuma foi escolhida. Só as desbloqueadas são
+ * selecionáveis; as bloqueadas mostram o requisito e o progresso até ele.
+ * A ativa pode ser removida (`clearWaifu`, botão Remover no resumo e no
+ * card da ativa). O card mostra papel · classe · cidade — nunca elemento
+ * (regra: só monstros e chefes têm elemento). O retrato usa
  * o .webp quando entregue (`ART_READY`); antes disso, `art()` mostra o
  * glifo + ID — nunca uma imagem quebrada. */
 const waifuHearts = (affinity: number) => '♥'.repeat(affinity) + '♡'.repeat(Math.max(0, 5 - affinity));
@@ -171,10 +174,13 @@ function waifuCard(c: Character, w: (typeof WAIFUS)[number], mode: 'select' | 's
   const affinity = affinityOf(c, w.id);
   const isActive = c.waifu === w.id;
   const progress = waifuProgress(c, w.id);
+  const removeBtn = isActive ? `<button class="btn small" data-waifu-remove="1">${t('ui.hero.waifu_remove')}</button>` : '';
   const button = mode === 'summary'
-    ? `<button class="btn small" data-page="deck" data-deck-tab="companion">${t('ui.hero.waifu_change')}</button>`
-    : `<button class="btn small ${isActive ? '' : 'primary'}" data-waifu="${w.id}" ${off(!unlocked || isActive)}>${isActive ? t('ui.hero.waifu_chosen') : t('ui.hero.waifu_choose')}</button>`;
-  return `<article class="waifu-card ${isActive ? 'active' : ''} ${unlocked ? '' : 'locked'}"><div class="waifu-art">${art(`IMG_WAIFU_${w.id.toUpperCase()}`, 'heart', 'portrait')}${unlocked ? '' : `<span class="waifu-lock">${icon('lock')}</span>`}</div><div class="waifu-body"><div class="waifu-head"><b>${esc(waifuName(w.id))}</b>${isActive ? `<span class="tag">${t('ui.hero.waifu_chosen')}</span>` : ''}</div><small>${esc(waifuRole(w.id))} · ${esc(elementName(w.element))} · ${esc(w.city)}</small><p><b>${t('ui.hero.waifu_passive')}:</b> ${esc(waifuPassive(w.id))}</p><p><b>${t('ui.hero.waifu_intervention')}:</b> ${esc(waifuIntervention(w.id))}</p>${unlocked ? `<small><span class="hearts">${waifuHearts(affinity)}</span> ${isActive ? t('ui.hero.waifu_active', { name: waifuName(w.id), level: affinity }) : t('ui.hero.waifu_affinity', { level: affinity })} · ${t('ui.hero.waifu_skin')}</small>` : `<small>${icon('lock')} ${t('ui.hero.waifu_locked')} — ${esc(waifuUnlock(w.id))}</small><div class="meter-line"><i style="width:${progress}%"></i></div>`}${button}</div></article>`;
+    ? `<div class="row"><button class="btn small" data-page="deck" data-deck-tab="companion">${t('ui.hero.waifu_change')}</button>${removeBtn}</div>`
+    : isActive
+      ? `<div class="row"><button class="btn small" disabled>${t('ui.hero.waifu_chosen')}</button>${removeBtn}</div>`
+      : `<button class="btn small ${unlocked ? 'primary' : ''}" data-waifu="${w.id}" ${off(!unlocked)}>${t('ui.hero.waifu_choose')}</button>`;
+  return `<article class="waifu-card ${isActive ? 'active' : ''} ${unlocked ? '' : 'locked'}"><div class="waifu-art">${art(`IMG_WAIFU_${w.id.toUpperCase()}`, 'heart', 'portrait')}${unlocked ? '' : `<span class="waifu-lock">${icon('lock')}</span>`}</div><div class="waifu-body"><div class="waifu-head"><b>${esc(waifuName(w.id))}</b>${isActive ? `<span class="tag">${t('ui.hero.waifu_chosen')}</span>` : ''}</div><small>${esc(waifuRole(w.id))} · ${esc(classLabel(w.gameClass))} · ${esc(w.city)}</small><p><b>${t('ui.hero.waifu_passive')}:</b> ${esc(waifuPassive(w.id))}</p><p><b>${t('ui.hero.waifu_intervention')}:</b> ${esc(waifuIntervention(w.id))}</p>${unlocked ? `<small><span class="hearts">${waifuHearts(affinity)}</span> ${isActive ? t('ui.hero.waifu_active', { name: waifuName(w.id), level: affinity }) : t('ui.hero.waifu_affinity', { level: affinity })} · ${t('ui.hero.waifu_skin')}</small>` : `<small>${icon('lock')} ${t('ui.hero.waifu_locked')} — ${esc(waifuUnlock(w.id))}</small><div class="meter-line"><i style="width:${progress}%"></i></div>`}${button}</div></article>`;
 }
 /** Seleção completa das 6 Waifus (aba Companheira do Deck). */
 function waifuSelectPanel(c: Character) {
