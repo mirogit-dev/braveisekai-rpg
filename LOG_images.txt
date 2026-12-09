@@ -11,8 +11,8 @@ COMO USAR (para a IA que vai gerar as imagens)
 COMO INTEGRAR (para o programador)
 Salvar em public/art/<ID>.webp e incluir o ID em src/data/art.ts (ART_READY). Os testes conferem os dois.
 
-RESUMO: 347 espaços de imagem | 94 entregues | 253 pendentes
-- 1. Personagem, cidades e identidade: 18 (3 pendentes)
+RESUMO: 353 espaços de imagem | 100 entregues | 253 pendentes
+- 1. Personagem, cidades e identidade: 24 (3 pendentes)
 - 2. Monstros e oponentes: 34 (0 pendentes)
 - 3. Regiões, lugares e telas: 45 (0 pendentes)
 - 4. Itens: 55 (55 pendentes)
@@ -115,6 +115,48 @@ ARQUIVO: IMG_CLASS_RENEGADE.webp
 ONDE APARECE: Escolha de classe
 TAMANHO: 768x768 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: andarilho sombrio adulto encapuzado, noite de lua cheia e ruínas, moldura ornamental dourada. Composição: Personagem centralizado, da cintura para cima, com a mesma moldura ornamental dourada das 4 classes. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_WAIFU_ELENA
+STATUS: ENTREGUE
+ARQUIVO: IMG_WAIFU_ELENA.webp
+ONDE APARECE: Ficha do herói: Companheira
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Elena, mulher adulta serena de cabelos longos loiros dourados e olhos âmbar, vestes brancas e douradas modestas de sacerdotisa, luz sagrada suave brilhando nas mãos, sorriso gentil. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_WAIFU_SYLPHIE
+STATUS: ENTREGUE
+ARQUIVO: IMG_WAIFU_SYLPHIE.webp
+ONDE APARECE: Ficha do herói: Companheira
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Sylphie, mulher adulta serena de cabelos longos verde-esmeralda com pequenas folhas e olhos verdes, vestido fluido de espírito da floresta em verdes e dourado, pétalas e folhas ao vento ao redor, sorriso calmo e gentil. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_WAIFU_IGNIS_LIA
+STATUS: ENTREGUE
+ARQUIVO: IMG_WAIFU_IGNIS_LIA.webp
+ONDE APARECE: Ficha do herói: Companheira
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Ignis-Lia, mulher adulta brava de cabelos vermelho-alaranjados de fogo e olhos âmbar, armadura de valquíria carmesim e dourada, brasas e pequenas chamas dançando ao redor da mão erguida, expressão confiante e ousada. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_WAIFU_MORGANA
+STATUS: ENTREGUE
+ARQUIVO: IMG_WAIFU_MORGANA.webp
+ONDE APARECE: Ficha do herói: Companheira
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Morgana, mulher adulta brava de cabelos longos negro-violeta e olhos violeta brilhantes, vestido elegante de feiticeira escura com ornamentos prateados, magia abissal púrpura brilhando nos dedos, sorriso misterioso e sutil. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_WAIFU_FREYA
+STATUS: ENTREGUE
+ARQUIVO: IMG_WAIFU_FREYA.webp
+ONDE APARECE: Ficha do herói: Companheira
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Freya, mulher adulta equilibrada de cabelos longos azul-água e olhos azuis calmos, vestido fluido azul-água com ornamentos prateados de ondas, magia de água suave ondulando ao redor, expressão serena e confiante. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_WAIFU_KAELEN
+STATUS: ENTREGUE
+ARQUIVO: IMG_WAIFU_KAELEN.webp
+ONDE APARECE: Ficha do herói: Companheira
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Kaelen, mulher adulta equilibrada de cabelos longos castanho-terra com ornamentos dourados e olhos castanho-dourados, traje régio em tons de bronze e terra com motivos de pedra e gemas, magia dourada de terra brilhando ao redor, expressão calma e digna. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_CITY_VERENA
 STATUS: ENTREGUE

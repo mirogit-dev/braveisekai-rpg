@@ -57,6 +57,12 @@ GODDESS_BANNER|a Deusa da Luz em seu templo de luz, panorama com a Deusa à dire
 BOON_WEALTH|bênção A Riqueza: mãos de luz oferecendo moedas e gemas
 BOON_DIVINE_POWER|bênção O Poder Divino: espada envolta em aura divina dourada
 BOON_WORKER|bênção O Trabalhador: ferramentas de coleta e cesta farta iluminadas
+WAIFU_ELENA|Elena, mulher adulta serena de cabelos longos loiros dourados e olhos âmbar, vestes brancas e douradas modestas de sacerdotisa, luz sagrada suave brilhando nas mãos, sorriso gentil
+WAIFU_SYLPHIE|Sylphie, mulher adulta serena de cabelos longos verde-esmeralda com pequenas folhas e olhos verdes, vestido fluido de espírito da floresta em verdes e dourado, pétalas e folhas ao vento ao redor, sorriso calmo e gentil
+WAIFU_IGNIS_LIA|Ignis-Lia, mulher adulta brava de cabelos vermelho-alaranjados de fogo e olhos âmbar, armadura de valquíria carmesim e dourada, brasas e pequenas chamas dançando ao redor da mão erguida, expressão confiante e ousada
+WAIFU_MORGANA|Morgana, mulher adulta brava de cabelos longos negro-violeta e olhos violeta brilhantes, vestido elegante de feiticeira escura com ornamentos prateados, magia abissal púrpura brilhando nos dedos, sorriso misterioso e sutil
+WAIFU_FREYA|Freya, mulher adulta equilibrada de cabelos longos azul-água e olhos azuis calmos, vestido fluido azul-água com ornamentos prateados de ondas, magia de água suave ondulando ao redor, expressão serena e confiante
+WAIFU_KAELEN|Kaelen, mulher adulta equilibrada de cabelos longos castanho-terra com ornamentos dourados e olhos castanho-dourados, traje régio em tons de bronze e terra com motivos de pedra e gemas, magia dourada de terra brilhando ao redor, expressão calma e digna
 JOB_FLORES|colheita de flores orvalhadas, cesta e tesoura de poda
 JOB_MINERIOS|picareta e veio de minério brilhante em rocha
 JOB_AGRICULTURA|campo de trigo dourado com foice e fardos

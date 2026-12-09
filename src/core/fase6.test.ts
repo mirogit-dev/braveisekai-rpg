@@ -21,6 +21,10 @@
 // 6 data.element.* e ui.hunt.species_element; o template "{species} ·
 // {element}" é idêntico nos 3 idiomas; "Slime"/"Goblin"/"Elemental" são
 // idênticos em EN; em ES somam "Constructo", "Mítico", "Planta" e "Neutro").
+// 1052 após a Opção 2, Fase 1 (0.6.20): 41 chaves novas (1 data.element.luz,
+// 24 data.waifu.*, 8 ui.hero.waifu_*, 6 core.combat.waifu_* e 2
+// core.error.waifu_*; os 6 nomes são idênticos em EN/ES e os 6 papéis e a
+// "Luz" são idênticos em ES).
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -86,11 +90,12 @@ const EN_IDENTICAL = [
   'core.combat.card_play', 'core.combat.drop', 'core.combat.mana_note', 'core.work.event_bad',
   'data.card.mage_28_supernova.name', 'data.species.elemental', 'data.species.goblin', 'data.species.slime',
   'data.stat.atk', 'data.stat.xp',
+  'data.waifu.elena.name', 'data.waifu.freya.name', 'data.waifu.ignis_lia.name', 'data.waifu.kaelen.name', 'data.waifu.morgana.name', 'data.waifu.sylphie.name',
   'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09',
   'ui.currency.seals', 'ui.hero.rank', 'ui.hunt.species_element', 'ui.nav.deck', 'ui.theme.aincrad.name',
 ];
-// ES — os 79 cognatos legítimos de data.* (já listados em data-names.test.ts)
-// + 55 valores fora de data.* que são grafia correta em ES (ex.: "Atributos",
+// ES — os 92 cognatos legítimos de data.* (já listados em data-names.test.ts)
+// + 56 valores fora de data.* que são grafia correta em ES (ex.: "Atributos",
 // "Derrota", "Mercado", "Poder", "Todas", "Sistema", "Contratos", "15 minutos",
 // "Deck" como empréstimo usado no jogo) ou templates sem texto.
 const ES_IDENTICAL = [
@@ -110,7 +115,7 @@ const ES_IDENTICAL = [
   'data.card.reneg_22_miasma.name', 'data.card.reneg_27_hydra_venom.name',
   'data.city.kaelis.inn', 'data.city.zarik.tavern',
   'data.class.magical', 'data.class.physical', 'data.class.renegade',
-  'data.element.neutro',
+  'data.element.luz', 'data.element.neutro',
   'data.event.algodao.good.fardo_intacto',
   'data.item.escama_de_wyvern', 'data.item.escama_ignea', 'data.item.fragmento_runico', 'data.item.garra_de_yeti',
   'data.item.gel_de_slime', 'data.item.nucleo_de_mitril', 'data.item.pluma_de_grifo', 'data.item.seda_ignifuga',
@@ -124,13 +129,16 @@ const ES_IDENTICAL = [
   'data.scroll.atk.label', 'data.scroll.xp.label', 'data.stat.atk', 'data.stat.xp',
   'data.species.constructo', 'data.species.elemental', 'data.species.goblin', 'data.species.mitico',
   'data.species.planta', 'data.species.slime',
+  'data.waifu.elena.name', 'data.waifu.elena.role', 'data.waifu.freya.name', 'data.waifu.freya.role',
+  'data.waifu.ignis_lia.name', 'data.waifu.ignis_lia.role', 'data.waifu.kaelen.name', 'data.waifu.kaelen.role',
+  'data.waifu.morgana.name', 'data.waifu.morgana.role', 'data.waifu.sylphie.name', 'data.waifu.sylphie.role',
   'ui.action.deck', 'ui.action.inventory', 'ui.action.settings',
   'ui.arena.continue', 'ui.arena.defeat', 'ui.arena.draw', 'ui.arena.full_log', 'ui.arena.turn',
   'ui.aria.settings', 'ui.attr.power', 'ui.attr.title', 'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09', 'ui.cardkind.attack', 'ui.city.market',
   'ui.create.sex.male', 'ui.deck.equip', 'ui.deck.equipped', 'ui.deck.filter.all',
   'ui.guild.abandon', 'ui.guild.claim', 'ui.guild.deliver_target', 'ui.guild.kill_target', 'ui.guild.register_title',
   'ui.work.posture', 'ui.work.posture_ambitious', 'ui.work.posture_balanced', 'ui.work.posture_cautious', 'ui.work.posture_current',
-  'ui.hero.open_deck', 'ui.hunt.level', 'ui.hunt.level_range', 'ui.hunt.species_element',
+  'ui.hero.open_deck', 'ui.hero.waifu_locked', 'ui.hunt.level', 'ui.hunt.level_range', 'ui.hunt.species_element',
   'ui.ifa.cycle', 'ui.ifa.cycle_count', 'ui.ifa.left',
   'ui.inv.discard', 'ui.inv.kicker', 'ui.inv.sell_one', 'ui.inv.use',
   'ui.life.days', 'ui.nav.deck', 'ui.nav.inventory', 'ui.notices.all', 'ui.notices.cat_system',
@@ -151,17 +159,17 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1011 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1011);
-    expect(Object.keys(en)).toHaveLength(1011);
-    expect(Object.keys(es)).toHaveLength(1011);
+  it('os 3 arquivos têm 1052 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1052);
+    expect(Object.keys(en)).toHaveLength(1052);
+    expect(Object.keys(es)).toHaveLength(1052);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
     const dataKeys = (j: Record<string, unknown>) => Object.keys(j).filter((k) => k.startsWith('data.')).length;
-    expect(dataKeys(pt)).toBe(592);
-    expect(dataKeys(en)).toBe(592);
-    expect(dataKeys(es)).toBe(592);
+    expect(dataKeys(pt)).toBe(617);
+    expect(dataKeys(en)).toBe(617);
+    expect(dataKeys(es)).toBe(617);
   });
 
   it('valores idênticos ao PT são só o allowlist final (qualquer outro é vazamento)', () => {
@@ -170,7 +178,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1011 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1052 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });

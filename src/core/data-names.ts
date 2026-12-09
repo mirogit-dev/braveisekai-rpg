@@ -23,6 +23,15 @@ export const monsterName = (id: string) => t(`data.monster.${id}`);
  * canônico em PT; a exibição usa o idioma ativo. */
 export const speciesName = (id: string) => t(`data.species.${id}`);
 export const elementName = (id: string) => t(`data.element.${id}`);
+
+/** Nome da Waifu (Opção 2, Fase 1 — GDD 0.6.20; `data.waifu.*`). */
+export const waifuName = (id: string) => t(`data.waifu.${id}.name`);
+/** Papel da Waifu (Serena/Brava/Equilibrada). */
+export const waifuRole = (id: string) => t(`data.waifu.${id}.role`);
+/** Descrição da Waifu: papel, passiva, intervenção e valores [PROV]. */
+export const waifuDescription = (id: string) => t(`data.waifu.${id}.desc`);
+/** Requisito de desbloqueio da Waifu (rank + nível). */
+export const waifuUnlock = (id: string) => t(`data.waifu.${id}.unlock`);
 export const itemName = (id: string) => t(`data.item.${id}`);
 export const regionName = (id: string) => t(`data.region.${id}`);
 export const professionName = (id: string) => t(`data.profession.${id}`);

@@ -3,8 +3,9 @@ import type { Card, Character } from './types';
 import { ALL_CARDS, CARD_BY_ID, addGold, addItem, addXp, countStats, effectBonus, notice } from './rules';
 import { parseEffect, type Dot, type Mod, type Stat } from './effects';
 import { t } from './i18n';
-import { cardName, itemName, monsterName } from './data-names';
+import { cardName, itemName, monsterName, waifuName } from './data-names';
 import { findMonsterById, type Monster, type Region } from './monsters';
+import { MAX_AFFINITY, WAIFU_BY_ID, affinityOf, affinityScale, waifuPassiveMods } from './waifus';
 
 export type Rng = () => number;
 export type Outcome = 'victory' | 'defeat' | 'draw' | 'fled';
@@ -14,10 +15,14 @@ export interface Fighter {
   deck: Card[]; pile: Card[]; shields: Shield[]; dots: Dot[]; mods: Mod[]; dodge: number; stunned: boolean; immune: number;
   agony?: { damage: number; turns: number }; hots: { hp: number; mana: number; turns: number }[];
   potions: number; lastTaken: number; damageBonus: number; guard: number; boss: boolean; npc: boolean;
+  /** Companheira (Opção 2, Fase 1): ativa em `playerFighter`; `waifuUsed`
+   * marca a intervenção única por luta; `critDamageBonus` é o +10% de dano
+   * crítico da Morgana (a passiva não cabe em `Mod`, que não tem `critDamage`). */
+  waifu?: { id: string; affinity: number; level: number }; waifuUsed?: boolean; critDamageBonus?: number;
 }
 
 export function makeFighter(p: Partial<Fighter> & Pick<Fighter, 'name' | 'hp' | 'maxHp' | 'mana' | 'maxMana' | 'power' | 'resistance' | 'luck' | 'deck'>): Fighter {
-  return { pile: [], shields: [], dots: [], mods: [], dodge: 0, stunned: false, immune: 0, hots: [], potions: 0, lastTaken: 0, damageBonus: 0, guard: 0, boss: false, npc: false, ...p };
+  return { pile: [], shields: [], dots: [], mods: [], dodge: 0, stunned: false, immune: 0, hots: [], potions: 0, lastTaken: 0, damageBonus: 0, guard: 0, boss: false, npc: false, critDamageBonus: 0, ...p };
 }
 
 /** Monstro segue a lógica de personagem: mesmos pontos de atributo, cartas por nível e deck do mesmo tamanho. */
@@ -143,7 +148,7 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
       if (rng() * 100 < stat(self, 'luck') + stat(self, 'crit') + e.critChance + ambush) {
         // Base provisória de 150%; Poder aumenta e Resistência reduz o dano crítico.
         const guard = stat(foe, 'resistance') + foe.shields.reduce((a, s) => Math.max(a, s.critGuard), 0);
-        dmg *= 1 + Math.max(0, 50 + stat(self, 'power') + e.critDamage - guard) / 100;
+        dmg *= 1 + Math.max(0, 50 + stat(self, 'power') + e.critDamage + (self.critDamageBonus ?? 0) - guard) / 100;
         crits++;
       }
       dmg *= 1 + (self.damageBonus + stat(self, 'damage')) / 100;
@@ -207,6 +212,82 @@ function draw(f: Fighter, rng: Rng) {
   return f.pile.splice(Math.floor(rng() * f.pile.length), 1)[0];
 }
 
+/** Dano mágico da intervenção por Waifu [PROV] (Nv × perLevel + Poder × perPower). */
+const WAIFU_DAMAGE: Record<string, { perLevel: number; perPower: number }> = {
+  ignis_lia: { perLevel: 9.6, perPower: 10.8 },
+  morgana: { perLevel: 11.2, perPower: 12 },
+  freya: { perLevel: 6.8, perPower: 8.4 },
+  kaelen: { perLevel: 7.6, perPower: 9 },
+};
+/** Barreira da intervenção por Waifu [PROV] (Nv × perLevel + Resistência × perResistance). */
+const WAIFU_BARRIER: Record<string, { perLevel: number; perResistance: number }> = {
+  freya: { perLevel: 5.6, perResistance: 7.2 },
+  kaelen: { perLevel: 6.4, perResistance: 8.4 },
+};
+
+/** Intervenção da companheira (Opção 2, Fase 1): 1x por luta, no início do
+ * turno do jogador — HP < 30% (Elena/Sylphie) ou turno 8 (as outras).
+ * Não dispara se a luta já acabou (o chamador verifica `over()` antes) e
+ * dispara mesmo se o jogador estiver atordoado (a companheira age sozinha).
+ * Valores [PROV], escalados pela afinidade. Reusa `hurt()`, dots, hots,
+ * shields e mods existentes; registra uma linha no log (chave i18n). */
+function triggerWaifu(self: Fighter, foe: Fighter, turn: number, log: string[]) {
+  const w = self.waifu;
+  if (!w || self.waifuUsed) return;
+  const def = WAIFU_BY_ID[w.id as keyof typeof WAIFU_BY_ID];
+  if (!def) return;
+  const scale = affinityScale(w.affinity);
+  if (def.trigger === 'lowHp' && self.hp >= self.maxHp * 0.3) return;
+  if (def.trigger === 'turn8' && turn < 8) return;
+  self.waifuUsed = true;
+  const base = { turn, name: self.name, waifu: waifuName(w.id) };
+  const power = stat(self, 'power');
+  const resistance = stat(self, 'resistance');
+  if (w.id === 'elena') {
+    // Cura 25% do HP máx + purifica debuffs.
+    const heal = Math.floor(self.maxHp * 0.25 * scale);
+    const done = Math.min(heal, self.maxHp - self.hp);
+    self.hp += done;
+    self.mods = self.mods.filter((m) => m.target !== 'foe');
+    self.dots = [];
+    self.agony = undefined;
+    log.push(t('core.combat.waifu_heal', { ...base, amount: done }));
+    return;
+  }
+  if (w.id === 'sylphie') {
+    // HoT de 8% do HP máx/turno por 3 turnos.
+    const per = Math.floor(self.maxHp * 0.08 * scale);
+    self.hots.push({ hp: per, mana: 0, turns: 3 });
+    log.push(t('core.combat.waifu_hot', { ...base, amount: per }));
+    return;
+  }
+  const f = WAIFU_DAMAGE[w.id];
+  if (w.id === 'morgana') foe.shields = []; // destrói 100% das barreiras antes do dano
+  const dealt = hurt(foe, self, Math.floor((w.level * f.perLevel + power * f.perPower) * scale), true, 0, log);
+  if (w.id === 'ignis_lia') {
+    // Queimadura (Nv × 1,6/turno por 3 turnos).
+    foe.dots.push({ kind: 'burn', perTurn: Math.floor(w.level * 1.6 * scale), turns: 3, stacks: 1 });
+    log.push(t('core.combat.waifu_damage', { ...base, damage: dealt }));
+  } else if (w.id === 'morgana') {
+    log.push(t('core.combat.waifu_shatter', { ...base, target: foe.name, damage: dealt }));
+  } else {
+    const b = WAIFU_BARRIER[w.id];
+    const value = Math.floor((w.level * b.perLevel + resistance * b.perResistance) * scale);
+    self.shields.push(
+      { value, turns: 1, vs: 'physical', reflect: 0, counter: 0, critGuard: 0 },
+      { value, turns: 1, vs: 'magical', reflect: 0, counter: 0, critGuard: 0 },
+    );
+    if (w.id === 'freya') {
+      log.push(t('core.combat.waifu_barrier', { ...base, damage: dealt, value }));
+    } else {
+      // Kaelen: −20% Poder do alvo por 2 turnos (turns 3: a contagem cai
+      // no início do turno do alvo, então cobre os turnos 8 e 9).
+      foe.mods.push({ target: 'foe', stat: 'power', value: -20, flat: false, turns: 3 });
+      log.push(t('core.combat.waifu_weaken', { ...base, damage: dealt, value, target: foe.name }));
+    }
+  }
+}
+
 /** Um passo da luta, usado para reproduzir o combate na tela. */
 export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; }
 export interface Side { name: string; maxHp: number; maxMana: number; hp: number; mana: number; }
@@ -230,6 +311,12 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
       startTurn(self, turn, log);
       record(self, mark);
       if (over()) break;
+      if (self === player) {
+        mark = log.length;
+        triggerWaifu(self, foe, turn, log);
+        record(self, mark);
+        if (over()) break;
+      }
       mark = log.length;
       if (self.stunned) { self.stunned = false; log.push(t('core.combat.stunned', { turn, name: self.name })); record(self, mark); continue; }
       const card = draw(self, rng);
@@ -259,11 +346,17 @@ export function huntBlock(c: Character) {
 
 export function playerFighter(c: Character, foe: Monster): Fighter {
   const npcGuard = c.goddessBonus === 'worker' && foe.npc;
+  const waifu = c.waifu ? WAIFU_BY_ID[c.waifu as keyof typeof WAIFU_BY_ID] : undefined;
+  const mods: Mod[] = [];
+  if (npcGuard) mods.push({ target: 'self', stat: 'resistance', value: 10, flat: false, turns: 999 });
+  if (waifu) mods.push(...waifuPassiveMods(waifu.id));
   return makeFighter({
     name: c.name, hp: c.hp, maxHp: c.maxHp, mana: c.mana, maxMana: c.maxMana, power: c.power, resistance: c.resistance,
     luck: c.luck + effectBonus(c, 'luck'), deck: c.deck.map((id) => CARD_BY_ID.get(id)!).filter(Boolean),
     damageBonus: effectBonus(c, 'ATK') + (c.goddessBonus === 'divine_power' ? (foe.boss ? 20 : 15) : 0),
-    mods: npcGuard ? [{ target: 'self', stat: 'resistance', value: 10, flat: false, turns: 999 }] : [],
+    mods,
+    critDamageBonus: waifu?.id === 'morgana' ? 10 : 0,
+    waifu: waifu ? { id: waifu.id, affinity: affinityOf(c, waifu.id), level: c.level } : undefined,
   });
 }
 
@@ -290,6 +383,11 @@ export function fight(c: Character, monsterId: string, rng: Rng = Math.random) {
       const qty = rng() < player.luck / 200 ? 2 : 1;
       n = addItem(n, monster.drop, 'drops', qty, Math.max(3, monster.level * 2) * (monster.boss ? 5 : 1));
       summary.push(t('core.combat.drop', { qty, item: itemName(monster.drop) }));
+    }
+    // Afinidade: +1 por vitória com a Waifu equipada, teto 5 (Opção 2, Fase 1).
+    if (c.waifu) {
+      const next = Math.min(MAX_AFFINITY, affinityOf(n, c.waifu) + 1);
+      n = { ...n, waifuAffinity: { ...n.waifuAffinity, [c.waifu]: next } };
     }
   } else if (result.outcome === 'defeat') {
     const lost = c.gold < 10 ? 0 : Math.floor(c.gold * 0.1);

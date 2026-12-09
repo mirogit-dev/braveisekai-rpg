@@ -43,6 +43,12 @@ export interface Character {
   contractsDone: Record<string, number>;
   /** Herdeiro: o título é gerado na exibição a partir destes dois campos (Fase 4, lote 1). */
   heirSex?: Character['sex']; heirAncestor?: string; familyDiscount?: boolean;
+  /** Companheira ativa (Opção 2, Fase 1 — GDD 0.6.20): ID estável da Waifu.
+   * A afinidade vive no mapa `waifuAffinity` (1–5 por Waifu, padrão 1 ao
+   * desbloquear) para sobreviver à troca de companheira. Saves antigos sem
+   * os campos = sem companheira; nenhum dos dois quebra o save. */
+  waifu?: string;
+  waifuAffinity?: Record<string, number>;
   stats: Stats; boardRefresh?: { window: number; count: number };
   examNotified?: Rank; boardWindow?: number; seenVersion?: string; lastBackup?: number; backupReminder?: number;
   idle?: IdleJob; activeEffects: ActiveEffect[];

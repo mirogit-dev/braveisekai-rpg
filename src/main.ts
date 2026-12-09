@@ -9,6 +9,7 @@ import { itemName, resolveParams } from './core/data-names';
 import { CURRENT_VERSION, SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
+import { selectWaifu } from './core/waifus';
 import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
 import type { Character, City, Profession, WorkChoice, WorkPosture } from './core/types';
 
@@ -156,6 +157,7 @@ function handle(el: HTMLElement) {
   if (d.add) return update({ ...c, deck: addCardToDeck(c.deck, d.add, c.level) });
   if (d.remove) return update({ ...c, deck: removeCardFromDeck(c.deck, Number(d.remove)) });
   if (d.attribute) return update(spendAttributePoint(c, d.attribute as 'power' | 'resistance' | 'luck'));
+  if (d.waifu) return update(selectWaifu(c, d.waifu));
   if (d.fight || d.exam || d.duel) {
     const target = (d.fight ?? d.exam ?? d.duel)!;
     const r = hunt(c, target, !!d.exam);

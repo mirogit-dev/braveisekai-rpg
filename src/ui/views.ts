@@ -1,7 +1,8 @@
 import type { Card, Character, GameClass, GoddessBonus, Lineage, NoticeCategory } from '../core/types';
 import { CITIES, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, emptyStats, isUsable, rankTitle, getCardsForClass, serviceCost, shortGold, travelBlock, xpToNext } from '../core/rules';
 import { REGIONS, findMonsterById } from '../core/monsters';
-import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, professionName, regionName, resolveParams, scrollLabel, speciesName, statLabel, targetName } from '../core/data-names';
+import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, professionName, regionName, resolveParams, scrollLabel, speciesName, statLabel, targetName, waifuDescription, waifuName, waifuRole, waifuUnlock } from '../core/data-names';
+import { WAIFUS, affinityOf, isWaifuUnlocked } from '../core/waifus';
 import { huntBlock, type Frame, type Outcome, type Side } from '../core/combat';
 import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, eventChoices, eventLine, manaUnit, previewWork, summarizeEvents } from '../core/work';
@@ -136,6 +137,19 @@ function statsPanel(c: Character) {
   const rows: [string, string][] = [[t('ui.stats.fights'), fmt(s.fights)], [t('ui.stats.wins'), fmt(s.wins)], [t('ui.stats.losses'), fmt(s.losses)], [t('ui.stats.draws'), fmt(s.draws)], [t('ui.stats.fled'), fmt(s.fled)], [t('ui.stats.winrate'), s.fights ? `${Math.round((100 * s.wins) / s.fights)}%` : '—'], [t('ui.stats.bosses'), fmt(s.bosses)], [t('ui.stats.contracts'), fmt(s.contracts)], [t('ui.stats.work_cycles'), fmt(s.workCycles)], [t('ui.stats.items_gathered'), fmt(s.itemsGathered)], [t('ui.stats.crafted'), fmt(s.crafted)], [t('ui.stats.gold_earned'), fmt(s.goldEarned)]];
   return panel(t('ui.stats.title'), `<div class="stats">${rows.map(([l, x]) => `<span><small>${l}</small>${x}</span>`).join('')}</div><p class="hint">${t('ui.stats.since')}</p>`);
 }
+/** Companheira (Opção 2, Fase 1): escolha/troca na ficha do herói. Só as
+ * desbloqueadas são selecionáveis; as bloqueadas mostram o requisito. O
+ * retrato usa o .webp quando entregue (`ART_READY`); antes disso, `art()`
+ * mostra o glifo + ID — nunca uma imagem quebrada. */
+function waifuPanel(c: Character) {
+  const rows = WAIFUS.map((w) => {
+    const unlocked = isWaifuUnlocked(c, w.id);
+    const affinity = affinityOf(c, w.id);
+    const isActive = c.waifu === w.id;
+    return `<article class="pick waifu ${isActive ? 'active' : ''} ${unlocked ? '' : 'locked'}">${art(`IMG_WAIFU_${w.id.toUpperCase()}`, 'heart', 'portrait')}<b>${esc(waifuName(w.id))}</b><small>${esc(waifuRole(w.id))} · ${esc(elementName(w.element))} · ${esc(w.city)}</small><p>${esc(waifuDescription(w.id))}</p><small>${isActive ? t('ui.hero.waifu_active', { name: waifuName(w.id), level: affinity }) : unlocked ? t('ui.hero.waifu_affinity', { level: affinity }) : `${t('ui.hero.waifu_locked')} — ${esc(waifuUnlock(w.id))}`}</small><small>${t('ui.hero.waifu_skin')}</small><button class="btn small ${isActive ? '' : 'primary'}" data-waifu="${w.id}" ${off(!unlocked || isActive)}>${isActive ? t('ui.hero.waifu_chosen') : t('ui.hero.waifu_choose')}</button></article>`;
+  }).join('');
+  return panel(t('ui.hero.waifu_title'), `${c.waifu ? '' : `<p class="hint">${t('ui.hero.waifu_none')}</p>`}<div class="pick-grid three">${rows}</div>`);
+}
 function characterView(c: Character) {
   const attrs = [[t('ui.attr.power'), 'power', c.power, 'swords', t('ui.attr.power_desc')], [t('ui.attr.resistance'), 'resistance', c.resistance, 'shield', t('ui.attr.resistance_desc')], [t('ui.attr.luck'), 'luck', c.luck, 'star', t('ui.attr.luck_desc')]] as const;
   return `<section class="hero class-${c.gameClass}">${art(avatarOf(c.avatar).image, 'hero', 'portrait')}<div class="hero-info"><span class="kicker">${classLabel(c.gameClass)} · ${c.city}</span><h1>${esc(c.name)}</h1><p>${t(SEX_LABEL[c.sex])} · ${t('ui.hero.age_years', { age: c.age })}${[rankTitle(c.guildRank), c.heirSex && c.heirAncestor ? heirDisplayTitle(c.heirSex, c.heirAncestor) : ''].filter(Boolean).map((x) => ` · ${esc(x)}`).join('')}</p><div class="chips"><span class="chip level">${t('ui.hero.level', { level: c.level })}</span><span class="chip">${c.guildRank === 'Sem registro' ? t('ui.hero.no_guild') : t('ui.hero.rank', { rank: c.guildRank })}</span><span class="chip">${icon(GODDESS_GLYPH[c.goddessBonus])}${goddessName(c.goddessBonus)}</span></div></div></section>${vitals(c)}
@@ -143,6 +157,7 @@ function characterView(c: Character) {
   ${lifePanel(c)}
   ${panel(t('ui.attr.title'), `<div class="attrs">${attrs.map(([n, k, v, g, d]) => `<div class="attr ${k}"><span class="medal">${icon(g)}</span><div><b>${n}</b><small>${d}</small><div class="pips"><i style="width:${pct(v, 100)}%"></i></div></div><strong>${v}</strong><button class="btn round" data-attribute="${k}" aria-label="${t('ui.attr.add_point', { name: n })}" ${off(c.freeAttributePoints <= 0 || v >= attributeCap(c.level))}>${icon('plus')}</button></div>`).join('')}</div><p class="hint">${t('ui.attr.cap', { cap: attributeCap(c.level) })}</p>`, t('ui.attr.free_points', { count: c.freeAttributePoints }))}
   ${panel(t('ui.hero.blessing'), `<p class="hint">${goddessDescription(c.goddessBonus)}</p><div class="stats"><span><small>${t('ui.currency.gold')}</small>${fmt(c.gold)}</span><span><small>PMG</small>${fmt(c.guildMerit)}</span><span><small>${t('ui.currency.seals')}</small>${c.seals}</span><span><small>${t('ui.hero.deck_cards')}</small>${c.deck.length}/20</span></div>`)}
+  ${waifuPanel(c)}
   ${statsPanel(c)}
   ${panel(t('ui.hero.effects'), c.activeEffects.map((e) => `<p class="effect">${icon('spark')}<b>${esc(effectName(e.effectId))}</b> +${e.value} ${statLabel(e.stat)} <small>${t('ui.hero.effect_until', { date: date(e.endsAt) })}</small></p>`).join('') || `<p class="hint">${t('ui.hero.no_effects')}</p>`)}`;
 }

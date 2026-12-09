@@ -3,6 +3,7 @@ import { t } from './i18n';
 import { getLanguage, isLanguage } from './i18n';
 import { CARD_BY_ID, CITIES, GODDESS_BONUSES, TOTAL_XP_TO_100, emptyStats, maxHpFor, maxManaFor } from './rules';
 import { CONTRACTS, RANKS } from './guild';
+import { MAX_AFFINITY, WAIFU_IDS } from './waifus';
 const KEY = 'brave-isekai-save';
 /** Nome histórico, da v2: NÃO renomear — backups já guardados usam esta
  * chave (o save atual é v4) e renomear órfã os backups existentes. */
@@ -39,6 +40,19 @@ const migrateTransaction = (x: any) => {
   return { label, amount: num(x.amount), at: num(x.at) };
 };
 
+/** Afinidade por Waifu (Opção 2, Fase 1): só IDs conhecidos, valores 1–5
+ * (fora da faixa é preso ao intervalo; mapa vazio some do save). */
+const waifuAffinity = (v: unknown) => {
+  if (!v || typeof v !== 'object') return undefined;
+  const out: Record<string, number> = {};
+  for (const [id, raw] of Object.entries(v as Record<string, unknown>)) {
+    if ((WAIFU_IDS as string[]).includes(id) && typeof raw === 'number' && Number.isFinite(raw)) {
+      out[id] = Math.min(MAX_AFFINITY, Math.max(1, Math.floor(raw)));
+    }
+  }
+  return Object.keys(out).length ? out : undefined;
+};
+
 /** Valida e normaliza um save da versão atual (4). Saves de versão anterior
  * são incompatíveis e rejeitados — o jogo começa do zero (decisão do Pablo,
  * 07/12/2026: beta em que só ele joga para testar). */
@@ -68,6 +82,10 @@ export function migrate(data: any): SaveData {
     contracts: list(old.contracts).filter((a) => CONTRACTS.some((x) => x.id === a.id)).map((a) => ({ id: a.id, progress: num(a.progress), notified: a.notified === true })),
     contractsDone: old.contractsDone && typeof old.contractsDone === 'object' ? old.contractsDone : {},
     idle: idleJob(old.idle, city),
+    // Companheira (Opção 2, Fase 1): ID desconhecido some; saves antigos
+    // sem os campos = sem companheira (sem quebra de save).
+    waifu: typeof old.waifu === 'string' && (WAIFU_IDS as string[]).includes(old.waifu) ? old.waifu : undefined,
+    waifuAffinity: waifuAffinity(old.waifuAffinity),
   };
   // Idioma do save (Fase 0): saves antigos não têm o campo e ficam em pt-BR.
   const language = isLanguage(data?.language) ? data.language : 'pt-BR';
