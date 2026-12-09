@@ -19,6 +19,10 @@ import { eventLine, isWorkPosture, summarizeEvents } from './work';
 const hasDataKey = (key: string) => key in ptBR;
 
 export const monsterName = (id: string) => t(`data.monster.${id}`);
+/** Espécie e elemento do monstro (Opção 2, Fase 0): o ID é o slug do nome
+ * canônico em PT; a exibição usa o idioma ativo. */
+export const speciesName = (id: string) => t(`data.species.${id}`);
+export const elementName = (id: string) => t(`data.element.${id}`);
 export const itemName = (id: string) => t(`data.item.${id}`);
 export const regionName = (id: string) => t(`data.region.${id}`);
 export const professionName = (id: string) => t(`data.profession.${id}`);

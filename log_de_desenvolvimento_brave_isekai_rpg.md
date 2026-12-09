@@ -979,3 +979,21 @@ Aqui estão as respostas do questionário anterior:
 **Documentação (regra dos cinco arquivos):** GDD (sem subir a revisão), CHANGELOG, GDD_GAPS.md, `LOG_images.txt` (sem alteração) e este log.
 
 **Status:** commit único local, sem push, sem PR, sem merge — "Errata 0.6.17: correções de redação pós-auditoria (V-01 a V-11)".
+
+---
+
+## Opção 2, Fase 0 — espécie e elemento nos monstros (GDD 0.6.19) (08/12/2026)
+
+**Base:** `main` em 21e454b (GDD 0.6.18, Beta 0.7). Decisão do Pablo (08/12/2026): implementar todas as fases da Opção 2 — Estratégia por Preparação (estratégia antes da luta, combate continua automático). Plano em `~/workspace/brave-isekai-opcao2-plano.md` (fora do repo). Trabalho na branch `feature/opcao2-fase0-especie-elemento`, sem merge — PR para revisão.
+
+**Mudança:** os 27 monstros de `REGIONS` ganham `species` e `element` opcionais em `src/core/monsters.ts` (IDs estáveis, slug do nome canônico em PT; fonte: Bestiário v1.2 — Slime/Água, Fera/Neutro, Fera/Vento, Goblin/Escuridão, Fera/Terra, Planta/Terra, Morto-Vivo/Escuridão, Constructo/Terra, Mítico/Terra, Fera/Água, Elemental/Água, Mítico/Água, Harpia/Vento, Humanoide/NPC/Escuridão, Harpia/Vento, Constructo/Terra, Dragão/Água, Mítico/Água, Fera/Fogo, Demônio/Escuridão, Mítico/Fogo, Dragão/Fogo, Constructo/Terra, Dragão/Fogo, Demônio/Escuridão, Morto-Vivo/Escuridão, Dragão/Fogo); examinadores e duelistas ficam sem os campos. Exibição na tela de Caçar (`huntView` em `src/ui/views.ts`): o botão de cada monstro mostra "Espécie · Elemento" (`ui.hunt.species_element`, via `speciesName`/`elementName` novos em `src/core/data-names.ts`).
+
+**Só dados + exibição:** nenhum comportamento de combate muda — sem mudança em curvas de HP/Mana, deck, cartas, ouro/XP ou save (campos opcionais; nada a migrar).
+
+**i18n:** 19 chaves novas nos 3 arquivos (992 → 1011, paridade mantida — 12 `data.species.*`, 6 `data.element.*`, 1 `ui.hunt.species_element`; o template "{species} · {element}" é idêntico nos 3 idiomas; "Slime"/"Goblin"/"Elemental" idênticos em EN; em ES somam "Constructo", "Mítico", "Planta" e "Neutro").
+
+**Testes:** `npm test` 314 passando (311 + 3 novos em `src/core/monsters-species.test.ts` — tabela completa dos 27 monstros, nomes traduzidos nos 3 idiomas, examinadores/duelistas sem os campos). Contagens fixas atualizadas nos testes existentes: `data.*` 574 → 592 e total 992 → 1011 (`src/core/data-names.test.ts`, `src/core/fase6.test.ts`), allowlists de valores idênticos ao PT atualizadas; correção de comentário defasado na Fase 6 (cognatos ES de `data.*`: 74 → 79, contagem conferida nos JSONs). `npm run build` OK.
+
+**Documentação (regra dos cinco arquivos):** GDD revisão 0.6.18 → 0.6.19, CHANGELOG, GDD_GAPS.md, `LOG_images.txt` (sem alteração — sem arte nova) e este log.
+
+**Status:** branch `feature/opcao2-fase0-especie-elemento`, sem merge — PR para revisão do Pablo.

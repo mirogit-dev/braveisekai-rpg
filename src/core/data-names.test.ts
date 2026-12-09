@@ -122,9 +122,10 @@ describe('identidade de render (nada visível muda)', () => {
   it('chaves data.* existem em igual número nos 3 idiomas', () => {
     const count = (json: Record<string, unknown>) => Object.keys(json).filter((k) => k.startsWith('data.')).length;
     // Fase 5: 184 + 390 chaves de carta (195 nomes + 195 efeitos).
-    expect(count(pt)).toBe(574);
-    expect(count(en)).toBe(574);
-    expect(count(es)).toBe(574);
+    // Opção 2, Fase 0 (0.6.19): +18 (12 data.species.* + 6 data.element.*).
+    expect(count(pt)).toBe(592);
+    expect(count(en)).toBe(592);
+    expect(count(es)).toBe(592);
   });
 });
 
@@ -508,16 +509,23 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
   it('varredura final: em EN só as siglas ficam em PT; em ES só os cognatos', () => {
     const dataKeys = (j: Record<string, unknown>) => Object.keys(j).filter((k) => k.startsWith('data.'));
     // Fase 5: 184 + 390 chaves de carta (195 nomes + 195 efeitos).
-    expect(dataKeys(pt)).toHaveLength(574);
+    // Opção 2, Fase 0 (0.6.19): +18 (12 data.species.* + 6 data.element.*).
+    expect(dataKeys(pt)).toHaveLength(592);
     // "Supernova" tem a mesma grafia em EN e PT (cognato legítimo).
+    // Opção 2, Fase 0: "Slime", "Goblin" e "Elemental" também são iguais.
     expect(dataKeys(pt).filter((k) => en[k as keyof typeof en] === pt[k as keyof typeof pt])).toEqual([
       'data.card.mage_28_supernova.name',
+      'data.species.elemental',
+      'data.species.goblin',
+      'data.species.slime',
       'data.stat.atk',
       'data.stat.xp',
     ]);
     // Cognatos PT/ES verificados um a um (grafia idêntica e correta em ES)
     // + as siglas neutras; qualquer outro valor igual ao PT é vazamento.
     // Fase 5: 37 nomes de carta com a mesma grafia nos dois idiomas.
+    // Opção 2, Fase 0 (0.6.19): +7 — data.element.neutro e 6 espécies
+    // (Constructo, Elemental, Goblin, Mítico, Planta, Slime).
     expect(dataKeys(pt).filter((k) => es[k as keyof typeof es] === pt[k as keyof typeof pt])).toEqual([
       'data.card.basic_01_strike.name',
       'data.card.basic_07_adrenaline.name',
@@ -562,6 +570,7 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
       'data.class.magical',
       'data.class.physical',
       'data.class.renegade',
+      'data.element.neutro',
       'data.event.algodao.good.fardo_intacto',
       'data.item.escama_de_wyvern',
       'data.item.escama_ignea',
@@ -589,6 +598,12 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
       'data.region.submap_06_crystal_mines',
       'data.scroll.atk.label',
       'data.scroll.xp.label',
+      'data.species.constructo',
+      'data.species.elemental',
+      'data.species.goblin',
+      'data.species.mitico',
+      'data.species.planta',
+      'data.species.slime',
       'data.stat.atk',
       'data.stat.xp',
     ]);
