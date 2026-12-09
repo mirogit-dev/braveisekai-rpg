@@ -745,8 +745,6 @@
   "ui.arena.log": "Log",
   "ui.arena.log_close": "Back to battle",
   "ui.arena.log_title": "Battle log",
-  "ui.arena.speed1": "Speed 1×",
-  "ui.arena.speed2": "Speed 2×",
   "ui.arena.starting": "The battle is about to begin...",
   "ui.arena.turn": "Turn {turn}",
   "ui.arena.victory": "Victory!",

@@ -21,7 +21,6 @@ initLanguage(saved?.language);
 let character: Character | null = saved?.character ?? null;
 const ui: UiState = { lineage: loadLineage(), page: 'personagem', theme: readTheme(), toast: '', modal: '', filter: 'all', deckFilter: 'livres', deckTab: 'cards' };
 let replayTimer = 0;
-let fastReplay = false;
 let toastTimer = 0;
 
 /** O render recria o HTML; guarda o que o jogador já preencheu nos formulários. */
@@ -109,7 +108,7 @@ function playReplay() {
   // passo seguinte recriar a tela e perder a rolagem.
   if (r.log) { replayTimer = window.setTimeout(playReplay, 500); return; }
   const shown = r.frames[r.step - 1];
-  const wait = (r.fast ? 650 : 1300) * (shown?.waifu ? 2 : 1);
+  const wait = 1300 * (shown?.waifu ? 2 : 1);
   replayTimer = window.setTimeout(() => {
     r.step++;
     const box = app.querySelector('#arena');
@@ -154,8 +153,6 @@ function handle(el: HTMLElement) {
       if (confirm(t('ui.arena.flee_confirm'))) closeModal();
       return;
     }
-    ui.replay.fast = fastReplay = !ui.replay.fast;
-    return playReplay();
   }
   if (d.modal) { closeModal(); ui.modal = d.modal; return; }
   if (d.chooseAvatar) {
@@ -184,7 +181,7 @@ function handle(el: HTMLElement) {
     const r = hunt(c, target, !!d.exam);
     update(r.character);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    ui.replay = { monster: target, avatar: c.avatar, waifu: c.waifu, summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0, fast: fastReplay };
+    ui.replay = { monster: target, avatar: c.avatar, waifu: c.waifu, summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
     ui.modal = 'combat';
     return playReplay();
   }

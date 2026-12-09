@@ -17,7 +17,7 @@ import { ART_READY } from '../data/art';
 import { cardId, itemId, jobId, monsterId } from '../data/art-slots';
 import { icon } from './icons';
 
-export interface Replay { monster: string; avatar: string; waifu?: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; fast: boolean; log?: boolean; }
+export interface Replay { monster: string; avatar: string; waifu?: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; log?: boolean; }
 export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; }
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString(locale());
@@ -334,7 +334,7 @@ export function arena(r: Replay) {
   const waifu = r.waifu ? WAIFUS.find((w) => w.id === r.waifu) : undefined;
   const waifuUsed = r.frames.slice(0, r.step).some((f) => f.waifu);
   const waifuFrame = frame?.waifu ? WAIFUS.find((w) => w.id === frame.waifu) : undefined;
-  const bobPhase = (r.step * (r.fast ? 650 : 1300)) % 2600;
+  const bobPhase = (r.step * 1300) % 2600;
   const fighter = (i: 0 | 1, image: string, glyph: string) => {
     const s = r.start[i];
     const hp = frame ? frame.hp[i] : s.hp;
@@ -373,7 +373,7 @@ export function arena(r: Replay) {
   return `<div class="turn">${t('ui.arena.turn', { turn: frame?.turn ?? 0 })}</div>${chip}<div class="versus">${fighter(0, avatarOf(r.avatar).image, 'hero')}<span class="vs">VS</span>${fighter(1, monsterArt(r.monster), findMonsterById(r.monster).monster.boss ? 'crown' : 'skull')}</div>
   <div class="play ${frame?.side ?? ''}">${done ? `<div class="result ${r.outcome}">${art(`IMG_RESULT_${r.outcome.toUpperCase()}`, 'swords', 'wide cover')}<h2>${title}</h2>${r.summary.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : card ? gameCard(card, '', 'played', true) : frame ? '' : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>
   <p class="narration">${frame ? esc(frame.text) : t('ui.arena.starting')}</p>
-  ${done ? `<details><summary>${t('ui.arena.full_log')}</summary><div class="log">${r.frames.map((f) => `<p class="${lineClass(f)}">${esc(f.text)}</p>`).join('')}</div></details><div class="row center"><button class="btn small" data-replay="log">${t('ui.arena.log')}</button><button class="btn primary huge" data-close>${t('ui.arena.continue')}</button></div>` : `${miniLog}<div class="row center"><button class="btn small ghost" data-replay="flee">${t('ui.arena.flee')}</button><button class="btn small" data-replay="log">${t('ui.arena.log')}</button><button class="btn small ${r.fast ? 'primary' : ''}" data-replay="speed" aria-pressed="${r.fast}">${r.fast ? t('ui.arena.speed2') : t('ui.arena.speed1')}</button></div>`}${spotlight}`;
+  ${done ? `<details><summary>${t('ui.arena.full_log')}</summary><div class="log">${r.frames.map((f) => `<p class="${lineClass(f)}">${esc(f.text)}</p>`).join('')}</div></details><div class="row center"><button class="btn small" data-replay="log">${t('ui.arena.log')}</button><button class="btn primary huge" data-close>${t('ui.arena.continue')}</button></div>` : `${miniLog}<div class="row center"><button class="btn small ghost" data-replay="flee">${t('ui.arena.flee')}</button><button class="btn small" data-replay="log">${t('ui.arena.log')}</button></div>`}${spotlight}`;
 }
 
 const ACTION_LABEL: Record<string, string> = { inventario: 'ui.action.inventory', cidade: 'ui.action.city', personagem: 'ui.action.character', deck: 'ui.action.deck', guilda: 'ui.action.guild', ajustes: 'ui.action.settings' };

@@ -1222,3 +1222,23 @@ Aqui estão as respostas do questionário anterior:
 **Documentação:** CHANGELOG e este log. GDD sem alteração (só correção de CSS, sem revisão nova — segue 0.6.27).
 
 **Status:** branch `fix/avatar-criacao-centralizado`, sem merge e sem PR — aguardando validação (testes/build + conferência visual da criação no PC) e decisão do Pablo para PR/merge.
+
+## Luta Contínua, Lotes 0 e 1: sem velocidade 2× e núcleo puro da luta (GDD 0.6.28) (09/12/2026)
+
+**Pedido do Pablo:** depois do avatar, remover a velocidade 2× das batalhas e adicionar a luta contínua (Idle até 6 h lutando de forma automática, com os dados no IFA e nas notificações). Decisões do Pablo já aplicadas ao desenho: chefes fora da contínua (só manuais, com cooldown global de 12 h — lote futuro); sem parada em 30% de HP — a derrota segue o caminho existente (10% do ouro, HP 1, volta a Verena); a Waifu participa, mas sem afinidade na contínua; trabalho + luta ao mesmo tempo só com Clone (lote futuro). Plano completo em `workspace/brave-isekai-luta-continua/PLANO_LUTA_CONTINUA.md`.
+
+**Lote 0 — a velocidade 2× sai da arena:** botão `data-replay="speed"` removido de `arena()` (`src/ui/views.ts`), junto com o estado `fastReplay` em `src/main.ts` (o ramo `d.replay === 'speed'` some; ficam `log` e `flee`), o campo `fast` do `Replay` (`bobPhase` passa a `(r.step * 1300) % 2600`) e as chaves `ui.arena.speed1`/`ui.arena.speed2` nos 3 idiomas. A reprodução passa a esperar sempre 1.300 ms por passo (×2 no passo da intervenção, como antes — isso é legibilidade, não velocidade). A luta continua pré-simulada; Fugir continua só encerrando a exibição.
+
+**Lote 1 — núcleo puro da luta:** `fight()` em `src/core/combat.ts` é dividido em `resolveFight(c, monsterId, rng, posture, { grantAffinity })` — puro e determinístico: simula com `simulate()`, calcula ouro (`goldReward`), XP (com bônus de pergaminho), subida de nível (mesma conta de `addXp`, com restore de HP/Mana no novo máximo), drop (mesma chance e ordem de sorteios de antes), afinidade (+1 por vitória, teto 5, salvo com `grantAffinity: false`) e derrota (10% do ouro, HP 1, volta a Verena) — e devolve `FightResolution` com o `character` final e os descritores de notificações (`level.up`, `combat.death`, `combat.lowhp`) e transações (`wallet.victory`, `wallet.defeat_penalty`) na ordem de antes. `fight()` passa a só aplicar esses descritores (notificações via `notice()`, transações com o mesmo formato de `addGold`). Nenhum número muda: a ordem dos sorteios é a mesma (simulação, chance de drop, quantidade), e o `huntBlock` continua sendo a guarda de entrada. Ainda não há `idleFight`, Clone, IFA de luta nem cooldown de chefe — isso é dos lotes seguintes.
+
+**i18n:** saldo −2 chaves por idioma (1105 → 1103, paridade mantida — só as mortas `ui.arena.speed1`/`speed2` saem; `data.*` segue 624).
+
+**Testes:** arquivo novo `src/core/nucleo-luta.test.ts` (paridade `fight()` × `resolveFight()` com a mesma semente — mesmo personagem, resumo, log, frames, notificações e transações; determinismo com a mesma semente; pureza — a entrada não muda e o núcleo não notifica nem registra; drop com Riqueza e rng 0,8; level-up no nível 99 com restore de HP/Mana e descritor `level.up`; derrota contra o Dragão Vermelho Jovem com 10% do ouro, HP 1, Verena e só `combat.death`; afinidade +1 na manual com teto 5 e `grantAffinity: false` sem mudar o resto); `batalha-polida.test.ts` e `batalha-ajustes.test.ts` sem o botão/estado de velocidade; contagens fixas em `fase6.test.ts` 1105 → 1103.
+
+**Testes e build NÃO executados nesta sessão** (implementação via conector GitHub, sem clone — `npm test` e `npm run build` não rodaram; validar num ambiente seguro antes do merge, junto com um playthrough renderizando a arena nos 3 idiomas, com e sem companheira).
+
+**Arte:** sem arte nova — `LOG_images.txt` sem alteração.
+
+**Documentação (regra dos cinco arquivos):** GDD revisão 0.6.27 → 0.6.28 (tabela de revisões, bloco dos lotes 0 e 1 em §Batalhas, resumo de combate sem o 2×), CHANGELOG, GDD_GAPS.md, este log. `LOG_images.txt` sem alteração (sem arte nova).
+
+**Status:** branch `feature/luta-continua`, sem merge e sem PR — aguardando validação (testes/build + playthrough) e decisão do Pablo para PR/merge. Lotes 2 em diante (luta contínua, Clone, IFA, cooldown do chefe) ainda não implementados.

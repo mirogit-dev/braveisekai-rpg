@@ -1,4 +1,6 @@
 // Batalha polida (GDD 0.6.26): arena sem Pular (só Fugir + velocidade 2×),
+// Luta Contínua, Lote 0 (GDD 0.6.28): a velocidade 2× sai da arena — só
+// Fugir e Log, sempre na velocidade normal.
 // chip e destaque da companheira, carta sem rótulo IMG_CARD_* e passo da
 // intervenção marcado no `Frame`. Só apresentação — nenhum número de combate muda.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,7 +19,7 @@ const frame = (over: Partial<Frame> = {}): Frame => ({
 });
 const replay = (over: Partial<Replay> = {}): Replay => ({
   monster: 'slime_azul', avatar: 'avatar_01', summary: [], outcome: 'victory',
-  frames: [frame()], start, step: 1, fast: false, ...over,
+  frames: [frame()], start, step: 1, ...over,
 });
 const fighterWith = (waifu: Fighter['waifu'], hp = 100): Fighter =>
   makeFighter({ name: 'Teste', hp, maxHp: 100, mana: 100, maxMana: 100, power: 5, resistance: 5, luck: 5, deck: Array(20).fill(strike), waifu });
@@ -58,24 +60,17 @@ describe('passo da intervenção marcado no Frame', () => {
   });
 });
 
-describe('arena sem Pular, com Fugir e 2×', () => {
-  it('não há botão Pular; há Fugir e velocidade com estado ativo visível', () => {
+describe('arena sem Pular e sem velocidade, com Fugir e Log', () => {
+  it('não há botão Pular nem botão de velocidade; há Fugir e Log', () => {
     const html = arena(replay());
     expect(html).not.toContain('data-replay="skip"');
     expect(html).not.toContain('Pular');
     expect(html).toContain('data-replay="flee"');
     expect(html).toContain('Fugir');
-    expect(html).toContain('data-replay="speed"');
-    expect(html).toContain('Velocidade 1×');
-    expect(html).toContain('aria-pressed="false"');
-    expect(html).not.toContain('aria-pressed="true"');
-  });
-
-  it('em 2× o botão de velocidade fica ativo (primary + aria-pressed)', () => {
-    const html = arena(replay({ fast: true }));
-    expect(html).toContain('Velocidade 2×');
-    expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain('<button class="btn small primary" data-replay="speed"');
+    expect(html).not.toContain('data-replay="speed"');
+    expect(html).not.toContain('Velocidade');
+    expect(html).toContain('data-replay="log"');
+    expect(html).toContain('Log');
   });
 
   it('rótulos em EN/ES: Flee/Intervention ready e Huir/Intervención lista', () => {

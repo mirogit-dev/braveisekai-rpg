@@ -51,6 +51,9 @@
 // `ui.arena.waifu_ready` e `ui.arena.waifu_used` (o chip separa a passiva,
 // sempre ativa, do estado da intervenção); "Log" é idêntico em EN (entra no
 // `EN_IDENTICAL`); `data.*` segue 624).
+// 1103 após a Luta Contínua, Lotes 0 e 1 (0.6.28): saldo −2 — as chaves
+// mortas `ui.arena.speed1`/`ui.arena.speed2` saem com o botão de velocidade
+// 2× da arena; `data.*` segue 624.
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -188,10 +191,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1105 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1105);
-    expect(Object.keys(en)).toHaveLength(1105);
-    expect(Object.keys(es)).toHaveLength(1105);
+  it('os 3 arquivos têm 1103 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1103);
+    expect(Object.keys(en)).toHaveLength(1103);
+    expect(Object.keys(es)).toHaveLength(1103);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -207,7 +210,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1105 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1103 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });

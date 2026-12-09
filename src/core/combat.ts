@@ -1,9 +1,9 @@
 /** Combate automático por cartas (GDD 0.2): turnos alternados, sorteio sem reposição, até 50 turnos. */
-import type { Card, Character, BattlePosture } from './types';
-import { ALL_CARDS, CARD_BY_ID, addGold, addItem, addXp, countStats, effectBonus, notice } from './rules';
+import type { Card, Character, BattlePosture, NoticeAction, NoticeCategory, Params } from './types';
+import { ALL_CARDS, CARD_BY_ID, addItem, countStats, effectBonus, getCardsForClass, maxHpFor, maxManaFor, notice, xpToNext } from './rules';
 import { parseEffect, type Dot, type Mod, type Stat } from './effects';
 import { t } from './i18n';
-import { cardName, itemName, monsterName, waifuName, governanceName } from './data-names';
+import { cardName, itemName, monsterName, resolveParams, waifuName, governanceName } from './data-names';
 import { GOVERNANCE_BY_MONSTER } from './governance';
 import { findMonsterById, type Monster, type Region } from './monsters';
 import { MAX_AFFINITY, WAIFU_BY_ID, affinityOf, affinityScale, waifuPassiveMods } from './waifus';
@@ -496,43 +496,103 @@ export function scoutMonsterDeck(monster: Monster, region: Region | undefined, d
 export const goldReward = (m: Monster) => Math.floor((8 + m.level * 4) * (m.boss ? 5 : 1));
 export const xpReward = (m: Monster) => Math.floor((35 + m.level * 15) * (m.boss ? 4 : 1));
 
-/** Luta completa e aplica consequências no personagem (recompensas, morte, avisos).
- * A postura de batalha (Opção 2, Fase 2) pode vir por parâmetro ou da postura
- * guardada no save do herói (`playerFighter` resolve o padrão). */
-export function fight(c: Character, monsterId: string, rng: Rng = Math.random, posture?: BattlePosture) {
+/** Resultado puro de uma luta: tudo o que a luta decide, sem escrever no
+ * save, sem notificações e sem transações do extrato (esses efeitos
+ * colaterais ficam com `fight()`). Determinístico: mesma entrada + mesmo
+ * `rng` → mesmo resultado — é o núcleo que a luta contínua (Lote 2) vai
+ * re-simular luta a luta. `notices` e `transactions` são descritores na
+ * ordem em que `fight()` os aplica (a notificação de level-up antes do
+ * aviso de HP baixo, como antes); `character` já traz ouro, XP, nível,
+ * HP/Mana, inventário, afinidade e stats finais. */
+export interface FightDrop { id: string; qty: number; value: number; }
+export interface FightNotice { key: string; category: NoticeCategory; priority: 1 | 2 | 3; params?: Params; action?: NoticeAction; }
+export interface FightTransaction { key: string; params?: Params; amount: number; }
+export interface FightResolution {
+  outcome: Outcome; turns: number; log: string[]; frames: Frame[]; start: [Side, Side];
+  summary: string[]; character: Character; notices: FightNotice[]; transactions: FightTransaction[];
+  gold: number; xp: number; levels: number; drop?: FightDrop;
+}
+/** Opções do núcleo puro. `grantAffinity: false` é o que a luta contínua
+ * usa (decisão D5: a Waifu participa, mas a contínua não dá afinidade);
+ * a luta manual usa o padrão (`true`). */
+export interface ResolveFightOptions { grantAffinity?: boolean; }
+
+/** Núcleo puro da luta (Luta Contínua, Lote 1 — GDD 0.6.28): simula a luta
+ * e calcula todas as consequências, sem nenhum efeito colateral — não
+ * escreve no save, não emite notificações, não registra transações, não
+ * lê o relógio nem sorteia IDs. A ordem dos sorteios é a mesma de antes
+ * (`simulate()` primeiro, depois a chance de drop e a quantidade), então
+ * o mesmo `rng` com semente dá o mesmo resultado que `fight()` dava.
+ * A postura de batalha (Opção 2, Fase 2) pode vir por parâmetro ou da
+ * postura guardada no save do herói (`playerFighter` resolve o padrão). */
+export function resolveFight(c: Character, monsterId: string, rng: Rng = Math.random, posture?: BattlePosture, options: ResolveFightOptions = {}): FightResolution {
   const blocked = huntBlock(c);
   if (blocked) throw Error(blocked);
   const { monster, region } = findMonsterById(monsterId);
   const player = playerFighter(c, monster, posture);
   const result = simulate(player, buildMonster(monster, region, player.deck.length, rng), rng);
-  let n: Character = { ...c, hp: Math.max(1, Math.floor(player.hp)), mana: Math.max(0, Math.floor(player.mana)) };
   const summary: string[] = [];
-  if (result.outcome === 'victory') {
-    const gold = goldReward(monster);
-    const xp = Math.floor(xpReward(monster) * (1 + effectBonus(c, 'XP') / 100));
-    n = addGold(n, gold, { key: 'wallet.victory', params: { monster: monster.id } });
-    n = addXp(n, xp).character;
+  const notices: FightNotice[] = [];
+  const transactions: FightTransaction[] = [];
+  let n: Character = { ...c, hp: Math.max(1, Math.floor(player.hp)), mana: Math.max(0, Math.floor(player.mana)) };
+  let gold = 0, xp = 0, levels = 0;
+  let drop: FightDrop | undefined;
+  const won = result.outcome === 'victory';
+  if (won) {
+    gold = goldReward(monster);
+    xp = Math.floor(xpReward(monster) * (1 + effectBonus(c, 'XP') / 100));
+    // Subida de nível (mesma conta de `addXp`, sem a notificação — ela vira
+    // um descritor): XP acumulado, novo nível, HP e Mana cheios no novo máximo.
+    let xpLeft = c.xp + xp, level = c.level, free = c.freeAttributePoints;
+    while (level < 100 && xpLeft >= xpToNext(level)) { xpLeft -= xpToNext(level); level++; free++; levels++; }
+    if (level >= 100) xpLeft = 0;
+    if (levels) {
+      const cards = getCardsForClass(c.gameClass).filter((x) => x.level > c.level && x.level <= level).length;
+      notices.push({ key: 'level.up', category: 'character', priority: 2, params: { level, levels, cards, count: levels }, action: 'personagem' });
+      const maxHp = maxHpFor(c.gameClass, level), maxMana = maxManaFor(c.gameClass, level);
+      n = { ...n, xp: xpLeft, level, freeAttributePoints: free, maxHp, maxMana, hp: maxHp, mana: maxMana };
+    } else {
+      n = { ...n, xp: xpLeft };
+    }
+    n = { ...n, gold: Math.max(0, c.gold + gold) };
+    transactions.push({ key: 'wallet.victory', params: { monster: monster.id }, amount: gold });
     summary.push(t('core.combat.victory_summary', { turns: result.turns, gold, xp, count: result.turns }));
     const chance = Math.min(0.95, 0.45 + player.luck * 0.003 + (c.goddessBonus === 'wealth' ? 0.15 : 0));
     if (monster.drop && rng() < chance) {
       const qty = rng() < player.luck / 200 ? 2 : 1;
-      n = addItem(n, monster.drop, 'drops', qty, Math.max(3, monster.level * 2) * (monster.boss ? 5 : 1));
-      summary.push(t('core.combat.drop', { qty, item: itemName(monster.drop) }));
+      drop = { id: monster.drop, qty, value: Math.max(3, monster.level * 2) * (monster.boss ? 5 : 1) };
+      n = addItem(n, drop.id, 'drops', qty, drop.value);
+      summary.push(t('core.combat.drop', { qty, item: itemName(drop.id) }));
     }
-    // Afinidade: +1 por vitória com a Waifu equipada, teto 5 (Opção 2, Fase 1).
-    if (c.waifu) {
-      const next = Math.min(MAX_AFFINITY, affinityOf(n, c.waifu) + 1);
+    // Afinidade: +1 por vitória com a Waifu equipada, teto 5 (Opção 2, Fase 1)
+    // — salvo quando `grantAffinity: false` (luta contínua, decisão D5).
+    if (c.waifu && options.grantAffinity !== false) {
+      const next = Math.min(MAX_AFFINITY, affinityOf(c, c.waifu) + 1);
       n = { ...n, waifuAffinity: { ...n.waifuAffinity, [c.waifu]: next } };
     }
   } else if (result.outcome === 'defeat') {
     const lost = c.gold < 10 ? 0 : Math.floor(c.gold * 0.1);
-    if (lost) n = addGold(n, -lost, { key: 'wallet.defeat_penalty' });
-    n = { ...n, hp: 1, city: 'Verena' };
-    n = notice(n, 'combat.death', 'guild', 3, { monster: monster.id, city: c.city, gold: lost }, 'cidade');
+    if (lost) transactions.push({ key: 'wallet.defeat_penalty', amount: -lost });
+    n = { ...n, gold: Math.max(0, c.gold - lost), hp: 1, city: 'Verena' };
+    notices.push({ key: 'combat.death', category: 'guild', priority: 3, params: { monster: monster.id, city: c.city, gold: lost }, action: 'cidade' });
     summary.push(t('core.combat.defeat_summary', { gold: lost }));
   } else summary.push(result.outcome === 'fled' ? t('core.combat.fled_summary') : t('core.combat.draw_summary'));
-  const won = result.outcome === 'victory';
-  n = countStats(n, { fights: 1, wins: won ? 1 : 0, losses: result.outcome === 'defeat' ? 1 : 0, draws: result.outcome === 'draw' ? 1 : 0, fled: result.outcome === 'fled' ? 1 : 0, bosses: won && monster.boss ? 1 : 0 });
-  if (result.outcome !== 'defeat' && n.hp < n.maxHp * 0.25) n = notice(n, 'combat.lowhp', 'guild', 3, { hp: n.hp }, 'cidade');
-  return { character: n, outcome: result.outcome, summary, log: result.log, frames: result.frames, start: result.start };
+  n = countStats(n, { fights: 1, wins: won ? 1 : 0, losses: result.outcome === 'defeat' ? 1 : 0, draws: result.outcome === 'draw' ? 1 : 0, fled: result.outcome === 'fled' ? 1 : 0, bosses: won && monster.boss ? 1 : 0, goldEarned: won ? gold : 0 });
+  if (result.outcome !== 'defeat' && n.hp < n.maxHp * 0.25) notices.push({ key: 'combat.lowhp', category: 'guild', priority: 3, params: { hp: n.hp }, action: 'cidade' });
+  return { outcome: result.outcome, turns: result.turns, log: result.log, frames: result.frames, start: result.start, summary, character: n, notices, transactions, gold, xp, levels, drop };
+}
+
+/** Luta completa e aplica consequências no personagem (recompensas, morte, avisos).
+ * A postura de batalha (Opção 2, Fase 2) pode vir por parâmetro ou da postura
+ * guardada no save do herói (`playerFighter` resolve o padrão). O cálculo
+ * vive em `resolveFight()` (puro); aqui só se aplicam os descritores dele —
+ * as transações do extrato e as notificações, na mesma ordem de antes. */
+export function fight(c: Character, monsterId: string, rng: Rng = Math.random, posture?: BattlePosture) {
+  const r = resolveFight(c, monsterId, rng, posture);
+  let n = r.character;
+  for (const tx of r.transactions) {
+    n = { ...n, transactions: [{ label: t(tx.key, resolveParams(tx.params ?? {})), key: tx.key, params: tx.params, amount: tx.amount, at: Date.now() }, ...n.transactions].slice(0, 20) };
+  }
+  for (const no of r.notices) n = notice(n, no.key, no.category, no.priority, no.params, no.action);
+  return { character: n, outcome: r.outcome, summary: r.summary, log: r.log, frames: r.frames, start: r.start };
 }

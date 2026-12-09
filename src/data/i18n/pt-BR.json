@@ -745,8 +745,6 @@
   "ui.arena.log": "Log",
   "ui.arena.log_close": "Voltar à luta",
   "ui.arena.log_title": "Registro da luta",
-  "ui.arena.speed1": "Velocidade 1×",
-  "ui.arena.speed2": "Velocidade 2×",
   "ui.arena.starting": "A batalha vai começar...",
   "ui.arena.turn": "Turno {turn}",
   "ui.arena.victory": "Vitória!",
