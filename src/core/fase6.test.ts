@@ -44,6 +44,13 @@
 // `ui.arena.waifu_ready` e `ui.arena.waifu_used`) menos a morta
 // `ui.arena.skip` (o botão Pular saiu da arena); nenhum idêntico em EN/ES
 // ("Usada" em ES virou "Utilizada" para não colidir com o PT; `data.*` segue 624).
+// 1105 após os ajustes da batalha (0.6.27): saldo +8 — 10 chaves novas
+// (1 `core.combat.shield_break` e 9 `ui.arena.*`: `barrier`, `barrier_broken`,
+// `crit`, `log`, `log_close`, `log_title`, `waifu_intervention_ready`,
+// `waifu_intervention_used` e `waifu_passive`) menos as mortas
+// `ui.arena.waifu_ready` e `ui.arena.waifu_used` (o chip separa a passiva,
+// sempre ativa, do estado da intervenção); "Log" é idêntico em EN (entra no
+// `EN_IDENTICAL`); `data.*` segue 624).
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -111,7 +118,7 @@ const EN_IDENTICAL = [
   'data.stat.atk', 'data.stat.xp',
   'data.waifu.elena.name', 'data.waifu.freya.name', 'data.waifu.ignis_lia.name', 'data.waifu.kaelen.name', 'data.waifu.morgana.name', 'data.waifu.sylphie.name',
   'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09',
-  'ui.currency.seals', 'ui.hero.rank', 'ui.hunt.species_element', 'ui.nav.deck', 'ui.theme.aincrad.name',
+  'ui.arena.log', 'ui.currency.seals', 'ui.hero.rank', 'ui.hunt.species_element', 'ui.nav.deck', 'ui.theme.aincrad.name',
 ];
 // ES — os 92 cognatos legítimos de data.* (já listados em data-names.test.ts)
 // + 56 valores fora de data.* que são grafia correta em ES (ex.: "Atributos",
@@ -181,10 +188,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1097 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1097);
-    expect(Object.keys(en)).toHaveLength(1097);
-    expect(Object.keys(es)).toHaveLength(1097);
+  it('os 3 arquivos têm 1105 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1105);
+    expect(Object.keys(en)).toHaveLength(1105);
+    expect(Object.keys(es)).toHaveLength(1105);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -200,7 +207,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1097 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1105 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });

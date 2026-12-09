@@ -17,7 +17,7 @@ import { ART_READY } from '../data/art';
 import { cardId, itemId, jobId, monsterId } from '../data/art-slots';
 import { icon } from './icons';
 
-export interface Replay { monster: string; avatar: string; waifu?: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; fast: boolean; }
+export interface Replay { monster: string; avatar: string; waifu?: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; fast: boolean; log?: boolean; }
 export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; }
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString(locale());
@@ -317,7 +317,14 @@ function guildView(c: Character, ui: UiState) {
  * destaque; animações por passo (o HTML é recriado a cada passo, então as
  * animações de um passo só — avanço, tremor, dano flutuante, virada da
  * carta — repetem sozinhas; o balanço contínuo usa a fase em `--bob-phase`
- * para não reiniciar do zero a cada passo). */
+ * para não reiniciar do zero a cada passo).
+ * Ajustes (0.6.27): a barreira vem do `Frame` (`shield`/`shieldBroke` — o
+ * valor aparece no herói enquanto durar e a quebra tem efeito próprio); o
+ * crítico vem do `Frame` (`crit` — número maior, dourado, com o selo
+ * CRÍTICO!); o chip separa a passiva (sempre ativa) do estado da
+ * intervenção ("Intervenção pronta/usada"); a intervenção entra como uma carta jogada
+ * (`waifu-card-play` sobre o fundo escurecido); e o botão Log abre a tela
+ * só do log, com o histórico completo organizado por turno. */
 export function arena(r: Replay) {
   const frame = r.frames[r.step - 1];
   const before = r.frames[r.step - 2];
@@ -334,18 +341,39 @@ export function arena(r: Replay) {
     const prev = before ? before.hp[i] : s.hp;
     const delta = frame ? hp - prev : 0;
     const acting = frame && (frame.side === 'player' ? 0 : 1) === i;
-    const shielded = i === 0 && defense && frame?.side === 'player';
-    return `<div class="fighter ${acting ? 'acting' : ''} ${delta < 0 ? 'hit' : ''} ${shielded ? 'shielded' : ''}" style="--bob-phase:-${bobPhase}ms">${art(image, glyph, 'portrait')}${delta ? `<span class="float ${delta < 0 ? 'neg' : 'pos'}">${delta > 0 ? '+' : ''}${fmt(delta)}</span>` : ''}<b>${esc(s.name)}</b>${bar('hp', hp, s.maxHp, prev)}${bar('mp', frame ? frame.mana[i] : s.mana, s.maxMana)}</div>`;
+    // A barreira vem do `Frame` (maior escudo ativo do lado), não do tipo
+    // da carta do passo: a carta de defesa só acenderia o brilho no passo
+    // em que é jogada, mas a barreira existe — e absorve dano — nos passos
+    // seguintes, quando a carta da vez é o ataque do inimigo. O tipo da
+    // carta fica como reserva, para o passo da jogada sem `shield`.
+    const shieldVal = frame?.shield?.[i] ?? 0;
+    const shielded = shieldVal > 0 || (i === 0 && defense && frame?.side === 'player');
+    // A barreira quebrou no alvo do passo (o outro lado de quem agiu).
+    const broke = !!frame?.shieldBroke && ((frame.side === 'player' ? 1 : 0) === i);
+    const crit = !!frame?.crit && delta < 0;
+    return `<div class="fighter ${acting ? 'acting' : ''} ${delta < 0 ? 'hit' : ''} ${shielded ? 'shielded' : ''} ${broke ? 'shield-broke' : ''} ${crit ? 'crit-hit' : ''}" style="--bob-phase:-${bobPhase}ms">${art(image, glyph, 'portrait')}${shieldVal > 0 ? `<span class="shield-badge">${icon('shield')} ${t('ui.arena.barrier', { value: fmt(Math.floor(shieldVal)) })}</span>` : ''}${delta ? `<span class="float ${delta < 0 ? 'neg' : 'pos'} ${crit ? 'crit' : ''}">${delta > 0 ? '+' : ''}${fmt(delta)}</span>` : ''}${crit ? `<span class="crit-label">${t('ui.arena.crit')}</span>` : ''}${broke ? `<span class="break-label">${t('ui.arena.barrier_broken')}</span>` : ''}<b>${esc(s.name)}</b>${bar('hp', hp, s.maxHp, prev)}${bar('mp', frame ? frame.mana[i] : s.mana, s.maxMana)}</div>`;
   };
-  const chip = waifu ? `<div class="waifu-chip ${waifuUsed ? 'used' : 'ready'}">${art(`IMG_WAIFU_${waifu.id.toUpperCase()}`, 'heart')}<div class="waifu-chip-body"><b>${esc(waifuName(waifu.id))}</b><small>${esc(waifuPassive(waifu.id))}</small></div><span class="tag">${waifuUsed ? t('ui.arena.waifu_used') : t('ui.arena.waifu_ready')}</span></div>` : '';
-  const spotlight = waifuFrame ? `<div class="waifu-spotlight" role="status">${art(`IMG_WAIFU_${waifuFrame.id.toUpperCase()}`, 'heart', 'portrait')}<div><span class="kicker">${t('ui.arena.waifu_intervention')}</span><b>${esc(waifuName(waifuFrame.id))}</b><p>${esc(waifuIntervention(waifuFrame.id))}</p></div></div>` : '';
+  const chip = waifu ? `<div class="waifu-chip ${waifuUsed ? 'used' : 'ready'}">${art(`IMG_WAIFU_${waifu.id.toUpperCase()}`, 'heart')}<div class="waifu-chip-body"><b>${esc(waifuName(waifu.id))}</b><small><span class="waifu-passive-label">${t('ui.arena.waifu_passive')}</span> ${esc(waifuPassive(waifu.id))}</small></div><span class="tag waifu-state">${waifuUsed ? t('ui.arena.waifu_intervention_used') : t('ui.arena.waifu_intervention_ready')}</span></div>` : '';
+  // A intervenção entra como uma carta jogada: retrato, nome e habilidade
+  // deslizando/virando no centro; o fundo escurecido (`.waifu-spotlight`)
+  // fica só como pano de fundo da carta.
+  const spotlight = waifuFrame ? `<div class="waifu-spotlight" role="status"><div class="waifu-card-play"><span class="kicker">${t('ui.arena.waifu_intervention')}</span>${art(`IMG_WAIFU_${waifuFrame.id.toUpperCase()}`, 'heart', 'portrait')}<b>${esc(waifuName(waifuFrame.id))}</b><p>${esc(waifuIntervention(waifuFrame.id))}</p></div></div>` : '';
+  const lineClass = (f: Frame) => [f.waifu ? 'waifu-line' : '', f.crit ? 'crit-line' : '', f.shieldBroke ? 'break-line' : ''].filter(Boolean).join(' ');
   const recent = r.frames.slice(Math.max(0, r.step - 3), r.step);
-  const miniLog = recent.length ? `<div class="mini-log">${recent.map((f) => `<p class="${f.waifu ? 'waifu-line' : ''}">${esc(f.text)}</p>`).join('')}</div>` : '';
+  const miniLog = recent.length ? `<div class="mini-log">${recent.map((f) => `<p class="${lineClass(f)}">${esc(f.text)}</p>`).join('')}</div>` : '';
+  // Tela só do log (`data-replay="log"`): o histórico completo da luta,
+  // organizado por turno, com intervenção, crítico e barreira quebrada
+  // marcados. A reprodução pausa enquanto ela está aberta (`playReplay`).
+  if (r.log) {
+    const byTurn = new Map<number, Frame[]>();
+    for (const f of r.frames) { const list = byTurn.get(f.turn) ?? []; list.push(f); byTurn.set(f.turn, list); }
+    return `<div class="battle-log"><h2>${t('ui.arena.log_title')}</h2>${[...byTurn.entries()].map(([turn, fs]) => `<h3>${t('ui.arena.turn', { turn })}</h3>${fs.map((f) => `<p class="${lineClass(f)}">${esc(f.text)}</p>`).join('')}`).join('') || `<p class="hint">${t('ui.arena.starting')}</p>`}<div class="row center"><button class="btn small primary" data-replay="log">${t('ui.arena.log_close')}</button></div></div>`;
+  }
   const title = { victory: t('ui.arena.victory'), defeat: t('ui.arena.defeat'), draw: t('ui.arena.draw'), fled: t('ui.arena.fled') }[r.outcome];
   return `<div class="turn">${t('ui.arena.turn', { turn: frame?.turn ?? 0 })}</div>${chip}<div class="versus">${fighter(0, avatarOf(r.avatar).image, 'hero')}<span class="vs">VS</span>${fighter(1, monsterArt(r.monster), findMonsterById(r.monster).monster.boss ? 'crown' : 'skull')}</div>
   <div class="play ${frame?.side ?? ''}">${done ? `<div class="result ${r.outcome}">${art(`IMG_RESULT_${r.outcome.toUpperCase()}`, 'swords', 'wide cover')}<h2>${title}</h2>${r.summary.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : card ? gameCard(card, '', 'played', true) : frame ? '' : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>
   <p class="narration">${frame ? esc(frame.text) : t('ui.arena.starting')}</p>
-  ${done ? `<details><summary>${t('ui.arena.full_log')}</summary><div class="log">${r.frames.map((f) => `<p class="${f.waifu ? 'waifu-line' : ''}">${esc(f.text)}</p>`).join('')}</div></details><button class="btn primary huge" data-close>${t('ui.arena.continue')}</button>` : `${miniLog}<div class="row center"><button class="btn small ghost" data-replay="flee">${t('ui.arena.flee')}</button><button class="btn small ${r.fast ? 'primary' : ''}" data-replay="speed" aria-pressed="${r.fast}">${r.fast ? t('ui.arena.speed2') : t('ui.arena.speed1')}</button></div>`}${spotlight}`;
+  ${done ? `<details><summary>${t('ui.arena.full_log')}</summary><div class="log">${r.frames.map((f) => `<p class="${lineClass(f)}">${esc(f.text)}</p>`).join('')}</div></details><div class="row center"><button class="btn small" data-replay="log">${t('ui.arena.log')}</button><button class="btn primary huge" data-close>${t('ui.arena.continue')}</button></div>` : `${miniLog}<div class="row center"><button class="btn small ghost" data-replay="flee">${t('ui.arena.flee')}</button><button class="btn small" data-replay="log">${t('ui.arena.log')}</button><button class="btn small ${r.fast ? 'primary' : ''}" data-replay="speed" aria-pressed="${r.fast}">${r.fast ? t('ui.arena.speed2') : t('ui.arena.speed1')}</button></div>`}${spotlight}`;
 }
 
 const ACTION_LABEL: Record<string, string> = { inventario: 'ui.action.inventory', cidade: 'ui.action.city', personagem: 'ui.action.character', deck: 'ui.action.deck', guilda: 'ui.action.guild', ajustes: 'ui.action.settings' };

@@ -105,6 +105,9 @@ function playReplay() {
   clearTimeout(replayTimer);
   const r = ui.replay;
   if (!r || r.step >= r.frames.length) return;
+  // Com o registro aberto a reprodução pausa: o jogador lê o log sem o
+  // passo seguinte recriar a tela e perder a rolagem.
+  if (r.log) { replayTimer = window.setTimeout(playReplay, 500); return; }
   const shown = r.frames[r.step - 1];
   const wait = (r.fast ? 650 : 1300) * (shown?.waifu ? 2 : 1);
   replayTimer = window.setTimeout(() => {
@@ -142,6 +145,7 @@ function handle(el: HTMLElement) {
   if (d.close !== undefined) return closeModal();
   if (d.deckFilter) { ui.deckFilter = d.deckFilter; return; }
   if (d.replay && ui.replay) {
+    if (d.replay === 'log') { ui.replay.log = !ui.replay.log; return; }
     if (d.replay === 'flee') {
       // Fugir encerra a exibição da luta e volta para Caçar. A luta é
       // pré-simulada (`fight()` já aplicou o resultado quando a caçada

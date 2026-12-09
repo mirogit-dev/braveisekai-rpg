@@ -25,6 +25,11 @@ export interface Fighter {
    * multiplicadores de dano causado/recebido do lutador (só o jogador tem
    * postura; o monstro fica em 1/1). */
   waifu?: { id: string; affinity: number; level: number }; waifuUsed?: boolean; critDamageBonus?: number;
+  /** Transitórios da reprodução (nunca vão para o save): `crits` guarda
+   * quantos acertos críticos a última carta causou; `shieldBroke` marca
+   * que uma barreira do lutador quebrou neste passo. Ambos são consumidos
+   * por `record()` em `simulate()` e zerados logo em seguida. */
+  crits?: number; shieldBroke?: boolean;
   dealtMul?: number; takenMul?: number;
   /** Governança do chefe (Opção 2, Fase 4): `monsterId` identifica o chefe
    * na tabela de Governança (`governance.ts`); `governanceUsed` marca o
@@ -79,6 +84,7 @@ function hurt(target: Fighter, attacker: Fighter, amount: number, magic: boolean
   const through = (amount * ignore) / 100;
   let blockable = amount - through;
   let returned = 0;
+  let broke = false;
   for (const s of target.shields) {
     if (blockable <= 0) break;
     if (s.vs !== 'all' && (s.vs === 'magical') !== magic) continue;
@@ -87,8 +93,15 @@ function hurt(target: Fighter, attacker: Fighter, amount: number, magic: boolean
     blockable -= used;
     returned += (used * s.reflect) / 100 + s.counter;
     s.counter = 0;
-    if (s.value <= 0 && s.breakHeal) { target.hp = Math.min(target.maxHp, target.hp + s.breakHeal); s.breakHeal = 0; }
+    if (used > 0 && s.value <= 0) {
+      // A barreira foi consumida até zerar: marca o passo para a arena
+      // mostrar o efeito de quebra (o `Frame` carrega `shieldBroke`).
+      target.shieldBroke = true;
+      broke = true;
+      if (s.breakHeal) { target.hp = Math.min(target.maxHp, target.hp + s.breakHeal); s.breakHeal = 0; }
+    }
   }
+  if (broke) log.push(t('core.combat.shield_break', { name: target.name }));
   target.shields = target.shields.filter((s) => s.value > 0 || s.counter > 0);
   const dealt = Math.max(0, Math.floor(through + blockable));
   target.hp -= dealt;
@@ -188,6 +201,7 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
       total += hurt(foe, self, dmg, isMagic(card), e.ignore, log);
     }
     notes.push(crits ? t('core.combat.damage_note_crit', { total }) : t('core.combat.damage_note', { total }));
+    self.crits = crits;
     if (e.lifesteal) self.hp = Math.min(self.maxHp, self.hp + Math.floor((total * e.lifesteal) / 100));
     if (self.agony) { self.hp -= self.agony.damage; notes.push(t('core.combat.agony', { damage: self.agony.damage })); }
     if (card.id === 'mage_20_chain_storm' && !crits) e.mana = undefined;
@@ -353,9 +367,12 @@ export function triggerGovernance(self: Fighter, foe: Fighter, turn: number, log
 }
 
 /** Um passo da luta, usado para reproduzir o combate na tela. `waifu`
- * marca o passo da intervenção da companheira (só apresentação: o
- * gatilho, os valores e a afinidade não mudam). */
-export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; waifu?: string; }
+ * marca o passo da intervenção da companheira; `shield` é a maior barreira
+ * ativa de cada lado ao fim do passo; `shieldBroke` marca que uma barreira
+ * quebrou neste passo; `crit` marca que a carta causou ao menos um acerto
+ * crítico. Só apresentação: gatilho, valores, afinidade e dano não mudam,
+ * e nenhum dos campos vai para o save. */
+export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; waifu?: string; shield?: [number, number]; shieldBroke?: boolean; crit?: boolean; }
 export interface Side { name: string; maxHp: number; maxMana: number; hp: number; mana: number; }
 
 export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random) {
@@ -364,10 +381,26 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
   const side = (f: Fighter): Side => ({ name: f.name, maxHp: f.maxHp, maxMana: f.maxMana, hp: f.hp, mana: f.mana });
   const start: [Side, Side] = [side(player), side(enemy)];
   let turn = 0;
+  /** Maior barreira ativa do lutador (o valor que o log anuncia quando a
+   * carta é jogada — `barreira de {value}` — é o de um único escudo; a soma
+   * contaria duas vezes as duas barreiras da intervenção da Freya/Kaelen,
+   * uma física e uma mágica). */
+  const topShield = (f: Fighter) => f.shields.reduce((a, s) => Math.max(a, s.value), 0);
   const record = (actor: Fighter, from: number, card?: string, waifu?: string) => {
+    // Consome os transitórios do passo mesmo quando ele não gera entrada
+    // no log (e, portanto, não vira `Frame`): sem isso a quebra ou o
+    // crítico vazariam para o passo seguinte.
+    const broke = player.shieldBroke || enemy.shieldBroke;
+    player.shieldBroke = false; enemy.shieldBroke = false;
+    const crit = (actor.crits ?? 0) > 0;
+    actor.crits = 0;
     if (log.length === from) return;
     const frame: Frame = { turn, side: actor === player ? 'player' : 'enemy', card, text: log.slice(from).join(' '), hp: [Math.max(0, Math.floor(player.hp)), Math.max(0, Math.floor(enemy.hp))], mana: [Math.floor(player.mana), Math.floor(enemy.mana)] };
     if (waifu) frame.waifu = waifu;
+    const shield: [number, number] = [topShield(player), topShield(enemy)];
+    if (shield[0] > 0 || shield[1] > 0) frame.shield = shield;
+    if (broke) frame.shieldBroke = true;
+    if (crit) frame.crit = true;
     frames.push(frame);
   };
   const over = () => player.hp <= 0 || enemy.hp <= 0;

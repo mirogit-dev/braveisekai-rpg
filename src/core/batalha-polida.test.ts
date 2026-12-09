@@ -78,15 +78,15 @@ describe('arena sem Pular, com Fugir e 2×', () => {
     expect(html).toContain('<button class="btn small primary" data-replay="speed"');
   });
 
-  it('rótulos em EN/ES: Flee/Ready e Huir/Lista', () => {
+  it('rótulos em EN/ES: Flee/Intervention ready e Huir/Intervención lista', () => {
     setLanguage('en');
     const en = arena(replay({ waifu: 'elena' }));
     expect(en).toContain('Flee');
-    expect(en).toContain('Ready');
+    expect(en).toContain('Intervention ready');
     setLanguage('es');
     const es = arena(replay({ waifu: 'elena' }));
     expect(es).toContain('Huir');
-    expect(es).toContain('Lista');
+    expect(es).toContain('Intervención lista');
   });
 });
 
@@ -97,11 +97,12 @@ describe('chip e destaque da companheira', () => {
     expect(html).not.toContain('waifu-spotlight');
   });
 
-  it('com Elena ativa o chip mostra nome, passiva e Pronta', () => {
+  it('com Elena ativa o chip mostra nome, passiva e Intervenção pronta', () => {
     const html = arena(replay({ waifu: 'elena' }));
     expect(html).toContain('waifu-chip');
     expect(html).toContain('Elena');
-    expect(html).toContain('Pronta');
+    expect(html).toContain('Passiva');
+    expect(html).toContain('Intervenção pronta');
     expect(html).not.toContain('waifu-spotlight');
   });
 
@@ -110,8 +111,8 @@ describe('chip e destaque da companheira', () => {
     expect(html).toContain('waifu-spotlight');
     expect(html).toContain('Intervenção!');
     expect(html).toContain('Elena');
-    expect(html).toContain('Usada');
-    expect(html).not.toContain('Pronta');
+    expect(html).toContain('Intervenção usada');
+    expect(html).not.toContain('Intervenção pronta');
   });
 
   it('o mini-log traz as últimas entradas e destaca a intervenção', () => {
