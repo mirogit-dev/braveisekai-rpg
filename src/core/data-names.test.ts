@@ -123,9 +123,10 @@ describe('identidade de render (nada visível muda)', () => {
     const count = (json: Record<string, unknown>) => Object.keys(json).filter((k) => k.startsWith('data.')).length;
     // Fase 5: 184 + 390 chaves de carta (195 nomes + 195 efeitos).
     // Opção 2, Fase 0 (0.6.19): +18 (12 data.species.* + 6 data.element.*).
-    expect(count(pt)).toBe(592);
-    expect(count(en)).toBe(592);
-    expect(count(es)).toBe(592);
+    // Opção 2, Fase 1 (0.6.20): +25 (1 data.element.luz + 24 data.waifu.*).
+    expect(count(pt)).toBe(617);
+    expect(count(en)).toBe(617);
+    expect(count(es)).toBe(617);
   });
 });
 
@@ -510,9 +511,11 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
     const dataKeys = (j: Record<string, unknown>) => Object.keys(j).filter((k) => k.startsWith('data.'));
     // Fase 5: 184 + 390 chaves de carta (195 nomes + 195 efeitos).
     // Opção 2, Fase 0 (0.6.19): +18 (12 data.species.* + 6 data.element.*).
-    expect(dataKeys(pt)).toHaveLength(592);
+    // Opção 2, Fase 1 (0.6.20): +25 (1 data.element.luz + 24 data.waifu.*).
+    expect(dataKeys(pt)).toHaveLength(617);
     // "Supernova" tem a mesma grafia em EN e PT (cognato legítimo).
     // Opção 2, Fase 0: "Slime", "Goblin" e "Elemental" também são iguais.
+    // Opção 2, Fase 1: os 6 nomes de Waifu são nomes próprios, iguais em EN.
     expect(dataKeys(pt).filter((k) => en[k as keyof typeof en] === pt[k as keyof typeof pt])).toEqual([
       'data.card.mage_28_supernova.name',
       'data.species.elemental',
@@ -520,12 +523,20 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
       'data.species.slime',
       'data.stat.atk',
       'data.stat.xp',
+      'data.waifu.elena.name',
+      'data.waifu.freya.name',
+      'data.waifu.ignis_lia.name',
+      'data.waifu.kaelen.name',
+      'data.waifu.morgana.name',
+      'data.waifu.sylphie.name',
     ]);
     // Cognatos PT/ES verificados um a um (grafia idêntica e correta em ES)
     // + as siglas neutras; qualquer outro valor igual ao PT é vazamento.
     // Fase 5: 37 nomes de carta com a mesma grafia nos dois idiomas.
     // Opção 2, Fase 0 (0.6.19): +7 — data.element.neutro e 6 espécies
     // (Constructo, Elemental, Goblin, Mítico, Planta, Slime).
+    // Opção 2, Fase 1 (0.6.20): +13 — data.element.luz, 6 nomes de Waifu
+    // e 6 papéis ("Serena"/"Brava"/"Equilibrada" são grafia correta em ES).
     expect(dataKeys(pt).filter((k) => es[k as keyof typeof es] === pt[k as keyof typeof pt])).toEqual([
       'data.card.basic_01_strike.name',
       'data.card.basic_07_adrenaline.name',
@@ -570,6 +581,7 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
       'data.class.magical',
       'data.class.physical',
       'data.class.renegade',
+      'data.element.luz',
       'data.element.neutro',
       'data.event.algodao.good.fardo_intacto',
       'data.item.escama_de_wyvern',
@@ -606,6 +618,18 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
       'data.species.slime',
       'data.stat.atk',
       'data.stat.xp',
+      'data.waifu.elena.name',
+      'data.waifu.elena.role',
+      'data.waifu.freya.name',
+      'data.waifu.freya.role',
+      'data.waifu.ignis_lia.name',
+      'data.waifu.ignis_lia.role',
+      'data.waifu.kaelen.name',
+      'data.waifu.kaelen.role',
+      'data.waifu.morgana.name',
+      'data.waifu.morgana.role',
+      'data.waifu.sylphie.name',
+      'data.waifu.sylphie.role',
     ]);
   });
 
