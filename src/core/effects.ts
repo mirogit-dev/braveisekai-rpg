@@ -18,7 +18,7 @@ export interface Effect {
   mods: Mod[];
   critChance: number; critDamage: number; critGuard: number;
   ignore: number; shatter: number; stun: boolean; lifesteal: number; reflect: number;
-  bonus?: { pct: number; when: 'foeLow' | 'selfLow' | 'foeBleeding' | 'foePoisoned' | 'noShield' | 'selfBuffed'; threshold: number };
+  bonus?: { pct: number; when: 'foeLow' | 'selfLow' | 'foeBleeding' | 'foePoisoned' | 'noShield' | 'selfBuffed' | 'foeSpecies'; threshold: number; species?: string[]; boss?: boolean };
   currentHpPct: number; lastDamagePct: number; perDebuff: number;
   dodge?: { base: number; perLuck: number };
   cleanse: number; dispel: boolean; immune: number; drain: number;
@@ -29,6 +29,18 @@ const N = '(\\d[\\d.]*)';
 const scaled = (stat: string) => `${N} \\+ \\(${stat} × ${N}\\)`;
 const find = (text: string, pattern: string) => text.match(new RegExp(pattern, 'i'));
 const turnsIn = (text: string, fallback: number) => num(text.match(/(?:por|durante) (\d+) turnos?/i)?.[1]) || fallback;
+
+/** Nome da espécie em PT (como aparece no texto da carta) → slug estável de
+ * `Monster.species` (Opção 2, Fase 3). "Monstros Míticos" é o nome exibido
+ * da espécie `mitico`; "Chefes" não está aqui — vira `boss: true` no bônus. */
+const SPECIES_BY_NAME: Record<string, string> = {
+  slime: 'slime', fera: 'fera', feras: 'fera', goblin: 'goblin', goblins: 'goblin',
+  planta: 'planta', plantas: 'planta', 'morto-vivo': 'morto_vivo', 'mortos-vivos': 'morto_vivo',
+  constructo: 'constructo', constructos: 'constructo', mítico: 'mitico', míticos: 'mitico',
+  'monstros míticos': 'mitico', elemental: 'elemental', elementais: 'elemental',
+  harpia: 'harpia', harpias: 'harpia', humanoide: 'humanoide_npc', humanoides: 'humanoide_npc',
+  npc: 'humanoide_npc', dragão: 'dragao', dragões: 'dragao', demônio: 'demonio', demônios: 'demonio',
+};
 
 export function parseEffect(card: Card): Effect {
   const t = card.effect;
@@ -106,6 +118,23 @@ export function parseEffect(card: Card): Effect {
     const when = /abaixo/.test(c) ? (/usuário estiver/.test(m[0]) ? 'selfLow' : 'foeLow') : /sangrando/.test(c) ? 'foeBleeding' : /envenenado/.test(c) ? 'foePoisoned' : /barreira/.test(c) ? 'noShield' : 'selfBuffed';
     e.bonus = { pct: num(m[1]), when, threshold: num(c.match(/(\d+)%/)?.[1]) };
   } else if ((m = t.match(/se o alvo estiver abaixo de (\d+)% de HP, causa \+(\d+)%/))) e.bonus = { pct: num(m[2]), when: 'foeLow', threshold: num(m[1]) };
+  /** Bônus contra espécie (Opção 2, Fase 3 — GDD 0.6.22): "+25% de dano
+   * contra Mortos-Vivos e Demônios" — o nome da espécie vem em PT (o parser
+   * lê o texto canônico de cards.json) e vira o slug estável de
+   * `Monster.species`; "Chefes" casa com o chefe (`foe.boss`), não com
+   * espécie. Alvos por elemento ("contra Fogo") NÃO são espécie e o parser
+   * os ignora — o elemento já é coberto pela vantagem elemental. */
+  if (!e.bonus && (m = t.match(/\+(\d+)% de dano contra ([^.]+)/i))) {
+    const species: string[] = [];
+    let boss = false;
+    for (const raw of m[2].split(/,| e /)) {
+      const name = raw.trim().toLowerCase();
+      if (name === 'chefe' || name === 'chefes') { boss = true; continue; }
+      const slug = SPECIES_BY_NAME[name];
+      if (slug && !species.includes(slug)) species.push(slug);
+    }
+    if (species.length || boss) e.bonus = { pct: num(m[1]), when: 'foeSpecies', threshold: 0, species, boss };
+  }
   if ((m = t.match(/mais (\d+)% do HP atual do alvo/))) e.currentHpPct = num(m[1]);
   if ((m = t.match(/mais (\d+)% do dano sofrido/))) e.lastDamagePct = num(m[1]);
   if ((m = t.match(/mais (\d+) de dano bônus para cada debuff/))) e.perDebuff = num(m[1]);

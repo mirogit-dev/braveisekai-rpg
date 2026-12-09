@@ -13,7 +13,11 @@ export type NoticeAction = 'inventario' | 'cidade' | 'personagem' | 'deck' | 'gu
 export type ItemCategory = 'coletaveis' | 'drops' | 'fabricados';
 export type Params = Record<string, string | number>;
 
-export interface Card { id: string; name: string; level: number; mana: number; effect: string; class: string; number: number; }
+/** Elemento da carta (Opção 2, Fase 3 — GDD 0.6.22): ID estável do elemento
+ * (`fogo`/`vento`/`terra`/`agua`/`luz`/`escuridao`/`neutro`); sem o campo =
+ * Neutro. Só afeta o dano direto da carta (vantagem ×1,15/×0,85 [PROV]
+ * contra o elemento do monstro). */
+export interface Card { id: string; name: string; level: number; mana: number; effect: string; class: string; number: number; element?: string; }
 /** `id` é a chave canônica (slug do nome em PT); o nome exibido vem de `data.item.<id>`. */
 export interface ItemStack { id: string; category: ItemCategory; quantity: number; value: number; }
 export interface Notice { id: string; key: string; params?: Params; category: NoticeCategory; priority: 1 | 2 | 3; action?: NoticeAction; read: boolean; at: number; }

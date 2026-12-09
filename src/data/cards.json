@@ -6,7 +6,8 @@
     "mana": 0,
     "effect": "Causa 35 + (Poder × 10) de dano físico simples.",
     "class": "basic",
-    "number": 1
+    "number": 1,
+    "element": "neutro"
   },
   {
     "id": "basic_02_guard",
@@ -15,7 +16,8 @@
     "mana": 0,
     "effect": "Concede 45 + (Resistência × 10) de defesa física simples no turno.",
     "class": "basic",
-    "number": 2
+    "number": 2,
+    "element": "neutro"
   },
   {
     "id": "basic_03_aura",
@@ -24,7 +26,8 @@
     "mana": 15,
     "effect": "Cria uma barreira simples que absorve 60 + (Resistência × 10) de dano mágico no turno.",
     "class": "basic",
-    "number": 3
+    "number": 3,
+    "element": "neutro"
   },
   {
     "id": "basic_04_heal_pot",
@@ -33,7 +36,8 @@
     "mana": 20,
     "effect": "Restaura 120 + 6% do HP Máximo imediatamente.",
     "class": "basic",
-    "number": 4
+    "number": 4,
+    "element": "neutro"
   },
   {
     "id": "basic_05_mana_pot",
@@ -42,7 +46,8 @@
     "mana": 0,
     "effect": "Restaura 80 + 6% da Mana Máxima imediatamente (máximo de 2 usos por batalha).",
     "class": "basic",
-    "number": 5
+    "number": 5,
+    "element": "neutro"
   },
   {
     "id": "basic_06_bandage",
@@ -51,7 +56,8 @@
     "mana": 30,
     "effect": "Restaura 90 + 4% do HP Máximo e remove 1 efeito negativo simples (Sangramento ou Veneno leve).",
     "class": "basic",
-    "number": 6
+    "number": 6,
+    "element": "neutro"
   },
   {
     "id": "basic_07_adrenaline",
@@ -60,7 +66,8 @@
     "mana": 35,
     "effect": "Aumenta seu Poder efetivo em +15% por 2 turnos.",
     "class": "basic",
-    "number": 7
+    "number": 7,
+    "element": "neutro"
   },
   {
     "id": "basic_08_iron_skin",
@@ -69,7 +76,8 @@
     "mana": 35,
     "effect": "Aumenta sua Resistência efetiva em +15% por 2 turnos.",
     "class": "basic",
-    "number": 8
+    "number": 8,
+    "element": "neutro"
   },
   {
     "id": "basic_09_luck_charm",
@@ -78,7 +86,8 @@
     "mana": 30,
     "effect": "Concede +12 pontos de Sorte temporários por 2 turnos (aumenta crítico, fuga e chance de drop).",
     "class": "basic",
-    "number": 9
+    "number": 9,
+    "element": "luz"
   },
   {
     "id": "basic_10_armor_break",
@@ -87,7 +96,8 @@
     "mana": 30,
     "effect": "Maldição simples que reduz a Resistência (defesa) do alvo em 15% por 2 turnos.",
     "class": "basic",
-    "number": 10
+    "number": 10,
+    "element": "neutro"
   },
   {
     "id": "basic_11_weakness",
@@ -96,7 +106,8 @@
     "mana": 35,
     "effect": "Maldição simples que reduz o Poder (ataque) do alvo em 15% por 2 turnos.",
     "class": "basic",
-    "number": 11
+    "number": 11,
+    "element": "neutro"
   },
   {
     "id": "basic_12_jinx",
@@ -105,7 +116,8 @@
     "mana": 45,
     "effect": "Maldição simples que reduz a Sorte e precisão do alvo em 15% por 2 turnos (diminui críticos inimigos).",
     "class": "basic",
-    "number": 12
+    "number": 12,
+    "element": "neutro"
   },
   {
     "id": "basic_13_trap",
@@ -114,7 +126,8 @@
     "mana": 40,
     "effect": "Prepara uma armadilha: quando o inimigo atacar, sofre 100 + (Poder × 10) de dano e perde 10% de ataque no turno.",
     "class": "basic",
-    "number": 13
+    "number": 13,
+    "element": "neutro"
   },
   {
     "id": "basic_14_ambush",
@@ -123,7 +136,8 @@
     "mana": 55,
     "effect": "Causa 130 + (Poder × 10) de dano. Se usada no 1º turno da luta, ganha +35% de chance de crítico e compra 1 carta.",
     "class": "basic",
-    "number": 14
+    "number": 14,
+    "element": "neutro"
   },
   {
     "id": "basic_15_smoke_bomb",
@@ -132,7 +146,8 @@
     "mana": 50,
     "effect": "Concede +30% de chance extra de fugir neste turno (soma com a Sorte, até o teto de 90%) e reduz o dano sofrido em 20% se a fuga falhar.",
     "class": "basic",
-    "number": 15
+    "number": 15,
+    "element": "neutro"
   },
   {
     "id": "mage_01_spark",
@@ -141,7 +156,8 @@
     "mana": 20,
     "effect": "Causa 75 + (Poder × 10) de dano mágico rápido.",
     "class": "magical",
-    "number": 1
+    "number": 1,
+    "element": "neutro"
   },
   {
     "id": "mage_02_water_bullet",
@@ -150,7 +166,8 @@
     "mana": 35,
     "effect": "Causa 105 + (Poder × 10) de dano mágico concentrado.",
     "class": "magical",
-    "number": 2
+    "number": 2,
+    "element": "agua"
   },
   {
     "id": "mage_03_wind_blade",
@@ -159,7 +176,8 @@
     "mana": 50,
     "effect": "Causa 130 + (Poder × 10) de dano mágico com +15% de chance de crítico.",
     "class": "magical",
-    "number": 3
+    "number": 3,
+    "element": "vento"
   },
   {
     "id": "mage_04_earth_spike",
@@ -168,16 +186,18 @@
     "mana": 70,
     "effect": "Causa 175 + (Poder × 10) de dano mágico e ignora 15% da defesa do alvo.",
     "class": "magical",
-    "number": 4
+    "number": 4,
+    "element": "terra"
   },
   {
     "id": "mage_05_fireball",
     "name": "Bola de Fogo",
     "level": 14,
     "mana": 95,
-    "effect": "Causa 220 + (Poder × 10) de dano mágico e aplica Queimadura (40 de dano/turno por 2 turnos).",
+    "effect": "Causa 220 + (Poder × 10) de dano mágico e aplica Queimadura (40 de dano/turno por 2 turnos); +20% de dano contra Planta.",
     "class": "magical",
-    "number": 5
+    "number": 5,
+    "element": "fogo"
   },
   {
     "id": "mage_06_ice_lance",
@@ -186,7 +206,8 @@
     "mana": 115,
     "effect": "Causa 260 + (Poder × 10) de dano mágico e reduz o Poder do alvo em 10% por 1 turno.",
     "class": "magical",
-    "number": 6
+    "number": 6,
+    "element": "agua"
   },
   {
     "id": "mage_07_mana_bolt",
@@ -195,7 +216,8 @@
     "mana": 140,
     "effect": "Causa 310 + (Poder × 10) de dano mágico neutro (ignora resistências elementais).",
     "class": "magical",
-    "number": 7
+    "number": 7,
+    "element": "neutro"
   },
   {
     "id": "mage_08_lightning_arc",
@@ -204,7 +226,8 @@
     "mana": 165,
     "effect": "Causa 350 + (Poder × 10) de dano mágico com +20% de chance de crítico.",
     "class": "magical",
-    "number": 8
+    "number": 8,
+    "element": "vento"
   },
   {
     "id": "mage_09_flame_wave",
@@ -213,7 +236,8 @@
     "mana": 195,
     "effect": "Causa 410 + (Poder × 10) de dano mágico e aplica Queimadura (85 de dano/turno por 2 turnos).",
     "class": "magical",
-    "number": 9
+    "number": 9,
+    "element": "fogo"
   },
   {
     "id": "mage_10_frost_nova",
@@ -222,7 +246,8 @@
     "mana": 220,
     "effect": "Causa 440 + (Poder × 10) de dano mágico e reduz a Resistência do alvo em 15% por 2 turnos.",
     "class": "magical",
-    "number": 10
+    "number": 10,
+    "element": "agua"
   },
   {
     "id": "mage_11_arcane_missile",
@@ -231,7 +256,8 @@
     "mana": 250,
     "effect": "Dispara 3 projéteis de 165 + (Poder × 4) de dano mágico cada (rola crítico individualmente).",
     "class": "magical",
-    "number": 11
+    "number": 11,
+    "element": "neutro"
   },
   {
     "id": "mage_12_gale_cutter",
@@ -240,7 +266,8 @@
     "mana": 280,
     "effect": "Causa 560 + (Poder × 10) de dano mágico; causa +25% de dano se o alvo não tiver barreira ativa.",
     "class": "magical",
-    "number": 12
+    "number": 12,
+    "element": "vento"
   },
   {
     "id": "mage_13_magma_burst",
@@ -249,7 +276,8 @@
     "mana": 320,
     "effect": "Causa 640 + (Poder × 10) de dano mágico e destrói até 300 pontos de escudo/barreira do alvo.",
     "class": "magical",
-    "number": 13
+    "number": 13,
+    "element": "fogo"
   },
   {
     "id": "mage_14_thunder_strike",
@@ -258,7 +286,8 @@
     "mana": 360,
     "effect": "Causa 720 + (Poder × 10) de dano mágico com chance igual a Sorte × 0,35% de atordoar por 1 turno.",
     "class": "magical",
-    "number": 14
+    "number": 14,
+    "element": "vento"
   },
   {
     "id": "mage_15_void_piercer",
@@ -267,7 +296,8 @@
     "mana": 400,
     "effect": "Causa 790 + (Poder × 10) de dano mágico e ignora 35% da defesa mágica do alvo.",
     "class": "magical",
-    "number": 15
+    "number": 15,
+    "element": "escuridao"
   },
   {
     "id": "mage_16_blizzard",
@@ -276,7 +306,8 @@
     "mana": 440,
     "effect": "Causa 860 + (Poder × 10) de dano mágico e reduz o Poder e a Resistência do alvo em 15% por 2 turnos.",
     "class": "magical",
-    "number": 16
+    "number": 16,
+    "element": "agua"
   },
   {
     "id": "mage_17_mana_overload",
@@ -285,7 +316,8 @@
     "mana": 480,
     "effect": "Causa 950 + (Poder × 10) de dano mágico, mas reduz sua própria Resistência em 15% por 1 turno.",
     "class": "magical",
-    "number": 17
+    "number": 17,
+    "element": "neutro"
   },
   {
     "id": "mage_18_inferno_pillar",
@@ -294,7 +326,8 @@
     "mana": 520,
     "effect": "Causa 1.040 + (Poder × 10) de dano mágico e aplica Queimadura Intensa (180 de dano/turno por 2 turnos).",
     "class": "magical",
-    "number": 18
+    "number": 18,
+    "element": "fogo"
   },
   {
     "id": "mage_19_gravity_crush",
@@ -303,7 +336,8 @@
     "mana": 560,
     "effect": "Causa 1.120 + (Poder × 10) de dano mágico mais 8% do HP atual do alvo (teto de 800 contra chefes).",
     "class": "magical",
-    "number": 19
+    "number": 19,
+    "element": "neutro"
   },
   {
     "id": "mage_20_chain_storm",
@@ -312,7 +346,8 @@
     "mana": 600,
     "effect": "Causa 1.200 + (Poder × 10) de dano mágico; se causar crítico, recupera 150 de Mana.",
     "class": "magical",
-    "number": 20
+    "number": 20,
+    "element": "vento"
   },
   {
     "id": "mage_21_soul_lance",
@@ -321,7 +356,8 @@
     "mana": 640,
     "effect": "Causa 1.280 + (Poder × 10) de dano mágico puro (ignora 50% da defesa mágica).",
     "class": "magical",
-    "number": 21
+    "number": 21,
+    "element": "neutro"
   },
   {
     "id": "mage_22_crimson_comet",
@@ -330,7 +366,8 @@
     "mana": 690,
     "effect": "Causa 1.420 + (Poder × 10) de dano mágico com +25% de dano crítico adicional.",
     "class": "magical",
-    "number": 22
+    "number": 22,
+    "element": "fogo"
   },
   {
     "id": "mage_23_absolute_zero",
@@ -339,7 +376,8 @@
     "mana": 740,
     "effect": "Causa 1.520 + (Poder × 10) de dano mágico e reduz o dano do próximo ataque inimigo em 30%.",
     "class": "magical",
-    "number": 23
+    "number": 23,
+    "element": "agua"
   },
   {
     "id": "mage_24_starfall",
@@ -348,7 +386,8 @@
     "mana": 790,
     "effect": "Invoca 4 meteoros de 410 + (Poder × 3) de dano mágico cada.",
     "class": "magical",
-    "number": 24
+    "number": 24,
+    "element": "fogo"
   },
   {
     "id": "mage_25_dimensional_rift",
@@ -357,7 +396,8 @@
     "mana": 840,
     "effect": "Causa 1.780 + (Poder × 10) de dano mágico e remove 1 buff ativo do inimigo.",
     "class": "magical",
-    "number": 25
+    "number": 25,
+    "element": "neutro"
   },
   {
     "id": "mage_26_phoenix_flare",
@@ -366,7 +406,8 @@
     "mana": 890,
     "effect": "Causa 1.920 + (Poder × 10) de dano mágico e restaura 10% do HP Máximo do conjurador.",
     "class": "magical",
-    "number": 26
+    "number": 26,
+    "element": "fogo"
   },
   {
     "id": "mage_27_disintegrate",
@@ -375,7 +416,8 @@
     "mana": 930,
     "effect": "Causa 2.100 + (Poder × 10) de dano mágico; causa +40% de dano se o alvo estiver abaixo de 35% de HP.",
     "class": "magical",
-    "number": 27
+    "number": 27,
+    "element": "neutro"
   },
   {
     "id": "mage_28_supernova",
@@ -384,7 +426,8 @@
     "mana": 960,
     "effect": "Causa 2.350 + (Poder × 10) de dano mágico explosivo e aplica Queimadura (300 de dano/turno por 2 turnos).",
     "class": "magical",
-    "number": 28
+    "number": 28,
+    "element": "fogo"
   },
   {
     "id": "mage_29_abyssal_singularity",
@@ -393,7 +436,8 @@
     "mana": 985,
     "effect": "Causa 2.550 + (Poder × 10) de dano mágico que ignora 60% de toda defesa e barreira.",
     "class": "magical",
-    "number": 29
+    "number": 29,
+    "element": "escuridao"
   },
   {
     "id": "mage_30_apocalypse_nova",
@@ -402,7 +446,8 @@
     "mana": 1000,
     "effect": "Magia de rank máximo: causa 3.000 + (Poder × 10) de dano mágico absoluto com +30% de chance de crítico.",
     "class": "magical",
-    "number": 30
+    "number": 30,
+    "element": "neutro"
   },
   {
     "id": "mage_31_mana_veil",
@@ -411,7 +456,8 @@
     "mana": 25,
     "effect": "Absorve até 55 + (Resistência × 10) de dano recebido no turno.",
     "class": "magical",
-    "number": 31
+    "number": 31,
+    "element": "neutro"
   },
   {
     "id": "mage_32_frost_armor",
@@ -420,7 +466,8 @@
     "mana": 45,
     "effect": "Concede 80 + (Resistência × 10) de defesa e reduz o Poder do atacante em 10% se atingir você.",
     "class": "magical",
-    "number": 32
+    "number": 32,
+    "element": "agua"
   },
   {
     "id": "mage_33_mirror_image",
@@ -429,7 +476,8 @@
     "mana": 70,
     "effect": "Concede 15% + (Sorte × 0,4%) de esquiva no turno; se falhar, bloqueia 95 + (Resistência × 10).",
     "class": "magical",
-    "number": 33
+    "number": 33,
+    "element": "neutro"
   },
   {
     "id": "mage_34_flame_cloak",
@@ -438,7 +486,8 @@
     "mana": 95,
     "effect": "Absorve 130 + (Resistência × 10) de dano e devolve 60 + (Poder × 3) de dano mágico ao atacante.",
     "class": "magical",
-    "number": 34
+    "number": 34,
+    "element": "fogo"
   },
   {
     "id": "mage_35_arcane_ward",
@@ -447,7 +496,8 @@
     "mana": 125,
     "effect": "Absorve até 190 + (Resistência × 10) de dano mágico (ou 50% desse valor contra ataques físicos).",
     "class": "magical",
-    "number": 35
+    "number": 35,
+    "element": "neutro"
   },
   {
     "id": "mage_36_mana_shield",
@@ -456,7 +506,8 @@
     "mana": 150,
     "effect": "Por 2 turnos, converte até 260 + (Resistência × 10) de dano recebido em perda de Mana (1 Mana por 1,5 de dano).",
     "class": "magical",
-    "number": 36
+    "number": 36,
+    "element": "neutro"
   },
   {
     "id": "mage_37_wind_barrier",
@@ -465,7 +516,8 @@
     "mana": 185,
     "effect": "Bloqueia 240 + (Resistência × 10) de dano e aumenta a chance de fuga neste turno em +20%.",
     "class": "magical",
-    "number": 37
+    "number": 37,
+    "element": "vento"
   },
   {
     "id": "mage_38_crystal_wall",
@@ -474,7 +526,8 @@
     "mana": 225,
     "effect": "Concede 310 + (Resistência × 10) de defesa no turno e reflete 25% do dano mágico bloqueado.",
     "class": "magical",
-    "number": 38
+    "number": 38,
+    "element": "terra"
   },
   {
     "id": "mage_39_phase_shift",
@@ -483,7 +536,8 @@
     "mana": 270,
     "effect": "Concede 25% + (Sorte × 0,4%) de anular totalmente o próximo ataque; se atingir, reduz 330 + (Resistência × 10).",
     "class": "magical",
-    "number": 39
+    "number": 39,
+    "element": "neutro"
   },
   {
     "id": "mage_40_elemental_aegis",
@@ -492,7 +546,8 @@
     "mana": 320,
     "effect": "Bloqueia 420 + (Resistência × 10) de dano e concede imunidade a Queimadura e Congelamento por 2 turnos.",
     "class": "magical",
-    "number": 40
+    "number": 40,
+    "element": "neutro"
   },
   {
     "id": "mage_41_spell_absorber",
@@ -501,7 +556,8 @@
     "mana": 370,
     "effect": "Bloqueia 480 + (Resistência × 10) de dano e converte 40% do valor bloqueado em Mana recuperada.",
     "class": "magical",
-    "number": 41
+    "number": 41,
+    "element": "neutro"
   },
   {
     "id": "mage_42_runic_fortress",
@@ -510,7 +566,8 @@
     "mana": 430,
     "effect": "Concede 560 + (Resistência × 10) de defesa por 2 turnos, mas reduz seu Poder em 10% enquanto ativa.",
     "class": "magical",
-    "number": 42
+    "number": 42,
+    "element": "neutro"
   },
   {
     "id": "mage_43_void_sanctuary",
@@ -519,7 +576,8 @@
     "mana": 500,
     "effect": "Bloqueia 680 + (Resistência × 10) de dano e purifica 1 efeito negativo ativo no conjurador.",
     "class": "magical",
-    "number": 43
+    "number": 43,
+    "element": "escuridao"
   },
   {
     "id": "mage_44_astral_shell",
@@ -528,7 +586,8 @@
     "mana": 580,
     "effect": "Bloqueia 820 + (Resistência × 10) de dano no turno e reduz dano crítico recebido em +25% adicionais.",
     "class": "magical",
-    "number": 44
+    "number": 44,
+    "element": "neutro"
   },
   {
     "id": "mage_45_archmage_bastion",
@@ -537,7 +596,8 @@
     "mana": 680,
     "effect": "Barreira suprema do mago: bloqueia 1.000 + (Resistência × 10) de qualquer dano e reflete 35% ao atacante.",
     "class": "magical",
-    "number": 45
+    "number": 45,
+    "element": "neutro"
   },
   {
     "id": "phys_01_heavy_slash",
@@ -546,7 +606,8 @@
     "mana": 0,
     "effect": "Causa 55 + (Poder × 10) de dano físico direto.",
     "class": "physical",
-    "number": 1
+    "number": 1,
+    "element": "neutro"
   },
   {
     "id": "phys_02_shield_bash",
@@ -555,7 +616,8 @@
     "mana": 15,
     "effect": "Causa 85 + (Poder × 10) de dano físico e adiciona 40 + (Resistência × 3) de bloqueio no turno.",
     "class": "physical",
-    "number": 2
+    "number": 2,
+    "element": "neutro"
   },
   {
     "id": "phys_03_pommel_strike",
@@ -564,7 +626,8 @@
     "mana": 25,
     "effect": "Causa 120 + (Poder × 10) de dano físico com +20% de chance de crítico.",
     "class": "physical",
-    "number": 3
+    "number": 3,
+    "element": "neutro"
   },
   {
     "id": "phys_04_cleave",
@@ -573,7 +636,8 @@
     "mana": 40,
     "effect": "Causa 175 + (Poder × 10) de dano físico bruto.",
     "class": "physical",
-    "number": 4
+    "number": 4,
+    "element": "neutro"
   },
   {
     "id": "phys_05_piercing_thrust",
@@ -582,7 +646,8 @@
     "mana": 55,
     "effect": "Causa 230 + (Poder × 10) de dano físico e ignora 25% da defesa física do alvo.",
     "class": "physical",
-    "number": 5
+    "number": 5,
+    "element": "neutro"
   },
   {
     "id": "phys_06_whirlwind",
@@ -591,7 +656,8 @@
     "mana": 75,
     "effect": "Desfere 2 golpes de 150 + (Poder × 5) de dano físico cada (rola crítico separadamente).",
     "class": "physical",
-    "number": 6
+    "number": 6,
+    "element": "vento"
   },
   {
     "id": "phys_07_crushing_blow",
@@ -600,7 +666,8 @@
     "mana": 95,
     "effect": "Causa 360 + (Poder × 10) de dano físico e reduz a Resistência do alvo em 15% por 2 turnos.",
     "class": "physical",
-    "number": 7
+    "number": 7,
+    "element": "neutro"
   },
   {
     "id": "phys_08_vengeance_strike",
@@ -609,25 +676,28 @@
     "mana": 115,
     "effect": "Causa 420 + (Poder × 10) de dano físico; causa +35% de dano se o usuário estiver abaixo de 50% de HP.",
     "class": "physical",
-    "number": 8
+    "number": 8,
+    "element": "neutro"
   },
   {
     "id": "phys_09_armor_splitter",
     "name": "Quebra-Armadura",
     "level": 50,
     "mana": 140,
-    "effect": "Causa 510 + (Poder × 10) de dano físico e destrói até 500 pontos de escudo do alvo.",
+    "effect": "Causa 510 + (Poder × 10) de dano físico e destrói até 500 pontos de escudo do alvo; +25% de dano contra Constructos.",
     "class": "physical",
-    "number": 9
+    "number": 9,
+    "element": "neutro"
   },
   {
     "id": "phys_10_lion_roar",
     "name": "Investida do Leão",
     "level": 58,
     "mana": 170,
-    "effect": "Causa 620 + (Poder × 10) de dano físico com chance igual a Sorte × 0,35% de atordoar por 1 turno.",
+    "effect": "Causa 620 + (Poder × 10) de dano físico com chance igual a Sorte × 0,35% de atordoar por 1 turno; +25% de dano contra Feras e Harpias.",
     "class": "physical",
-    "number": 10
+    "number": 10,
+    "element": "neutro"
   },
   {
     "id": "phys_11_bladestorm",
@@ -636,7 +706,8 @@
     "mana": 205,
     "effect": "Desfere 3 cortes rápidos de 260 + (Poder × 4) de dano físico cada.",
     "class": "physical",
-    "number": 11
+    "number": 11,
+    "element": "vento"
   },
   {
     "id": "phys_12_earth_shatter",
@@ -645,16 +716,18 @@
     "mana": 245,
     "effect": "Causa 860 + (Poder × 10) de dano físico e reduz o Poder do inimigo em 15% por 2 turnos.",
     "class": "physical",
-    "number": 12
+    "number": 12,
+    "element": "terra"
   },
   {
     "id": "phys_13_dragon_fang",
     "name": "Presa do Dragão",
     "level": 84,
     "mana": 290,
-    "effect": "Causa 1.040 + (Poder × 10) de dano físico e ignora 45% da defesa física.",
+    "effect": "Causa 1.040 + (Poder × 10) de dano físico e ignora 45% da defesa física; +30% de dano contra Dragões.",
     "class": "physical",
-    "number": 13
+    "number": 13,
+    "element": "neutro"
   },
   {
     "id": "phys_14_titan_execution",
@@ -663,7 +736,8 @@
     "mana": 340,
     "effect": "Causa 1.220 + (Poder × 10) de dano físico; causa +40% de dano se o alvo estiver abaixo de 40% de HP.",
     "class": "physical",
-    "number": 14
+    "number": 14,
+    "element": "neutro"
   },
   {
     "id": "phys_15_world_breaker",
@@ -672,7 +746,8 @@
     "mana": 400,
     "effect": "Técnica marcial suprema: causa 1.450 + (Poder × 10) de dano físico com +30% de dano crítico.",
     "class": "physical",
-    "number": 15
+    "number": 15,
+    "element": "terra"
   },
   {
     "id": "phys_16_iron_guard",
@@ -681,7 +756,8 @@
     "mana": 0,
     "effect": "Bloqueia até 75 + (Resistência × 10) de dano físico recebido no turno.",
     "class": "physical",
-    "number": 16
+    "number": 16,
+    "element": "neutro"
   },
   {
     "id": "phys_17_brace",
@@ -690,7 +766,8 @@
     "mana": 10,
     "effect": "Concede 105 + (Resistência × 10) de defesa mista no turno.",
     "class": "physical",
-    "number": 17
+    "number": 17,
+    "element": "neutro"
   },
   {
     "id": "phys_18_parry",
@@ -699,7 +776,8 @@
     "mana": 15,
     "effect": "Bloqueia 130 + (Resistência × 10) de dano e devolve 25% do valor bloqueado ao atacante.",
     "class": "physical",
-    "number": 18
+    "number": 18,
+    "element": "neutro"
   },
   {
     "id": "phys_19_buckler_wall",
@@ -708,7 +786,8 @@
     "mana": 20,
     "effect": "Concede 165 + (Resistência × 10) de bloqueio físico no turno.",
     "class": "physical",
-    "number": 19
+    "number": 19,
+    "element": "neutro"
   },
   {
     "id": "phys_20_toughness",
@@ -717,7 +796,8 @@
     "mana": 25,
     "effect": "Concede 190 + (Resistência × 10) de defesa e reduz dano crítico sofrido em +15% no turno.",
     "class": "physical",
-    "number": 20
+    "number": 20,
+    "element": "neutro"
   },
   {
     "id": "phys_21_riposte",
@@ -726,7 +806,8 @@
     "mana": 35,
     "effect": "Bloqueia 225 + (Resistência × 10) de dano físico e causa 90 + (Poder × 4) de contra-ataque.",
     "class": "physical",
-    "number": 21
+    "number": 21,
+    "element": "neutro"
   },
   {
     "id": "phys_22_deflect_magic",
@@ -735,7 +816,8 @@
     "mana": 45,
     "effect": "Concede 260 + (Resistência × 10) de defesa contra ataques mágicos no turno.",
     "class": "physical",
-    "number": 22
+    "number": 22,
+    "element": "neutro"
   },
   {
     "id": "phys_23_steel_stance",
@@ -744,7 +826,8 @@
     "mana": 55,
     "effect": "Concede 310 + (Resistência × 10) de defesa mista e +10% de Resistência por 2 turnos.",
     "class": "physical",
-    "number": 23
+    "number": 23,
+    "element": "neutro"
   },
   {
     "id": "phys_24_taunt_guard",
@@ -753,7 +836,8 @@
     "mana": 65,
     "effect": "Bloqueia 365 + (Resistência × 10) de dano e reduz o Poder do alvo em 10% por 1 turno.",
     "class": "physical",
-    "number": 24
+    "number": 24,
+    "element": "neutro"
   },
   {
     "id": "phys_25_thorn_plate",
@@ -762,7 +846,8 @@
     "mana": 75,
     "effect": "Concede 420 + (Resistência × 10) de defesa e devolve 35% do dano bloqueado.",
     "class": "physical",
-    "number": 25
+    "number": 25,
+    "element": "terra"
   },
   {
     "id": "phys_26_phalanx",
@@ -771,7 +856,8 @@
     "mana": 85,
     "effect": "Bloqueia até 490 + (Resistência × 10) de dano físico no turno.",
     "class": "physical",
-    "number": 26
+    "number": 26,
+    "element": "neutro"
   },
   {
     "id": "phys_27_second_wind",
@@ -780,7 +866,8 @@
     "mana": 95,
     "effect": "Concede 520 + (Resistência × 10) de defesa e restaura 4% do HP Máximo.",
     "class": "physical",
-    "number": 27
+    "number": 27,
+    "element": "neutro"
   },
   {
     "id": "phys_28_iron_will",
@@ -789,7 +876,8 @@
     "mana": 110,
     "effect": "Bloqueia 590 + (Resistência × 10) de dano e concede imunidade a Atordoamento por 2 turnos.",
     "class": "physical",
-    "number": 28
+    "number": 28,
+    "element": "neutro"
   },
   {
     "id": "phys_29_heavy_fortress",
@@ -798,7 +886,8 @@
     "mana": 125,
     "effect": "Concede 670 + (Resistência × 10) de defesa mista no turno.",
     "class": "physical",
-    "number": 29
+    "number": 29,
+    "element": "neutro"
   },
   {
     "id": "phys_30_counter_stance",
@@ -807,7 +896,8 @@
     "mana": 140,
     "effect": "Bloqueia 740 + (Resistência × 10) de dano e devolve 220 + (Poder × 5) ao atacante.",
     "class": "physical",
-    "number": 30
+    "number": 30,
+    "element": "neutro"
   },
   {
     "id": "phys_31_stone_body",
@@ -816,7 +906,8 @@
     "mana": 155,
     "effect": "Concede 830 + (Resistência × 10) de defesa e reduz em 20% o dano de efeitos contínuos por 2 turnos.",
     "class": "physical",
-    "number": 31
+    "number": 31,
+    "element": "terra"
   },
   {
     "id": "phys_32_tower_shield",
@@ -825,7 +916,8 @@
     "mana": 170,
     "effect": "Bloqueia até 940 + (Resistência × 10) de qualquer tipo de dano no turno.",
     "class": "physical",
-    "number": 32
+    "number": 32,
+    "element": "neutro"
   },
   {
     "id": "phys_33_gladiator_guard",
@@ -834,7 +926,8 @@
     "mana": 185,
     "effect": "Concede 1.030 + (Resistência × 10) de defesa e aumenta o Poder em +12% por 2 turnos.",
     "class": "physical",
-    "number": 33
+    "number": 33,
+    "element": "neutro"
   },
   {
     "id": "phys_34_spell_breaker",
@@ -843,7 +936,8 @@
     "mana": 200,
     "effect": "Bloqueia 1.120 + (Resistência × 10) de dano mágico e recupera 80 de Mana se bloquear magia.",
     "class": "physical",
-    "number": 34
+    "number": 34,
+    "element": "neutro"
   },
   {
     "id": "phys_35_adamant_wall",
@@ -852,7 +946,8 @@
     "mana": 220,
     "effect": "Concede 1.250 + (Resistência × 10) de defesa física no turno.",
     "class": "physical",
-    "number": 35
+    "number": 35,
+    "element": "neutro"
   },
   {
     "id": "phys_36_unyielding",
@@ -861,7 +956,8 @@
     "mana": 240,
     "effect": "Bloqueia 1.380 + (Resistência × 10) de dano e purifica 1 efeito negativo (Sangramento ou Veneno).",
     "class": "physical",
-    "number": 36
+    "number": 36,
+    "element": "neutro"
   },
   {
     "id": "phys_37_juggernaut",
@@ -870,7 +966,8 @@
     "mana": 260,
     "effect": "Concede 1.520 + (Resistência × 10) de defesa e causa 300 + (Resistência × 4) de dano de impacto.",
     "class": "physical",
-    "number": 37
+    "number": 37,
+    "element": "neutro"
   },
   {
     "id": "phys_38_mirror_shield",
@@ -879,7 +976,8 @@
     "mana": 285,
     "effect": "Bloqueia 1.680 + (Resistência × 10) de dano e reflete 40% do dano bloqueado ao inimigo.",
     "class": "physical",
-    "number": 38
+    "number": 38,
+    "element": "neutro"
   },
   {
     "id": "phys_39_mountain_stance",
@@ -888,7 +986,8 @@
     "mana": 310,
     "effect": "Concede 1.860 + (Resistência × 10) de defesa mista no turno.",
     "class": "physical",
-    "number": 39
+    "number": 39,
+    "element": "terra"
   },
   {
     "id": "phys_40_titan_skin",
@@ -897,7 +996,8 @@
     "mana": 335,
     "effect": "Bloqueia 2.050 + (Resistência × 10) de dano e reduz dano crítico sofrido em +30% no turno.",
     "class": "physical",
-    "number": 40
+    "number": 40,
+    "element": "neutro"
   },
   {
     "id": "phys_41_dragon_scale",
@@ -906,7 +1006,8 @@
     "mana": 360,
     "effect": "Concede 2.250 + (Resistência × 10) de defesa contra ataques físicos e mágicos.",
     "class": "physical",
-    "number": 41
+    "number": 41,
+    "element": "neutro"
   },
   {
     "id": "phys_42_warlord_aegis",
@@ -915,7 +1016,8 @@
     "mana": 385,
     "effect": "Bloqueia 2.480 + (Resistência × 10) de dano e restaura 6% do HP Máximo.",
     "class": "physical",
-    "number": 42
+    "number": 42,
+    "element": "neutro"
   },
   {
     "id": "phys_43_immortal_bulwark",
@@ -924,7 +1026,8 @@
     "mana": 410,
     "effect": "Concede 2.700 + (Resistência × 10) de defesa e devolve 50% do valor bloqueado.",
     "class": "physical",
-    "number": 43
+    "number": 43,
+    "element": "neutro"
   },
   {
     "id": "phys_44_fortress_god",
@@ -933,7 +1036,8 @@
     "mana": 430,
     "effect": "Bloqueia 2.850 + (Resistência × 10) de qualquer dano no turno.",
     "class": "physical",
-    "number": 44
+    "number": 44,
+    "element": "neutro"
   },
   {
     "id": "phys_45_absolute_citadel",
@@ -942,7 +1046,8 @@
     "mana": 450,
     "effect": "Defesa suprema do guerreiro: bloqueia 3.000 + (Resistência × 10) de dano e concede +15% de Resistência por 2 turnos.",
     "class": "physical",
-    "number": 45
+    "number": 45,
+    "element": "neutro"
   },
   {
     "id": "bless_01_smite",
@@ -951,7 +1056,8 @@
     "mana": 20,
     "effect": "Causa 65 + (Poder × 10) de dano sagrado.",
     "class": "blessed",
-    "number": 1
+    "number": 1,
+    "element": "luz"
   },
   {
     "id": "bless_02_light_ray",
@@ -960,7 +1066,8 @@
     "mana": 40,
     "effect": "Causa 110 + (Poder × 10) de dano mágico sagrado e reduz o Poder do alvo em 8% por 1 turno.",
     "class": "blessed",
-    "number": 2
+    "number": 2,
+    "element": "luz"
   },
   {
     "id": "bless_03_radiant_strike",
@@ -969,16 +1076,18 @@
     "mana": 65,
     "effect": "Causa 165 + (Poder × 10) de dano e restaura 60 + (Resistência × 2) de HP ao usuário.",
     "class": "blessed",
-    "number": 3
+    "number": 3,
+    "element": "luz"
   },
   {
     "id": "bless_04_holy_lance",
     "name": "Lança Sagrada",
     "level": 19,
     "mana": 95,
-    "effect": "Causa 235 + (Poder × 10) de dano e ignora 20% da defesa do alvo.",
+    "effect": "Causa 235 + (Poder × 10) de dano e ignora 20% da defesa do alvo; +25% de dano contra Mortos-Vivos e Demônios.",
     "class": "blessed",
-    "number": 4
+    "number": 4,
+    "element": "luz"
   },
   {
     "id": "bless_05_purifying_flame",
@@ -987,7 +1096,8 @@
     "mana": 130,
     "effect": "Causa 310 + (Poder × 10) de dano e remove 1 buff simples do inimigo.",
     "class": "blessed",
-    "number": 5
+    "number": 5,
+    "element": "fogo"
   },
   {
     "id": "bless_06_sun_burst",
@@ -996,7 +1106,8 @@
     "mana": 170,
     "effect": "Causa 400 + (Poder × 10) de dano e reduz a Sorte do inimigo em 15% por 2 turnos.",
     "class": "blessed",
-    "number": 6
+    "number": 6,
+    "element": "luz"
   },
   {
     "id": "bless_07_crusader_blow",
@@ -1005,7 +1116,8 @@
     "mana": 215,
     "effect": "Causa 495 + (Poder × 10) de dano; causa +25% de dano se o usuário tiver algum buff ativo.",
     "class": "blessed",
-    "number": 7
+    "number": 7,
+    "element": "luz"
   },
   {
     "id": "bless_08_divine_hammer",
@@ -1014,7 +1126,8 @@
     "mana": 265,
     "effect": "Causa 610 + (Poder × 10) de dano com chance igual a Sorte × 0,35% de atordoar por 1 turno.",
     "class": "blessed",
-    "number": 8
+    "number": 8,
+    "element": "luz"
   },
   {
     "id": "bless_09_solar_beam",
@@ -1023,7 +1136,8 @@
     "mana": 320,
     "effect": "Causa 740 + (Poder × 10) de dano sagrado puro (ignora 30% das defesas).",
     "class": "blessed",
-    "number": 9
+    "number": 9,
+    "element": "luz"
   },
   {
     "id": "bless_10_retribution",
@@ -1032,7 +1146,8 @@
     "mana": 380,
     "effect": "Causa 880 + (Poder × 10) de dano mais 15% do dano sofrido no turno anterior.",
     "class": "blessed",
-    "number": 10
+    "number": 10,
+    "element": "luz"
   },
   {
     "id": "bless_11_angelic_slash",
@@ -1041,7 +1156,8 @@
     "mana": 450,
     "effect": "Causa 1.040 + (Poder × 10) de dano e restaura 5% do HP Máximo.",
     "class": "blessed",
-    "number": 11
+    "number": 11,
+    "element": "luz"
   },
   {
     "id": "bless_12_starlight_judgment",
@@ -1050,7 +1166,8 @@
     "mana": 530,
     "effect": "Causa 1.220 + (Poder × 10) de dano com +25% de chance de crítico.",
     "class": "blessed",
-    "number": 12
+    "number": 12,
+    "element": "luz"
   },
   {
     "id": "bless_13_holy_nova",
@@ -1059,7 +1176,8 @@
     "mana": 620,
     "effect": "Causa 1.420 + (Poder × 10) de dano ao inimigo e cura 500 + (Resistência × 4) de HP.",
     "class": "blessed",
-    "number": 13
+    "number": 13,
+    "element": "luz"
   },
   {
     "id": "bless_14_seraph_wrath",
@@ -1068,16 +1186,18 @@
     "mana": 720,
     "effect": "Causa 1.620 + (Poder × 10) de dano e ignora 45% de escudos e barreiras.",
     "class": "blessed",
-    "number": 14
+    "number": 14,
+    "element": "luz"
   },
   {
     "id": "bless_15_divine_excalibur",
     "name": "Julgamento da Deusa",
     "level": 100,
     "mana": 850,
-    "effect": "Golpe sagrado supremo: causa 1.850 + (Poder × 10) de dano real (ignora defesas) e restaura 8% do HP Máximo.",
+    "effect": "Golpe sagrado supremo: causa 1.850 + (Poder × 10) de dano real (ignora defesas) e restaura 8% do HP Máximo; +25% de dano contra Monstros Míticos e Chefes.",
     "class": "blessed",
-    "number": 15
+    "number": 15,
+    "element": "luz"
   },
   {
     "id": "bless_16_minor_heal",
@@ -1086,7 +1206,8 @@
     "mana": 20,
     "effect": "Restaura 140 + (Resistência × 5) de HP imediatamente.",
     "class": "blessed",
-    "number": 16
+    "number": 16,
+    "element": "luz"
   },
   {
     "id": "bless_17_soothing_light",
@@ -1095,7 +1216,8 @@
     "mana": 35,
     "effect": "Restaura 110 + (Resistência × 3) de HP por turno durante 2 turnos.",
     "class": "blessed",
-    "number": 17
+    "number": 17,
+    "element": "luz"
   },
   {
     "id": "bless_18_purify",
@@ -1104,7 +1226,8 @@
     "mana": 45,
     "effect": "Remove 1 efeito negativo (Veneno, Sangramento ou Maldição) e cura 160 + (Resistência × 4) de HP.",
     "class": "blessed",
-    "number": 18
+    "number": 18,
+    "element": "luz"
   },
   {
     "id": "bless_19_holy_water",
@@ -1113,7 +1236,8 @@
     "mana": 75,
     "effect": "Restaura 280 + (Resistência × 6) de HP imediatamente.",
     "class": "blessed",
-    "number": 19
+    "number": 19,
+    "element": "luz"
   },
   {
     "id": "bless_20_prayer_life",
@@ -1122,7 +1246,8 @@
     "mana": 110,
     "effect": "Restaura 390 + (Resistência × 7) de HP; cura +25% a mais se o HP estiver abaixo de 40%.",
     "class": "blessed",
-    "number": 20
+    "number": 20,
+    "element": "luz"
   },
   {
     "id": "bless_21_cleanse_aura",
@@ -1131,7 +1256,8 @@
     "mana": 145,
     "effect": "Remove todos os efeitos negativos simples e restaura 450 + (Resistência × 6) de HP.",
     "class": "blessed",
-    "number": 21
+    "number": 21,
+    "element": "luz"
   },
   {
     "id": "bless_22_regeneration",
@@ -1140,7 +1266,8 @@
     "mana": 185,
     "effect": "Restaura 240 + (Resistência × 4) de HP por turno durante 3 turnos.",
     "class": "blessed",
-    "number": 22
+    "number": 22,
+    "element": "luz"
   },
   {
     "id": "bless_23_sanctuary_mend",
@@ -1149,7 +1276,8 @@
     "mana": 230,
     "effect": "Restaura 680 + (Resistência × 8) de HP imediatamente.",
     "class": "blessed",
-    "number": 23
+    "number": 23,
+    "element": "luz"
   },
   {
     "id": "bless_24_mana_spring",
@@ -1158,7 +1286,8 @@
     "mana": 0,
     "effect": "Restaura 14% da Mana Máxima imediatamente (máximo de 2 usos por batalha).",
     "class": "blessed",
-    "number": 24
+    "number": 24,
+    "element": "luz"
   },
   {
     "id": "bless_25_divine_grace",
@@ -1167,7 +1296,8 @@
     "mana": 310,
     "effect": "Restaura 960 + (Resistência × 9) de HP e concede +10% de Resistência por 2 turnos.",
     "class": "blessed",
-    "number": 25
+    "number": 25,
+    "element": "luz"
   },
   {
     "id": "bless_26_sacred_fountain",
@@ -1176,7 +1306,8 @@
     "mana": 380,
     "effect": "Restaura 1.220 + (Resistência × 10) de HP imediatamente.",
     "class": "blessed",
-    "number": 26
+    "number": 26,
+    "element": "luz"
   },
   {
     "id": "bless_27_miracle_touch",
@@ -1185,7 +1316,8 @@
     "mana": 460,
     "effect": "Restaura 1.500 + (Resistência × 10) de HP e purifica qualquer maldição ativa.",
     "class": "blessed",
-    "number": 27
+    "number": 27,
+    "element": "luz"
   },
   {
     "id": "bless_28_angelic_choir",
@@ -1194,7 +1326,8 @@
     "mana": 540,
     "effect": "Restaura 620 + (Resistência × 5) de HP por turno durante 3 turnos.",
     "class": "blessed",
-    "number": 28
+    "number": 28,
+    "element": "luz"
   },
   {
     "id": "bless_29_goddess_tear",
@@ -1203,7 +1336,8 @@
     "mana": 640,
     "effect": "Restaura 2.050 + (Resistência × 10) de HP e recupera 200 de Mana.",
     "class": "blessed",
-    "number": 29
+    "number": 29,
+    "element": "luz"
   },
   {
     "id": "bless_30_resurrection_light",
@@ -1212,7 +1346,8 @@
     "mana": 780,
     "effect": "Restaura 2.500 + (Resistência × 10) de HP e concede imunidade a debuffs por 2 turnos.",
     "class": "blessed",
-    "number": 30
+    "number": 30,
+    "element": "luz"
   },
   {
     "id": "bless_31_holy_shield",
@@ -1221,7 +1356,8 @@
     "mana": 25,
     "effect": "Absorve até 75 + (Resistência × 10) de dano no turno.",
     "class": "blessed",
-    "number": 31
+    "number": 31,
+    "element": "luz"
   },
   {
     "id": "bless_32_blessing_might",
@@ -1230,7 +1366,8 @@
     "mana": 45,
     "effect": "Aumenta o Poder efetivo em +18% por 3 turnos.",
     "class": "blessed",
-    "number": 32
+    "number": 32,
+    "element": "luz"
   },
   {
     "id": "bless_33_blessing_iron",
@@ -1239,7 +1376,8 @@
     "mana": 55,
     "effect": "Aumenta a Resistência efetiva em +18% por 3 turnos.",
     "class": "blessed",
-    "number": 33
+    "number": 33,
+    "element": "luz"
   },
   {
     "id": "bless_34_blessing_fortune",
@@ -1248,7 +1386,8 @@
     "mana": 60,
     "effect": "Concede +18 pontos de Sorte por 3 turnos (aumenta crítico e fuga).",
     "class": "blessed",
-    "number": 34
+    "number": 34,
+    "element": "luz"
   },
   {
     "id": "bless_35_sanctuary_wall",
@@ -1257,7 +1396,8 @@
     "mana": 110,
     "effect": "Absorve 240 + (Resistência × 10) de dano e reduz o dano de maldições em 30% por 2 turnos.",
     "class": "blessed",
-    "number": 35
+    "number": 35,
+    "element": "luz"
   },
   {
     "id": "bless_36_zeal_aura",
@@ -1266,7 +1406,8 @@
     "mana": 150,
     "effect": "Aumenta o Poder em +15% e a chance de crítico em +15% por 3 turnos.",
     "class": "blessed",
-    "number": 36
+    "number": 36,
+    "element": "luz"
   },
   {
     "id": "bless_37_guardian_angel",
@@ -1275,7 +1416,8 @@
     "mana": 200,
     "effect": "Bloqueia 450 + (Resistência × 10) de dano no turno; se o escudo quebrar, cura 250 de HP.",
     "class": "blessed",
-    "number": 37
+    "number": 37,
+    "element": "luz"
   },
   {
     "id": "bless_38_sacred_oath",
@@ -1284,7 +1426,8 @@
     "mana": 250,
     "effect": "Aumenta Poder e Resistência em +15% cada por 3 turnos.",
     "class": "blessed",
-    "number": 38
+    "number": 38,
+    "element": "luz"
   },
   {
     "id": "bless_39_light_mantle",
@@ -1293,7 +1436,8 @@
     "mana": 300,
     "effect": "Absorve 680 + (Resistência × 10) de dano e reflete 25% ao atacante.",
     "class": "blessed",
-    "number": 39
+    "number": 39,
+    "element": "luz"
   },
   {
     "id": "bless_40_celestial_vigor",
@@ -1302,7 +1446,8 @@
     "mana": 360,
     "effect": "Aumenta o Poder em +25% por 3 turnos e restaura 100 de Mana por turno.",
     "class": "blessed",
-    "number": 40
+    "number": 40,
+    "element": "luz"
   },
   {
     "id": "bless_41_divine_bulwark",
@@ -1311,7 +1456,8 @@
     "mana": 420,
     "effect": "Bloqueia 980 + (Resistência × 10) de dano no turno e reduz dano crítico sofrido em +25%.",
     "class": "blessed",
-    "number": 41
+    "number": 41,
+    "element": "luz"
   },
   {
     "id": "bless_42_halo_ascension",
@@ -1320,7 +1466,8 @@
     "mana": 490,
     "effect": "Aumenta Poder, Resistência e Sorte em +20% cada por 3 turnos.",
     "class": "blessed",
-    "number": 42
+    "number": 42,
+    "element": "luz"
   },
   {
     "id": "bless_43_archangel_ward",
@@ -1329,7 +1476,8 @@
     "mana": 570,
     "effect": "Absorve 1.350 + (Resistência × 10) de dano e cura 400 de HP.",
     "class": "blessed",
-    "number": 43
+    "number": 43,
+    "element": "luz"
   },
   {
     "id": "bless_44_avatar_light",
@@ -1338,7 +1486,8 @@
     "mana": 660,
     "effect": "Por 3 turnos, seus ataques causam +30% de dano e suas curas restauram +30% de HP.",
     "class": "blessed",
-    "number": 44
+    "number": 44,
+    "element": "luz"
   },
   {
     "id": "bless_45_goddess_aegis",
@@ -1347,7 +1496,8 @@
     "mana": 760,
     "effect": "Absorve 1.700 + (Resistência × 10) de qualquer dano, purifica debuffs e concede +25% de Poder por 2 turnos.",
     "class": "blessed",
-    "number": 45
+    "number": 45,
+    "element": "luz"
   },
   {
     "id": "reneg_01_serrated_cut",
@@ -1356,7 +1506,8 @@
     "mana": 20,
     "effect": "Causa 60 + (Poder × 10) de dano físico e aplica Sangramento (30 de dano/turno por 2 turnos).",
     "class": "renegade",
-    "number": 1
+    "number": 1,
+    "element": "neutro"
   },
   {
     "id": "reneg_02_shadow_stab",
@@ -1365,7 +1516,8 @@
     "mana": 40,
     "effect": "Causa 105 + (Poder × 10) de dano com +20% de chance de crítico.",
     "class": "renegade",
-    "number": 2
+    "number": 2,
+    "element": "escuridao"
   },
   {
     "id": "reneg_03_blood_drain",
@@ -1374,7 +1526,8 @@
     "mana": 65,
     "effect": "Causa 150 + (Poder × 10) de dano e cura 35% do dano causado como HP.",
     "class": "renegade",
-    "number": 3
+    "number": 3,
+    "element": "escuridao"
   },
   {
     "id": "reneg_04_artery_slice",
@@ -1383,7 +1536,8 @@
     "mana": 95,
     "effect": "Causa 210 + (Poder × 10) de dano e aplica Sangramento (75 de dano/turno por 3 turnos).",
     "class": "renegade",
-    "number": 4
+    "number": 4,
+    "element": "neutro"
   },
   {
     "id": "reneg_05_dark_fang",
@@ -1392,7 +1546,8 @@
     "mana": 130,
     "effect": "Causa 290 + (Poder × 10) de dano; causa +30% de dano se o alvo já estiver sangrando.",
     "class": "renegade",
-    "number": 5
+    "number": 5,
+    "element": "escuridao"
   },
   {
     "id": "reneg_06_crimson_whip",
@@ -1401,7 +1556,8 @@
     "mana": 170,
     "effect": "Causa 370 + (Poder × 10) de dano e aplica Sangramento (120 de dano/turno por 3 turnos).",
     "class": "renegade",
-    "number": 6
+    "number": 6,
+    "element": "neutro"
   },
   {
     "id": "reneg_07_vampiric_bite",
@@ -1410,7 +1566,8 @@
     "mana": 220,
     "effect": "Causa 480 + (Poder × 10) de dano e restaura 45% do dano causado em HP.",
     "class": "renegade",
-    "number": 7
+    "number": 7,
+    "element": "escuridao"
   },
   {
     "id": "reneg_08_hemorrhage",
@@ -1419,7 +1576,8 @@
     "mana": 275,
     "effect": "Causa 580 + (Poder × 10) de dano e dobra o dano atual de Sangramento ativo no alvo.",
     "class": "renegade",
-    "number": 8
+    "number": 8,
+    "element": "neutro"
   },
   {
     "id": "reneg_09_abyssal_claw",
@@ -1428,7 +1586,8 @@
     "mana": 330,
     "effect": "Causa 710 + (Poder × 10) de dano sombrio e ignora 30% da defesa física e mágica.",
     "class": "renegade",
-    "number": 9
+    "number": 9,
+    "element": "escuridao"
   },
   {
     "id": "reneg_10_soul_reaper",
@@ -1437,7 +1596,8 @@
     "mana": 395,
     "effect": "Causa 850 + (Poder × 10) de dano; se o alvo estiver abaixo de 35% de HP, causa +40% de dano.",
     "class": "renegade",
-    "number": 10
+    "number": 10,
+    "element": "escuridao"
   },
   {
     "id": "reneg_11_blood_nova",
@@ -1446,7 +1606,8 @@
     "mana": 465,
     "effect": "Causa 1.000 + (Poder × 10) de dano e aplica Sangramento (240 de dano/turno por 3 turnos).",
     "class": "renegade",
-    "number": 11
+    "number": 11,
+    "element": "escuridao"
   },
   {
     "id": "reneg_12_nightmare_slash",
@@ -1455,7 +1616,8 @@
     "mana": 545,
     "effect": "Causa 1.180 + (Poder × 10) de dano com +25% de dano crítico adicional.",
     "class": "renegade",
-    "number": 12
+    "number": 12,
+    "element": "escuridao"
   },
   {
     "id": "reneg_13_crimson_feast",
@@ -1464,7 +1626,8 @@
     "mana": 630,
     "effect": "Causa 1.360 + (Poder × 10) de dano e restaura 50% do dano causado como HP.",
     "class": "renegade",
-    "number": 13
+    "number": 13,
+    "element": "escuridao"
   },
   {
     "id": "reneg_14_abyss_execution",
@@ -1473,7 +1636,8 @@
     "mana": 730,
     "effect": "Causa 1.580 + (Poder × 10) de dano mais 120 de dano bônus para cada debuff ativo no inimigo.",
     "class": "renegade",
-    "number": 14
+    "number": 14,
+    "element": "escuridao"
   },
   {
     "id": "reneg_15_eclipse_cataclysm",
@@ -1482,7 +1646,8 @@
     "mana": 850,
     "effect": "Golpe supremo do renegado: causa 1.800 + (Poder × 10) de dano, aplica Sangramento (400/turno por 3 turnos) e cura 30% do dano.",
     "class": "renegade",
-    "number": 15
+    "number": 15,
+    "element": "escuridao"
   },
   {
     "id": "reneg_16_poison_dart",
@@ -1491,7 +1656,8 @@
     "mana": 20,
     "effect": "Causa 45 + (Poder × 10) de dano e aplica Envenenamento (35/turno por 3 turnos, ignora defesa).",
     "class": "renegade",
-    "number": 16
+    "number": 16,
+    "element": "neutro"
   },
   {
     "id": "reneg_17_venom_coat",
@@ -1500,7 +1666,8 @@
     "mana": 45,
     "effect": "Causa 90 + (Poder × 10) de dano e aplica Envenenamento (55/turno por 3 turnos).",
     "class": "renegade",
-    "number": 17
+    "number": 17,
+    "element": "neutro"
   },
   {
     "id": "reneg_18_toxic_cloud",
@@ -1509,7 +1676,8 @@
     "mana": 70,
     "effect": "Aplica Envenenamento (90/turno por 3 turnos) e reduz a Resistência do alvo em 10%.",
     "class": "renegade",
-    "number": 18
+    "number": 18,
+    "element": "neutro"
   },
   {
     "id": "reneg_19_viper_fang",
@@ -1518,7 +1686,8 @@
     "mana": 100,
     "effect": "Causa 195 + (Poder × 10) de dano e aplica Envenenamento (115/turno por 3 turnos).",
     "class": "renegade",
-    "number": 19
+    "number": 19,
+    "element": "neutro"
   },
   {
     "id": "reneg_20_acid_spit",
@@ -1527,7 +1696,8 @@
     "mana": 135,
     "effect": "Causa 260 + (Poder × 10) de dano, destrói até 250 de escudo e aplica Envenenamento (130/turno).",
     "class": "renegade",
-    "number": 20
+    "number": 20,
+    "element": "neutro"
   },
   {
     "id": "reneg_21_paralytic_poison",
@@ -1536,7 +1706,8 @@
     "mana": 175,
     "effect": "Aplica Envenenamento (160/turno por 3 turnos) e reduz o Poder do inimigo em 15% por 2 turnos.",
     "class": "renegade",
-    "number": 21
+    "number": 21,
+    "element": "neutro"
   },
   {
     "id": "reneg_22_miasma",
@@ -1545,7 +1716,8 @@
     "mana": 215,
     "effect": "Causa 380 + (Poder × 10) de dano e aplica 2 cargas de Envenenamento (130/turno cada por 3 turnos).",
     "class": "renegade",
-    "number": 22
+    "number": 22,
+    "element": "neutro"
   },
   {
     "id": "reneg_23_venom_burst",
@@ -1554,7 +1726,8 @@
     "mana": 265,
     "effect": "Causa 520 + (Poder × 10) de dano; causa +35% de dano se o alvo estiver envenenado.",
     "class": "renegade",
-    "number": 23
+    "number": 23,
+    "element": "neutro"
   },
   {
     "id": "reneg_24_black_widow",
@@ -1563,7 +1736,8 @@
     "mana": 320,
     "effect": "Causa 640 + (Poder × 10) de dano e aplica Envenenamento (230/turno por 3 turnos).",
     "class": "renegade",
-    "number": 24
+    "number": 24,
+    "element": "neutro"
   },
   {
     "id": "reneg_25_necrotic_bile",
@@ -1572,7 +1746,8 @@
     "mana": 380,
     "effect": "Causa 760 + (Poder × 10) de dano e reduz qualquer cura recebida pelo inimigo em 50% por 3 turnos.",
     "class": "renegade",
-    "number": 25
+    "number": 25,
+    "element": "escuridao"
   },
   {
     "id": "reneg_26_plague_wind",
@@ -1581,7 +1756,8 @@
     "mana": 445,
     "effect": "Aplica Envenenamento (310/turno por 3 turnos) e reduz Poder e Resistência do alvo em 15%.",
     "class": "renegade",
-    "number": 26
+    "number": 26,
+    "element": "neutro"
   },
   {
     "id": "reneg_27_hydra_venom",
@@ -1590,7 +1766,8 @@
     "mana": 520,
     "effect": "Causa 1.020 + (Poder × 10) de dano e aplica Envenenamento (360/turno por 3 turnos).",
     "class": "renegade",
-    "number": 27
+    "number": 27,
+    "element": "neutro"
   },
   {
     "id": "reneg_28_soul_rot",
@@ -1599,7 +1776,8 @@
     "mana": 600,
     "effect": "Causa 1.180 + (Poder × 10) de dano e drena 150 de Mana do inimigo.",
     "class": "renegade",
-    "number": 28
+    "number": 28,
+    "element": "escuridao"
   },
   {
     "id": "reneg_29_toxic_pandemic",
@@ -1608,7 +1786,8 @@
     "mana": 690,
     "effect": "Causa 1.350 + (Poder × 10) de dano e aplica 2 cargas de Envenenamento (260/turno cada por 3 turnos).",
     "class": "renegade",
-    "number": 29
+    "number": 29,
+    "element": "escuridao"
   },
   {
     "id": "reneg_30_oblivion_toxin",
@@ -1617,7 +1796,8 @@
     "mana": 790,
     "effect": "Causa 1.550 + (Poder × 10) de dano e aplica Envenenamento Letal (480/turno por 3 turnos, ignora imunidades).",
     "class": "renegade",
-    "number": 30
+    "number": 30,
+    "element": "neutro"
   },
   {
     "id": "reneg_31_shadow_cloak",
@@ -1626,7 +1806,8 @@
     "mana": 25,
     "effect": "Absorve 65 + (Resistência × 10) de dano e concede +12% de esquiva no turno.",
     "class": "renegade",
-    "number": 31
+    "number": 31,
+    "element": "escuridao"
   },
   {
     "id": "reneg_32_curse_frailty",
@@ -1635,7 +1816,8 @@
     "mana": 45,
     "effect": "Reduz a Resistência efetiva do inimigo em 20% por 3 turnos.",
     "class": "renegade",
-    "number": 32
+    "number": 32,
+    "element": "escuridao"
   },
   {
     "id": "reneg_33_curse_lethargy",
@@ -1644,7 +1826,8 @@
     "mana": 55,
     "effect": "Reduz o Poder efetivo do inimigo em 20% por 3 turnos.",
     "class": "renegade",
-    "number": 33
+    "number": 33,
+    "element": "escuridao"
   },
   {
     "id": "reneg_34_hex_misfortune",
@@ -1653,7 +1836,8 @@
     "mana": 75,
     "effect": "Reduz a Sorte do inimigo em 25 pontos por 3 turnos (reduz críticos adversários).",
     "class": "renegade",
-    "number": 34
+    "number": 34,
+    "element": "escuridao"
   },
   {
     "id": "reneg_35_smoke_veil",
@@ -1662,7 +1846,8 @@
     "mana": 115,
     "effect": "Concede 22% + (Sorte × 0,4%) de esquiva no turno; se falhar, bloqueia 210 + (Resistência × 10).",
     "class": "renegade",
-    "number": 35
+    "number": 35,
+    "element": "escuridao"
   },
   {
     "id": "reneg_36_mana_leech",
@@ -1671,7 +1856,8 @@
     "mana": 150,
     "effect": "Drena até 180 de Mana do inimigo e transfere para o usuário.",
     "class": "renegade",
-    "number": 36
+    "number": 36,
+    "element": "escuridao"
   },
   {
     "id": "reneg_37_curse_agony",
@@ -1680,7 +1866,8 @@
     "mana": 195,
     "effect": "Por 3 turnos, o inimigo sofre 110 + (Poder × 3) de dano sombrio toda vez que usar uma carta de ataque.",
     "class": "renegade",
-    "number": 37
+    "number": 37,
+    "element": "escuridao"
   },
   {
     "id": "reneg_38_dark_barrier",
@@ -1689,7 +1876,8 @@
     "mana": 245,
     "effect": "Absorve 480 + (Resistência × 10) de dano e aplica Sangramento (90/turno) se o inimigo atacar.",
     "class": "renegade",
-    "number": 38
+    "number": 38,
+    "element": "escuridao"
   },
   {
     "id": "reneg_39_silence_hex",
@@ -1698,7 +1886,8 @@
     "mana": 300,
     "effect": "Aumenta em +35% o custo de Mana das cartas do inimigo por 2 turnos.",
     "class": "renegade",
-    "number": 39
+    "number": 39,
+    "element": "escuridao"
   },
   {
     "id": "reneg_40_shadow_step",
@@ -1707,7 +1896,8 @@
     "mana": 360,
     "effect": "Concede 30% + (Sorte × 0,4%) de anular o próximo ataque; se atingir, reduz 650 + (Resistência × 10).",
     "class": "renegade",
-    "number": 40
+    "number": 40,
+    "element": "escuridao"
   },
   {
     "id": "reneg_41_curse_decay",
@@ -1716,7 +1906,8 @@
     "mana": 425,
     "effect": "Reduz Poder e Resistência do inimigo em 22% cada por 3 turnos.",
     "class": "renegade",
-    "number": 41
+    "number": 41,
+    "element": "escuridao"
   },
   {
     "id": "reneg_42_abyssal_shroud",
@@ -1725,7 +1916,8 @@
     "mana": 495,
     "effect": "Absorve 980 + (Resistência × 10) de dano e drena 200 de Mana do atacante.",
     "class": "renegade",
-    "number": 42
+    "number": 42,
+    "element": "escuridao"
   },
   {
     "id": "reneg_43_soul_shackle",
@@ -1734,7 +1926,8 @@
     "mana": 575,
     "effect": "Impede o inimigo de usar cartas de Cura ou Escudo por 2 turnos e causa 400 + (Poder × 5) de dano.",
     "class": "renegade",
-    "number": 43
+    "number": 43,
+    "element": "escuridao"
   },
   {
     "id": "reneg_44_dark_pact",
@@ -1743,7 +1936,8 @@
     "mana": 660,
     "effect": "Sacrifica 8% do HP atual para aumentar seu Poder em +35% por 3 turnos e recuperar 350 de Mana.",
     "class": "renegade",
-    "number": 44
+    "number": 44,
+    "element": "escuridao"
   },
   {
     "id": "reneg_45_lord_of_curses",
@@ -1752,6 +1946,7 @@
     "mana": 780,
     "effect": "Absorve 1.500 + (Resistência × 10) de dano e reduz Poder, Resistência e Sorte do inimigo em 25% por 3 turnos.",
     "class": "renegade",
-    "number": 45
+    "number": 45,
+    "element": "escuridao"
   }
 ]

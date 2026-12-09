@@ -71,7 +71,11 @@ export function cardKind(card: Card): CardKind {
 }
 function gameCard(card: Card, footer: string, cls = '') {
   const kind = cardKind(card);
-  return `<article class="tcg ${kind} ${cls}"><header><span class="cost" title="${t('ui.card.cost_mana')}">${card.mana}</span><span class="lvl">${t('ui.hunt.level', { level: card.level })}</span></header>${art(cardId(card.id), KINDS[kind].glyph, 'tcg-art')}<b>${esc(cardName(card.id))}</b><em>${t(KINDS[kind].key)}</em><p>${esc(cardEffectText(card.id))}</p>${footer ? `<footer>${footer}</footer>` : ''}</article>`;
+  // Elemento da carta (Opção 2, Fase 3): mostra o nome do elemento ao lado
+  // do tipo, para o jogador usar o reconhecimento do monstro; Neutro não
+  // mostra nada (é o padrão e não muda o dano).
+  const element = card.element && card.element !== 'neutro' ? ` · ${elementName(card.element)}` : '';
+  return `<article class="tcg ${kind} ${cls}"><header><span class="cost" title="${t('ui.card.cost_mana')}">${card.mana}</span><span class="lvl">${t('ui.hunt.level', { level: card.level })}</span></header>${art(cardId(card.id), KINDS[kind].glyph, 'tcg-art')}<b>${esc(cardName(card.id))}</b><em>${t(KINDS[kind].key)}${element}</em><p>${esc(cardEffectText(card.id))}</p>${footer ? `<footer>${footer}</footer>` : ''}</article>`;
 }
 
 const NAV: [string, string][] = [['personagem', 'hero'], ['deck', 'cards'], ['inventario', 'bag'], ['cidade', 'city'], ['cacar', 'swords'], ['trabalhar', 'leaf'], ['guilda', 'flag']];

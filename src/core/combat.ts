@@ -6,7 +6,7 @@ import { t } from './i18n';
 import { cardName, itemName, monsterName, waifuName } from './data-names';
 import { findMonsterById, type Monster, type Region } from './monsters';
 import { MAX_AFFINITY, WAIFU_BY_ID, affinityOf, affinityScale, waifuPassiveMods } from './waifus';
-import { BATTLE_POSTURE_MULTS, battlePostureOf, isBattlePosture } from './preparation';
+import { BATTLE_POSTURE_MULTS, battlePostureOf, elementalDamageMul, isBattlePosture } from './preparation';
 import { seeded } from './work';
 
 export type Rng = () => number;
@@ -25,6 +25,11 @@ export interface Fighter {
    * postura; o monstro fica em 1/1). */
   waifu?: { id: string; affinity: number; level: number }; waifuUsed?: boolean; critDamageBonus?: number;
   dealtMul?: number; takenMul?: number;
+  /** Espécie e elemento do lutador (Opção 2, Fases 0 e 3): o monstro traz os
+   * dois de `Monster` (sem eles = Neutro/sem espécie); o jogador não tem
+   * elemento nem espécie — a vantagem elemental e o bônus contra espécie só
+   * se aplicam às cartas do jogador contra o monstro. */
+  element?: string; species?: string;
 }
 
 export function makeFighter(p: Partial<Fighter> & Pick<Fighter, 'name' | 'hp' | 'maxHp' | 'mana' | 'maxMana' | 'power' | 'resistance' | 'luck' | 'deck'>): Fighter {
@@ -45,7 +50,7 @@ export function buildMonster(monster: Monster, region: Region | undefined, deckS
   const hp = Math.round((230 + L * 48) * (boss ? 2 : 1));
   const mana = Math.round((250 + L * 55) * (boss ? 1.5 : 1));
   const cap = (v: number) => Math.min(100, Math.round(v * (boss ? 1.2 : 1)));
-  return makeFighter({ name: monsterName(monster.id), hp, maxHp: hp, mana, maxMana: mana, power: cap(points * 0.45), resistance: cap(points * 0.35), luck: cap(points * 0.2), deck, boss, npc: !!monster.npc });
+  return makeFighter({ name: monsterName(monster.id), hp, maxHp: hp, mana, maxMana: mana, power: cap(points * 0.45), resistance: cap(points * 0.35), luck: cap(points * 0.2), deck, boss, npc: !!monster.npc, element: monster.element ?? 'neutro', species: monster.species });
 }
 
 const stat = (f: Fighter, s: Stat) => {
@@ -154,7 +159,8 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
       const b = e.bonus;
       if (b && ((b.when === 'foeLow' && foe.hp < (foe.maxHp * b.threshold) / 100) || (b.when === 'selfLow' && self.hp < (self.maxHp * b.threshold) / 100) ||
         (b.when === 'foeBleeding' && foe.dots.some((d) => d.kind === 'bleed')) || (b.when === 'foePoisoned' && foe.dots.some((d) => d.kind === 'poison')) ||
-        (b.when === 'noShield' && !foe.shields.length) || (b.when === 'selfBuffed' && self.mods.some((m) => m.value > 0)))) dmg *= 1 + b.pct / 100;
+        (b.when === 'noShield' && !foe.shields.length) || (b.when === 'selfBuffed' && self.mods.some((m) => m.value > 0)) ||
+        (b.when === 'foeSpecies' && ((b.species?.includes(foe.species ?? '')) || (b.boss && foe.boss))))) dmg *= 1 + b.pct / 100;
       if (e.currentHpPct) dmg += foe.boss ? Math.min(800, (foe.hp * e.currentHpPct) / 100) : (foe.hp * e.currentHpPct) / 100;
       dmg += (self.lastTaken * e.lastDamagePct) / 100 + e.perDebuff * (foe.dots.length + foe.mods.filter((m) => m.value < 0).length);
       if (rng() * 100 < stat(self, 'luck') + stat(self, 'crit') + e.critChance + ambush) {
@@ -164,6 +170,15 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
         crits++;
       }
       dmg *= 1 + (self.damageBonus + stat(self, 'damage')) / 100;
+      // Vantagem elemental (Opção 2, Fase 3): o elemento da carta contra o
+      // do alvo — ×1,15 [PROV] quando vence, ×0,85 quando perde. Só dano
+      // direto de carta; DoTs não passam por aqui e a intervenção da Waifu
+      // não usa carta, então nenhum dos dois segue a vantagem. A conta é
+      // em por cento (×115/100) e não em decimal (×1,15): 220 × 1,15 em
+      // ponto flutuante dá 252,99… e o `hurt` arredonda para baixo, virando
+      // 252 em vez de 253.
+      const elementMul = elementalDamageMul(card.element, foe.element);
+      dmg = (dmg * Math.round(elementMul * 100)) / 100;
       if (foe.guard) dmg *= 1 - foe.guard / 100;
       total += hurt(foe, self, dmg, isMagic(card), e.ignore, log);
     }
