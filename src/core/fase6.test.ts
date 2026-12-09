@@ -17,6 +17,10 @@
 // 992 após o redesenho dos mini eventos de trabalho (0.6.18): 23 chaves novas
 // (3 core.error.*, work.event_pending, work.hp_low e 18 ui.work.* de postura
 // e escolhas; "Cauteloso"/"Equilibrado"/"Ambicioso"/"Postura" são idênticos em ES).
+// 1011 após a Opção 2, Fase 0 (0.6.19): 19 chaves novas (12 data.species.*,
+// 6 data.element.* e ui.hunt.species_element; o template "{species} ·
+// {element}" é idêntico nos 3 idiomas; "Slime"/"Goblin"/"Elemental" são
+// idênticos em EN; em ES somam "Constructo", "Mítico", "Planta" e "Neutro").
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -80,11 +84,12 @@ const visibleText = (html: string) =>
 // grafia em EN) e "Selos" (termo mantido por decisão do Pablo).
 const EN_IDENTICAL = [
   'core.combat.card_play', 'core.combat.drop', 'core.combat.mana_note', 'core.work.event_bad',
-  'data.card.mage_28_supernova.name', 'data.stat.atk', 'data.stat.xp',
+  'data.card.mage_28_supernova.name', 'data.species.elemental', 'data.species.goblin', 'data.species.slime',
+  'data.stat.atk', 'data.stat.xp',
   'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09',
-  'ui.currency.seals', 'ui.hero.rank', 'ui.nav.deck', 'ui.theme.aincrad.name',
+  'ui.currency.seals', 'ui.hero.rank', 'ui.hunt.species_element', 'ui.nav.deck', 'ui.theme.aincrad.name',
 ];
-// ES — os 74 cognatos legítimos de data.* (já listados em data-names.test.ts)
+// ES — os 79 cognatos legítimos de data.* (já listados em data-names.test.ts)
 // + 55 valores fora de data.* que são grafia correta em ES (ex.: "Atributos",
 // "Derrota", "Mercado", "Poder", "Todas", "Sistema", "Contratos", "15 minutos",
 // "Deck" como empréstimo usado no jogo) ou templates sem texto.
@@ -105,6 +110,7 @@ const ES_IDENTICAL = [
   'data.card.reneg_22_miasma.name', 'data.card.reneg_27_hydra_venom.name',
   'data.city.kaelis.inn', 'data.city.zarik.tavern',
   'data.class.magical', 'data.class.physical', 'data.class.renegade',
+  'data.element.neutro',
   'data.event.algodao.good.fardo_intacto',
   'data.item.escama_de_wyvern', 'data.item.escama_ignea', 'data.item.fragmento_runico', 'data.item.garra_de_yeti',
   'data.item.gel_de_slime', 'data.item.nucleo_de_mitril', 'data.item.pluma_de_grifo', 'data.item.seda_ignifuga',
@@ -116,13 +122,15 @@ const ES_IDENTICAL = [
   'data.rank_title.veteran', 'data.recipe.talisman_luck_suffix', 'data.recipe.talisman_text',
   'data.region.submap_01_emerald_fields', 'data.region.submap_06_crystal_mines',
   'data.scroll.atk.label', 'data.scroll.xp.label', 'data.stat.atk', 'data.stat.xp',
+  'data.species.constructo', 'data.species.elemental', 'data.species.goblin', 'data.species.mitico',
+  'data.species.planta', 'data.species.slime',
   'ui.action.deck', 'ui.action.inventory', 'ui.action.settings',
   'ui.arena.continue', 'ui.arena.defeat', 'ui.arena.draw', 'ui.arena.full_log', 'ui.arena.turn',
   'ui.aria.settings', 'ui.attr.power', 'ui.attr.title', 'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09', 'ui.cardkind.attack', 'ui.city.market',
   'ui.create.sex.male', 'ui.deck.equip', 'ui.deck.equipped', 'ui.deck.filter.all',
   'ui.guild.abandon', 'ui.guild.claim', 'ui.guild.deliver_target', 'ui.guild.kill_target', 'ui.guild.register_title',
   'ui.work.posture', 'ui.work.posture_ambitious', 'ui.work.posture_balanced', 'ui.work.posture_cautious', 'ui.work.posture_current',
-  'ui.hero.open_deck', 'ui.hunt.level', 'ui.hunt.level_range',
+  'ui.hero.open_deck', 'ui.hunt.level', 'ui.hunt.level_range', 'ui.hunt.species_element',
   'ui.ifa.cycle', 'ui.ifa.cycle_count', 'ui.ifa.left',
   'ui.inv.discard', 'ui.inv.kicker', 'ui.inv.sell_one', 'ui.inv.use',
   'ui.life.days', 'ui.nav.deck', 'ui.nav.inventory', 'ui.notices.all', 'ui.notices.cat_system',
@@ -143,17 +151,17 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 992 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(992);
-    expect(Object.keys(en)).toHaveLength(992);
-    expect(Object.keys(es)).toHaveLength(992);
+  it('os 3 arquivos têm 1011 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1011);
+    expect(Object.keys(en)).toHaveLength(1011);
+    expect(Object.keys(es)).toHaveLength(1011);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
     const dataKeys = (j: Record<string, unknown>) => Object.keys(j).filter((k) => k.startsWith('data.')).length;
-    expect(dataKeys(pt)).toBe(574);
-    expect(dataKeys(en)).toBe(574);
-    expect(dataKeys(es)).toBe(574);
+    expect(dataKeys(pt)).toBe(592);
+    expect(dataKeys(en)).toBe(592);
+    expect(dataKeys(es)).toBe(592);
   });
 
   it('valores idênticos ao PT são só o allowlist final (qualquer outro é vazamento)', () => {
@@ -162,7 +170,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 992 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1011 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });
