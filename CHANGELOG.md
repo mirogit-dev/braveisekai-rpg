@@ -1,3 +1,8 @@
+## Beta 0.7 — Cartas físicas 01-45: artes em estilo vibrante (09/12/2026, pedido do Pablo)
+- Artes das 45 cartas físicas geradas no estilo novo vibrante (anime raiz, traço limpo + cel shading, não painterly) e enviadas direto para a main, em `public/art/`, 800x600 WebP 80%: `IMG_CARD_PHYS_01_HEAVY_SLASH` a `45_ABSOLUTE_CITADEL`.
+- Upload dos binários: commit `7a17666` via upload no github.com (o conector GitHub não aceita WebP binário). Registro em `src/data/art.ts` (`ART_READY`): commit `a881eb4`. Com o registro, `LOG_images.txt` passa a mostrar as 45 como ENTREGUE ao ser regenerado por `bun scripts/art-log.ts` (205 entregues / 148 pendentes, de 353).
+- Nenhum número do jogo muda (dano, deck, recompensa, save). Faltam 90 artes de cartas: 45 abençoadas, 45 renegadas.
+
 ## Beta 0.7 — Cartas mágicas 01-45: artes em estilo vibrante (09/12/2026, pedido do Pablo)
 - Artes das 45 cartas mágicas geradas no estilo novo vibrante (anime raiz, traço limpo + cel shading, não painterly) e enviadas direto para a main, em `public/art/`, 800x600 WebP 80%: `IMG_CARD_MAGE_01_SPARK` a `45_ARCHMAGE_BASTION`.
 - Upload dos binários: commit `541428a` via upload no github.com (o conector GitHub não aceita WebP binário). Registro em `src/data/art.ts` (`ART_READY`): commit `252e48c`. Com o registro, `LOG_images.txt` passa a mostrar as 45 como ENTREGUE ao ser regenerado por `bun scripts/art-log.ts` (160 entregues / 193 pendentes, de 353).
