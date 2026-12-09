@@ -314,7 +314,7 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 @keyframes goddess-shine{0%{left:-60%}45%{left:110%}100%{left:110%}}
 @media(prefers-reduced-motion:reduce){.art.goddess::after,.art.goddess-banner::after{animation:none;display:none}}
 .goddess-talk{margin:0 0 14px;text-align:center}
-.avatar-btn{display:block;width:100%;padding:0;border:0;background:none}
+.avatar-btn{display:flex;justify-content:center;width:100%;padding:0;border:0;background:none}
 .avatar-btn:focus-visible{outline:2px solid var(--line);outline-offset:4px;border-radius:18px}
 .pick .avatar-meet-btn{width:100%;padding:6px 4px;font-size:12px}
 .pick .avatar-meet-btn:focus-visible{outline:2px solid var(--line);outline-offset:2px;border-radius:12px}
