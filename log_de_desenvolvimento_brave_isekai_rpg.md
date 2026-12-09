@@ -1206,3 +1206,19 @@ Aqui estão as respostas do questionário anterior:
 **Documentação (regra dos cinco arquivos):** GDD revisão 0.6.26 → 0.6.27 (tabela de revisões, bloco dos ajustes em §Batalhas, Estado do Projeto), CHANGELOG, GDD_GAPS.md, este log. `LOG_images.txt` sem alteração (sem arte nova).
 
 **Status:** branch `feature/batalha-ajustes-0-6-27`, sem merge — aguardando validação (testes/build + playthrough) e decisão do Pablo para PR/merge.
+
+## Avatar da criação centralizado no PC (GDD 0.6.27, sem revisão nova) (09/12/2026)
+
+**Pedido do Pablo (print da criação no PC):** os 6 retratos da criação (Ren, Aiko, Sora, Malik, Amara, Noa) ficavam alinhados à esquerda dentro do card, com um vazio escuro à direita, em vez de centralizados.
+
+**Causa (confirmada no código):** o retrato da criação não é filho direto do `.pick` — ele está dentro de `<button class="avatar-btn">` (passo 1 da criação, `src/ui/views.ts`). O CSS tinha `.avatar-btn{display:block;width:100%;padding:0;border:0;background:none}` e `.pick-grid.three .art.portrait{max-width:170px}` (desktop), então o `.art` ficava com 170 px de largura alinhado à esquerda, sem `margin:auto` e sem centralização. Nos outros lugares o `.art` é filho direto do `.pick` (flex, `align-items:center`) ou tem `margin:0 auto`, por isso centraliza. O nome e o botão "Conhecer o herói" já estavam certos — só o retrato estava torto.
+
+**Correção mínima em `src/style.css`:** `.avatar-btn` passa a `display:flex;justify-content:center` — o retrato fica centralizado dentro do botão, com a mesma largura de antes (max-width 170 px no desktop). Sem mudança de tamanho, de texto, de save ou de mecânica.
+
+**Testes e build NÃO executados nesta sessão** (implementação via conector GitHub, sem clone — `npm test` e `npm run build` não rodaram; validar num ambiente seguro antes do merge, junto com a conferência visual da criação no PC).
+
+**Arte:** sem arte nova — `LOG_images.txt` sem alteração.
+
+**Documentação:** CHANGELOG e este log. GDD sem alteração (só correção de CSS, sem revisão nova — segue 0.6.27).
+
+**Status:** branch `fix/avatar-criacao-centralizado`, sem merge e sem PR — aguardando validação (testes/build + conferência visual da criação no PC) e decisão do Pablo para PR/merge.
