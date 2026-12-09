@@ -19,7 +19,7 @@ const app = document.querySelector<HTMLDivElement>('#app')!;
 const saved = loadSave();
 initLanguage(saved?.language);
 let character: Character | null = saved?.character ?? null;
-const ui: UiState = { lineage: loadLineage(), page: 'personagem', theme: readTheme(), toast: '', modal: '', filter: 'all', deckFilter: 'livres' };
+const ui: UiState = { lineage: loadLineage(), page: 'personagem', theme: readTheme(), toast: '', modal: '', filter: 'all', deckFilter: 'livres', deckTab: 'cards' };
 let replayTimer = 0;
 let fastReplay = false;
 let toastTimer = 0;
@@ -133,7 +133,8 @@ function handle(el: HTMLElement) {
     storeTheme(d.theme);
     return;
   }
-  if (d.page) return goTo(d.page);
+  if (d.page) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; return goTo(d.page); }
+  if (d.deckTab) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; return; }
   if (d.close !== undefined) return closeModal();
   if (d.deckFilter) { ui.deckFilter = d.deckFilter; return; }
   if (d.replay && ui.replay) {

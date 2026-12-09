@@ -8,7 +8,7 @@ import { findMonsterById } from './monsters';
 import { loadSave, migrate, saveCharacter } from './save';
 import { setLanguage, t } from './i18n';
 import { WAIFUS, affinityOf, affinityScale, isWaifuUnlocked, selectWaifu } from './waifus';
-import { waifuDescription, waifuName, waifuRole, waifuUnlock } from './data-names';
+import { waifuDescription, waifuIntervention, waifuName, waifuPassive, waifuRole, waifuUnlock } from './data-names';
 import { page, type UiState } from '../ui/views';
 
 const hero = () => {
@@ -19,7 +19,7 @@ const hero = () => {
   return c;
 };
 const registered = () => register({ ...hero(), level: 1 });
-const ui = (pageName: string): UiState => ({ lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal: '', filter: '', deckFilter: '' });
+const ui = (pageName: string, deckTab?: 'cards' | 'preparation' | 'companion'): UiState => ({ lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal: '', filter: '', deckFilter: '', deckTab });
 const slime = findMonsterById('slime_azul').monster;
 const strike = CARD_BY_ID.get('basic_01_strike')!;
 const fighterWith = (waifu: Fighter['waifu'], hp = 100): Fighter =>
@@ -275,8 +275,19 @@ describe('i18n e UI', () => {
     expect(waifuDescription('morgana')).toContain('daño crítico');
   });
 
-  it('ficha do herói lista as 6 Waifus; bloqueada mostra o requisito', () => {
-    const html = page(registered(), ui('personagem'));
+  it('passiva e intervenção se separam da descrição nos 3 idiomas', () => {
+    expect(waifuPassive('elena')).toBe('+10% de cura.');
+    expect(waifuIntervention('elena')).toContain('cura 25% do HP máximo');
+    setLanguage('en');
+    expect(waifuPassive('ignis_lia')).toBe('+5% damage.');
+    expect(waifuIntervention('ignis_lia')).toContain('Fire magic damage');
+    setLanguage('es');
+    expect(waifuPassive('sylphie')).toBe('+5 de Suerte.');
+    expect(waifuIntervention('sylphie')).toContain('regenera 8% del HP máximo');
+  });
+
+  it('a escolha das 6 Waifus vive na aba Companheira do Deck; o Herói não lista mais', () => {
+    const html = page(registered(), ui('deck', 'companion'));
     expect(html).toContain('Companheira');
     expect(html).toContain('Elena');
     expect(html).toContain('Morgana');
@@ -284,12 +295,22 @@ describe('i18n e UI', () => {
     expect(html).toContain('Nível 71');
     expect(html).toContain('data-waifu="elena"');
     expect(html).toContain('Escolher');
+    expect(page(registered(), ui('personagem'))).not.toContain('data-waifu=');
+    expect(page(registered(), ui('personagem'))).not.toContain('Companheira');
   });
 
-  it('após escolher, a ficha mostra a ativa e sua afinidade', () => {
+  it('aba Cartas do Deck não mostra a seleção; aba Preparação mostra os presets', () => {
+    expect(page(registered(), ui('deck', 'cards'))).toContain('Cartas equipadas');
+    expect(page(registered(), ui('deck', 'cards'))).not.toContain('data-waifu=');
+    expect(page(registered(), ui('deck', 'preparation'))).toContain('Presets de deck');
+  });
+
+  it('após escolher, a ficha mostra só a ativa e sua afinidade', () => {
     const c = selectWaifu(registered(), 'elena');
     const html = page(c, ui('personagem'));
     expect(html).toContain('Companheira ativa: Elena · Afinidade 1');
     expect(html).toContain('Ativa');
+    expect(html).toContain('Trocar no Deck');
+    expect(html).not.toContain('data-waifu=');
   });
 });

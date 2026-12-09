@@ -307,3 +307,25 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .ifa-events .bad{background:#e5484d1f}.ifa-events .good{background:#2fb36a24}.ifa-events .none{color:var(--muted)}
 .ifa-panel .btn{width:100%}
 .ifa-text{overflow:visible;text-overflow:clip}.ifa-body{flex:0 1 auto}
+
+/* Companheira compacta no Deck (0.6.24): retrato lateral, 1 coluna no
+ * celular e 2 no desktop; o card fica em ~200 px em vez dos ~580 px da
+ * grade antiga de 3 colunas. */
+.waifu-grid{display:grid;gap:10px}
+.waifu-grid.single{grid-template-columns:minmax(0,1fr)}
+.waifu-card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:18px;border:3px solid var(--line);background:var(--card);box-shadow:var(--shadow);text-align:left}
+.waifu-card.active{border-color:var(--pink);background:var(--soft)}
+.waifu-card.locked .waifu-art .art{filter:grayscale(.85);opacity:.6}
+.waifu-art{position:relative}
+.waifu-art .art{margin:0}
+.waifu-lock{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#000a;color:#fff}
+.waifu-body{display:flex;flex-direction:column;gap:5px;min-width:0}
+.waifu-body p{margin:0;font-size:13px;line-height:1.45}
+.waifu-body small{color:var(--muted)}
+.waifu-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.waifu-head b{font:600 16px Fredoka,sans-serif}
+.waifu-body .btn{align-self:flex-start;margin-top:4px}
+.waifu-body .meter-line{margin:4px 0 0}
+.waifu-body .hearts{color:var(--pink);letter-spacing:2px}
+@media(min-width:861px){.waifu-grid:not(.single){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.waifu-card{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px}}
