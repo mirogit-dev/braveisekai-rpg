@@ -53,6 +53,25 @@ export function elementWeakness(element: string): string | undefined {
   }
 }
 
+/** Multiplicador da vantagem elemental [PROV] (Opção 2, Fase 3 — GDD 0.6.22):
+ * ×1,15 quando o elemento da carta vence o do monstro, ×0,85 quando perde.
+ * Mais gentil que o ×1,3/×0,75 da proposta manual. Calibrar por simulação. */
+export const ELEMENT_ADVANTAGE = { strong: 1.15, weak: 0.85 };
+
+/** Multiplicador de dano da carta contra o alvo pelo elemento: forte quando
+ * o elemento da carta é a fraqueza do alvo (`elementWeakness`), fraco quando
+ * o do alvo é a fraqueza da carta, 1 nos demais casos (Neutro, mesmo
+ * elemento, ou sem elemento). Luz ↔ Escuridão é vantagem mútua: cada um é
+ * a fraqueza do outro, então os dois lados contam como "forte". */
+export function elementalDamageMul(attackerElement: string | undefined, defenderElement: string | undefined): number {
+  const a = attackerElement ?? 'neutro';
+  const d = defenderElement ?? 'neutro';
+  if (a === 'neutro' || d === 'neutro' || a === d) return 1;
+  if (elementWeakness(d) === a) return ELEMENT_ADVANTAGE.strong;
+  if (elementWeakness(a) === d) return ELEMENT_ADVANTAGE.weak;
+  return 1;
+}
+
 export const MAX_DECK_PRESETS = 3;
 
 /** Um deck é válido para preset quando segue as regras do deck: 1–20 cartas,
