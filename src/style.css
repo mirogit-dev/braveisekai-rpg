@@ -452,6 +452,12 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 @keyframes waifu-say-in{from{opacity:0;transform:translateY(4px)}}
 @keyframes spark-float{from{opacity:0;transform:translateY(6px)}50%{opacity:1}to{opacity:.35;transform:translateY(-4px)}}
 /* Banner de lore da Waifu (0.6.32, como a carta da Deusa). */
+/* 0.6.38: o modal usa as classes `modal waifu-card`, e `.waifu-card`
+   (display:grid, 96px + 1fr, linha 422) vinha depois de `.modal` com a
+   mesma especificidade e vencia — o modal virava uma grade de 2 colunas
+   e a lore ficava espremida numa coluna de 96px. Especificidade 0,2,0
+   devolve ao modal a coluna única e restaura padding/raio/sombra. */
+.modal.waifu-card{display:flex;flex-direction:column;align-items:stretch;padding:22px;border-radius:26px;box-shadow:0 30px 80px #0008}
 .modal.waifu-card .art.portrait{max-width:220px;margin:0 auto 12px}
 .modal.waifu-card .avatar-title{text-align:center;color:var(--muted)}
 .modal.waifu-card .waifu-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
