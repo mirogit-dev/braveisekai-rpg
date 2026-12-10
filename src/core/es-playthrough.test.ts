@@ -173,10 +173,13 @@ describe('playthrough ES (Fase 3)', () => {
 
   it('lote 3: monstruos, regiones y ciudades traducidos en pantalla', () => {
     const c = hero();
-    // Caza: regiones y monstruos de Verena.
+    // Caza en pantallas (0.6.33): la lista trae las regiones; la pantalla de la región trae los monstruos.
     const hunt = page(c, ui('cacar'));
-    for (const s of ['Campos Esmeralda', 'Bosque de las Sombras', 'Slime Azul', 'Conejo Cornudo', 'Lobo Gris']) expect(hunt).toContain(s);
-    for (const s of ['Bosque das Sombras', 'Coelho Chifrudo', 'Lobo Cinzento']) expect(hunt).not.toContain(s);
+    for (const s of ['Campos Esmeralda', 'Bosque de las Sombras']) expect(hunt).toContain(s);
+    for (const s of ['Bosque das Sombras', 'Slime Azul', 'Blue Slime']) expect(hunt).not.toContain(s);
+    const region = page(c, { ...ui('cacar'), huntRegion: 'submap_01_emerald_fields' });
+    for (const s of ['Slime Azul', 'Conejo Cornudo', 'Lobo Gris']) expect(region).toContain(s);
+    for (const s of ['Coelho Chifrudo', 'Lobo Cinzento', 'Blue Slime']) expect(region).not.toContain(s);
     // Ciudad: descripción, taberna y hospedaje de Verena.
     const city = page(c, ui('cidade'));
     for (const s of ['Ciudad del Santuario', 'El Jabalí Dorado', 'Descanso de la Luna']) expect(city).toContain(s);

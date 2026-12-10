@@ -24,8 +24,8 @@ const archmage = (over: Partial<ReturnType<typeof hero>> = {}) => ({
   ...hero(), level: 100, hp: 10000, maxHp: 10000, mana: 3500, maxMana: 3500,
   power: 100, resistance: 100, luck: 100, deck: Array(20).fill('mage_30_apocalypse_nova'), ...over,
 });
-const ui = (pageName: string): UiState => ({
-  lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal: '', filter: '', deckFilter: '',
+const ui = (pageName: string, hunt: Partial<Pick<UiState, 'huntRegion' | 'huntPrep' | 'huntConfirm'>> = {}): UiState => ({
+  lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal: '', filter: '', deckFilter: '', ...hunt,
 });
 
 beforeEach(() => {
@@ -246,16 +246,14 @@ describe('cooldown global do chefe (D11)', () => {
     expect(formatCooldown(0)).toBe('0:00:00');
   });
 
-  it('a Caçar mostra o mesmo tempo restante no botão de todos os chefes', () => {
+  it('a Caçar mostra o mesmo tempo restante no selo de todos os chefes', () => {
     vi.spyOn(Date, 'now').mockReturnValue(T0);
-    const verena = page({ ...archmage(), bossFoughtAt: T0 - 60_000 }, ui('cacar'));
+    const verena = page({ ...archmage(), bossFoughtAt: T0 - 60_000 }, ui('cacar', { huntRegion: 'submap_03_ancient_ruins' }));
     expect(verena).toContain('Minotauro de Pedra');
     expect(verena).toContain('Chefe em espera · 11:59:00');
-    // Lote 3: o card do monstro virou <article> com botões internos — em
-    // cooldown não há botão de luta (nem de luta contínua) para o chefe.
-    expect(verena).not.toContain('data-fight="minotauro_de_pedra"');
-    expect(verena).not.toContain('data-fight-continuous="minotauro_de_pedra"');
-    const kaelis = page({ ...archmage(), city: 'Kaelis', bossFoughtAt: T0 - 60_000 }, ui('cacar'));
+    // Em cooldown não há botão de preparação para o chefe.
+    expect(verena).not.toContain('data-prep-monster="minotauro_de_pedra"');
+    const kaelis = page({ ...archmage(), city: 'Kaelis', bossFoughtAt: T0 - 60_000 }, ui('cacar', { huntRegion: 'submap_06_crystal_mines' }));
     expect(kaelis).toContain('Hidra Criogênica');
     expect(kaelis).toContain('Chefe em espera · 11:59:00');
   });

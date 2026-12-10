@@ -138,6 +138,9 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 
 .monsters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .monster{--c1:#42307d;--c2:#b23a6d;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px;border-radius:18px;border:3px solid var(--line);background:var(--card);min-width:0;transition:transform .15s}
+/* Caçar em telas (0.6.33): o texto do card vive num bloco próprio, para o
+ * layout horizontal do celular posicionar arte, texto e botões no grid. */
+.monster-info{align-self:stretch;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:center}
 .monster:hover:not(:disabled){transform:translateY(-4px);border-color:var(--pink)}.monster b{font:600 14px/1.2 Fredoka,sans-serif}
 .monster>span{display:flex;align-items:center;gap:5px;margin-top:auto;padding:5px 12px;border-radius:20px;background:var(--grad);color:#fff;font-size:12px;font-weight:800}
 .monster.boss{--c1:#5a0f24;--c2:#e8700c;border-color:var(--gold)}
@@ -299,7 +302,16 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
  .form-grid,.services{grid-template-columns:1fr}
  .service{display:grid;grid-template-columns:auto 1fr;text-align:left;column-gap:12px;padding:12px}.service .medal{grid-row:span 2}
  .pick-grid.three{gap:8px}.pick-grid.three .boon{flex-direction:row;text-align:left;grid-column:1/-1}.boon small{flex:1}
- .monsters{gap:7px}.monster{padding:6px}.monster b{font-size:12px}.monster>span{padding:4px 8px;font-size:11px}
+ .monsters{grid-template-columns:1fr;gap:7px}
+ /* Caçar em telas (0.6.33): no celular o card do monstro vira horizontal —
+  * arte à esquerda (2 linhas), texto e botões à direita, botões alinhados
+  * na base pela linha `auto` do grid. No tablet 2 colunas, no PC 3. */
+ .monster{display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:4px 10px;align-items:start;text-align:left;padding:10px}
+ .monster .art.square{grid-row:1/span 2}
+ .monster-info{grid-column:2;grid-row:1;text-align:left}
+ .monster>.row,.monster>span{grid-column:2;grid-row:2}
+ .monster>span{justify-self:start;margin-top:0;padding:4px 8px;font-size:11px}
+ .monster b{font-size:12px}
  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  .attr{gap:9px;padding:10px}.attr .medal{width:36px;height:36px;font-size:15px}.attr strong{font-size:22px}
 }
@@ -483,3 +495,31 @@ button.waifu-chip{font:inherit;color:inherit;cursor:pointer;text-align:left;widt
 /* Celular: anel e tiles menores; PC: anel e relógio maiores */
 @media(max-width:560px){.fightcard .fc-ring{width:min(180px,64%)}.fightcard .fc-clock{font-size:28px}.fightcard .fc-tiles{gap:6px}.fightcard .fc-tile{padding:8px 6px}.fightcard .fc-tile b{font-size:17px}.fightcard .fc-head .art.thumb{width:48px;height:48px;border-radius:14px}.fightcard .fc-who b{font-size:16px}}
 @media(min-width:861px){.fightcard .fc-ring{width:240px}.fightcard .fc-clock{font-size:38px}}
+
+/* Caçar em telas (0.6.33): lista de regiões, monstros da região e
+ * preparação em tela cheia. Só tokens dos 3 temas. */
+.city-group{margin:8px 0 0;font-size:15px;color:var(--pink)}
+.regions{display:grid;gap:10px}
+.region-card{display:flex;gap:12px;align-items:center;width:100%;padding:10px;border-radius:20px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);text-align:left}
+.region-card:hover{border-color:var(--pink)}
+.region-card .art{width:112px;height:84px;flex:none;border-radius:14px}
+.region-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.region-info b{font:600 16px Fredoka,sans-serif}
+.region-lock{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:var(--grad);color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
+.region-lock .ico{width:14px;height:14px}
+.region-card.locked .art{filter:grayscale(.7);opacity:.75}
+.region-head h1{font-size:28px}
+.region-head p{color:var(--muted);font-weight:600}
+.prep-head{display:flex;align-items:center;gap:10px}
+.prep-head h1{font-size:24px}
+.prep-cta{position:sticky;bottom:88px;z-index:2;box-shadow:var(--shadow)}
+.prep-waifus{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.prep-waifu{display:flex;gap:10px;align-items:center;padding:8px;border-radius:16px;border:2px solid var(--line);background:var(--card);text-align:left}
+.prep-waifu.active{border-color:var(--pink);background:var(--soft)}
+.prep-waifu .art.thumb{width:48px;height:48px}
+.prep-waifu>span{min-width:0;display:flex;flex-direction:column}
+.prep-waifu b{font:600 14px Fredoka,sans-serif}
+.prep-waifu small{overflow-wrap:anywhere}
+.prep-summary .line strong{text-align:right}
+@media(min-width:561px) and (max-width:860px){.monsters{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:861px){.regions{grid-template-columns:repeat(2,minmax(0,1fr))}.prep-cta{bottom:16px}}

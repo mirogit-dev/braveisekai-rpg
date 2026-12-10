@@ -36,8 +36,8 @@ const withClone = (over: Partial<ReturnType<typeof hero>> = {}) => {
   const created = createClone(h, T0 - 2 * 60_000);
   return settleClonePreparing(created, T0);
 };
-const ui = (pageName: string, modal = '', fightTarget?: string): UiState => ({
-  lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal, filter: '', deckFilter: '', fightTarget,
+const ui = (pageName: string, modal = '', hunt: Partial<Pick<UiState, 'huntRegion' | 'huntPrep' | 'huntConfirm'>> = {}): UiState => ({
+  lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal, filter: '', deckFilter: '', ...hunt,
 });
 const fakeNotice = (over: Partial<Notice>): Notice => ({
   id: 'n1', key: 'fight.completed', category: 'guild', priority: 2, read: false, at: T0, ...over,
@@ -217,25 +217,34 @@ describe('Caçar: UI da luta contínua (render)', () => {
     expect(html).toContain('Encerrar luta contínua');
   });
 
-  it('com o alvo escolhido: painel de início com duração e o aviso sem parada', () => {
-    const html = page(hero(), ui('cacar', '', 'slime_azul'));
-    expect(html).toContain('Luta contínua');
+  it('com a preparação aberta: reconhecimento, duração e o aviso sem parada', () => {
+    const html = page(hero(), ui('cacar', '', { huntPrep: { monster: 'slime_azul', mode: 'continuous', duration: 360 } }));
+    expect(html).toContain('Preparar luta');
     expect(html).toContain('<b>Slime Azul</b>');
     expect(html).toContain('fc-head');
     expect(html).toContain('fc-tiles two');
     expect(html).toContain('id="fight-duration"');
-    expect(html).toContain('data-action="start-fight"');
-    expect(html).toContain('Começar luta contínua');
+    expect(html).toContain('data-prep-continue');
     expect(html).toContain('Sem parada de segurança');
-    expect(html).toContain('selected');
+    expect(html).not.toContain('data-action="start-fight"');
   });
 
-  it('cada monstro comum tem o botão de luta contínua; chefe não tem', () => {
-    const html = page(hero(), ui('cacar'));
-    expect(html).toContain('data-fight="slime_azul"');
-    expect(html).toContain('data-fight-continuous="slime_azul"');
+  it('na confirmação da contínua: resumo e o botão de início', () => {
+    const html = page(hero(), ui('cacar', '', { huntPrep: { monster: 'slime_azul', mode: 'continuous', duration: 60 }, huntConfirm: true }));
+    expect(html).toContain('Confirmar luta');
+    expect(html).toContain('Luta contínua · 1 hora');
+    expect(html).toContain('data-action="confirm-fight"');
+    expect(html).toContain('Começar luta contínua');
+  });
+
+  it('cada monstro comum tem os botões de preparação; chefe não tem luta contínua', () => {
+    const html = page(hero(), ui('cacar', '', { huntRegion: 'submap_01_emerald_fields' }));
+    expect(html).toContain('data-prep-monster="slime_azul"');
+    expect(html).toContain('data-prep-mode="continuous"');
     expect(html).toContain('Luta contínua');
-    expect(html).not.toContain('data-fight-continuous="minotauro_de_pedra"');
+    const boss = page(archmage(), ui('cacar', '', { huntRegion: 'submap_03_ancient_ruins' }));
+    expect(boss).toContain('data-prep-monster="minotauro_de_pedra"');
+    expect(boss).not.toContain('data-prep-monster="minotauro_de_pedra" data-prep-mode="continuous"');
   });
 
   it('modal de notificações: resumo da luta e o botão de ação Caçar', () => {
