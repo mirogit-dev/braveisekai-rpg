@@ -11,8 +11,8 @@ COMO USAR (para a IA que vai gerar as imagens)
 COMO INTEGRAR (para o programador)
 Salvar em public/art/<ID>.webp e incluir o ID em src/data/art.ts (ART_READY). Os testes conferem os dois.
 
-RESUMO: 360 espaços de imagem | 360 entregues | 0 pendentes
-- 1. Personagem, cidades e identidade: 31 (0 pendentes)
+RESUMO: 359 espaços de imagem | 359 entregues | 0 pendentes
+- 1. Personagem, cidades e identidade: 30 (0 pendentes)
 - 2. Monstros e oponentes: 34 (0 pendentes)
 - 3. Regiões, lugares e telas: 45 (0 pendentes)
 - 4. Itens: 55 (0 pendentes)
@@ -234,13 +234,6 @@ ARQUIVO: IMG_UI_BRAND_EMBLEM.webp
 ONDE APARECE: Cabeçalho do jogo
 TAMANHO: 512x512 (1:1)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: emblema original de estrela de invocação atravessada por espada fina, azul-marinho, ouro envelhecido e marfim. Composição: Emblema frontal e simétrico, fundo escuro liso. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
-
-IMG_LOGO_BRAVE_ISEKAI
-STATUS: ENTREGUE
-ARQUIVO: IMG_LOGO_BRAVE_ISEKAI.webp
-ONDE APARECE: Logo do jogo: tela de criação
-TAMANHO: 512x512 (1:1)
-PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: logo oficial do jogo em medalhão circular dourado com rubis: herói jovem de cabelo azul, capa vermelha e espada, castelo com cachoeira ao fundo e letra B branca com dragão, fundo transparente. Composição: Emblema frontal e simétrico, fundo escuro liso. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 
 ==================== 2. Monstros e oponentes ====================
