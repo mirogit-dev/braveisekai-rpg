@@ -421,3 +421,41 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .waifu-body .hearts{color:var(--pink);letter-spacing:2px}
 @media(min-width:861px){.waifu-grid:not(.single){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.waifu-card{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px}}
+
+/* Card da luta contínua (Caçar) — escopo .fightcard; só tokens do tema */
+.fightcard{background:linear-gradient(180deg,color-mix(in srgb,var(--violet) 9%,var(--card)),var(--card) 55%)}
+.fightcard .fc-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.fightcard .fc-head .art.thumb{width:56px;height:56px;border-radius:16px;box-shadow:0 0 0 2px color-mix(in srgb,var(--violet) 45%,transparent)}
+.fightcard .fc-who{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fightcard .fc-who b{display:flex;align-items:center;gap:8px;font:700 18px Fredoka,sans-serif;overflow-wrap:anywhere}
+.fightcard .fc-who small{color:var(--muted);font-weight:600;font-size:13px}
+.fightcard .fc-live{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 60%,transparent);animation:fcpulse 1.8s ease-out infinite}
+@keyframes fcpulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.fightcard .fc-hero{display:grid;place-items:center;margin:10px 0 6px}
+.fightcard .fc-ring{display:grid;place-content:center;justify-items:center;width:min(220px,70%);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--card) 79%,transparent 81%),conic-gradient(var(--pink),var(--violet),var(--cyan) calc(var(--p)*1%),var(--soft) 0);box-shadow:0 8px 24px color-mix(in srgb,var(--violet) 22%,transparent)}
+.fightcard .fc-clock{font:700 34px Fredoka,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.1}
+.fightcard .fc-ring small{color:var(--muted);font-weight:700;font-size:12px}
+.fightcard .fc-next{margin:10px 0 4px;text-align:center;font-size:13px;color:var(--muted)}
+.fightcard .fc-next .meter-line{height:8px;margin:6px 0 0}
+.fightcard .fc-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.fightcard .fc-tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fightcard .fc-tile{display:flex;flex-direction:column;gap:2px;padding:9px 8px;border-radius:14px;background:var(--soft);border:2px solid var(--line);border-bottom-width:4px;text-align:center;min-width:0}
+.fightcard .fc-tile small{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:700;color:var(--muted)}
+.fightcard .fc-ico{width:13px;height:13px}
+.fightcard .fc-tile b{font:700 19px Fredoka,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fightcard .fc-tile b em{font-style:normal;font-size:13px;color:var(--muted)}
+.fightcard .fc-tile.gold small{color:var(--gold)}.fightcard .fc-tile.xp small{color:var(--violet)}
+.fightcard .fc-tile.mp small{color:var(--cyan)}.fightcard .fc-tile.hp small{color:var(--red)}
+.fightcard .fc-bar{height:6px;border-radius:6px;background:var(--card);overflow:hidden;margin-top:3px}
+.fightcard .fc-bar i{display:block;height:100%;border-radius:6px}
+.fightcard .fc-bar.hp i{background:linear-gradient(90deg,#d92d55,#ff7a59)}.fightcard .fc-bar.mp i{background:linear-gradient(90deg,#3b5bdb,#22b8e8)}
+.fightcard .fc-drops{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.fightcard .fc-drops>small{font-weight:700;font-size:12px;color:var(--muted)}
+.fightcard .fc-drops>div{display:flex;flex-wrap:wrap;gap:6px}
+.fightcard .fc-chip{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--gold) 18%,var(--card));border:1.5px solid color-mix(in srgb,var(--gold) 50%,transparent)}
+.fightcard .fc-chip.none{background:var(--soft);border-color:var(--line);color:var(--muted);font-weight:600}
+.fc-stop{width:100%;margin-top:16px}
+.fightcard .fc-hint{text-align:center;margin-bottom:0}
+/* Celular: anel e tiles menores; PC: anel e relógio maiores */
+@media(max-width:560px){.fightcard .fc-ring{width:min(180px,64%)}.fightcard .fc-clock{font-size:28px}.fightcard .fc-tiles{gap:6px}.fightcard .fc-tile{padding:8px 6px}.fightcard .fc-tile b{font-size:17px}.fightcard .fc-head .art.thumb{width:48px;height:48px;border-radius:14px}.fightcard .fc-who b{font-size:16px}}
+@media(min-width:861px){.fightcard .fc-ring{width:240px}.fightcard .fc-clock{font-size:38px}}

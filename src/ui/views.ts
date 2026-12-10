@@ -304,21 +304,28 @@ function huntView(c: Character, ui: UiState) {
   ${REGIONS.filter((r) => r.city === c.city).map((r) => { const locked = c.level < r.min - 1; return panel(regionName(r.id), `${art(`IMG_REGION_${r.id.toUpperCase()}`, 'swords', 'region')}<div class="monsters">${r.monsters.map((m) => { const cd = m.boss ? bossCooldownLeft(c) : 0; const eligible = isContinuousFightTarget(m.id); return `<article class="monster ${m.boss ? 'boss' : ''} ${ui.fightTarget === m.id ? 'selected' : ''}">${art(monsterArt(m.id), m.boss ? 'crown' : 'skull', 'square')}<b>${monsterName(m.id)}</b><small>${m.boss ? t('ui.hunt.boss_level', { level: m.level }) : t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small>${scout(m, r)}${locked ? `<span>${icon('lock')} ${t('ui.hunt.level_lock', { level: r.min - 1 })}</span>` : cd > 0 ? `<span>${icon('lock')} ${t('ui.hunt.boss_cooldown', { time: formatCooldown(cd) })}</span>` : `<div class="row"><button class="btn small primary" data-fight="${esc(m.id)}" ${off(blocked)}>${icon('swords')} ${t('ui.hunt.fight')}</button>${eligible ? `<button class="btn small" data-fight-continuous="${esc(m.id)}" ${off(fightBlocked)}>${icon('swords')} ${t('ui.hunt.fight_continuous')}</button>` : ''}</div>`}</article>`; }).join('')}</div>`, t('ui.hunt.level_range', { min: r.min, max: r.max })); }).join('')}`;
 }
 
-/** Painel de início da luta contínua (Lote 3): alvo, recompensa por luta,
- * duração (as mesmas 5 do trabalho, padrão 6 h) e o aviso de que não há
- * parada de segurança — a derrota encerra a caçada e custa 10% do ouro. */
+/** Painel de início da luta contínua (Lote 3, redesign 0.6.31): mesma
+ * linguagem do card ativo — foto e nome do monstro, nível/espécie/
+ * elemento, recompensa por luta em tiles, aviso de que não há parada de
+ * segurança, duração (as mesmas 5 do trabalho, padrão 6 h) e o botão de
+ * começar. O título usa `ui.hunt.fight_continuous` para não repetir o
+ * nome do monstro, que já aparece no cabeçalho. */
 function fightSetupPanel(c: Character, monsterId: string, blocked: string) {
   let m;
   try { m = findMonsterById(monsterId).monster; } catch { return ''; }
   if (!isContinuousFightTarget(monsterId)) return '';
-  return panel(t('ui.hunt.fight_setup_title', { monster: monsterName(m.id) }), `<p class="hint">${t('ui.hunt.level', { level: m.level })} · ${fmt(goldReward(m))} ${t('ui.currency.gold')} · ${fmt(xpReward(m))} XP</p><p class="hint">${t('ui.hunt.fight_no_safety')}</p><label>${t('ui.work.duration')}<select id="fight-duration"><option value="360">${t('ui.work.dur_6h')}</option><option value="180">${t('ui.work.dur_3h')}</option><option value="60">${t('ui.work.dur_1h')}</option><option value="30">${t('ui.work.dur_30m')}</option><option value="15">${t('ui.work.dur_15m')}</option></select></label><button class="btn primary huge" data-action="start-fight" ${off(blocked)}>${icon('swords')} ${t('ui.hunt.fight_start')}</button>${blocked ? `<p class="hint">${esc(blocked)}</p>` : ''}`);
+  const head = `<div class="fc-head">${art(monsterArt(m.id), 'swords', 'thumb', false)}<div class="fc-who"><b>${monsterName(m.id)}</b><small>${t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small></div></div>`;
+  const tile = (cls: string, ic: string, label: string, val: string) => `<div class="fc-tile ${cls}"><small>${icon(ic, 'fc-ico')}${label}</small><b>${val}</b></div>`;
+  return panel(t('ui.hunt.fight_continuous'), `${head}<div class="fc-tiles two">${tile('gold', 'coin', t('ui.currency.gold'), fmt(goldReward(m)))}${tile('xp', 'spark', 'XP', fmt(xpReward(m)))}</div><p class="warning">${t('ui.hunt.fight_no_safety')}</p><label>${t('ui.work.duration')}<select id="fight-duration"><option value="360">${t('ui.work.dur_6h')}</option><option value="180">${t('ui.work.dur_3h')}</option><option value="60">${t('ui.work.dur_1h')}</option><option value="30">${t('ui.work.dur_30m')}</option><option value="15">${t('ui.work.dur_15m')}</option></select></label><button class="btn primary huge" data-action="start-fight" ${off(blocked)}>${icon('swords')} ${t('ui.hunt.fight_start')}</button>${blocked ? `<p class="hint">${esc(blocked)}</p>` : ''}`, '', 'fightcard');
 }
 
 /** Placar da luta contínua em andamento (Lote 3): relógio, lutas, ouro, XP,
  * drops, HP/Mana e o botão de encerrar manual (recebe o que as lutas
  * completas já renderam). */
 function fightActivePanel(c: Character) {
-  return panel(t('ui.hunt.fight_active_title'), `<div id="fight-timer">${fightTimer(c)}</div><button class="btn primary huge" data-action="stop-fight">${t('ui.hunt.fight_stop')}</button><p class="hint">${t('ui.hunt.fight_stop_hint')}</p>`, c.idleFight!.city);
+  const f = c.idleFight!;
+  const head = `<div class="fc-head">${art(monsterArt(f.monster), 'swords', 'thumb', false)}<div class="fc-who"><b>${monsterName(f.monster)}<i class="fc-live" aria-hidden="true"></i></b></div></div>`;
+  return panel(t('ui.hunt.fight_active_title'), `${head}<div id="fight-timer">${fightTimer(c)}</div><button class="btn ghost danger fc-stop" data-action="stop-fight">${t('ui.hunt.fight_stop')}</button><p class="hint fc-hint">${t('ui.hunt.fight_stop_hint')}</p>`, f.city, 'fightcard');
 }
 
 /** Relógio/placar da luta contínua (Lote 3) — espelho do `workTimer`;
@@ -330,8 +337,15 @@ export function fightTimer(c: Character) {
   const left = Math.max(0, c.idleFight.startedAt + total - Date.now());
   const next = r.done ? left : Math.max(0, c.idleFight.startedAt + (r.fights + 1) * CYCLE_MS - Date.now());
   const clock = (ms: number) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
-  const drops = r.drops.length ? r.drops.map((d) => `${d.qty}× ${itemName(d.id)}`).join(' · ') : t('fight.drops_none');
-  return `<div class="clock">${clock(left)}</div><div class="meter-line"><i style="width:${pct(total - left, total)}%"></i></div><p class="hint">${t('ui.hunt.fight_next', { time: clock(next) })}</p><div class="stats"><span><small>${t('ui.stats.fights')}</small>${r.fights}/${r.total}</span><span><small>${t('ui.stats.wins')}</small>${r.wins}</span><span><small>${t('ui.currency.gold')}</small>${fmt(r.gold)}</span><span><small>XP</small>${fmt(r.xp)}</span><span><small>${manaUnit()}</small>${fmt(r.mana)}</span><span><small>HP</small>${fmt(r.hp)}</span></div><p class="hint">${t('ui.ifa.drops')}: ${drops}</p>`;
+  const drops = r.drops.length ? r.drops.map((d) => `<span class="fc-chip">${d.qty}× ${itemName(d.id)}</span>`).join('') : `<span class="fc-chip none">${t('fight.drops_none')}</span>`;
+  const done = Math.round(pct(total - left, total));
+  const cyc = r.done ? 100 : pct(CYCLE_MS - next, CYCLE_MS);
+  const tile = (cls: string, ic: string, label: string, val: string, bar = '') => `<div class="fc-tile ${cls}"><small>${icon(ic, 'fc-ico')}${label}</small><b>${val}</b>${bar}</div>`;
+  const meter = (cls: string, v: number, max: number) => `<div class="fc-bar ${cls}"><i style="width:${pct(v, max)}%"></i></div>`;
+  return `<div class="fc-hero" style="--p:${done}"><div class="fc-ring"><div class="fc-clock">${clock(left)}</div><small>${done}%</small></div></div>
+<div class="fc-next"><span>${t('ui.hunt.fight_next', { time: clock(next) })}</span><div class="meter-line"><i style="width:${cyc}%"></i></div></div>
+<div class="fc-tiles">${tile('', 'swords', t('ui.stats.fights'), `${r.fights}<em>/${r.total}</em>`)}${tile('', 'star', t('ui.stats.wins'), `${r.wins}`)}${tile('gold', 'coin', t('ui.currency.gold'), fmt(r.gold))}${tile('xp', 'spark', 'XP', fmt(r.xp))}${tile('mp', 'drop', manaUnit(), fmt(r.mana), meter('mp', r.mana, c.maxMana))}${tile('hp', 'heart', 'HP', fmt(r.hp), meter('hp', r.hp, c.maxHp))}</div>
+<div class="fc-drops"><small>${t('ui.ifa.drops')}</small><div>${drops}</div></div>`;
 }
 
 export function workTimer(c: Character) {
@@ -351,7 +365,7 @@ function workView(c: Character) {
   const tier = TIERS[c.city];
   const jobs = Object.entries(JOBS);
   return `${banner('IMG_BANNER_WORK', t('ui.work.kicker', { city: c.city }), t('ui.work.title'), t('ui.work.banner_text', { mana: tier.mana, items: tier.items.join('–'), xp: tier.xp }), 'leaf', 'work')}${vitals(c)}
-  ${c.idle ? panel(t('ui.work.working', resolveParams({ profession: c.idle.profession })), `<div id="work-timer">${workTimer(c)}</div><button class="btn primary huge" data-action="stop-work">${t('ui.work.stop')}</button><p class="hint">${t('ui.work.stop_hint')}</p>`, c.idle.city) : panel(t('ui.work.choose'), `<div class="pick-grid five">${jobs.map(([n, j], i) => `<label class="pick boon"><input type="radio" name="profession" value="${n}" ${i ? '' : 'checked'}>${art(jobId(n), 'leaf', 'thumb')}<b>${professionName(n)}</b><small>${itemName(j.items[c.city])}</small></label>`).join('')}</div><label>${t('ui.work.posture')}</label><div class="pick-grid three">${(['cautious', 'balanced', 'ambitious'] as WorkPosture[]).map((p, i) => `<label class="pick boon"><input type="radio" name="posture" value="${p}" ${i === 1 ? 'checked' : ''}><b>${t('ui.work.posture_' + p)}</b><small>${t('ui.work.posture_' + p + '_desc')}</small></label>`).join('')}</div><label>${t('ui.work.duration')}<select id="duration"><option value="360">${t('ui.work.dur_6h')}</option><option value="180">${t('ui.work.dur_3h')}</option><option value="60">${t('ui.work.dur_1h')}</option><option value="30">${t('ui.work.dur_30m')}</option><option value="15">${t('ui.work.dur_15m')}</option></select></label><button class="btn primary huge" data-action="start-work">${icon('leaf')} ${t('ui.work.start')}</button>`)}`;
+  ${c.idle ? panel(t('ui.work.working', resolveParams({ profession: c.idle.profession })), `<div id="work-timer">${workTimer(c)}</div><button class="btn ghost danger fc-stop" data-action="stop-work">${t('ui.work.stop')}</button><p class="hint">${t('ui.work.stop_hint')}</p>`, c.idle.city) : panel(t('ui.work.choose'), `<div class="pick-grid five">${jobs.map(([n, j], i) => `<label class="pick boon"><input type="radio" name="profession" value="${n}" ${i ? '' : 'checked'}>${art(jobId(n), 'leaf', 'thumb')}<b>${professionName(n)}</b><small>${itemName(j.items[c.city])}</small></label>`).join('')}</div><label>${t('ui.work.posture')}</label><div class="pick-grid three">${(['cautious', 'balanced', 'ambitious'] as WorkPosture[]).map((p, i) => `<label class="pick boon"><input type="radio" name="posture" value="${p}" ${i === 1 ? 'checked' : ''}><b>${t('ui.work.posture_' + p)}</b><small>${t('ui.work.posture_' + p + '_desc')}</small></label>`).join('')}</div><label>${t('ui.work.duration')}<select id="duration"><option value="360">${t('ui.work.dur_6h')}</option><option value="180">${t('ui.work.dur_3h')}</option><option value="60">${t('ui.work.dur_1h')}</option><option value="30">${t('ui.work.dur_30m')}</option><option value="15">${t('ui.work.dur_15m')}</option></select></label><button class="btn primary huge" data-action="start-work">${icon('leaf')} ${t('ui.work.start')}</button>`)}`;
 }
 
 /** Linha do alvo do contrato (Opção 2, Fase 4): por espécie ou elemento, o

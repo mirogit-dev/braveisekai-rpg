@@ -1356,3 +1356,13 @@ Aqui estão as respostas do questionário anterior:
 **Documentação (regra dos cinco arquivos):** GDD 0.6.30 (regra do XP do preview no Nv 100 + validação), CHANGELOG, GDD_GAPS (título do bullet + nota do rebase) e este log. Sem arte nova (`LOG_images.txt` sem alteração).
 
 **Status:** branch `feature/luta-continua`, sem merge e sem PR — pronta para PR + merge autorizado pelo Pablo, para ele testar ao vivo.
+
+## Redesign do card da luta contínua (GDD 0.6.31) (10/12/2026)
+
+- Patch enviado pelo Pablo (`card-luta-continua_0_gpkf.patch`): novo visual do card ativo — anel de progresso, foto/nome do monstro com ponto 'ao vivo', tiles e drops em chips, encerrar em `ghost danger` largura total. Revisado contra a main antes de aplicar: `panel` já aceita o 4º argumento (classe), `icon` aceita classe, `art` aceita `showId=false`; o patch aplica limpo.
+- Adaptações da Lume: painel de início na mesma linguagem (foto/nome, nível/espécie/elemento, Ouro/XP por luta em tiles, aviso em `warning`, título `ui.hunt.fight_continuous` — `fight_setup_title` fica sem uso); botão de parar o trabalho alinhado ao mesmo `ghost danger` largura total; responsivo (celular ≤560px: anel 180px, relógio 28px, tiles menores; PC ≥861px: anel 240px, relógio 38px); regra duplicada `.fc-who b` unificada.
+- Testes: 545/545 passando, build OK. O teste do painel de início (`luta-continua-lote3.test.ts`) atualizado para o novo título/cabeçalho/tiles. Sem chave i18n nova (1166/idioma); sem arte nova; sem quebra de save.
+
+**Documentação (regra dos cinco arquivos):** GDD 0.6.31, CHANGELOG, GDD_GAPS (bullet da luta contínua + renumeração das Waifus para 0.6.32) e este log. Sem arte nova (`LOG_images.txt` sem alteração).
+
+**Status:** branch `feature/card-luta-continua-design`, sem merge e sem PR — pronta para PR + merge autorizado pelo Pablo, para ele testar ao vivo.
