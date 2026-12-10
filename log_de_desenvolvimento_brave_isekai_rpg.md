@@ -1423,7 +1423,7 @@ Aqui estão as respostas do questionário anterior:
 
 **Documentação:** GDD 0.6.34 (cabeçalho, histórico, bloco novo da versão exibida), CHANGELOG, GDD_GAPS, este log. `LOG_images.txt` sem alteração (sem arte nova).
 
-**Atenção — colisão de revisão:** a branch do logo (`feature/logo-brave-isekai`, não mergeada) também usa 0.6.34 nos docs dela — ela precisa ser renumerada para 0.6.35 no merge dela. **Resolvido em 0.6.37.**
+**Atenção — colisão de revisão:** a branch do logo (`feature/logo-brave-isekai`, não mergeada) também usa 0.6.34 nos docs dela — ela precisa ser renumerada para 0.6.35 no merge dela. **Resolvido em 0.6.39.** **Resolvido em 0.6.37.**
 
 **Status:** branch `fix/versao-exibida`, sem merge e sem PR — rebase + atualização + topbar feitos (10/12/2026), aguardando o envio ao GitHub (o push fica para depois, com o Pablo) e o merge autorizado por ele. Teste ao vivo no jogo (incl. visual do rodapé e da topbar no celular, nos 3 idiomas) fica para o Pablo, como nos itens anteriores.
 
@@ -1454,16 +1454,34 @@ Aqui estão as respostas do questionário anterior:
 
 **Status:** branch `feature/waifus-skins`, sem merge e sem PR — implementação completa (10/12/2026), aguardando o envio ao GitHub (o push fica para depois, com o Pablo) e o merge autorizado por ele. Teste ao vivo no jogo (incl. visual das skins e da Guilda no celular, nos 3 idiomas) fica para o Pablo, como nos itens anteriores.
 
-## Logo do jogo: ícone do app e tela de criação (GDD 0.6.37) (10/12/2026)
 
-- **Decisão do Pablo (10/12/2026):** ele enviou o logo oficial do jogo e aprovou "Ícone do app + tela de criação" — medalhão circular dourado com rubis, herói jovem de cabelo azul, capa vermelha e espada, castelo com cachoeira ao fundo e letra B branca com dragão. Branch `feature/logo-brave-isekai`, a partir da main `5053596` (Waifus renomeadas mergeadas, GDD 0.6.32), por rebase sobre a main `b0d4e67d` (Caçar em telas mergeada, GDD 0.6.33).
+## Correção do layout do modal "Conhecer" (GDD 0.6.38) (10/12/2026)
+
+**Pedido do Pablo:** ele achou o bug no teste ao vivo no PC, logo depois do merge das Skins ("Achei um bug na tela conhecer") e autorizou corrigir e mergear ("Corrige e faz o merge").
+
+**O bug:** o banner de lore da Waifu (botão "Conhecer" no detalhe da Companheira) renderizava em 2 colunas — a lore ficava espremida numa coluna de ~96px, uma palavra por linha, com o resto vazio à direita (confirmado nos 2 prints do Pablo: o começo da lore na coluna larga da direita, a continuação na coluna estreita da esquerda, e o mesmo padrão em Passiva/Intervenção). Causa: a seção do modal tem as classes `modal waifu-card`, e o estilo do card da lista (`.waifu-card`, `display:grid; grid-template-columns:96px minmax(0,1fr)`, linha 422 de `src/style.css`) vem depois de `.modal` (linha 172) com a mesma especificidade (0,1,0), então vence e transforma o modal numa grade de 2 colunas — cada par de filhos cai lado a lado (título+retrato, título+chips, Skin+lore[0], lore[1]+Passiva, Intervenção+afinidade). Bug PREEXISTENTE às Skins: já estava assim na main `7d7ca93` (o modal já usava a classe `waifu-card` desde 0.6.32); as Skins só adicionaram a linha "Skin: Padrão".
+
+**O que foi feito (branch `fix/modal-conhecer-colunas`, a partir da main `15664c0` — Skins mergeadas, GDD 0.6.36):** só CSS, 1 regra em `src/style.css`, junto às demais regras `.modal.waifu-card`: `.modal.waifu-card{display:flex;flex-direction:column;align-items:stretch;padding:22px;border-radius:26px;box-shadow:0 30px 80px #0008}` — especificidade 0,2,0 vence `.waifu-card` e `.modal`, devolvendo ao modal a coluna única e restaurando o padding, o raio e a sombra do modal. O `align-items:stretch` é necessário porque `.waifu-card` traz `align-items:start`, que encolheria os filhos. Nenhuma mudança no markup (`views.ts`) nem na classe do modal. Revisão atualizada 0.6.36 → 0.6.38 (`GDD_REVISION` em `src/core/version.ts`, com o comentário atualizado — o comentário ainda dizia 0.6.34, desatualizado desde o rodapé).
+
+**O que não muda:** sem mudança de mecânica ou de save; nenhuma chave i18n criada ou removida (1300 por idioma, paridade mantida); sem arte nova — `LOG_images.txt` sem alteração.
+
+**Testes:** sem teste novo — a correção é só CSS; `versao-exibida.test.ts` atualizado para 0.6.38 (nome do teste, asserção de `GDD_REVISION` e checagem de "rev. 0.6.38" no rodapé). Total: **605 passando** (605 da main `15664c0`); `npm run build` OK.
+
+**Documentação:** GDD 0.6.38 (cabeçalho, histórico), CHANGELOG, GDD_GAPS, este log. `LOG_images.txt` sem alteração (sem arte nova).
+
+**Atenção — cadeia de revisões:** a 0.6.37 foi reservada para o logo (`feature/logo-brave-isekai`) enquanto este trabalho estava parado aguardando a autorização do Pablo para continuar no clone (a verificação de risco de execução do ambiente bloqueou o clone novo); esta correção ficou com 0.6.38 e o logo com 0.6.39, sem colisão.
+
+**Status:** mergeado como PR #41 (main `15664c0` → `c800289`). Teste ao vivo do modal "Conhecer" no PC e no celular, nos 3 idiomas, fica para o Pablo.
+## Logo do jogo: ícone do app e tela de criação (GDD 0.6.39) (10/12/2026)
+
+- **Decisão do Pablo (10/12/2026):** ele enviou o logo oficial do jogo e aprovou "Ícone do app + tela de criação" — medalhão circular dourado com rubis, herói jovem de cabelo azul, capa vermelha e espada, castelo com cachoeira ao fundo e letra B branca com dragão. Branch `feature/logo-brave-isekai`, a partir da main `5053596` (Waifus renomeadas mergeadas, GDD 0.6.32), por rebase sobre a main `b0d4e67d` (Caçar em telas mergeada, GDD 0.6.33), depois sobre a main `c800289` (correção do modal Conhecer mergeada, GDD 0.6.38).
 - **Ícone do app (PWA):** `public/icons/icon-192.png` (192x192, 85 KB) e `icon-512.png` (512x512, 492 KB) substituídos — antes era o retrato da Deusa. O `manifest.webmanifest` já apontava para esses dois arquivos (mais o `icon.svg` maskable) e não muda, nem `background_color`/`theme_color` (#e89b00).
 - **Tela de criação:** `createView` em `src/ui/views.ts` exibe o logo centralizado acima do banner, nas duas variantes (invocação e memorial) — `ART_READY.includes('IMG_LOGO_BRAVE_ISEKAI')` guarda a exibição, no padrão do topbar; CSS `.game-logo img` em `src/style.css` (180x180px, `object-fit: contain`, sombra suave, sem fundo/borda). O topo do jogo mantém o emblema estrela/espada (`IMG_UI_BRAND_EMBLEM`, legível a 40px) e o favicon (`icon.svg`) não muda. Sem novas chaves i18n, sem mudança de mecânica ou save.
 - **Arte nova:** `IMG_LOGO_BRAVE_ISEKAI` (512x512, WebP 80%, 72 KB) em `public/art/`, registrada em `ART_READY` (`src/data/art.ts`, ordem alfabética) e em `art-slots.ts` (grupo 1, formato `emblem`, "Logo do jogo: tela de criação"); especificação em `scripts/art-specs-world.txt` e `LOG_images.txt` regenerado por `bun scripts/art-log.ts`: 360 espaços, 360 entregues, 0 pendentes.
 - **Fundo transparente e jogo leve (exigência do Pablo):** o Pablo enviou 3 versões com fundo preto ou branco (JPEG não tem transparência); a transparência foi refeita com máscara circular e, por fim, o Pablo salvou o logo em WebP com transparência real (784x784, 17:42, cantos alpha 0 conferidos) — as versões do jogo foram geradas dele (512 WebP 80%, 72 KB), substituindo a recortada; a de 1024 ficou só como arquivo de trabalho em `workspace/brave-isekai-logo/`.
 - **Testes:** 605/605 passando; `npm run build` OK; arquivos conferidos no `dist/` (`art/IMG_LOGO_BRAVE_ISEKAI.webp`, `icons/icon-512.png`, `icons/icon-192.png`) e o ID presente no JS gerado.
-- **Renumerado:** 0.6.33 → 0.6.34 → 0.6.35 → 0.6.36 → **0.6.37** (a Caçar ocupa a 0.6.33, a versão do GDD a 0.6.34 e as Skins a 0.6.36 na main; a 0.6.35 só existiu nos docs da branch); o GDD, o CHANGELOG, o GDD_GAPS e este log foram renumerados juntos.
+- **Renumerado:** 0.6.33 → 0.6.34 → 0.6.35 → 0.6.36 → 0.6.37 → 0.6.38 → **0.6.39** (a Caçar ocupa a 0.6.33, a versão do GDD a 0.6.34, as Skins a 0.6.36 e a correção do modal Conhecer a 0.6.38 na main; a 0.6.35 e a 0.6.37 só existiram nos docs da branch); o GDD, o CHANGELOG, o GDD_GAPS e este log foram renumerados juntos.
 
-**Documentação:** GDD 0.6.37 (cabeçalho, histórico, resumo e seção de arte), CHANGELOG, GDD_GAPS, `LOG_images.txt` regenerado e este log.
+**Documentação:** GDD 0.6.39 (cabeçalho, histórico, resumo e seção de arte), CHANGELOG, GDD_GAPS, `LOG_images.txt` regenerado e este log.
 
-**Status:** branch `feature/logo-brave-isekai`, sem merge e sem PR — rebase sobre a main `15664c0` feito (10/12/2026), GDD renumerado 0.6.33 → 0.6.34 → 0.6.35 → 0.6.36 → 0.6.37; push + PR + merge autorizados pelo Pablo (10/12/2026, 17:45).
+**Status:** branch `feature/logo-brave-isekai`, sem merge e sem PR — rebase sobre a main `c800289` feito (10/12/2026), GDD renumerado 0.6.33 → 0.6.34 → 0.6.35 → 0.6.36 → 0.6.37; push + PR + merge autorizados pelo Pablo (10/12/2026, 17:45).
