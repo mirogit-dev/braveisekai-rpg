@@ -3,7 +3,7 @@ import type { BattlePosture, Character, City, Rank } from './types';
 import { addEffect, addGold, addXp, countItem, countStats, notice, removeItem } from './rules';
 import { DUELISTS, findMonsterById } from './monsters';
 import { promotionBenefit } from './data-names';
-import { fight, type Rng } from './combat';
+import { fight, bossCooldownLeft, formatCooldown, type Rng } from './combat';
 import { seeded } from './work';
 import { t } from './i18n';
 
@@ -159,7 +159,15 @@ export function hunt(c: Character, monsterId: string, exam = false, rng: Rng = M
   if (exam && (!p?.ready || p.exam !== monsterId)) throw Error(t('core.error.exam_locked'));
   const foe = findMonsterById(monsterId).monster;
   if (foe.duel && !c.contracts.some((a) => contractById(a.id).target === monsterId && contractById(a.id).city === c.city)) throw Error(t('core.error.duel_needs_contract'));
-  const r = fight(c, monsterId, rng, posture);
+  // Cooldown global do chefe (Luta Contínua, Lote 2 — GDD 0.6.30, decisão
+  // D11): uma luta contra qualquer chefe trava TODOS os chefes por 12 h,
+  // contadas do início da luta, ganhe ou perca (a tentativa bloqueada não
+  // reinicia o relógio — o `bossFoughtAt` só é gravado quando a luta começa).
+  if (foe.boss) {
+    const left = bossCooldownLeft(c);
+    if (left > 0) throw Error(t('core.error.boss_cooldown', { time: formatCooldown(left) }));
+  }
+  const r = fight(foe.boss ? { ...c, bossFoughtAt: Date.now() } : c, monsterId, rng, posture);
   if (r.outcome !== 'victory') return r;
   let n = recordKill(r.character, monsterId);
   if (p) {

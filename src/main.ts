@@ -1,5 +1,5 @@
 import './style.css';
-import { arena, page, workTimer, type UiState } from './ui/views';
+import { arena, cloneTimer, fightTimer, page, workTimer, type UiState } from './ui/views';
 import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
 import { closeIfa, syncIfa, tickIfa, toggleIfa } from './ui/ifa';
 import { milestones } from './core/events';
@@ -9,9 +9,12 @@ import { itemName, resolveParams } from './core/data-names';
 import { CURRENT_VERSION, SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
+import { rematchBlock } from './core/combat';
 import { clearWaifu, selectWaifu } from './core/waifus';
 import { loadDeckPreset, saveDeckPreset, setBattlePosture } from './core/preparation';
 import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
+import { finishFight, progressFight, settleFight, startContinuousFight } from './core/fightIdle';
+import { createClone, settleClone } from './core/clone';
 import type { Character, City, Profession, WorkChoice, WorkPosture } from './core/types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -21,11 +24,10 @@ initLanguage(saved?.language);
 let character: Character | null = saved?.character ?? null;
 const ui: UiState = { lineage: loadLineage(), page: 'personagem', theme: readTheme(), toast: '', modal: '', filter: 'all', deckFilter: 'livres', deckTab: 'cards' };
 let replayTimer = 0;
-let fastReplay = false;
 let toastTimer = 0;
 
 /** O render recria o HTML; guarda o que o jogador já preencheu nos formulários. */
-const FIELDS = '#create-form input, #create-form select, input[name=profession], #duration';
+const FIELDS = '#create-form input, #create-form select, input[name=profession], #duration, #fight-duration';
 const fieldKey = (el: HTMLInputElement) => `${el.id || el.name}|${el.type === 'radio' ? el.value : ''}`;
 function keepFields() {
   const kept = new Map([...app.querySelectorAll<HTMLInputElement>(FIELDS)].map((el) => [fieldKey(el), { value: el.value, checked: el.checked }]));
@@ -72,7 +74,7 @@ function passTime() {
     goTo('personagem');
     return true;
   }
-  const next = milestones(expireEffects(settleWork(progressWork(passage.character))));
+  const next = milestones(expireEffects(settleClone(settleFight(progressFight(settleWork(progressWork(passage.character)))))));
   if (next !== character) update(next);
   return false;
 }
@@ -88,6 +90,10 @@ function tick() {
   } else {
     const timer = app.querySelector('#work-timer');
     if (timer) timer.innerHTML = workTimer(character);
+    const ftimer = app.querySelector('#fight-timer');
+    if (ftimer) ftimer.innerHTML = fightTimer(character);
+    const ctimer = app.querySelector('#clone-timer');
+    if (ctimer) ctimer.innerHTML = cloneTimer(character);
   }
 }
 /** Texto do aviso mais recente criado entre dois estados, para o toast. */
@@ -105,11 +111,11 @@ function playReplay() {
   clearTimeout(replayTimer);
   const r = ui.replay;
   if (!r || r.step >= r.frames.length) return;
-  // Com o registro aberto a reprodução pausa: o jogador lê o log sem o
-  // passo seguinte recriar a tela e perder a rolagem.
-  if (r.log) { replayTimer = window.setTimeout(playReplay, 500); return; }
+  // Com o registro ou as estatísticas abertos a reprodução pausa: o jogador
+  // lê sem o passo seguinte recriar a tela e perder a rolagem.
+  if (r.log || r.stats) { replayTimer = window.setTimeout(playReplay, 500); return; }
   const shown = r.frames[r.step - 1];
-  const wait = (r.fast ? 650 : 1300) * (shown?.waifu ? 2 : 1);
+  const wait = 1300 * (shown?.waifu ? 2 : 1);
   replayTimer = window.setTimeout(() => {
     r.step++;
     const box = app.querySelector('#arena');
@@ -146,6 +152,27 @@ function handle(el: HTMLElement) {
   if (d.deckFilter) { ui.deckFilter = d.deckFilter; return; }
   if (d.replay && ui.replay) {
     if (d.replay === 'log') { ui.replay.log = !ui.replay.log; return; }
+    if (d.replay === 'stats') { ui.replay.stats = !ui.replay.stats; return; }
+    if (d.replay === 'again') {
+      // Revanche (notas de arena, GDD 0.6.30): nova luta normal contra o
+      // mesmo monstro, com a mesma postura e o mesmo deck salvos — o mesmo
+      // caminho da caçada manual (`hunt()`), então as guardas valem de novo
+      // (HP < 25%, sem deck, Mana da carta mais barata; chefe em cooldown
+      // nem chega aqui, porque o botão não aparece — o cooldown global de
+      // 12 h é do Lote 2). A luta anterior já foi aplicada; esta é outra luta.
+      const target = ui.replay.monster;
+      const cc = character;
+      if (!cc) return;
+      const blocked = rematchBlock(cc, target);
+      if (blocked === 'boss') throw Error(t('ui.arena.rematch_boss'));
+      if (blocked) throw Error(blocked);
+      const r = hunt(cc, target, false);
+      update(r.character);
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      ui.replay = { monster: target, avatar: cc.avatar, waifu: cc.waifu, kind: 'hunt', rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
+      ui.modal = 'combat';
+      return playReplay();
+    }
     if (d.replay === 'flee') {
       // Fugir encerra a exibição da luta e volta para Caçar. A luta é
       // pré-simulada (`fight()` já aplicou o resultado quando a caçada
@@ -154,8 +181,6 @@ function handle(el: HTMLElement) {
       if (confirm(t('ui.arena.flee_confirm'))) closeModal();
       return;
     }
-    ui.replay.fast = fastReplay = !ui.replay.fast;
-    return playReplay();
   }
   if (d.modal) { closeModal(); ui.modal = d.modal; return; }
   if (d.chooseAvatar) {
@@ -179,12 +204,14 @@ function handle(el: HTMLElement) {
   if (d.battlePosture) return update(setBattlePosture(c, d.battlePosture));
   if (d.savePreset !== undefined) return update(saveDeckPreset(c, Number(d.savePreset)));
   if (d.loadPreset !== undefined) return update(loadDeckPreset(c, Number(d.loadPreset)));
+  if (d.fightContinuous) { ui.fightTarget = d.fightContinuous; return goTo('cacar'); }
   if (d.fight || d.exam || d.duel) {
     const target = (d.fight ?? d.exam ?? d.duel)!;
+    ui.fightTarget = undefined;
     const r = hunt(c, target, !!d.exam);
     update(r.character);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    ui.replay = { monster: target, avatar: c.avatar, waifu: c.waifu, summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0, fast: fastReplay };
+    ui.replay = { monster: target, avatar: c.avatar, waifu: c.waifu, kind: d.exam ? 'exam' : d.duel ? 'duel' : 'hunt', rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
     ui.modal = 'combat';
     return playReplay();
   }
@@ -217,16 +244,27 @@ function handle(el: HTMLElement) {
     case 'meal':
     case 'sleep': {
       if (c.idle) throw Error(t('core.error.stop_work_first'));
+      if (c.idleFight) throw Error(t('core.error.stop_fight_first'));
       if (c.hp >= c.maxHp && c.mana >= c.maxMana) throw Error(t('core.error.hp_mana_full'));
       const full = d.action === 'sleep';
       const paid = pay(c, serviceCost(c, full ? 50 : 20, full), { key: full ? 'wallet.inn' : 'wallet.tavern' });
       update({ ...paid, hp: full ? c.maxHp : Math.min(c.maxHp, c.hp + Math.floor(c.maxHp * 0.35)), mana: full ? c.maxMana : Math.min(c.maxMana, c.mana + Math.floor(c.maxMana * 0.2)) });
       return ping(full ? t('ui.toast.restored') : t('ui.toast.meal_done'));
     }
+    case 'create-clone': { update(createClone(c)); return ping(t('ui.toast.clone_created')); }
     case 'start-work':
       return update(startWork(c, app.querySelector<HTMLInputElement>('input[name=profession]:checked')!.value as Profession, Number(app.querySelector<HTMLSelectElement>('#duration')!.value), undefined, app.querySelector<HTMLInputElement>('input[name=posture]:checked')?.value as WorkPosture | undefined));
     case 'resolve-work-event': return update(resolveWorkEvent(c, d.choice as WorkChoice));
     case 'stop-work': { update(finishWork(c)); return ping(t('ui.toast.work_done')); }
+    case 'start-fight': {
+      const target = ui.fightTarget;
+      if (!target) return;
+      const dur = Number(app.querySelector<HTMLSelectElement>('#fight-duration')!.value);
+      update(startContinuousFight(c, target, dur));
+      ui.fightTarget = undefined;
+      return ping(t('ui.toast.fight_started'));
+    }
+    case 'stop-fight': { update(finishFight(c, Date.now(), true)); return ping(t('ui.toast.fight_done')); }
     case 'backup': {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: CURRENT_VERSION, language: getLanguage(), character: c, lineage: ui.lineage }, null, 2)], { type: 'application/json' }));
@@ -242,9 +280,12 @@ function handle(el: HTMLElement) {
 
 document.querySelector('#ifa-host')?.addEventListener('click', (event) => {
   // O IFA mostra detalhes e leva à tela da atividade; iniciar ou encerrar continua na própria tela.
+  // Com duas atividades (Clone), cada balão leva à sua tela.
   const t = event.target as HTMLElement;
-  if (t.closest('[data-ifa-open]')) { closeIfa(); if (character?.idle) { goTo('trabalhar'); render(); } return; }
-  if (t.closest('.ifa')) toggleIfa();
+  const openBtn = t.closest<HTMLElement>('[data-ifa-open]');
+  if (openBtn) { closeIfa(); const target = openBtn.dataset.ifaTarget; if (target === 'cacar') goTo('cacar'); else if (target === 'trabalhar' || character?.idle) goTo('trabalhar'); render(); return; }
+  const balloon = t.closest<HTMLElement>('.ifa');
+  if (balloon) toggleIfa(balloon.dataset.key);
 });
 document.addEventListener('click', (event) => { if (!(event.target as HTMLElement).closest('#ifa-host')) closeIfa(); });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeIfa(); });

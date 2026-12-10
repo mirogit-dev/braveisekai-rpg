@@ -1,9 +1,9 @@
 /** Combate automático por cartas (GDD 0.2): turnos alternados, sorteio sem reposição, até 50 turnos. */
-import type { Card, Character, BattlePosture } from './types';
-import { ALL_CARDS, CARD_BY_ID, addGold, addItem, addXp, countStats, effectBonus, notice } from './rules';
+import type { Card, Character, BattlePosture, NoticeAction, NoticeCategory, Params } from './types';
+import { ALL_CARDS, CARD_BY_ID, addItem, countStats, effectBonus, getCardsForClass, maxHpFor, maxManaFor, notice, xpToNext } from './rules';
 import { parseEffect, type Dot, type Mod, type Stat } from './effects';
 import { t } from './i18n';
-import { cardName, itemName, monsterName, waifuName, governanceName } from './data-names';
+import { cardName, itemName, monsterName, resolveParams, waifuName, governanceName } from './data-names';
 import { GOVERNANCE_BY_MONSTER } from './governance';
 import { findMonsterById, type Monster, type Region } from './monsters';
 import { MAX_AFFINITY, WAIFU_BY_ID, affinityOf, affinityScale, waifuPassiveMods } from './waifus';
@@ -30,6 +30,11 @@ export interface Fighter {
    * que uma barreira do lutador quebrou neste passo. Ambos são consumidos
    * por `record()` em `simulate()` e zerados logo em seguida. */
   crits?: number; shieldBroke?: boolean;
+  /** Transitórios das estatísticas da luta (notas de arena, GDD 0.6.30):
+   * totais acumulados de barreiras — quantas foram erguidas, com que valor
+   * total e quanto dano absorveram. Só apresentação (`record()` fotografa
+   * os totais no `Frame`); nunca vão para o save. */
+  barriersUsed?: number; barriersValue?: number; barriersAbsorbed?: number;
   dealtMul?: number; takenMul?: number;
   /** Governança do chefe (Opção 2, Fase 4): `monsterId` identifica o chefe
    * na tabela de Governança (`governance.ts`); `governanceUsed` marca o
@@ -91,6 +96,7 @@ function hurt(target: Fighter, attacker: Fighter, amount: number, magic: boolean
     const used = Math.min(s.value, blockable);
     s.value -= used;
     blockable -= used;
+    target.barriersAbsorbed = (target.barriersAbsorbed ?? 0) + used;
     returned += (used * s.reflect) / 100 + s.counter;
     s.counter = 0;
     if (used > 0 && s.value <= 0) {
@@ -133,6 +139,7 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
   }
   if ((card.id === 'basic_04_heal_pot' && self.hp >= self.maxHp) || (card.id === 'basic_05_mana_pot' && self.mana >= self.maxMana)) {
     self.shields.push({ value: 50, turns: 1, vs: 'all', reflect: 0, counter: 0, critGuard: 0 });
+    self.barriersUsed = (self.barriersUsed ?? 0) + 1; self.barriersValue = (self.barriersValue ?? 0) + 50;
     log.push(t('core.combat.pot_shield', { turn, name: self.name, card: cardName(card.id) }));
     return;
   }
@@ -212,6 +219,7 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
     const value = e.shield ? e.shield.base + stat(self, 'resistance') * e.shield.per : 0;
     const counter = e.counter ? e.counter.base + stat(self, e.counter.scale) * e.counter.per : 0;
     self.shields.push({ value, turns: e.shield?.turns ?? 1, vs: e.shield?.vs ?? 'all', reflect: e.reflect, counter, critGuard: e.critGuard, breakHeal: e.shield?.breakHeal });
+    if (value > 0) { self.barriersUsed = (self.barriersUsed ?? 0) + 1; self.barriersValue = (self.barriersValue ?? 0) + value; }
     if (value) notes.push(t('core.combat.shield_note', { value: Math.floor(value) }));
     if (counter) notes.push(t('core.combat.counter_note'));
   }
@@ -324,6 +332,9 @@ function triggerWaifu(self: Fighter, foe: Fighter, turn: number, log: string[]) 
       { value, turns: 1, vs: 'physical', reflect: 0, counter: 0, critGuard: 0 },
       { value, turns: 1, vs: 'magical', reflect: 0, counter: 0, critGuard: 0 },
     );
+    // Uma barreira só no placar (física + mágica com o mesmo valor — o log
+    // anuncia um valor só e a maior barreira ativa é esse valor).
+    self.barriersUsed = (self.barriersUsed ?? 0) + 1; self.barriersValue = (self.barriersValue ?? 0) + value;
     if (w.id === 'freya') {
       log.push(t('core.combat.waifu_barrier', { ...base, damage: dealt, value }));
     } else {
@@ -370,9 +381,15 @@ export function triggerGovernance(self: Fighter, foe: Fighter, turn: number, log
  * marca o passo da intervenção da companheira; `shield` é a maior barreira
  * ativa de cada lado ao fim do passo; `shieldBroke` marca que uma barreira
  * quebrou neste passo; `crit` marca que a carta causou ao menos um acerto
- * crítico. Só apresentação: gatilho, valores, afinidade e dano não mudam,
+ * crítico. `barriers` fotografa os totais acumulados de barreiras de cada
+ * lado no passo, para as estatísticas (notas de arena, GDD 0.6.30).
+ * Só apresentação: gatilho, valores, afinidade e dano não mudam,
  * e nenhum dos campos vai para o save. */
-export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; waifu?: string; shield?: [number, number]; shieldBroke?: boolean; crit?: boolean; }
+/** Totais acumulados de barreiras no passo (notas de arena, GDD 0.6.30):
+ * quantas barreiras cada lado ergueu, com que valor total e quanto dano
+ * absorveram — fotografados do lutador no `Frame`, só para as estatísticas. */
+export interface FrameBarriers { used: [number, number]; value: [number, number]; absorbed: [number, number]; }
+export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; waifu?: string; shield?: [number, number]; shieldBroke?: boolean; crit?: boolean; barriers?: FrameBarriers; }
 export interface Side { name: string; maxHp: number; maxMana: number; hp: number; mana: number; }
 
 export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random) {
@@ -401,6 +418,8 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
     if (shield[0] > 0 || shield[1] > 0) frame.shield = shield;
     if (broke) frame.shieldBroke = true;
     if (crit) frame.crit = true;
+    const barriers: FrameBarriers = { used: [player.barriersUsed ?? 0, enemy.barriersUsed ?? 0], value: [player.barriersValue ?? 0, enemy.barriersValue ?? 0], absorbed: [player.barriersAbsorbed ?? 0, enemy.barriersAbsorbed ?? 0] };
+    if (barriers.used[0] + barriers.used[1] + barriers.absorbed[0] + barriers.absorbed[1] > 0) frame.barriers = barriers;
     frames.push(frame);
   };
   const over = () => player.hp <= 0 || enemy.hp <= 0;
@@ -445,12 +464,77 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
   return end('draw');
 }
 
-export function huntBlock(c: Character) {
-  if (c.idle) return t('core.error.stop_work_hunt');
+/** Estatísticas da luta a partir dos `Frame`s (notas de arena, GDD 0.6.30):
+ * dano causado/recebido é a perda bruta de HP do oponente/de si (a cura não
+ * desconta dano); barreiras vêm dos totais acumulados no último `Frame` que
+ * os carrega; críticos, cartas e intervenções contam os passos marcados. */
+export interface FightSideStats { damageDealt: number; damageTaken: number; barriersUsed: number; barrierValue: number; barrierAbsorbed: number; crits: number; cardsPlayed: number; waifuInterventions: number; }
+export interface FightStats { turns: number; player: FightSideStats; enemy: FightSideStats; }
+export function fightStats(frames: Frame[], start: [Side, Side]): FightStats {
+  const blank = (): FightSideStats => ({ damageDealt: 0, damageTaken: 0, barriersUsed: 0, barrierValue: 0, barrierAbsorbed: 0, crits: 0, cardsPlayed: 0, waifuInterventions: 0 });
+  const stats: FightStats = { turns: 0, player: blank(), enemy: blank() };
+  const prevHp: [number, number] = [start[0].hp, start[1].hp];
+  for (const f of frames) {
+    stats.turns = Math.max(stats.turns, f.turn);
+    const loss: [number, number] = [Math.max(0, prevHp[0] - f.hp[0]), Math.max(0, prevHp[1] - f.hp[1])];
+    stats.player.damageTaken += loss[0]; stats.enemy.damageDealt += loss[0];
+    stats.enemy.damageTaken += loss[1]; stats.player.damageDealt += loss[1];
+    prevHp[0] = f.hp[0]; prevHp[1] = f.hp[1];
+    if (f.crit) (f.side === 'player' ? stats.player : stats.enemy).crits++;
+    if (f.card) (f.side === 'player' ? stats.player : stats.enemy).cardsPlayed++;
+    if (f.waifu) stats.player.waifuInterventions++;
+    if (f.barriers) {
+      stats.player.barriersUsed = f.barriers.used[0]; stats.enemy.barriersUsed = f.barriers.used[1];
+      stats.player.barrierValue = f.barriers.value[0]; stats.enemy.barrierValue = f.barriers.value[1];
+      stats.player.barrierAbsorbed = f.barriers.absorbed[0]; stats.enemy.barrierAbsorbed = f.barriers.absorbed[1];
+    }
+  }
+  return stats;
+}
+
+/** Revanche (notas de arena, GDD 0.6.30): `''` = pode lutar de novo contra
+ * o mesmo monstro; `'boss'` = chefe em cooldown — o botão nem aparece
+ * (o cooldown global de 12 h é do Lote 2: com ele expirado, a revanche
+ * contra chefe segue as guardas normais); qualquer outra string = motivo
+ * para o botão ficar desabilitado (a guarda existente da caça: HP < 25% ou
+ * sem deck; ou Mana abaixo da carta mais barata do deck — com Mana 0 as
+ * cartas viram Golpe Exausto, então a revanche exige ao menos uma carta jogável). */
+export function rematchBlock(c: Character, monsterId: string): string {
+  if (findMonsterById(monsterId).monster.boss && bossCooldownLeft(c) > 0) return 'boss';
+  const blocked = huntBlock(c);
+  if (blocked) return blocked;
+  const cheapest = Math.min(...c.deck.map((id) => CARD_BY_ID.get(id)?.mana ?? 0));
+  if (c.mana < cheapest) return t('core.error.low_mana_hunt');
+  return '';
+}
+
+export function huntBlock(c: Character, now = Date.now()) {
+  // Clone (Luta Contínua, Lote 3): o trabalho do clone não trava o herói —
+  // com o Clone ativo, o herói luta (manual ou contínua) enquanto o clone
+  // trabalha; sem clone, qualquer trabalho em andamento trava a caça. O
+  // `now` explícito é para os testes (o relógio do jogo é `Date.now()`).
+  // Antes deste lote o `huntBlock` travava até a luta contínua com o clone
+  // trabalhando — a segunda fila do Lote 2b não funcionava nesse sentido.
+  if (c.idle && !(c.idle.owner === 'clone' && c.clone && now < c.clone.expiresAt)) return t('core.error.stop_work_hunt');
+  if (c.idleFight) return t('core.error.stop_fight_hunt');
   if (!c.deck.length) return t('core.error.no_deck');
   if (c.hp < c.maxHp * 0.25) return t('core.error.low_hp_hunt');
   return '';
 }
+
+/** Cooldown global do chefe (Luta Contínua, Lote 2 — GDD 0.6.30, decisão
+ * D11): 12 h a partir do início da luta, valendo para TODOS os chefes —
+ * lutou contra um chefe, todos ficam travados por 12 h (a luta com o chefe
+ * é única). A tentativa bloqueada não reinicia o relógio: `hunt()` só grava
+ * `bossFoughtAt` quando a luta realmente começa. */
+export const BOSS_COOLDOWN_MS = 12 * 3600_000;
+export const bossCooldownLeft = (c: Character, now = Date.now()) =>
+  c.bossFoughtAt === undefined ? 0 : Math.max(0, c.bossFoughtAt + BOSS_COOLDOWN_MS - now);
+/** Tempo restante do cooldown no formato `h:mm:ss` (mesmo formato do relógio do trabalho). */
+export const formatCooldown = (ms: number) => {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+};
 
 export function playerFighter(c: Character, foe: Monster, posture?: BattlePosture): Fighter {
   const npcGuard = c.goddessBonus === 'worker' && foe.npc;
@@ -496,43 +580,115 @@ export function scoutMonsterDeck(monster: Monster, region: Region | undefined, d
 export const goldReward = (m: Monster) => Math.floor((8 + m.level * 4) * (m.boss ? 5 : 1));
 export const xpReward = (m: Monster) => Math.floor((35 + m.level * 15) * (m.boss ? 4 : 1));
 
-/** Luta completa e aplica consequências no personagem (recompensas, morte, avisos).
- * A postura de batalha (Opção 2, Fase 2) pode vir por parâmetro ou da postura
- * guardada no save do herói (`playerFighter` resolve o padrão). */
-export function fight(c: Character, monsterId: string, rng: Rng = Math.random, posture?: BattlePosture) {
-  const blocked = huntBlock(c);
-  if (blocked) throw Error(blocked);
+/** Resultado puro de uma luta: tudo o que a luta decide, sem escrever no
+ * save, sem notificações e sem transações do extrato (esses efeitos
+ * colaterais ficam com `fight()`). Determinístico: mesma entrada + mesmo
+ * `rng` → mesmo resultado — é o núcleo que a luta contínua (Lote 2) vai
+ * re-simular luta a luta. `notices` e `transactions` são descritores na
+ * ordem em que `fight()` os aplica (a notificação de level-up antes do
+ * aviso de HP baixo, como antes); `character` já traz ouro, XP, nível,
+ * HP/Mana, inventário, afinidade e stats finais. */
+export interface FightDrop { id: string; qty: number; value: number; }
+export interface FightNotice { key: string; category: NoticeCategory; priority: 1 | 2 | 3; params?: Params; action?: NoticeAction; }
+export interface FightTransaction { key: string; params?: Params; amount: number; }
+export interface FightResolution {
+  outcome: Outcome; turns: number; log: string[]; frames: Frame[]; start: [Side, Side];
+  summary: string[]; character: Character; notices: FightNotice[]; transactions: FightTransaction[];
+  gold: number; xp: number; levels: number; drop?: FightDrop;
+}
+/** Opções do núcleo puro. `grantAffinity: false` é o que a luta contínua
+ * usa (decisão D5: a Waifu participa, mas a contínua não dá afinidade);
+ * a luta manual usa o padrão (`true`). `skipGuards: true` é o que a luta
+ * contínua usa a partir da 2ª luta da sequência (decisão D3: dentro da
+ * sequência não há piso de HP — a guarda de entrada só vale para a 1ª luta). */
+export interface ResolveFightOptions { grantAffinity?: boolean; skipGuards?: boolean; }
+
+/** Núcleo puro da luta (Luta Contínua, Lote 1 — GDD 0.6.30): simula a luta
+ * e calcula todas as consequências, sem nenhum efeito colateral — não
+ * escreve no save, não emite notificações, não registra transações, não
+ * lê o relógio nem sorteia IDs. A ordem dos sorteios é a mesma de antes
+ * (`simulate()` primeiro, depois a chance de drop e a quantidade), então
+ * o mesmo `rng` com semente dá o mesmo resultado que `fight()` dava.
+ * A postura de batalha (Opção 2, Fase 2) pode vir por parâmetro ou da
+ * postura guardada no save do herói (`playerFighter` resolve o padrão). */
+export function resolveFight(c: Character, monsterId: string, rng: Rng = Math.random, posture?: BattlePosture, options: ResolveFightOptions = {}): FightResolution {
+  if (!options.skipGuards) {
+    const blocked = huntBlock(c);
+    if (blocked) throw Error(blocked);
+  }
   const { monster, region } = findMonsterById(monsterId);
   const player = playerFighter(c, monster, posture);
   const result = simulate(player, buildMonster(monster, region, player.deck.length, rng), rng);
-  let n: Character = { ...c, hp: Math.max(1, Math.floor(player.hp)), mana: Math.max(0, Math.floor(player.mana)) };
   const summary: string[] = [];
-  if (result.outcome === 'victory') {
-    const gold = goldReward(monster);
-    const xp = Math.floor(xpReward(monster) * (1 + effectBonus(c, 'XP') / 100));
-    n = addGold(n, gold, { key: 'wallet.victory', params: { monster: monster.id } });
-    n = addXp(n, xp).character;
+  const notices: FightNotice[] = [];
+  const transactions: FightTransaction[] = [];
+  let n: Character = { ...c, hp: Math.max(1, Math.floor(player.hp)), mana: Math.max(0, Math.floor(player.mana)) };
+  let gold = 0, xp = 0, levels = 0;
+  let drop: FightDrop | undefined;
+  const won = result.outcome === 'victory';
+  if (won) {
+    gold = goldReward(monster);
+    xp = Math.floor(xpReward(monster) * (1 + effectBonus(c, 'XP') / 100));
+    // Subida de nível (mesma conta de `addXp`, sem a notificação — ela vira
+    // um descritor): XP acumulado, novo nível, HP e Mana cheios no novo máximo.
+    let xpLeft = c.xp + xp, level = c.level, free = c.freeAttributePoints;
+    while (level < 100 && xpLeft >= xpToNext(level)) { xpLeft -= xpToNext(level); level++; free++; levels++; }
+    if (level >= 100) xpLeft = 0;
+    if (levels) {
+      const cards = getCardsForClass(c.gameClass).filter((x) => x.level > c.level && x.level <= level).length;
+      notices.push({ key: 'level.up', category: 'character', priority: 2, params: { level, levels, cards, count: levels }, action: 'personagem' });
+      const maxHp = maxHpFor(c.gameClass, level), maxMana = maxManaFor(c.gameClass, level);
+      n = { ...n, xp: xpLeft, level, freeAttributePoints: free, maxHp, maxMana, hp: maxHp, mana: maxMana };
+    } else {
+      n = { ...n, xp: xpLeft };
+    }
+    n = { ...n, gold: Math.max(0, c.gold + gold) };
+    transactions.push({ key: 'wallet.victory', params: { monster: monster.id }, amount: gold });
     summary.push(t('core.combat.victory_summary', { turns: result.turns, gold, xp, count: result.turns }));
     const chance = Math.min(0.95, 0.45 + player.luck * 0.003 + (c.goddessBonus === 'wealth' ? 0.15 : 0));
     if (monster.drop && rng() < chance) {
       const qty = rng() < player.luck / 200 ? 2 : 1;
-      n = addItem(n, monster.drop, 'drops', qty, Math.max(3, monster.level * 2) * (monster.boss ? 5 : 1));
-      summary.push(t('core.combat.drop', { qty, item: itemName(monster.drop) }));
+      drop = { id: monster.drop, qty, value: Math.max(3, monster.level * 2) * (monster.boss ? 5 : 1) };
+      n = addItem(n, drop.id, 'drops', qty, drop.value);
+      summary.push(t('core.combat.drop', { qty, item: itemName(drop.id) }));
     }
-    // Afinidade: +1 por vitória com a Waifu equipada, teto 5 (Opção 2, Fase 1).
-    if (c.waifu) {
-      const next = Math.min(MAX_AFFINITY, affinityOf(n, c.waifu) + 1);
+    // Afinidade: +1 por vitória com a Waifu equipada, teto 5 (Opção 2, Fase 1)
+    // — salvo quando `grantAffinity: false` (luta contínua, decisão D5).
+    if (c.waifu && options.grantAffinity !== false) {
+      const next = Math.min(MAX_AFFINITY, affinityOf(c, c.waifu) + 1);
       n = { ...n, waifuAffinity: { ...n.waifuAffinity, [c.waifu]: next } };
     }
   } else if (result.outcome === 'defeat') {
     const lost = c.gold < 10 ? 0 : Math.floor(c.gold * 0.1);
-    if (lost) n = addGold(n, -lost, { key: 'wallet.defeat_penalty' });
-    n = { ...n, hp: 1, city: 'Verena' };
-    n = notice(n, 'combat.death', 'guild', 3, { monster: monster.id, city: c.city, gold: lost }, 'cidade');
+    if (lost) transactions.push({ key: 'wallet.defeat_penalty', amount: -lost });
+    n = { ...n, gold: Math.max(0, c.gold - lost), hp: 1, city: 'Verena' };
+    notices.push({ key: 'combat.death', category: 'guild', priority: 3, params: { monster: monster.id, city: c.city, gold: lost }, action: 'cidade' });
     summary.push(t('core.combat.defeat_summary', { gold: lost }));
   } else summary.push(result.outcome === 'fled' ? t('core.combat.fled_summary') : t('core.combat.draw_summary'));
-  const won = result.outcome === 'victory';
-  n = countStats(n, { fights: 1, wins: won ? 1 : 0, losses: result.outcome === 'defeat' ? 1 : 0, draws: result.outcome === 'draw' ? 1 : 0, fled: result.outcome === 'fled' ? 1 : 0, bosses: won && monster.boss ? 1 : 0 });
-  if (result.outcome !== 'defeat' && n.hp < n.maxHp * 0.25) n = notice(n, 'combat.lowhp', 'guild', 3, { hp: n.hp }, 'cidade');
-  return { character: n, outcome: result.outcome, summary, log: result.log, frames: result.frames, start: result.start };
+  n = countStats(n, { fights: 1, wins: won ? 1 : 0, losses: result.outcome === 'defeat' ? 1 : 0, draws: result.outcome === 'draw' ? 1 : 0, fled: result.outcome === 'fled' ? 1 : 0, bosses: won && monster.boss ? 1 : 0, goldEarned: won ? gold : 0 });
+  if (result.outcome !== 'defeat' && n.hp < n.maxHp * 0.25) notices.push({ key: 'combat.lowhp', category: 'guild', priority: 3, params: { hp: n.hp }, action: 'cidade' });
+  return { outcome: result.outcome, turns: result.turns, log: result.log, frames: result.frames, start: result.start, summary, character: n, notices, transactions, gold, xp, levels, drop };
+}
+
+/** Aplica os descritores de uma resolução pura (notificações e transações
+ * do extrato, na mesma ordem) — o que `fight()` faz depois de
+ * `resolveFight()` e o que a luta contínua faz ao encerrar a sequência
+ * (`finishFight()` aplica os descritores de todas as lutas da sequência). */
+export function applyFightResolution(n: Character, r: Pick<FightResolution, 'notices' | 'transactions'>): Character {
+  let out = n;
+  for (const tx of r.transactions) {
+    out = { ...out, transactions: [{ label: t(tx.key, resolveParams(tx.params ?? {})), key: tx.key, params: tx.params, amount: tx.amount, at: Date.now() }, ...out.transactions].slice(0, 20) };
+  }
+  for (const no of r.notices) out = notice(out, no.key, no.category, no.priority, no.params, no.action);
+  return out;
+}
+
+/** Luta completa e aplica consequências no personagem (recompensas, morte, avisos).
+ * A postura de batalha (Opção 2, Fase 2) pode vir por parâmetro ou da postura
+ * guardada no save do herói (`playerFighter` resolve o padrão). O cálculo
+ * vive em `resolveFight()` (puro); aqui só se aplicam os descritores dele —
+ * as transações do extrato e as notificações, na mesma ordem de antes. */
+export function fight(c: Character, monsterId: string, rng: Rng = Math.random, posture?: BattlePosture) {
+  const r = resolveFight(c, monsterId, rng, posture);
+  return { character: applyFightResolution(r.character, r), outcome: r.outcome, summary: r.summary, log: r.log, frames: r.frames, start: r.start };
 }
