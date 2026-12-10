@@ -126,9 +126,10 @@ describe('identidade de render (nada visível muda)', () => {
     // Opção 2, Fase 1 (0.6.20): +25 (1 data.element.luz + 24 data.waifu.*).
     // Opção 2, Fase 4 (0.6.23): +7 (4 data.contract.* + 3 data.governance.*.name).
     // Renomeação das Waifus (0.6.32): +36 (6 data.waifu.*.title, 12 data.waifu.*.lore.p* e 18 data.waifu.*.line*).
-    expect(count(pt)).toBe(660);
-    expect(count(en)).toBe(660);
-    expect(count(es)).toBe(660);
+    // Skins das Waifus (0.6.36): +38 (26 data.waifu.*.skin.* — 18 de Mina/Elowen + 8 da Padrão das outras 4 — e 12 data.skin_mission.*).
+    expect(count(pt)).toBe(698);
+    expect(count(en)).toBe(698);
+    expect(count(es)).toBe(698);
   });
 });
 
@@ -518,10 +519,12 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
     // Opção 2, Fase 1 (0.6.20): +25 (1 data.element.luz + 24 data.waifu.*).
     // Opção 2, Fase 4 (0.6.23): +7 (4 data.contract.* + 3 data.governance.*.name).
     // Renomeação das Waifus (0.6.32): +36 (6 data.waifu.*.title, 12 data.waifu.*.lore.p* e 18 data.waifu.*.line*).
-    expect(dataKeys(pt)).toHaveLength(660);
+    // Skins das Waifus (0.6.36): +38 (26 data.waifu.*.skin.* — 18 de Mina/Elowen + 8 da Padrão das outras 4 — e 12 data.skin_mission.*).
+    expect(dataKeys(pt)).toHaveLength(698);
     // "Supernova" tem a mesma grafia em EN e PT (cognato legítimo).
     // Opção 2, Fase 0: "Slime", "Goblin" e "Elemental" também são iguais.
     // Opção 2, Fase 1: os 6 nomes de Waifu são nomes próprios, iguais em EN.
+    // Skins (0.6.36): "Samurai" e "Cyberpunk Neon" têm a mesma grafia em EN.
     expect(dataKeys(pt).filter((k) => en[k as keyof typeof en] === pt[k as keyof typeof pt])).toEqual([
       'data.card.mage_28_supernova.name',
       'data.species.elemental',
@@ -535,6 +538,10 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
       'data.waifu.fenra.name',
       'data.waifu.kassia.name',
       'data.waifu.mina.name',
+      'data.waifu.mina.skin.samurai.name',
+      // Ordem da lista = ordem das chaves no JSON (as skins vivem no fim do
+      // arquivo, depois dos nomes) — a varredura preserva essa ordem.
+      'data.waifu.elowen.skin.cyberpunk.name',
     ]);
     // Cognatos PT/ES verificados um a um (grafia idêntica e correta em ES)
     // + as siglas neutras; qualquer outro valor igual ao PT é vazamento.

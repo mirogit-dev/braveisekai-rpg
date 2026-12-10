@@ -3,6 +3,7 @@ import type { BattlePosture, Character, City, Rank } from './types';
 import { addEffect, addGold, addXp, countItem, countStats, notice, removeItem } from './rules';
 import { DUELISTS, findMonsterById } from './monsters';
 import { promotionBenefit } from './data-names';
+import { recordSkinProgress } from './skins';
 import { fight, bossCooldownLeft, formatCooldown, type Rng } from './combat';
 import { seeded } from './work';
 import { t } from './i18n';
@@ -169,7 +170,9 @@ export function hunt(c: Character, monsterId: string, exam = false, rng: Rng = M
   }
   const r = fight(foe.boss ? { ...c, bossFoughtAt: Date.now() } : c, monsterId, rng, posture);
   if (r.outcome !== 'victory') return r;
-  let n = recordKill(r.character, monsterId);
+  // Skins das Waifus (GDD 0.6.36): a vitória manual conta para as missões
+  // de skin aceitas da companheira equipada (vitórias, região, chefe).
+  let n = recordSkinProgress(recordKill(r.character, monsterId), monsterId, true);
   if (p) {
     n = notice({ ...n, guildRank: p.rank }, 'guild.promoted', 'guild', 2, { rank: p.rank }, 'guilda');
     r.summary.push(t('core.guild.promoted', { rank: p.rank }));

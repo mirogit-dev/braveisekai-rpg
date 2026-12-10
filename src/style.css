@@ -437,13 +437,16 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
  * card levanta, o retrato ganha o brilho da cor da classe e 3 faíscas
  * sobem com a fala num balão. Sem custo, sem afinidade, sem efeito em
  * combate — só charme, com 1,5 s de espera entre cliques (`main.ts`). */
-.waifu-art-btn{display:block;border:0;background:none;padding:0;cursor:pointer;border-radius:14px}
+/* A CORREÇÃO DO BUG (GDD 0.6.36): sem `width:100%`, o `<button>` encolhia
+ * para o tamanho do conteúdo e o retrato ficava uma miniatura no canto do
+ * card — o mesmo padrão de `.avatar-btn` e `button.waifu-chip`, que já têm. */
+.waifu-art-btn{display:block;width:100%;border:0;background:none;padding:0;cursor:pointer;border-radius:14px}
 .waifu-art-btn .art{transition:box-shadow .25s ease}
-.waifu-card.cheer{transform:translateY(-3px) scale(1.02);transition:transform .25s ease,box-shadow .25s ease}
-.waifu-card.cheer-physical .waifu-art-btn .art{box-shadow:0 0 0 3px var(--gold),0 0 24px color-mix(in srgb,var(--gold) 65%,transparent)}
-.waifu-card.cheer-magical .waifu-art-btn .art{box-shadow:0 0 0 3px var(--cyan),0 0 24px color-mix(in srgb,var(--cyan) 65%,transparent)}
-.waifu-card.cheer-renegade .waifu-art-btn .art{box-shadow:0 0 0 3px var(--violet),0 0 24px color-mix(in srgb,var(--violet) 65%,transparent)}
-.waifu-card.cheer-blessed .waifu-art-btn .art{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 55%,#fff 45%),0 0 24px color-mix(in srgb,var(--gold) 55%,transparent)}
+.waifu-card.cheer,.waifu-detail.cheer{transform:translateY(-3px) scale(1.02);transition:transform .25s ease,box-shadow .25s ease}
+.waifu-card.cheer-physical .waifu-art-btn .art,.waifu-detail.cheer-physical .waifu-art-btn .art{box-shadow:0 0 0 3px var(--gold),0 0 24px color-mix(in srgb,var(--gold) 65%,transparent)}
+.waifu-card.cheer-magical .waifu-art-btn .art,.waifu-detail.cheer-magical .waifu-art-btn .art{box-shadow:0 0 0 3px var(--cyan),0 0 24px color-mix(in srgb,var(--cyan) 65%,transparent)}
+.waifu-card.cheer-renegade .waifu-art-btn .art,.waifu-detail.cheer-renegade .waifu-art-btn .art{box-shadow:0 0 0 3px var(--violet),0 0 24px color-mix(in srgb,var(--violet) 65%,transparent)}
+.waifu-card.cheer-blessed .waifu-art-btn .art,.waifu-detail.cheer-blessed .waifu-art-btn .art{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 55%,#fff 45%),0 0 24px color-mix(in srgb,var(--gold) 55%,transparent)}
 .waifu-say{padding:8px 10px;border-radius:12px;background:var(--soft);border:2px solid var(--line);font-style:italic;animation:waifu-say-in .3s ease both}
 .waifu-sparkles{display:block;color:var(--gold);font-style:normal;letter-spacing:5px;animation:spark-float 1.2s ease both}
 @keyframes waifu-say-in{from{opacity:0;transform:translateY(4px)}}
@@ -525,3 +528,22 @@ button.waifu-chip{font:inherit;color:inherit;cursor:pointer;text-align:left;widt
 .prep-summary .line strong{text-align:right}
 @media(min-width:561px) and (max-width:860px){.monsters{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:861px){.regions{grid-template-columns:repeat(2,minmax(0,1fr))}.prep-cta{bottom:16px}}
+
+/* Detalhe da Waifu, skins e Pessoas na Guilda (GDD 0.6.36). Só tokens dos
+ * 3 temas; a skin muda só a imagem, nada de mecânica. */
+.waifu-detail{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:start;padding:12px;border-radius:18px;border:3px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.waifu-detail .waifu-art .art{margin:0}
+.skin-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.skin-pick{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;text-align:center}
+.skin-pick.active{border-color:var(--pink);background:var(--soft)}
+.skin-pick.locked .art{filter:grayscale(.85);opacity:.6}
+.skin-pick .art.thumb{width:72px;height:72px}
+.skin-pick b{font:600 13px Fredoka,sans-serif}
+.skin-pick small{color:var(--muted)}
+.skin-lock{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#000a;color:#fff}
+.skin-lock .ico{width:14px;height:14px}
+.npc-card{margin:10px 0}
+.skin-mission header{align-items:flex-start}
+.skin-mission header .chip{flex:none}
+@media(max-width:560px){.waifu-detail{grid-template-columns:120px minmax(0,1fr);gap:10px;padding:10px}}
+@media(min-width:861px){.skin-row{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -5,4 +5,4 @@ export const VERSION = 'BETA 0.7';
  * cabeçalho do GDD a cada revisão nova; exibida no rodapé ("BETA 0.7 ·
  * rev. 0.6.34 · ...") e na topbar ("BETA 0.7 · rev. 0.6.34"; no celular só
  * "rev. 0.6.34"). "rev." é igual nos 3 idiomas. */
-export const GDD_REVISION = '0.6.34';
+export const GDD_REVISION = '0.6.36';

@@ -44,6 +44,14 @@ export const waifuLine = (id: string, n: number) => t(`data.waifu.${id}.line${n}
 export const waifuPassive = (id: string) => splitWaifuDesc(waifuDescription(id)).passive;
 /** Intervenção da Waifu em bloco próprio (0.6.24). */
 export const waifuIntervention = (id: string) => splitWaifuDesc(waifuDescription(id)).intervention;
+/** Skin da Waifu (GDD 0.6.36): nome, rótulo (só a Padrão tem — ex.:
+ * "Garçonete da Guilda") e mini lore ligada à aparência. */
+export const skinName = (waifuId: string, skinId: string) => t(`data.waifu.${waifuId}.skin.${skinId}.name`);
+export const skinTag = (waifuId: string, skinId: string) => t(`data.waifu.${waifuId}.skin.${skinId}.tag`);
+export const skinLore = (waifuId: string, skinId: string) => t(`data.waifu.${waifuId}.skin.${skinId}.lore`);
+/** Missão da skin (GDD 0.6.36): título e texto literais do protótipo. */
+export const skinMissionTitle = (id: string) => t(`data.skin_mission.${id}.title`);
+export const skinMissionText = (id: string) => t(`data.skin_mission.${id}.text`);
 /** Separa "Passiva: … Intervenção…: …" da `data.waifu.*.desc` nos 3
  * idiomas; sem os marcadores, devolve tudo como intervenção. */
 const splitWaifuDesc = (desc: string) => {

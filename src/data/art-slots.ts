@@ -23,6 +23,8 @@ function all(): ArtSlot[] {
   for (const x of ['MAGICAL', 'PHYSICAL', 'BLESSED', 'RENEGADE']) add(g1, 'class-768', `IMG_CLASS_${x}`, 'Escolha de classe');
   // Opção 2, Fase 1 (GDD 0.6.20): retratos das 6 Waifus, 768x1024 (3:4).
   for (const x of ['MINA', 'FENRA', 'KASSIA', 'ELARA', 'ELOWEN', 'BRENNA']) add(g1, 'portrait-768', `IMG_WAIFU_${x}`, 'Ficha do herói: Companheira');
+  // Skins das Waifus (GDD 0.6.36): 3 variações da Mina e 3 da Elowen, 768x1024 (3:4).
+  for (const x of ['MINA_SKIN_COELHA', 'MINA_SKIN_SAMURAI', 'MINA_SKIN_VERAO', 'ELOWEN_SKIN_CYBERPUNK', 'ELOWEN_SKIN_NATAL', 'ELOWEN_SKIN_VERAO']) add(g1, 'portrait-768', `IMG_WAIFU_${x}`, 'Companheira: skin desbloqueada por missão na Guilda');
   for (const c of CITIES) add(g1, 'wide', `IMG_CITY_${up(c.name)}`, `Tela Cidade e viagens: ${c.name}`);
   add(g1, 'back', 'IMG_CARD_BACK', 'Abertura da luta');
   add(g1, 'emblem', 'IMG_UI_BRAND_EMBLEM', 'Cabeçalho do jogo');
