@@ -11,6 +11,7 @@ import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './co
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
 import { rematchBlock } from './core/combat';
 import { clearWaifu, selectWaifu } from './core/waifus';
+import { waifuLine } from './core/data-names';
 import { loadDeckPreset, saveDeckPreset, setBattlePosture } from './core/preparation';
 import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
 import { finishFight, progressFight, settleFight, startContinuousFight } from './core/fightIdle';
@@ -103,7 +104,10 @@ function freshNotice(before: Character, after: Character, keys?: string[]) {
   return n ? t(n.key, resolveParams(n.params)) : '';
 }
 function goTo(target: string) { ui.page = target; closeModal(); window.scrollTo(0, 0); }
-function closeModal() { ui.modal = ''; ui.replay = undefined; clearTimeout(replayTimer); }
+function closeModal() { ui.modal = ''; ui.replay = undefined; ui.waifuSay = undefined; clearTimeout(replayTimer); }
+/** Último clique no retrato de uma Waifu (efeito de clique, 0.6.32): 1,5 s
+ * de espera entre falas para não virar spam. */
+let lastWaifuSayAt = 0;
 /** Avança a luta um passo por vez, atualizando apenas a arena. O passo
  * da intervenção da companheira fica 2× mais tempo na tela (o destaque da
  * Waifu precisa ser lido antes do próximo passo). */
@@ -199,8 +203,19 @@ function handle(el: HTMLElement) {
   if (d.add) return update({ ...c, deck: addCardToDeck(c.deck, d.add, c.level) });
   if (d.remove) return update({ ...c, deck: removeCardFromDeck(c.deck, Number(d.remove)) });
   if (d.attribute) return update(spendAttributePoint(c, d.attribute as 'power' | 'resistance' | 'luck'));
-  if (d.waifuRemove !== undefined) return update(clearWaifu(c));
-  if (d.waifu) return update(selectWaifu(c, d.waifu));
+  if (d.waifuRemove !== undefined) { ui.waifuSay = undefined; return update(clearWaifu(c)); }
+  if (d.waifu) { ui.waifuSay = undefined; return update(selectWaifu(c, d.waifu)); }
+  if (d.waifuSay) {
+    // Efeito de clique na Waifu (0.6.32): fala aleatória, sem custo, sem
+    // afinidade e sem efeito em combate. Na aba Companheira o balão + brilho
+    // aparecem no card; na arena (e na ficha do Herói) a fala vai ao toast.
+    const now = Date.now();
+    if (now - lastWaifuSayAt < 1500) return;
+    lastWaifuSayAt = now;
+    const line = waifuLine(d.waifuSay, 1 + Math.floor(Math.random() * 3));
+    if (ui.page === 'deck' && ui.deckTab === 'companion') { ui.waifuSay = { id: d.waifuSay, line }; return; }
+    return ping(line);
+  }
   if (d.battlePosture) return update(setBattlePosture(c, d.battlePosture));
   if (d.savePreset !== undefined) return update(saveDeckPreset(c, Number(d.savePreset)));
   if (d.loadPreset !== undefined) return update(loadDeckPreset(c, Number(d.loadPreset)));

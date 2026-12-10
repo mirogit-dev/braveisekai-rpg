@@ -6,7 +6,7 @@ import { t } from './i18n';
 import { cardName, itemName, monsterName, resolveParams, waifuName, governanceName } from './data-names';
 import { GOVERNANCE_BY_MONSTER } from './governance';
 import { findMonsterById, type Monster, type Region } from './monsters';
-import { MAX_AFFINITY, WAIFU_BY_ID, affinityOf, affinityScale, waifuPassiveMods } from './waifus';
+import { AFFINITY_MAX_POINTS, AFFINITY_POINTS_PER_WIN, WAIFU_BY_ID, affinityOf, affinityPointsOf, affinityScale, waifuPassiveMods } from './waifus';
 import { BATTLE_POSTURE_MULTS, battlePostureOf, elementalDamageMul, isBattlePosture } from './preparation';
 import { seeded } from './work';
 
@@ -18,13 +18,16 @@ export interface Fighter {
   deck: Card[]; pile: Card[]; shields: Shield[]; dots: Dot[]; mods: Mod[]; dodge: number; stunned: boolean; immune: number;
   agony?: { damage: number; turns: number }; hots: { hp: number; mana: number; turns: number }[];
   potions: number; lastTaken: number; damageBonus: number; guard: number; boss: boolean; npc: boolean;
-  /** Companheira (Opção 2, Fase 1): ativa em `playerFighter`; `waifuUsed`
-   * marca a intervenção única por luta; `critDamageBonus` é o +10% de dano
-   * crítico da Morgana (a passiva não cabe em `Mod`, que não tem `critDamage`).
+  /** Companheira (Opção 2, Fase 1): ativa em `playerFighter`;
+   * `critDamageBonus` é o +10% de dano crítico da Kassia (a passiva não
+   * cabe em `Mod`, que não tem `critDamage`). A intervenção é repetida
+   * (ritmo novo, 0.6.32): a cada `interval` turnos da Waifu, sem trava de
+   * uso único — `triggerWaifu` devolve se agiu no turno, e o `Frame` é
+   * marcado a partir disso.
    * Postura de batalha (Opção 2, Fase 2): `dealtMul`/`takenMul` são os
    * multiplicadores de dano causado/recebido do lutador (só o jogador tem
    * postura; o monstro fica em 1/1). */
-  waifu?: { id: string; affinity: number; level: number }; waifuUsed?: boolean; critDamageBonus?: number;
+  waifu?: { id: string; affinity: number; level: number }; critDamageBonus?: number;
   /** Transitórios da reprodução (nunca vão para o save): `crits` guarda
    * quantos acertos críticos a última carta causou; `shieldBroke` marca
    * que uma barreira do lutador quebrou neste passo. Ambos são consumidos
@@ -266,38 +269,47 @@ function draw(f: Fighter, rng: Rng) {
   return f.pile.splice(Math.floor(rng() * f.pile.length), 1)[0];
 }
 
-/** Dano mágico da intervenção por Waifu [PROV] (Nv × perLevel + Poder × perPower). */
+/** Dano mágico da intervenção por Waifu [PROV] (Nv × perLevel + Poder × perPower).
+ * Brenna herdou os valores da Kaelen; a Sabotagem da Mina é mais fraca em
+ * dano e destrói metade da barreira do alvo (decisão do Pablo, 10/12/2026);
+ * Fenra e Elara herdam os da Ignis-Lia; Kassia herda os da Morgana. */
 const WAIFU_DAMAGE: Record<string, { perLevel: number; perPower: number }> = {
-  ignis_lia: { perLevel: 9.6, perPower: 10.8 },
-  morgana: { perLevel: 11.2, perPower: 12 },
-  freya: { perLevel: 6.8, perPower: 8.4 },
-  kaelen: { perLevel: 7.6, perPower: 9 },
+  brenna: { perLevel: 7.6, perPower: 9 },
+  mina: { perLevel: 6, perPower: 7 },
+  fenra: { perLevel: 9.6, perPower: 10.8 },
+  elara: { perLevel: 9.6, perPower: 10.8 },
+  kassia: { perLevel: 11.2, perPower: 12 },
 };
-/** Barreira da intervenção por Waifu [PROV] (Nv × perLevel + Resistência × perResistance). */
+/** Barreira da intervenção por Waifu [PROV] (Nv × perLevel + Resistência × perResistance).
+ * Só a Fenra cria barreira (física, a Guarda da Matilha); a Brenna não
+ * cria barreira — a intervenção dela é dano + enfraquecer o alvo. A Mina
+ * também não cria: a Sabotagem dela destrói metade da barreira do alvo. */
 const WAIFU_BARRIER: Record<string, { perLevel: number; perResistance: number }> = {
-  freya: { perLevel: 5.6, perResistance: 7.2 },
-  kaelen: { perLevel: 6.4, perResistance: 8.4 },
+  fenra: { perLevel: 6.4, perResistance: 8.4 },
 };
 
-/** Intervenção da companheira (Opção 2, Fase 1): 1x por luta, no início do
- * turno do jogador — HP < 30% (Elena/Sylphie) ou turno 8 (as outras).
+/** Intervenção da companheira (Opção 2, Fase 1; ritmo novo na 0.6.32):
+ * repetida, a cada `interval` turnos da Waifu — primeira no turno do
+ * intervalo (Mina já no 3, Kassia no 8), depois nos múltiplos — sempre no
+ * início do turno do jogador. A Elowen só age com HP < 30% no turno do
+ * intervalo; sem isso ela espera o próximo intervalo. Devolve se agiu
+ * (o chamador marca o `Frame` a partir disso).
  * Não dispara se a luta já acabou (o chamador verifica `over()` antes) e
  * dispara mesmo se o jogador estiver atordoado (a companheira age sozinha).
  * Valores [PROV], escalados pela afinidade. Reusa `hurt()`, dots, hots,
  * shields e mods existentes; registra uma linha no log (chave i18n). */
-function triggerWaifu(self: Fighter, foe: Fighter, turn: number, log: string[]) {
+function triggerWaifu(self: Fighter, foe: Fighter, turn: number, log: string[]): boolean {
   const w = self.waifu;
-  if (!w || self.waifuUsed) return;
+  if (!w) return false;
   const def = WAIFU_BY_ID[w.id as keyof typeof WAIFU_BY_ID];
-  if (!def) return;
+  if (!def) return false;
+  if (turn % def.interval !== 0) return false;
+  if (def.lowHp && self.hp >= self.maxHp * 0.3) return false;
   const scale = affinityScale(w.affinity);
-  if (def.trigger === 'lowHp' && self.hp >= self.maxHp * 0.3) return;
-  if (def.trigger === 'turn8' && turn < 8) return;
-  self.waifuUsed = true;
   const base = { turn, name: self.name, waifu: waifuName(w.id) };
   const power = stat(self, 'power');
   const resistance = stat(self, 'resistance');
-  if (w.id === 'elena') {
+  if (w.id === 'elowen') {
     // Cura 25% do HP máx + purifica debuffs.
     const heal = Math.floor(self.maxHp * 0.25 * scale);
     const done = Math.min(heal, self.maxHp - self.hp);
@@ -306,49 +318,68 @@ function triggerWaifu(self: Fighter, foe: Fighter, turn: number, log: string[]) 
     self.dots = [];
     self.agony = undefined;
     log.push(t('core.combat.waifu_heal', { ...base, amount: done }));
-    return;
-  }
-  if (w.id === 'sylphie') {
-    // HoT de 8% do HP máx/turno por 3 turnos.
-    const per = Math.floor(self.maxHp * 0.08 * scale);
-    self.hots.push({ hp: per, mana: 0, turns: 3 });
-    log.push(t('core.combat.waifu_hot', { ...base, amount: per }));
-    return;
+    return true;
   }
   const f = WAIFU_DAMAGE[w.id];
-  if (w.id === 'morgana') foe.shields = []; // destrói 100% das barreiras antes do dano
+  if (w.id === 'kassia') foe.shields = []; // destrói 100% das barreiras antes do dano
+  // Mina (Sabotagem, decisão do Pablo, 10/12/2026): destrói metade da
+  // barreira atual do alvo ANTES do dano — como a Kassia, para o dano pegar
+  // mais no HP. Metade de cada barreira ativa (piso); barreiras zeradas
+  // saem e marcam quebra, como quando o `hurt` consome uma barreira até
+  // zerar. Sem barreira ativa, `destroyed` fica 0 e a intervenção é só o dano.
+  let destroyed = 0;
+  if (w.id === 'mina') {
+    for (const s of foe.shields) {
+      const cut = Math.floor(s.value / 2);
+      s.value -= cut;
+      destroyed += cut;
+      if (s.value <= 0) foe.shieldBroke = true;
+    }
+    foe.shields = foe.shields.filter((s) => s.value > 0 || s.counter > 0);
+  }
   // A intervenção da Waifu não segue a postura do herói (`applyPosture: false`).
   const dealt = hurt(foe, self, Math.floor((w.level * f.perLevel + power * f.perPower) * scale), true, 0, log, false);
-  if (w.id === 'ignis_lia') {
+  if (w.id === 'elara') {
     // Queimadura (Nv × 1,6/turno por 3 turnos).
     foe.dots.push({ kind: 'burn', perTurn: Math.floor(w.level * 1.6 * scale), turns: 3, stacks: 1 });
     log.push(t('core.combat.waifu_damage', { ...base, damage: dealt }));
-  } else if (w.id === 'morgana') {
+  } else if (w.id === 'kassia') {
     log.push(t('core.combat.waifu_shatter', { ...base, target: foe.name, damage: dealt }));
-  } else {
+  } else if (w.id === 'fenra') {
+    // Guarda da Matilha: barreira só física para o herói.
     const b = WAIFU_BARRIER[w.id];
     const value = Math.floor((w.level * b.perLevel + resistance * b.perResistance) * scale);
     self.shields.push(
       { value, turns: 1, vs: 'physical', reflect: 0, counter: 0, critGuard: 0 },
-      { value, turns: 1, vs: 'magical', reflect: 0, counter: 0, critGuard: 0 },
     );
-    // Uma barreira só no placar (física + mágica com o mesmo valor — o log
-    // anuncia um valor só e a maior barreira ativa é esse valor).
+    // Uma barreira só no placar (o log anuncia um valor só e a maior
+    // barreira ativa é esse valor) — alimenta as estatísticas da arena.
     self.barriersUsed = (self.barriersUsed ?? 0) + 1; self.barriersValue = (self.barriersValue ?? 0) + value;
-    if (w.id === 'freya') {
-      log.push(t('core.combat.waifu_barrier', { ...base, damage: dealt, value }));
+    log.push(t('core.combat.waifu_guard', { ...base, damage: dealt, value }));
+  } else if (w.id === 'mina') {
+    // Sabotagem: dano + metade da barreira destruída; sem barreira ativa
+    // (nada destruído), só o dano — linha simples, sem afirmar quebra que
+    // não houve. Nunca aplica o mod de −20% Poder (esse ficou só na Brenna).
+    if (destroyed > 0) {
+      log.push(t('core.combat.waifu_barrier_break', { ...base, damage: dealt, target: foe.name, value: destroyed }));
     } else {
-      // Kaelen: −20% Poder do alvo por 2 turnos (turns 3: a contagem cai
-      // no início do turno do alvo, então cobre os turnos 8 e 9).
-      foe.mods.push({ target: 'foe', stat: 'power', value: -20, flat: false, turns: 3 });
-      log.push(t('core.combat.waifu_weaken', { ...base, damage: dealt, value, target: foe.name }));
+      log.push(t('core.combat.waifu_damage', { ...base, damage: dealt }));
     }
+  } else {
+    // Brenna: −20% Poder do alvo por 2 turnos (turns 3: a contagem cai
+    // no início do turno do alvo, então cobre o turno da intervenção e o
+    // seguinte). Sem barreira: a intervenção dela é dano + enfraquecer,
+    // não proteger.
+    foe.mods.push({ target: 'foe', stat: 'power', value: -20, flat: false, turns: 3 });
+    log.push(t('core.combat.waifu_weaken', { ...base, damage: dealt, target: foe.name }));
   }
+  return true;
 }
 
 /** Governança do chefe (Opção 2, Fase 4): 1x por luta, no início do turno
  * do chefe no turno 8 — espelho da intervenção da Waifu (Fase 1), que
- * dispara no início do turno do jogador. Não dispara se a luta já acabou
+ * dispara no início do turno do jogador (a Waifu, desde a 0.6.32, repete
+ * a cada `interval` turnos; a Governança segue 1x por luta). Não dispara
  * (o chamador verifica `over()` antes) e dispara mesmo se o chefe estiver
  * atordoado (o chefe age sozinho, como a Waifu). A Governança é o ataque
  * do próprio chefe, então a postura do herói se aplica ao dano recebido
@@ -400,8 +431,10 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
   let turn = 0;
   /** Maior barreira ativa do lutador (o valor que o log anuncia quando a
    * carta é jogada — `barreira de {value}` — é o de um único escudo; a soma
-   * contaria duas vezes as duas barreiras da intervenção da Freya/Kaelen,
-   * uma física e uma mágica). */
+   * contaria duas vezes as duas barreiras que a intervenção antiga da
+   * Freya/Kaelen criava, uma física e uma mágica — hoje só a Fenra cria
+   * barreira, e é só física, então a soma não se aplica mais, mas o
+   * `topShield` continua sendo o maior escudo único). */
   const topShield = (f: Fighter) => f.shields.reduce((a, s) => Math.max(a, s.value), 0);
   const record = (actor: Fighter, from: number, card?: string, waifu?: string) => {
     // Consome os transitórios do passo mesmo quando ele não gera entrada
@@ -433,9 +466,8 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
       if (over()) break;
       if (self === player) {
         mark = log.length;
-        const waifuBefore = self.waifuUsed;
-        triggerWaifu(self, foe, turn, log);
-        record(self, mark, undefined, !waifuBefore && self.waifuUsed ? self.waifu?.id : undefined);
+        const fired = triggerWaifu(self, foe, turn, log);
+        record(self, mark, undefined, fired ? self.waifu?.id : undefined);
         if (over()) break;
       }
       if (self === enemy) {
@@ -550,7 +582,7 @@ export function playerFighter(c: Character, foe: Monster, posture?: BattlePostur
     luck: c.luck + effectBonus(c, 'luck'), deck: c.deck.map((id) => CARD_BY_ID.get(id)!).filter(Boolean),
     damageBonus: effectBonus(c, 'ATK') + (c.goddessBonus === 'divine_power' ? (foe.boss ? 20 : 15) : 0),
     mods,
-    critDamageBonus: waifu?.id === 'morgana' ? 10 : 0,
+    critDamageBonus: waifu?.id === 'kassia' ? 10 : 0,
     dealtMul: mults.dealt, takenMul: mults.taken,
     waifu: waifu ? { id: waifu.id, affinity: affinityOf(c, waifu.id), level: c.level } : undefined,
   });
@@ -652,11 +684,12 @@ export function resolveFight(c: Character, monsterId: string, rng: Rng = Math.ra
       n = addItem(n, drop.id, 'drops', qty, drop.value);
       summary.push(t('core.combat.drop', { qty, item: itemName(drop.id) }));
     }
-    // Afinidade: +1 por vitória com a Waifu equipada, teto 5 (Opção 2, Fase 1)
-    // — salvo quando `grantAffinity: false` (luta contínua, decisão D5).
+    // Afinidade por pontos (0.6.32, decisão do Pablo): +10 pontos por
+    // vitória com a Waifu equipada, teto 10.000 (5 estrelas) — salvo quando
+    // `grantAffinity: false` (luta contínua, decisão D5).
     if (c.waifu && options.grantAffinity !== false) {
-      const next = Math.min(MAX_AFFINITY, affinityOf(c, c.waifu) + 1);
-      n = { ...n, waifuAffinity: { ...n.waifuAffinity, [c.waifu]: next } };
+      const next = Math.min(AFFINITY_MAX_POINTS, affinityPointsOf(c, c.waifu) + AFFINITY_POINTS_PER_WIN);
+      n = { ...n, waifuAffinityPoints: { ...n.waifuAffinityPoints, [c.waifu]: next } };
     }
   } else if (result.outcome === 'defeat') {
     const lost = c.gold < 10 ? 0 : Math.floor(c.gold * 0.1);

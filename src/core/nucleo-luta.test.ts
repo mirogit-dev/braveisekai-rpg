@@ -111,22 +111,22 @@ describe('resolveFight: derrota segue o caminho existente', () => {
   });
 });
 
-describe('resolveFight: afinidade (D5)', () => {
-  it('na luta manual a vitória dá +1 de afinidade, teto 5', () => {
-    const h = archmage({ waifu: 'elena' });
+describe('resolveFight: afinidade por pontos (D5, 0.6.32)', () => {
+  it('na luta manual a vitória dá +10 pontos, teto 10.000', () => {
+    const h = archmage({ waifu: 'mina' });
     const r = resolveFight(h, 'slime_azul', seeded(11));
-    expect(r.character.waifuAffinity).toEqual({ elena: 2 });
-    const capped = resolveFight(archmage({ waifu: 'elena', waifuAffinity: { elena: 5 } }), 'slime_azul', seeded(11));
-    expect(capped.character.waifuAffinity).toEqual({ elena: 5 });
+    expect(r.character.waifuAffinityPoints).toEqual({ mina: 10 });
+    const capped = resolveFight(archmage({ waifu: 'mina', waifuAffinityPoints: { mina: 10000 } }), 'slime_azul', seeded(11));
+    expect(capped.character.waifuAffinityPoints).toEqual({ mina: 10000 });
   });
 
   it('com grantAffinity: false (luta contínua) a afinidade não muda e o resto é igual', () => {
-    const h = archmage({ waifu: 'elena' });
+    const h = archmage({ waifu: 'mina' });
     const withAffinity = resolveFight(h, 'slime_azul', seeded(11));
     const without = resolveFight(h, 'slime_azul', seeded(11), undefined, { grantAffinity: false });
-    expect(without.character.waifuAffinity).toBeUndefined();
-    const { waifuAffinity: _a, ...restWith } = withAffinity.character;
-    const { waifuAffinity: _b, ...restWithout } = without.character;
+    expect(without.character.waifuAffinityPoints).toBeUndefined();
+    const { waifuAffinityPoints: _a, ...restWith } = withAffinity.character;
+    const { waifuAffinityPoints: _b, ...restWithout } = without.character;
     expect(restWithout).toEqual(restWith);
     expect(without.outcome).toBe(withAffinity.outcome);
     expect(without.gold).toBe(withAffinity.gold);

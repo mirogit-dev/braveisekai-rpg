@@ -5,7 +5,7 @@
  * `weaken.turns` é a duração em turnos do herói (a contagem cai no início
  * do turno de quem carrega o efeito, então o `mods.push` soma +1, como em
  * `playCard`); `burn.turns` é a duração em ticks (o DoT desconta antes de
- * a contagem cair, então 3 turnos = 3 ticks, como a Queimadura da Ignis-Lia). */
+ * a contagem cair, então 3 turnos = 3 ticks, como a Queimadura da Elara). */
 export interface Governance {
   id: string;
   damage: number;

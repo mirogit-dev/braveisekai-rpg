@@ -32,6 +32,13 @@ export const waifuRole = (id: string) => t(`data.waifu.${id}.role`);
 export const waifuDescription = (id: string) => t(`data.waifu.${id}.desc`);
 /** Requisito de desbloqueio da Waifu (rank + nível). */
 export const waifuUnlock = (id: string) => t(`data.waifu.${id}.unlock`);
+/** Título da Waifu (0.6.32, banner de lore — ex.: "A Espada que Não Espera"). */
+export const waifuTitle = (id: string) => t(`data.waifu.${id}.title`);
+/** Lore exclusiva da Waifu (0.6.32, banner de lore): 2 parágrafos. */
+export const waifuLore = (id: string) => [t(`data.waifu.${id}.lore.p1`), t(`data.waifu.${id}.lore.p2`)];
+/** Uma das 3 falas da Waifu ao clicar no retrato (0.6.32, efeito de clique):
+ * `n` é 1, 2 ou 3. */
+export const waifuLine = (id: string, n: number) => t(`data.waifu.${id}.line${n}`);
 /** Passiva da Waifu em bloco próprio (0.6.24): separada da `desc` por
  * marcador, sem chave nova — os valores continuam os da Fase 1. */
 export const waifuPassive = (id: string) => splitWaifuDesc(waifuDescription(id)).passive;

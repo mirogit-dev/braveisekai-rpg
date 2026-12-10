@@ -82,6 +82,24 @@
 // (atividade, painel, abrir, drops, avisos e `hp_low`) e 2 `ui.toast.fight_*`;
 // `data.*` segue 624). "Clone" e "Drops" são idênticos em EN (`work.clone` e
 // `ui.ifa.drops` entram no allowlist EN).
+// 1203 após as 3 decisões das flags (10/12/2026): +1 chave
+// core.combat.waifu_barrier_break (log da Sabotagem da Mina, que destrói
+// metade da barreira do alvo em vez de reduzir Poder).
+// 1204 após o novo ritmo das intervenções (10/12/2026): saldo +1 — 2 chaves
+// novas `ui.arena.waifu_intervention_in.one`/`.other` (contagem do chip:
+// "Intervenção em N turnos", com plural) menos a morta
+// `ui.arena.waifu_intervention_used` (o chip não tem mais estado "usada").
+// 1206 após a afinidade por pontos (10/12/2026): +2 chaves
+// `ui.hero.waifu_affinity_progress` (progresso em pontos até a próxima
+// estrela, no card e no banner de lore) e `ui.hero.waifu_affinity_max`
+// (afinidade máxima, na 5ª estrela).
+// 1202 após a renomeação das Waifus (0.6.32): saldo +36 — 38 chaves novas
+// (6 data.waifu.*.title, 12 data.waifu.*.lore.p*, 18 data.waifu.*.line*,
+// 1 core.combat.waifu_guard e 1 ui.hero.waifu_meet) menos as mortas
+// core.combat.waifu_hot (a regeneração da antiga Sylphie saiu com a classe
+// Mágica) e core.combat.waifu_barrier (só a Fenra cria barreira agora, e é
+// só física); os 6 nomes são idênticos em EN e os 6 nomes + 6 papéis em ES;
+// `data.*` vai a 660.
 // varredura final por vazamento de PT em EN/ES em TODAS as chaves (não
 // só nas data.* — as varreduras dos lotes cobriam subconjuntos), versão
 // e metadados da release, playthrough completo nas 3 línguas, troca de
@@ -147,7 +165,7 @@ const EN_IDENTICAL = [
   'core.combat.card_play', 'core.combat.drop', 'core.combat.mana_note', 'core.work.event_bad',
   'data.card.mage_28_supernova.name', 'data.species.elemental', 'data.species.goblin', 'data.species.slime',
   'data.stat.atk', 'data.stat.xp',
-  'data.waifu.elena.name', 'data.waifu.freya.name', 'data.waifu.ignis_lia.name', 'data.waifu.kaelen.name', 'data.waifu.morgana.name', 'data.waifu.sylphie.name',
+  'data.waifu.mina.name', 'data.waifu.elowen.name', 'data.waifu.fenra.name', 'data.waifu.brenna.name', 'data.waifu.elara.name', 'data.waifu.kassia.name',
   'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09',
   'ui.arena.log', 'ui.clone.title', 'ui.currency.seals', 'ui.hero.rank', 'ui.hunt.species_element', 'ui.ifa.drops', 'ui.nav.deck', 'ui.theme.aincrad.name',
   'wallet.clone', 'work.clone',
@@ -188,9 +206,9 @@ const ES_IDENTICAL = [
   'data.scroll.atk.label', 'data.scroll.xp.label', 'data.stat.atk', 'data.stat.xp',
   'data.species.constructo', 'data.species.elemental', 'data.species.goblin', 'data.species.mitico',
   'data.species.planta', 'data.species.slime',
-  'data.waifu.elena.name', 'data.waifu.elena.role', 'data.waifu.freya.name', 'data.waifu.freya.role',
-  'data.waifu.ignis_lia.name', 'data.waifu.ignis_lia.role', 'data.waifu.kaelen.name', 'data.waifu.kaelen.role',
-  'data.waifu.morgana.name', 'data.waifu.morgana.role', 'data.waifu.sylphie.name', 'data.waifu.sylphie.role',
+  'data.waifu.mina.name', 'data.waifu.mina.role', 'data.waifu.elowen.name', 'data.waifu.elowen.role',
+  'data.waifu.fenra.name', 'data.waifu.fenra.role', 'data.waifu.brenna.name', 'data.waifu.brenna.role',
+  'data.waifu.elara.name', 'data.waifu.elara.role', 'data.waifu.kassia.name', 'data.waifu.kassia.role',
   'ui.action.deck', 'ui.action.inventory', 'ui.action.settings',
   'ui.arena.defeat', 'ui.arena.draw', 'ui.arena.last_cards', 'ui.arena.stats_crits', 'ui.arena.stats_foe', 'ui.arena.stats_turns', 'ui.arena.turn',
   'ui.aria.settings', 'ui.attr.power', 'ui.attr.title', 'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09', 'ui.cardkind.attack', 'ui.city.market',
@@ -220,17 +238,17 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1166 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1166);
-    expect(Object.keys(en)).toHaveLength(1166);
-    expect(Object.keys(es)).toHaveLength(1166);
+  it('os 3 arquivos têm 1206 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1206);
+    expect(Object.keys(en)).toHaveLength(1206);
+    expect(Object.keys(es)).toHaveLength(1206);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
     const dataKeys = (j: Record<string, unknown>) => Object.keys(j).filter((k) => k.startsWith('data.')).length;
-    expect(dataKeys(pt)).toBe(624);
-    expect(dataKeys(en)).toBe(624);
-    expect(dataKeys(es)).toBe(624);
+    expect(dataKeys(pt)).toBe(660);
+    expect(dataKeys(en)).toBe(660);
+    expect(dataKeys(es)).toBe(660);
   });
 
   it('valores idênticos ao PT são só o allowlist final (qualquer outro é vazamento)', () => {
@@ -239,7 +257,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1166 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1204 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });

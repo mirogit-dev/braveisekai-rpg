@@ -1,8 +1,8 @@
 import type { Card, Character, GameClass, GoddessBonus, Lineage, NoticeCategory } from '../core/types';
 import { CITIES, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, emptyStats, isUsable, rankTitle, getCardsForClass, serviceCost, shortGold, travelBlock, xpToNext } from '../core/rules';
 import { REGIONS, findMonsterById } from '../core/monsters';
-import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, noticeText, professionName, regionName, resolveParams, scrollLabel, speciesName, statLabel, targetName, waifuDescription, waifuIntervention, waifuName, waifuPassive, waifuRole, waifuUnlock } from '../core/data-names';
-import { WAIFUS, affinityOf, isWaifuUnlocked } from '../core/waifus';
+import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, noticeText, professionName, regionName, resolveParams, scrollLabel, speciesName, statLabel, targetName, waifuDescription, waifuIntervention, waifuLore, waifuName, waifuPassive, waifuRole, waifuTitle, waifuUnlock } from '../core/data-names';
+import { WAIFUS, affinityOf, affinityProgress, isWaifuUnlocked } from '../core/waifus';
 import { bossCooldownLeft, fightStats, formatCooldown, goldReward, huntBlock, scoutMonsterDeck, xpReward, type Frame, type Outcome, type Side } from '../core/combat';
 import { BATTLE_POSTURES, battlePostureOf, elementWeakness } from '../core/preparation';
 import { parseEffect } from '../core/effects';
@@ -25,7 +25,7 @@ import { icon } from './icons';
  * outra string = motivo para o botão ficar desabilitado); `stats` abre a
  * tela de Estatísticas da luta. */
 export interface Replay { monster: string; avatar: string; waifu?: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; log?: boolean; kind?: 'hunt' | 'exam' | 'duel'; rematch?: string; stats?: boolean; }
-export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; fightTarget?: string; }
+export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; fightTarget?: string; /** Fala da Waifu ao clicar no retrato (0.6.32, efeito de clique): mostra o balão + brilho da classe no card até a próxima ação. */ waifuSay?: { id: string; line: string }; }
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString(locale());
 const date = (n: number) => new Date(n).toLocaleString(locale());
@@ -165,9 +165,22 @@ function statsPanel(c: Character) {
  * o .webp quando entregue (`ART_READY`); antes disso, `art()` mostra o
  * glifo + ID — nunca uma imagem quebrada. */
 const waifuHearts = (affinity: number) => '♥'.repeat(affinity) + '♡'.repeat(Math.max(0, 5 - affinity));
+/** Texto de afinidade do card e do banner de lore (0.6.32, afinidade por
+ * pontos): "ativa/afinidade" + progresso em pontos até a próxima estrela
+ * ("0 / 500 pontos para 2 estrelas") ou "Afinidade máxima" na 5ª estrela. */
+function waifuAffinityText(c: Character, id: string, isActive: boolean): string {
+  const affinity = affinityOf(c, id);
+  const base = isActive
+    ? t('ui.hero.waifu_active', { name: waifuName(id), level: affinity })
+    : t('ui.hero.waifu_affinity', { level: affinity });
+  const p = affinityProgress(c, id);
+  return p
+    ? `${base} · ${t('ui.hero.waifu_affinity_progress', { points: fmt(p.points), next: fmt(p.nextAt), level: p.nextStar })}`
+    : `${base} · ${t('ui.hero.waifu_affinity_max')}`;
+}
 /** Progresso (0–100) até o desbloqueio, só para exibição: nível para
- * Sylphie/Freya (36) e Morgana/Kaelen (71, limitado pelo Rank A); rank
- * para Elena (registro) e Ignis-Lia (Rank D). */
+ * Kassia (36) e Elara/Brenna (71, limitado pelo Rank A); rank
+ * para Mina e Elowen (registro) e Fenra (Rank D). */
 function waifuProgress(c: Character, id: string): number {
   if (isWaifuUnlocked(c, id)) return 100;
   const rankPct = (target: string) => {
@@ -175,44 +188,50 @@ function waifuProgress(c: Character, id: string): number {
     return Math.min(100, Math.round((100 * (RANKS.indexOf(c.guildRank as (typeof RANKS)[number]) + 1)) / (RANKS.indexOf(target as (typeof RANKS)[number]) + 1)));
   };
   switch (id) {
-    case 'elena': return 0;
-    case 'ignis_lia': return rankPct('D');
-    case 'sylphie':
-    case 'freya': return Math.min(100, Math.round((100 * c.level) / 36));
+    case 'mina':
+    case 'elowen': return 0;
+    case 'fenra': return rankPct('D');
+    case 'kassia': return Math.min(100, Math.round((100 * c.level) / 36));
     default: return Math.min(Math.round((100 * c.level) / 71), rankPct('A'));
   }
 }
-function waifuCard(c: Character, w: (typeof WAIFUS)[number], mode: 'select' | 'summary') {
+/** Card da companheira (0.6.32): o retrato é um botão — clicar nele dispara
+ * o efeito de clique (brilho da classe + fala aleatória, `ui.waifuSay`) —
+ * e o botão "Conhecer" abre o banner de lore (`modal waifu:<id>`), como a
+ * carta da Deusa. */
+function waifuCard(c: Character, w: (typeof WAIFUS)[number], mode: 'select' | 'summary', ui?: UiState) {
   const unlocked = isWaifuUnlocked(c, w.id);
   const affinity = affinityOf(c, w.id);
   const isActive = c.waifu === w.id;
   const progress = waifuProgress(c, w.id);
+  const cheer = ui?.waifuSay?.id === w.id;
   const removeBtn = isActive ? `<button class="btn small" data-waifu-remove="1">${t('ui.hero.waifu_remove')}</button>` : '';
+  const meetBtn = `<button class="btn small ghost" data-modal="waifu:${w.id}">${t('ui.hero.waifu_meet')}</button>`;
   const button = mode === 'summary'
-    ? `<div class="row"><button class="btn small" data-page="deck" data-deck-tab="companion">${t('ui.hero.waifu_change')}</button>${removeBtn}</div>`
+    ? `<div class="row"><button class="btn small" data-page="deck" data-deck-tab="companion">${t('ui.hero.waifu_change')}</button>${removeBtn}${meetBtn}</div>`
     : isActive
-      ? `<div class="row"><button class="btn small" disabled>${t('ui.hero.waifu_chosen')}</button>${removeBtn}</div>`
-      : `<button class="btn small ${unlocked ? 'primary' : ''}" data-waifu="${w.id}" ${off(!unlocked)}>${t('ui.hero.waifu_choose')}</button>`;
-  return `<article class="waifu-card ${isActive ? 'active' : ''} ${unlocked ? '' : 'locked'}"><div class="waifu-art">${art(`IMG_WAIFU_${w.id.toUpperCase()}`, 'heart', 'portrait')}${unlocked ? '' : `<span class="waifu-lock">${icon('lock')}</span>`}</div><div class="waifu-body"><div class="waifu-head"><b>${esc(waifuName(w.id))}</b>${isActive ? `<span class="tag">${t('ui.hero.waifu_chosen')}</span>` : ''}</div><small>${esc(waifuRole(w.id))} · ${esc(classLabel(w.gameClass))} · ${esc(w.city)}</small><p><b>${t('ui.hero.waifu_passive')}:</b> ${esc(waifuPassive(w.id))}</p><p><b>${t('ui.hero.waifu_intervention')}:</b> ${esc(waifuIntervention(w.id))}</p>${unlocked ? `<small><span class="hearts">${waifuHearts(affinity)}</span> ${isActive ? t('ui.hero.waifu_active', { name: waifuName(w.id), level: affinity }) : t('ui.hero.waifu_affinity', { level: affinity })} · ${t('ui.hero.waifu_skin')}</small>` : `<small>${icon('lock')} ${t('ui.hero.waifu_locked')} — ${esc(waifuUnlock(w.id))}</small><div class="meter-line"><i style="width:${progress}%"></i></div>`}${button}</div></article>`;
+      ? `<div class="row"><button class="btn small" disabled>${t('ui.hero.waifu_chosen')}</button>${removeBtn}${meetBtn}</div>`
+      : `<div class="row"><button class="btn small ${unlocked ? 'primary' : ''}" data-waifu="${w.id}" ${off(!unlocked)}>${t('ui.hero.waifu_choose')}</button>${meetBtn}</div>`;
+  return `<article class="waifu-card ${isActive ? 'active' : ''} ${unlocked ? '' : 'locked'} ${cheer ? `cheer cheer-${w.gameClass}` : ''}"><div class="waifu-art"><button type="button" class="waifu-art-btn" data-waifu-say="${w.id}" aria-label="${esc(waifuName(w.id))}">${art(`IMG_WAIFU_${w.id.toUpperCase()}`, 'heart', 'portrait')}</button>${unlocked ? '' : `<span class="waifu-lock">${icon('lock')}</span>`}</div><div class="waifu-body"><div class="waifu-head"><b>${esc(waifuName(w.id))}</b>${isActive ? `<span class="tag">${t('ui.hero.waifu_chosen')}</span>` : ''}</div><small>${esc(waifuRole(w.id))} · ${esc(classLabel(w.gameClass))} · ${esc(w.city)}</small><p><b>${t('ui.hero.waifu_passive')}:</b> ${esc(waifuPassive(w.id))}</p><p><b>${t('ui.hero.waifu_intervention')}:</b> ${esc(waifuIntervention(w.id))}</p>${cheer ? `<p class="waifu-say"><span class="waifu-sparkles" aria-hidden="true">✦ ✦ ✦</span>${esc(ui!.waifuSay!.line)}</p>` : ''}${unlocked ? `<small><span class="hearts">${waifuHearts(affinity)}</span> ${waifuAffinityText(c, w.id, isActive)} · ${t('ui.hero.waifu_skin')}</small>` : `<small>${icon('lock')} ${t('ui.hero.waifu_locked')} — ${esc(waifuUnlock(w.id))}</small><div class="meter-line"><i style="width:${progress}%"></i></div>`}${button}</div></article>`;
 }
 /** Seleção completa das 6 Waifus (aba Companheira do Deck). */
-function waifuSelectPanel(c: Character) {
-  return panel(t('ui.hero.waifu_title'), `<p class="hint">${t('ui.deck.companion_hint')}</p><div class="waifu-grid">${WAIFUS.map((w) => waifuCard(c, w, 'select')).join('')}</div>`);
+function waifuSelectPanel(c: Character, ui: UiState) {
+  return panel(t('ui.hero.waifu_title'), `<p class="hint">${t('ui.deck.companion_hint')}</p><div class="waifu-grid">${WAIFUS.map((w) => waifuCard(c, w, 'select', ui)).join('')}</div>`);
 }
 /** Resumo da ativa na ficha do Herói — e nada, se nenhuma foi escolhida. */
-function waifuActiveSummary(c: Character) {
+function waifuActiveSummary(c: Character, ui: UiState) {
   const w = WAIFUS.find((x) => x.id === c.waifu);
   if (!w) return '';
-  return panel(t('ui.hero.waifu_title'), `<div class="waifu-grid single">${waifuCard(c, w, 'summary')}</div>`);
+  return panel(t('ui.hero.waifu_title'), `<div class="waifu-grid single">${waifuCard(c, w, 'summary', ui)}</div>`);
 }
-function characterView(c: Character) {
+function characterView(c: Character, ui: UiState) {
   const attrs = [[t('ui.attr.power'), 'power', c.power, 'swords', t('ui.attr.power_desc')], [t('ui.attr.resistance'), 'resistance', c.resistance, 'shield', t('ui.attr.resistance_desc')], [t('ui.attr.luck'), 'luck', c.luck, 'star', t('ui.attr.luck_desc')]] as const;
   return `<section class="hero class-${c.gameClass}">${art(avatarOf(c.avatar).image, 'hero', 'portrait')}<div class="hero-info"><span class="kicker">${classLabel(c.gameClass)} · ${c.city}</span><h1>${esc(c.name)}</h1><p>${t(SEX_LABEL[c.sex])} · ${t('ui.hero.age_years', { age: c.age })}${[rankTitle(c.guildRank), c.heirSex && c.heirAncestor ? heirDisplayTitle(c.heirSex, c.heirAncestor) : ''].filter(Boolean).map((x) => ` · ${esc(x)}`).join('')}</p><div class="chips"><span class="chip level">${t('ui.hero.level', { level: c.level })}</span><span class="chip">${c.guildRank === 'Sem registro' ? t('ui.hero.no_guild') : t('ui.hero.rank', { rank: c.guildRank })}</span><span class="chip">${icon(GODDESS_GLYPH[c.goddessBonus])}${goddessName(c.goddessBonus)}</span></div></div></section>${vitals(c)}
   ${c.deck.length ? '' : `<section class="panel callout"><div><b>${t('ui.hero.first_step')}</b><p>${t('ui.hero.first_step_text')}</p></div><button class="btn primary" data-page="deck">${t('ui.hero.open_deck')}</button></section>`}
   ${lifePanel(c)}
   ${panel(t('ui.attr.title'), `<div class="attrs">${attrs.map(([n, k, v, g, d]) => `<div class="attr ${k}"><span class="medal">${icon(g)}</span><div><b>${n}</b><small>${d}</small><div class="pips"><i style="width:${pct(v, 100)}%"></i></div></div><strong>${v}</strong><button class="btn round" data-attribute="${k}" aria-label="${t('ui.attr.add_point', { name: n })}" ${off(c.freeAttributePoints <= 0 || v >= attributeCap(c.level))}>${icon('plus')}</button></div>`).join('')}</div><p class="hint">${t('ui.attr.cap', { cap: attributeCap(c.level) })}</p>`, t('ui.attr.free_points', { count: c.freeAttributePoints }))}
   ${panel(t('ui.hero.blessing'), `<p class="hint">${goddessDescription(c.goddessBonus)}</p><div class="stats"><span><small>${t('ui.currency.gold')}</small>${fmt(c.gold)}</span><span><small>PMG</small>${fmt(c.guildMerit)}</span><span><small>${t('ui.currency.seals')}</small>${c.seals}</span><span><small>${t('ui.hero.deck_cards')}</small>${c.deck.length}/20</span></div>`)}
-  ${waifuActiveSummary(c)}
+  ${waifuActiveSummary(c, ui)}
   ${statsPanel(c)}
   ${panel(t('ui.hero.effects'), c.activeEffects.map((e) => `<p class="effect">${icon('spark')}<b>${esc(effectName(e.effectId))}</b> +${e.value} ${statLabel(e.stat)} <small>${t('ui.hero.effect_until', { date: date(e.endsAt) })}</small></p>`).join('') || `<p class="hint">${t('ui.hero.no_effects')}</p>`)}`;
 }
@@ -233,7 +252,7 @@ function deckView(c: Character, ui: UiState) {
   const prepSection = panel(t('ui.deck.preset_title'), `<div class="list">${[0, 1, 2].map((i) => { const p = c.deckPresets?.[i]; return `<div class="line"><div><b>${t('ui.deck.preset_slot', { slot: i + 1 })}</b><small>${p?.length ? t('ui.deck.preset_cards', { count: p.length }) : t('ui.deck.preset_empty')}</small></div><div class="row"><button class="btn small" data-save-preset="${i}">${t('ui.deck.preset_save')}</button><button class="btn small primary" data-load-preset="${i}" ${off(!p?.length)}>${t('ui.deck.preset_load')}</button></div></div>`; }).join('')}</div><p class="hint">${t('ui.deck.preset_hint')}</p>`);
   return `${banner('IMG_BANNER_DECK', t('ui.deck.banner_kicker'), t('ui.deck.title'), t('ui.deck.banner_text'), 'cards')}
   ${tabs}
-  ${tab === 'companion' ? waifuSelectPanel(c) : tab === 'preparation' ? prepSection : cardsSection}`;
+  ${tab === 'companion' ? waifuSelectPanel(c, ui) : tab === 'preparation' ? prepSection : cardsSection}`;
 }
 
 const ITEM_GLYPH: Record<string, string> = { coletaveis: 'leaf', drops: 'skull', fabricados: 'drop' };
@@ -422,7 +441,23 @@ export function arena(r: Replay) {
   const card = frame?.card ? CARD_BY_ID.get(frame.card) : undefined;
   const defense = !!card && cardKind(card) === 'defense';
   const waifu = r.waifu ? WAIFUS.find((w) => w.id === r.waifu) : undefined;
-  const waifuUsed = r.frames.slice(0, r.step).some((f) => f.waifu);
+  // Contagem da próxima intervenção (ritmo novo, 0.6.32): a Waifu age nos
+  // múltiplos do `interval`; o chip mostra "Pronta" no turno em que ela vai
+  // agir e "em N turnos" nos outros. Se ela já agiu neste turno (o quadro
+  // com a marca já apareceu na reprodução), a próxima é no turno +
+  // intervalo. A Elowen só age com HP < 30%: se o turno do intervalo é o
+  // atual e o HP exibido não está abaixo de 30%, ela não vem — a próxima é
+  // no intervalo seguinte. O destaque da intervenção continua durando o
+  // dobro (2x) a cada vez que ela age (`playReplay`, em `main.ts`).
+  const waifuTurnsLeft = (() => {
+    if (!waifu) return 0;
+    const turn = frame?.turn ?? 1;
+    const acted = r.frames.slice(0, r.step).some((f) => f.turn === turn && f.waifu);
+    let next = Math.ceil(turn / waifu.interval) * waifu.interval;
+    if (acted) next = turn + waifu.interval;
+    if (waifu.lowHp && next === turn && (frame?.hp[0] ?? r.start[0].hp) >= r.start[0].maxHp * 0.3) next += waifu.interval;
+    return next - turn;
+  })();
   const waifuFrame = frame?.waifu ? WAIFUS.find((w) => w.id === frame.waifu) : undefined;
   const bobPhase = (r.step * 1300) % 2600;
   const fighter = (i: 0 | 1, image: string, glyph: string) => {
@@ -443,7 +478,7 @@ export function arena(r: Replay) {
     const crit = !!frame?.crit && delta < 0;
     return `<div class="fighter ${acting ? 'acting' : ''} ${delta < 0 ? 'hit' : ''} ${shielded ? 'shielded' : ''} ${broke ? 'shield-broke' : ''} ${crit ? 'crit-hit' : ''}" style="--bob-phase:-${bobPhase}ms">${art(image, glyph, 'portrait')}${shieldVal > 0 ? `<span class="shield-badge">${icon('shield')} ${t('ui.arena.barrier', { value: fmt(Math.floor(shieldVal)) })}</span>` : ''}${delta ? `<span class="float ${delta < 0 ? 'neg' : 'pos'} ${crit ? 'crit' : ''}">${delta > 0 ? '+' : ''}${fmt(delta)}</span>` : ''}${crit ? `<span class="crit-label">${t('ui.arena.crit')}</span>` : ''}${broke ? `<span class="break-label">${t('ui.arena.barrier_broken')}</span>` : ''}<b>${esc(s.name)}</b>${bar('hp', hp, s.maxHp, prev)}${bar('mp', frame ? frame.mana[i] : s.mana, s.maxMana)}</div>`;
   };
-  const chip = waifu ? `<div class="waifu-chip ${waifuUsed ? 'used' : 'ready'}">${art(`IMG_WAIFU_${waifu.id.toUpperCase()}`, 'heart')}<div class="waifu-chip-body"><b>${esc(waifuName(waifu.id))}</b><small><span class="waifu-passive-label">${t('ui.arena.waifu_passive')}</span> ${esc(waifuPassive(waifu.id))}</small></div><span class="tag waifu-state">${waifuUsed ? t('ui.arena.waifu_intervention_used') : t('ui.arena.waifu_intervention_ready')}</span></div>` : '';
+  const chip = waifu ? `<button type="button" class="waifu-chip ${waifuTurnsLeft === 0 ? 'ready' : 'used'}" data-waifu-say="${waifu.id}" aria-label="${esc(waifuName(waifu.id))}">${art(`IMG_WAIFU_${waifu.id.toUpperCase()}`, 'heart')}<div class="waifu-chip-body"><b>${esc(waifuName(waifu.id))}</b><small><span class="waifu-passive-label">${t('ui.arena.waifu_passive')}</span> ${esc(waifuPassive(waifu.id))}</small></div><span class="tag waifu-state">${waifuTurnsLeft === 0 ? t('ui.arena.waifu_intervention_ready') : t('ui.arena.waifu_intervention_in', { count: waifuTurnsLeft })}</span></button>` : '';
   // A intervenção entra como uma carta jogada: retrato, nome e habilidade
   // deslizando/virando no centro; o fundo escurecido (`.waifu-spotlight`)
   // fica só como pano de fundo da carta.
@@ -517,6 +552,19 @@ function modalView(c: Character | null, ui: UiState) {
   if (!ui.modal) return '';
   const wrap = (body: string, cls = '') => `<div class="backdrop"><section class="modal ${cls}" role="dialog" aria-modal="true"><button class="modal-close" data-close aria-label="${t('ui.modal.close')}">×</button>${body}</section></div>`;
   if (ui.modal === 'settings') return wrap(`<h2>${t('ui.settings.title')}</h2>${languagePicker()}${themePicker(ui)}<div class="row">${c ? `<button class="btn" data-action="backup">${t('ui.settings.export')}</button>` : ''}<label class="btn file-btn">${t('ui.settings.import')}<input type="file" id="import-save" accept=".json,application/json"></label></div>${c ? `<button class="btn ghost danger" data-action="reset">${t('ui.settings.delete')}</button>` : ''}`);  if (ui.modal === 'goddess') return wrap(`${art('IMG_GODDESS_PORTRAIT', 'spark', 'square goddess')}<h2>${t('ui.create.goddess.lore.title')}</h2><p>${t('ui.create.goddess.lore.p1')}</p><p>${t('ui.create.goddess.lore.p2')}</p><p>${t('ui.create.goddess.lore.p3')}</p>`, 'goddess');  if (ui.modal.startsWith('avatar:')) { const a = avatarOf(ui.modal.slice('avatar:'.length)); const card = AVATAR_CARD[a.id]; return wrap(`<h2>${t(AVATAR_LABEL[a.id])}</h2>${art(a.image, 'hero', 'portrait')}<p class="avatar-title"><b>${t(card.title)}</b></p><p>${t(card.p1)}</p><p>${t(card.p2)}</p><div class="row"><button type="button" class="btn primary" data-choose-avatar="${a.id}">${t('ui.create.avatar.choose')}</button></div>`, 'avatar-card'); }  if (!c) return '';
+  /** Banner de lore da Waifu (0.6.32, como a carta da Deusa): retrato grande,
+   * nome + título, classe · cidade · desbloqueio, lore exclusiva, passiva +
+   * intervenção, afinidade e Escolher/Remover. Fecha só no × e no Escape,
+   * como o modal da Deusa. */
+  if (ui.modal.startsWith('waifu:')) {
+    const w = WAIFUS.find((x) => x.id === ui.modal.slice('waifu:'.length));
+    if (!w) return '';
+    const lore = waifuLore(w.id);
+    const affinity = affinityOf(c, w.id);
+    const isActive = c.waifu === w.id;
+    const unlocked = isWaifuUnlocked(c, w.id);
+    return wrap(`<h2>${esc(waifuName(w.id))}</h2>${art(`IMG_WAIFU_${w.id.toUpperCase()}`, 'heart', 'portrait')}<p class="avatar-title"><b>${esc(waifuTitle(w.id))}</b></p><p class="waifu-chips"><span class="chip">${esc(waifuRole(w.id))}</span><span class="chip">${esc(classLabel(w.gameClass))}</span><span class="chip">${esc(w.city)}</span><span class="chip">${esc(waifuUnlock(w.id))}</span></p><p>${esc(lore[0])}</p><p>${esc(lore[1])}</p><p><b>${t('ui.hero.waifu_passive')}:</b> ${esc(waifuPassive(w.id))}</p><p><b>${t('ui.hero.waifu_intervention')}:</b> ${esc(waifuIntervention(w.id))}</p><p><small><span class="hearts">${waifuHearts(affinity)}</span> ${waifuAffinityText(c, w.id, isActive)}</small></p><div class="row">${unlocked ? (isActive ? `<button class="btn small" data-waifu-remove="1">${t('ui.hero.waifu_remove')}</button>` : `<button type="button" class="btn primary" data-waifu="${w.id}">${t('ui.hero.waifu_choose')}</button>`) : `<button class="btn small" disabled>${t('ui.hero.waifu_locked')} — ${esc(waifuUnlock(w.id))}</button>`}</div>`, 'waifu-card');
+  }
   if (ui.modal === 'wallet') return wrap(`<h2>${t('ui.wallet.title')}</h2><div class="purse">${icon('coin')}<strong>${fmt(c.gold)}</strong><small>${t('ui.wallet.purse', { seals: c.seals })}</small></div><h3>${t('ui.wallet.recent')}</h3>${c.transactions.map((x) => `<div class="line"><div><b>${x.key ? esc(t(x.key, resolveParams(x.params))) : esc(x.label)}</b><small>${date(x.at)}</small></div><strong class="${x.amount >= 0 ? 'positive' : 'negative'}">${x.amount >= 0 ? '+' : ''}${fmt(x.amount)}</strong></div>`).join('')}`);
   if (ui.modal === 'notices') {
     // Filtro por id neutro (o valor da categoria é o ID interno e nunca é

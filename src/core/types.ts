@@ -68,11 +68,13 @@ export interface Character {
   /** Herdeiro: o título é gerado na exibição a partir destes dois campos (Fase 4, lote 1). */
   heirSex?: Character['sex']; heirAncestor?: string; familyDiscount?: boolean;
   /** Companheira ativa (Opção 2, Fase 1 — GDD 0.6.20): ID estável da Waifu.
-   * A afinidade vive no mapa `waifuAffinity` (1–5 por Waifu, padrão 1 ao
-   * desbloquear) para sobreviver à troca de companheira. Saves antigos sem
-   * os campos = sem companheira; nenhum dos dois quebra o save. */
+   * Os pontos de afinidade vivem no mapa `waifuAffinityPoints` (0–10.000
+   * por Waifu, padrão 0; a estrela 1–5 é derivada pelos patamares 500 /
+   * 2.000 / 5.000 / 10.000, 0.6.32) para sobreviver à troca de companheira.
+   * Saves antigos sem os campos = sem companheira; nenhum dos dois quebra
+   * o save. */
   waifu?: string;
-  waifuAffinity?: Record<string, number>;
+  waifuAffinityPoints?: Record<string, number>;
   /** Postura de batalha escolhida na tela de Caçar (Opção 2, Fase 2 — GDD
    * 0.6.21): persiste no save; sem o campo = Equilibrado. 3 presets de deck
    * (cada um é um deck válido de 1–20 cartas); sem os campos = sem presets.

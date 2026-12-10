@@ -4,7 +4,7 @@ import { getLanguage, isLanguage } from './i18n';
 import { CARD_BY_ID, CITIES, GODDESS_BONUSES, TOTAL_XP_TO_100, emptyStats, maxHpFor, maxManaFor } from './rules';
 import { CONTRACTS, RANKS } from './guild';
 import { findMonsterById } from './monsters';
-import { MAX_AFFINITY, WAIFU_IDS } from './waifus';
+import { AFFINITY_MAX_POINTS, AFFINITY_THRESHOLDS, MAX_AFFINITY, WAIFU_IDS, WAIFU_ID_MAP } from './waifus';
 const KEY = 'brave-isekai-save';
 /** Nome histórico, da v2: NÃO renomear — backups já guardados usam esta
  * chave (o save atual é v4) e renomear órfã os backups existentes. */
@@ -62,15 +62,29 @@ const migrateTransaction = (x: any) => {
   return { label, amount: num(x.amount), at: num(x.at) };
 };
 
-/** Afinidade por Waifu (Opção 2, Fase 1): só IDs conhecidos, valores 1–5
- * (fora da faixa é preso ao intervalo; mapa vazio some do save). */
-const waifuAffinity = (v: unknown) => {
-  if (!v || typeof v !== 'object') return undefined;
+/** Afinidade por pontos (0.6.32, decisão do Pablo): mapa
+ * `waifuAffinityPoints` (0–10.000 por Waifu; 0 some do save, fora da faixa
+ * é preso ao intervalo). Saves antigos (0.6.20–0.6.31) com o mapa de
+ * ESTRELAS `waifuAffinity` (1–5) migram para os pontos do patamar (1→0,
+ * 2→500, 3→2.000, 4→5.000, 5→10.000) — quem já jogava não perde a
+ * afinidade. IDs antigos (0.6.20–0.6.29) migram para os novos da 0.6.32
+ * (`WAIFU_ID_MAP`) nos dois campos; IDs desconhecidos são descartados. */
+const waifuAffinityPoints = (old: any) => {
   const out: Record<string, number> = {};
-  for (const [id, raw] of Object.entries(v as Record<string, unknown>)) {
-    if ((WAIFU_IDS as string[]).includes(id) && typeof raw === 'number' && Number.isFinite(raw)) {
-      out[id] = Math.min(MAX_AFFINITY, Math.max(1, Math.floor(raw)));
-    }
+  const put = (rawId: string, raw: unknown, asPoints: boolean) => {
+    const id = (WAIFU_ID_MAP as Record<string, string>)[rawId] ?? rawId;
+    if (!(WAIFU_IDS as string[]).includes(id) || typeof raw !== 'number' || !Number.isFinite(raw)) return;
+    const value = asPoints
+      ? Math.min(AFFINITY_MAX_POINTS, Math.max(0, Math.floor(raw)))
+      : AFFINITY_THRESHOLDS[Math.min(MAX_AFFINITY, Math.max(1, Math.floor(raw))) - 1];
+    if (value > 0) out[id] = value;
+  };
+  const points = old?.waifuAffinityPoints;
+  if (points && typeof points === 'object') {
+    for (const [rawId, raw] of Object.entries(points as Record<string, unknown>)) put(rawId, raw, true);
+  } else if (old?.waifuAffinity && typeof old.waifuAffinity === 'object') {
+    // Legado (estrelas 1–5) → pontos do patamar.
+    for (const [rawId, raw] of Object.entries(old.waifuAffinity as Record<string, unknown>)) put(rawId, raw, false);
   }
   return Object.keys(out).length ? out : undefined;
 };
@@ -140,9 +154,11 @@ export function migrate(data: any): SaveData {
     clonePreparing: clonePreparing(old.clonePreparing, city),
     clone: cloneField(old.clone),
     // Companheira (Opção 2, Fase 1): ID desconhecido some; saves antigos
-    // sem os campos = sem companheira (sem quebra de save).
-    waifu: typeof old.waifu === 'string' && (WAIFU_IDS as string[]).includes(old.waifu) ? old.waifu : undefined,
-    waifuAffinity: waifuAffinity(old.waifuAffinity),
+    // sem os campos = sem companheira (sem quebra de save). IDs antigos
+    // (0.6.20–0.6.29) migram para os novos da 0.6.32 (`WAIFU_ID_MAP`); a
+    // afinidade antiga em estrelas vira pontos do patamar (0.6.32).
+    waifu: typeof old.waifu === 'string' && (WAIFU_IDS as string[]).includes(((WAIFU_ID_MAP as Record<string, string>)[old.waifu] ?? old.waifu)) ? ((WAIFU_ID_MAP as Record<string, string>)[old.waifu] ?? old.waifu) : undefined,
+    waifuAffinityPoints: waifuAffinityPoints(old),
     // Preparação de batalha (Opção 2, Fase 2): postura e presets validados;
     // saves antigos sem os campos = Equilibrado e sem presets (sem quebra).
     battlePosture: (BATTLE_POSTURES as readonly string[]).includes(old.battlePosture) ? old.battlePosture : undefined,

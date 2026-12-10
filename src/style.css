@@ -419,6 +419,30 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .waifu-body .btn{align-self:flex-start;margin-top:4px}
 .waifu-body .meter-line{margin:4px 0 0}
 .waifu-body .hearts{color:var(--pink);letter-spacing:2px}
+/* Efeito de clique na Waifu (0.6.32): o retrato é um botão; ao clicar, o
+ * card levanta, o retrato ganha o brilho da cor da classe e 3 faíscas
+ * sobem com a fala num balão. Sem custo, sem afinidade, sem efeito em
+ * combate — só charme, com 1,5 s de espera entre cliques (`main.ts`). */
+.waifu-art-btn{display:block;border:0;background:none;padding:0;cursor:pointer;border-radius:14px}
+.waifu-art-btn .art{transition:box-shadow .25s ease}
+.waifu-card.cheer{transform:translateY(-3px) scale(1.02);transition:transform .25s ease,box-shadow .25s ease}
+.waifu-card.cheer-physical .waifu-art-btn .art{box-shadow:0 0 0 3px var(--gold),0 0 24px color-mix(in srgb,var(--gold) 65%,transparent)}
+.waifu-card.cheer-magical .waifu-art-btn .art{box-shadow:0 0 0 3px var(--cyan),0 0 24px color-mix(in srgb,var(--cyan) 65%,transparent)}
+.waifu-card.cheer-renegade .waifu-art-btn .art{box-shadow:0 0 0 3px var(--violet),0 0 24px color-mix(in srgb,var(--violet) 65%,transparent)}
+.waifu-card.cheer-blessed .waifu-art-btn .art{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 55%,#fff 45%),0 0 24px color-mix(in srgb,var(--gold) 55%,transparent)}
+.waifu-say{padding:8px 10px;border-radius:12px;background:var(--soft);border:2px solid var(--line);font-style:italic;animation:waifu-say-in .3s ease both}
+.waifu-sparkles{display:block;color:var(--gold);font-style:normal;letter-spacing:5px;animation:spark-float 1.2s ease both}
+@keyframes waifu-say-in{from{opacity:0;transform:translateY(4px)}}
+@keyframes spark-float{from{opacity:0;transform:translateY(6px)}50%{opacity:1}to{opacity:.35;transform:translateY(-4px)}}
+/* Banner de lore da Waifu (0.6.32, como a carta da Deusa). */
+.modal.waifu-card .art.portrait{max-width:220px;margin:0 auto 12px}
+.modal.waifu-card .avatar-title{text-align:center;color:var(--muted)}
+.modal.waifu-card .waifu-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.modal.waifu-card .hearts{color:var(--pink);letter-spacing:2px}
+.modal.waifu-card .row .btn{flex:1}
+/* O chip da arena virou botão (0.6.32, toque mostra a fala da Waifu). */
+button.waifu-chip{font:inherit;color:inherit;cursor:pointer;text-align:left;width:100%}
+@media(prefers-reduced-motion:reduce){.waifu-card.cheer{transform:none;transition:none}.waifu-say,.waifu-sparkles{animation:none}}
 @media(min-width:861px){.waifu-grid:not(.single){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.waifu-card{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px}}
 

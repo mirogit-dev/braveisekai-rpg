@@ -39,12 +39,18 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('passo da intervenção marcado no Frame', () => {
-  it('Elena com HP < 30% marca 1x o passo com waifu: elena, sem mudar o texto', () => {
-    const r = simulate(fighterWith({ id: 'elena', affinity: 1, level: 1 }, 20), enemy(), () => 0.5);
+  // 0.6.32: o gatilho de HP < 30% passou da antiga Elena para a Elowen
+  // (ritmo novo: ela intervém a cada 6 turnos, só com HP < 30%); o teste
+  // marca o passo da intervenção no Frame.
+  it('Elowen com HP < 30% marca o passo com waifu: elowen no turno 6, sem mudar o texto', () => {
+    const p = makeFighter({ name: 'Teste', hp: 20000, maxHp: 100000, mana: 100, maxMana: 100, power: 5, resistance: 5, luck: 5, deck: Array(20).fill(strike), waifu: { id: 'elowen', affinity: 1, level: 10 } });
+    const e = makeFighter({ name: 'Inimigo', hp: 100000, maxHp: 100000, mana: 100, maxMana: 100, power: 5, resistance: 5, luck: 5, deck: Array(20).fill(strike) });
+    const r = simulate(p, e, () => 0.5);
     const marked = r.frames.filter((f) => f.waifu);
     expect(marked).toHaveLength(1);
-    expect(marked[0].waifu).toBe('elena');
-    expect(marked[0].text).toContain('Elena');
+    expect(marked[0].waifu).toBe('elowen');
+    expect(marked[0].turn).toBe(6);
+    expect(marked[0].text).toContain('Elowen');
     expect(r.outcome).toBeDefined();
   });
 
@@ -53,8 +59,8 @@ describe('passo da intervenção marcado no Frame', () => {
     expect(r.frames.every((f) => f.waifu === undefined)).toBe(true);
   });
 
-  it('Elena com HP cheio e luta decidida no turno 1 não dispara (gatilho intacto)', () => {
-    const r = simulate(fighterWith({ id: 'elena', affinity: 1, level: 1 }, 100), enemy(1), () => 0.5);
+  it('Mina com HP cheio e luta decidida no turno 1 não dispara (gatilho intacto)', () => {
+    const r = simulate(fighterWith({ id: 'mina', affinity: 1, level: 1 }, 100), enemy(1), () => 0.5);
     expect(r.outcome).toBe('victory');
     expect(r.frames.every((f) => f.waifu === undefined)).toBe(true);
   });
@@ -74,15 +80,15 @@ describe('arena sem Pular e sem velocidade, com Fugir e Log', () => {
     expect(html).toContain('Log');
   });
 
-  it('rótulos em EN/ES: Flee/Intervention ready e Huir/Intervención lista', () => {
+  it('rótulos em EN/ES: Flee/Intervention in 2 turns e Huir/Intervención en 2 turnos', () => {
     setLanguage('en');
-    const en = arena(replay({ waifu: 'elena', frames: [frame(), frame({ turn: 2, text: 'T2 Teste: jogada.' })], step: 1 }));
+    const en = arena(replay({ waifu: 'mina', frames: [frame(), frame({ turn: 2, text: 'T2 Teste: jogada.' })], step: 1 }));
     expect(en).toContain('Flee');
-    expect(en).toContain('Intervention ready');
+    expect(en).toContain('Intervention in 2 turns');
     setLanguage('es');
-    const es = arena(replay({ waifu: 'elena', frames: [frame(), frame({ turn: 2, text: 'T2 Teste: jogada.' })], step: 1 }));
+    const es = arena(replay({ waifu: 'mina', frames: [frame(), frame({ turn: 2, text: 'T2 Teste: jogada.' })], step: 1 }));
     expect(es).toContain('Huir');
-    expect(es).toContain('Intervención lista');
+    expect(es).toContain('Intervención en 2 turnos');
   });
 });
 
@@ -93,34 +99,36 @@ describe('chip e destaque da companheira', () => {
     expect(html).not.toContain('waifu-spotlight');
   });
 
-  it('com Elena ativa o chip mostra nome, passiva e Intervenção pronta', () => {
-    const html = arena(replay({ waifu: 'elena' }));
+  it('com Mina ativa o chip mostra nome, passiva e a contagem da próxima intervenção', () => {
+    const html = arena(replay({ waifu: 'mina' }));
     expect(html).toContain('waifu-chip');
-    expect(html).toContain('Elena');
+    expect(html).toContain('Mina');
     expect(html).toContain('Passiva');
-    expect(html).toContain('Intervenção pronta');
+    // Quadro do turno 1, Mina a cada 3 turnos: a próxima é no turno 3.
+    expect(html).toContain('Intervenção em 2 turnos');
     expect(html).not.toContain('waifu-spotlight');
   });
 
-  it('no passo da intervenção o destaque aparece e o chip vira Usada', () => {
-    const html = arena(replay({ waifu: 'elena', frames: [frame({ waifu: 'elena', text: 'T1 Teste: Elena — cura.' })] }));
+  it('no passo da intervenção o destaque aparece e o chip conta até a próxima', () => {
+    const html = arena(replay({ waifu: 'mina', frames: [frame({ waifu: 'mina', text: 'T1 Teste: Mina — cura.' })] }));
     expect(html).toContain('waifu-spotlight');
     expect(html).toContain('Intervenção!');
-    expect(html).toContain('Elena');
-    expect(html).toContain('Intervenção usada');
+    expect(html).toContain('Mina');
+    // Ela acabou de agir no turno 1: a próxima é no turno 4.
+    expect(html).toContain('Intervenção em 3 turnos');
     expect(html).not.toContain('Intervenção pronta');
   });
 
   it('o mini-log saiu da tela da luta (notas de arena, 0.6.30); o log continua só na tela do Log', () => {
-    const frames = [frame({ text: 'T1 Teste: Golpe.' }), frame({ turn: 1, waifu: 'elena', text: 'T1 Teste: Elena — cura.' })];
-    const html = arena(replay({ waifu: 'elena', frames, step: 2 }));
+    const frames = [frame({ text: 'T1 Teste: Golpe.' }), frame({ turn: 1, waifu: 'mina', text: 'T1 Teste: Mina — cura.' })];
+    const html = arena(replay({ waifu: 'mina', frames, step: 2 }));
     expect(html).not.toContain('mini-log');
     expect(html).toContain('data-replay="log"');
     expect(html).toContain('Log');
-    const logHtml = arena(replay({ waifu: 'elena', frames, step: 2, log: true }));
+    const logHtml = arena(replay({ waifu: 'mina', frames, step: 2, log: true }));
     expect(logHtml).toContain('battle-log');
     expect(logHtml).toContain('class="waifu-line"');
-    expect(logHtml).toContain('T1 Teste: Elena — cura.');
+    expect(logHtml).toContain('T1 Teste: Mina — cura.');
   });
 });
 
