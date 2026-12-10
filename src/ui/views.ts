@@ -134,10 +134,11 @@ function heroBook(l: Lineage) {
 }
 function createView(l: Lineage, ui: UiState) {
   const ancestor = pendingAncestor(l);
+  const logo = ART_READY.includes('IMG_LOGO_BRAVE_ISEKAI') ? `<div class="game-logo"><img src="/art/IMG_LOGO_BRAVE_ISEKAI.webp" alt="Brave Isekai RPG"></div>` : '';
   const intro = ancestor
     ? `${banner('IMG_BANNER_MEMORIAL', t('ui.create.memorial_kicker'), t('ui.create.memorial_title', { name: ancestor.name }), t('ui.create.memorial_text', { age: ancestor.age }), 'moon', 'big memorial')}`
     : banner('IMG_BANNER_SUMMON', t('ui.create.kicker'), t('ui.create.title'), t('ui.create.text'), 'spark', 'big');
-  return `${intro}
+  return `${logo}${intro}
   <div class="prefs-bar">${languagePicker()}${themePicker(ui, true)}</div>
   <form id="create-form">
   ${ancestor ? panel(t('ui.create.lineage'), `<label class="check"><input type="checkbox" name="heir" checked> ${t('ui.create.heir', { name: esc(ancestor.name) })}</label><ul class="benefits">${heirBenefits(ancestor).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="hint">${t('ui.create.no_heir_hint')}</p>`) : ''}

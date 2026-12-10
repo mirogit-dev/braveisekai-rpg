@@ -81,6 +81,7 @@ RESULT_DEFEAT|cena de derrota: espada caída no chão sob chuva suave, sem gore
 RESULT_DRAW|cena de empate: duas lâminas cruzadas em equilíbrio
 RESULT_FLED|cena de fuga: pegadas e poeira numa trilha, capa ao vento
 UI_BRAND_EMBLEM|emblema original de estrela de invocação atravessada por espada fina, azul-marinho, ouro envelhecido e marfim
+LOGO_BRAVE_ISEKAI|logo oficial do jogo em medalhão circular dourado com rubis: herói jovem de cabelo azul, capa vermelha e espada, castelo com cachoeira ao fundo e letra B branca com dragão, fundo transparente
 AVATAR_GALLERY_M01|aventureiro adulto, cabelo castanho escuro, capa verde, couro e tecido, expressão determinada, fundo neutro claro
 AVATAR_GALLERY_F01|aventureira adulta, rabo de cavalo castanho com fita vermelha, traje de viagem funcional, expressão confiante, fundo neutro claro
 AVATAR_GALLERY_N01|aventureiro adulto andrógino, cabelo lilás-prateado, manto roxo com acessórios rúnicos, expressão serena, fundo neutro claro
