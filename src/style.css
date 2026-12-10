@@ -362,6 +362,8 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .backdrop-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
 .art-tag{position:absolute;right:10px;top:8px;font:700 8px ui-monospace,monospace;color:#fff;background:#0007;border-radius:6px;padding:2px 5px}
 .brand-mark img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.game-logo{display:flex;justify-content:center;margin:2px 0 14px}
+.game-logo img{width:180px;height:180px;object-fit:contain;filter:drop-shadow(0 6px 14px #0005)}
 @media(max-width:860px){.service .art.place{width:96px;align-self:center}}
 .art.region{max-height:180px}
 .art.cover{max-width:300px}
