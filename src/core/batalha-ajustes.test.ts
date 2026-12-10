@@ -107,20 +107,42 @@ describe('crítico com efeito próprio', () => {
 
 describe('chip sem confusão e Waifu como carta', () => {
   it('o chip separa a passiva (sempre ativa) do estado da intervenção', () => {
-    const html = arena(replay({ waifu: 'elena' }));
+    const html = arena(replay({ waifu: 'mina' }));
     expect(html).toContain('waifu-chip');
     expect(html).toContain('Passiva');
-    expect(html).toContain('Intervenção pronta');
+    // Quadro do turno 1, Mina a cada 3 turnos: a próxima é no turno 3.
+    expect(html).toContain('Intervenção em 2 turnos');
     expect(html).not.toContain('>Pronta<');
   });
 
   it('na intervenção a Waifu entra como carta jogada sobre o fundo escurecido', () => {
-    const html = arena(replay({ waifu: 'elena', frames: [frame({ waifu: 'elena', text: 'T1 Teste: Elena — cura.' })] }));
+    const html = arena(replay({ waifu: 'mina', frames: [frame({ waifu: 'mina', text: 'T1 Teste: Mina — cura.' })] }));
     expect(html).toContain('waifu-spotlight');
     expect(html).toContain('waifu-card-play');
     expect(html).toContain('Intervenção!');
-    expect(html).toContain('Elena');
-    expect(html).toContain('Intervenção usada');
+    expect(html).toContain('Mina');
+    // Ela acabou de agir no turno 1: a próxima é no turno 4.
+    expect(html).toContain('Intervenção em 3 turnos');
+  });
+
+  it('o chip mostra Pronta no turno do intervalo e a contagem nos outros', () => {
+    // Mina no turno 3, antes de agir: pronta.
+    expect(arena(replay({ waifu: 'mina', frames: [frame({ turn: 3, text: 'T3 Teste: jogada.' })] }))).toContain('Intervenção pronta');
+    // Mina no turno 2: falta 1 turno.
+    expect(arena(replay({ waifu: 'mina', frames: [frame({ turn: 2, text: 'T2 Teste: jogada.' })] }))).toContain('Intervenção em 1 turno');
+    // Mina no turno 4, já agiu no 3 (o quadro com a marca já apareceu): falta 2.
+    const acted = [frame({ turn: 3, waifu: 'mina', text: 'T3 Teste: Mina interveio.' }), frame({ turn: 4, text: 'T4 Teste: jogada.' })];
+    expect(arena(replay({ waifu: 'mina', frames: acted, step: 2 }))).toContain('Intervenção em 2 turnos');
+  });
+
+  it('a Elowen não mostra Pronta no turno do intervalo com HP acima de 30%', () => {
+    // Turno 6, HP 90/100: ela não age — a próxima é no turno 12.
+    const high = arena(replay({ waifu: 'elowen', frames: [frame({ turn: 6, hp: [90, 50], text: 'T6 Teste: jogada.' })] }));
+    expect(high).toContain('Intervenção em 6 turnos');
+    expect(high).not.toContain('Intervenção pronta');
+    // Turno 6, HP 20/100: ela age — pronta.
+    const low = arena(replay({ waifu: 'elowen', frames: [frame({ turn: 6, hp: [20, 50], text: 'T6 Teste: jogada.' })] }));
+    expect(low).toContain('Intervenção pronta');
   });
 });
 

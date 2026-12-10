@@ -22,7 +22,7 @@ function all(): ArtSlot[] {
   for (const x of ['M02', 'F02', 'N02', 'M03', 'F03', 'N03']) add(g1, 'avatar', `IMG_AVATAR_GALLERY_${x}`, 'Criação, ficha do herói e arena');
   for (const x of ['MAGICAL', 'PHYSICAL', 'BLESSED', 'RENEGADE']) add(g1, 'class-768', `IMG_CLASS_${x}`, 'Escolha de classe');
   // Opção 2, Fase 1 (GDD 0.6.20): retratos das 6 Waifus, 768x1024 (3:4).
-  for (const x of ['ELENA', 'SYLPHIE', 'IGNIS_LIA', 'MORGANA', 'FREYA', 'KAELEN']) add(g1, 'portrait-768', `IMG_WAIFU_${x}`, 'Ficha do herói: Companheira');
+  for (const x of ['MINA', 'FENRA', 'KASSIA', 'ELARA', 'ELOWEN', 'BRENNA']) add(g1, 'portrait-768', `IMG_WAIFU_${x}`, 'Ficha do herói: Companheira');
   for (const c of CITIES) add(g1, 'wide', `IMG_CITY_${up(c.name)}`, `Tela Cidade e viagens: ${c.name}`);
   add(g1, 'back', 'IMG_CARD_BACK', 'Abertura da luta');
   add(g1, 'emblem', 'IMG_UI_BRAND_EMBLEM', 'Cabeçalho do jogo');

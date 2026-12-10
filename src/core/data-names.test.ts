@@ -125,9 +125,10 @@ describe('identidade de render (nada visível muda)', () => {
     // Opção 2, Fase 0 (0.6.19): +18 (12 data.species.* + 6 data.element.*).
     // Opção 2, Fase 1 (0.6.20): +25 (1 data.element.luz + 24 data.waifu.*).
     // Opção 2, Fase 4 (0.6.23): +7 (4 data.contract.* + 3 data.governance.*.name).
-    expect(count(pt)).toBe(624);
-    expect(count(en)).toBe(624);
-    expect(count(es)).toBe(624);
+    // Renomeação das Waifus (0.6.32): +36 (6 data.waifu.*.title, 12 data.waifu.*.lore.p* e 18 data.waifu.*.line*).
+    expect(count(pt)).toBe(660);
+    expect(count(en)).toBe(660);
+    expect(count(es)).toBe(660);
   });
 });
 
@@ -516,7 +517,8 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
     // Opção 2, Fase 0 (0.6.19): +18 (12 data.species.* + 6 data.element.*).
     // Opção 2, Fase 1 (0.6.20): +25 (1 data.element.luz + 24 data.waifu.*).
     // Opção 2, Fase 4 (0.6.23): +7 (4 data.contract.* + 3 data.governance.*.name).
-    expect(dataKeys(pt)).toHaveLength(624);
+    // Renomeação das Waifus (0.6.32): +36 (6 data.waifu.*.title, 12 data.waifu.*.lore.p* e 18 data.waifu.*.line*).
+    expect(dataKeys(pt)).toHaveLength(660);
     // "Supernova" tem a mesma grafia em EN e PT (cognato legítimo).
     // Opção 2, Fase 0: "Slime", "Goblin" e "Elemental" também são iguais.
     // Opção 2, Fase 1: os 6 nomes de Waifu são nomes próprios, iguais em EN.
@@ -527,12 +529,12 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
       'data.species.slime',
       'data.stat.atk',
       'data.stat.xp',
-      'data.waifu.elena.name',
-      'data.waifu.freya.name',
-      'data.waifu.ignis_lia.name',
-      'data.waifu.kaelen.name',
-      'data.waifu.morgana.name',
-      'data.waifu.sylphie.name',
+      'data.waifu.brenna.name',
+      'data.waifu.elara.name',
+      'data.waifu.elowen.name',
+      'data.waifu.fenra.name',
+      'data.waifu.kassia.name',
+      'data.waifu.mina.name',
     ]);
     // Cognatos PT/ES verificados um a um (grafia idêntica e correta em ES)
     // + as siglas neutras; qualquer outro valor igual ao PT é vazamento.
@@ -625,18 +627,18 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
       'data.species.slime',
       'data.stat.atk',
       'data.stat.xp',
-      'data.waifu.elena.name',
-      'data.waifu.elena.role',
-      'data.waifu.freya.name',
-      'data.waifu.freya.role',
-      'data.waifu.ignis_lia.name',
-      'data.waifu.ignis_lia.role',
-      'data.waifu.kaelen.name',
-      'data.waifu.kaelen.role',
-      'data.waifu.morgana.name',
-      'data.waifu.morgana.role',
-      'data.waifu.sylphie.name',
-      'data.waifu.sylphie.role',
+      'data.waifu.brenna.name',
+      'data.waifu.brenna.role',
+      'data.waifu.elara.name',
+      'data.waifu.elara.role',
+      'data.waifu.elowen.name',
+      'data.waifu.elowen.role',
+      'data.waifu.fenra.name',
+      'data.waifu.fenra.role',
+      'data.waifu.kassia.name',
+      'data.waifu.kassia.role',
+      'data.waifu.mina.name',
+      'data.waifu.mina.role',
     ]);
   });
 

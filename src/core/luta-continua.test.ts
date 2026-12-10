@@ -61,12 +61,12 @@ describe('startContinuousFight: guardas', () => {
   });
 
   it('fotografa deck, postura, Waifu e estado no início; duração trava em 6 h', () => {
-    const h = hero({ waifu: 'elena', battlePosture: 'ambitious' });
+    const h = hero({ waifu: 'mina', battlePosture: 'ambitious' });
     const f = startContinuousFight(h, 'slime_azul', 999, T0);
     expect(f.idleFight).toMatchObject({
       monster: 'slime_azul', city: 'Verena', startedAt: T0, duration: 360,
       baseHp: 1200, baseMana: 300, baseLevel: 0, baseXp: 0,
-      deck: Array(20).fill('basic_01_strike'), posture: 'ambitious', waifu: 'elena',
+      deck: Array(20).fill('basic_01_strike'), posture: 'ambitious', waifu: 'mina',
     });
   });
 });
@@ -147,10 +147,10 @@ describe('previewFight: a sequência', () => {
   });
 
   it('Waifu participa mas não ganha afinidade (D5)', () => {
-    const f = startContinuousFight(archmage({ waifu: 'elena', waifuAffinity: { elena: 2 } }), 'slime_azul', 360, T0);
+    const f = startContinuousFight(archmage({ waifu: 'mina', waifuAffinityPoints: { mina: 500 } }), 'slime_azul', 360, T0);
     const r = previewFight(f, T0 + 15 * 60_000);
     expect(r.wins).toBe(1);
-    expect(r.character.waifuAffinity).toEqual({ elena: 2 });
+    expect(r.character.waifuAffinityPoints).toEqual({ mina: 500 });
   });
 });
 

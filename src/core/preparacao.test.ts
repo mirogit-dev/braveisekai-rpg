@@ -92,15 +92,19 @@ describe('postura de batalha', () => {
 
   it('a intervenção da Waifu NÃO segue a postura do herói', () => {
     // Só a intervenção causa dano aqui: os dois decks são só Fumaça de Fuga
-    // (sem dano, sem barreira). Ignis-Lia, Nv 20, Poder 10, afinidade 1:
-    // dano 20×9,6 + 10×10,8 = 300 no turno 8 + Queimadura 32/turno × 3 = 96.
-    const c = { ...hero(), level: 20, power: 10, hp: 1000, maxHp: 1000, mana: 10000, maxMana: 10000, waifu: 'ignis_lia', deck: Array(20).fill(smoke.id) };
-    const foe = (): Fighter => makeFighter({ name: 'Alvo', hp: 1190, maxHp: 1190, mana: 10000, maxMana: 10000, power: 10, resistance: 10, luck: 0, deck: Array(20).fill(smoke) });
+    // (sem dano, sem barreira). Elara, Nv 20, Poder 10, afinidade 1, a cada
+    // 7 turnos (ritmo novo, 0.6.32): 7 intervenções nos turnos 7, 14, 21,
+    // 28, 35, 42 e 49 — dano 20×9,6 + 10×10,8 = 300 cada (7×300 = 2100) +
+    // Queimadura 32/turno × 3 por intervenção (20 ticks no total: 6×3 +
+    // 2 da última, que queima nos turnos 49 e 50 — o tick cai no
+    // `startTurn` do alvo, no mesmo turno da aplicação = 640). Total 2740.
+    const c = { ...hero(), level: 20, power: 10, hp: 1000, maxHp: 1000, mana: 10000, maxMana: 10000, waifu: 'elara', deck: Array(20).fill(smoke.id) };
+    const foe = (): Fighter => makeFighter({ name: 'Alvo', hp: 100000, maxHp: 100000, mana: 10000, maxMana: 10000, power: 10, resistance: 10, luck: 0, deck: Array(20).fill(smoke) });
     for (const posture of ['balanced', 'ambitious'] as const) {
       const result = simulate(playerFighter(c, slime, posture), foe(), noCrit);
       expect(result.outcome).toBe('draw');
       expect(result.turns).toBe(50);
-      expect(result.frames[result.frames.length - 1].hp[1]).toBe(794);
+      expect(result.frames[result.frames.length - 1].hp[1]).toBe(97260);
     }
   });
 
