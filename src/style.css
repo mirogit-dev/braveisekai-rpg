@@ -296,8 +296,8 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
  .scene{grid-template-columns:1fr}.toast{left:14px;right:14px;margin:auto}
 }
 @media(max-width:560px){
- /* Versão do GDD na topbar (0.6.34): no celular some o nome do jogo e o
-  * "BETA 0.7 · " — fica só "rev. 0.6.34" ao lado do emblema, para caber. */
+ /* Versão do GDD na topbar (0.6.39): no celular some o nome do jogo e o
+  * "BETA 0.7 · " — fica só "rev. 0.6.39" ao lado do emblema, para caber. */
  .brand span:last-child b{display:none}.brand .topbar-ver{display:none}.banner{padding:20px}.panel{padding:15px}
  .hero{gap:14px;padding:14px}.hero .art{width:96px}
  .vitals{grid-template-columns:1fr;gap:6px}
@@ -362,6 +362,8 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .backdrop-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
 .art-tag{position:absolute;right:10px;top:8px;font:700 8px ui-monospace,monospace;color:#fff;background:#0007;border-radius:6px;padding:2px 5px}
 .brand-mark img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.game-logo{display:flex;justify-content:center;margin:2px 0 14px}
+.game-logo img{width:180px;height:180px;object-fit:contain;filter:drop-shadow(0 6px 14px #0005)}
 @media(max-width:860px){.service .art.place{width:96px;align-self:center}}
 .art.region{max-height:180px}
 .art.cover{max-width:300px}
