@@ -28,7 +28,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
 .topbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px clamp(12px,3vw,32px);background:var(--card);border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--violet),var(--pink),var(--gold)) 1}
 .brand{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:left;min-width:0}
 .brand b{display:block;font-size:19px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
-.brand small{display:block;font-size:10px;letter-spacing:.14em}
+.brand small{display:block;font-size:10px;letter-spacing:.14em;white-space:nowrap}
 .brand-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:var(--grad);color:#fff;font-size:20px;transform:rotate(-6deg);box-shadow:var(--shadow)}
 .top-actions{display:flex;gap:8px;align-items:center}
 .wallet,.icon-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;min-width:40px;padding:0 10px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
@@ -296,7 +296,9 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
  .scene{grid-template-columns:1fr}.toast{left:14px;right:14px;margin:auto}
 }
 @media(max-width:560px){
- .brand span:last-child{display:none}.banner{padding:20px}.panel{padding:15px}
+ /* Versão do GDD na topbar (0.6.34): no celular some o nome do jogo e o
+  * "BETA 0.7 · " — fica só "rev. 0.6.34" ao lado do emblema, para caber. */
+ .brand span:last-child b{display:none}.brand .topbar-ver{display:none}.banner{padding:20px}.panel{padding:15px}
  .hero{gap:14px;padding:14px}.hero .art{width:96px}
  .vitals{grid-template-columns:1fr;gap:6px}
  .form-grid,.services{grid-template-columns:1fr}

@@ -1408,3 +1408,20 @@ Aqui estão as respostas do questionário anterior:
 **Documentação:** GDD 0.6.33 (cabeçalho, histórico, bloco novo da Caçar em telas), CHANGELOG, GDD_GAPS, `LOG_images.txt` sem alteração (sem arte nova) e este log.
 
 **Status:** branch `feature/cacar-telas-divididas`, sem merge e sem PR — implementação completa (10/12/2026), aguardando o envio ao GitHub (o push fica para depois, com o Pablo) e a decisão dele sobre PR/merge. Teste ao vivo no jogo (incl. visual em celular) fica para o Pablo, como nos itens anteriores.
+## Versão do GDD no rodapé e na topbar (GDD 0.6.34) (10/12/2026)
+
+**Pedido do Pablo:** mostrar sempre a versão do GDD ("mostre sempre a versão do GDD") — depois, ao ver que o rodapé do jogo não mostrava a revisão, ele pediu o merge que faltava ("Faz o Merge que faltou"). A branch `fix/versao-exibida` (commit `03911fd`, 09/12/2026) tinha só o rodapé, com a revisão 0.6.29, e nunca tinha sido testada, enviada ou mergeada.
+
+**O que foi feito:** rebase da branch sobre a main `b0d4e67d` (Caçar em telas mergeada, GDD 0.6.33) — conflitos só nos dois docs (CHANGELOG e este log), resolvidos mantendo o conteúdo da main e reescrevendo as entradas para 0.6.34; código (`version.ts`, `views.ts`, i18n) mesclou sem conflito. Revisão atualizada 0.6.29 → 0.6.34 (`GDD_REVISION` em `src/core/version.ts`, com comentário de que deve ser atualizada junto com o cabeçalho do GDD a cada revisão nova). O rodapé passa a exibir "Brave Isekai RPG · BETA 0.7 · rev. 0.6.34 · Progresso salvo neste navegador" nos 3 idiomas (chave `ui.footer`, já com `{revision}`). **Novo:** a topbar também exibe a revisão — "BETA 0.7 · rev. 0.6.34" ao lado do nome do jogo (`src/ui/views.ts`, `<small>` da marca, com o "BETA 0.7 · " num span `.topbar-ver`); no celular (≤560px) o nome do jogo e o "BETA 0.7 · " somem (CSS `.brand span:last-child b` e `.brand .topbar-ver`), ficando só "rev. 0.6.34" ao lado do emblema, para caber — antes, o celular escondia o texto inteiro da marca. `white-space:nowrap` no `.brand small` para a versão não quebrar de linha.
+
+**O que não muda:** `VERSION` continua `'BETA 0.7'`; título, manifest, `package.json` e cache do `sw.js` não mudam. Sem mudança de save ou de mecânica; nenhuma chave i18n criada ou removida (1224 por idioma, paridade mantida — "rev." é igual nos 3 idiomas).
+
+**Testes:** arquivo novo `src/core/versao-exibida.test.ts` (3 testes: constantes `VERSION`/`GDD_REVISION`, rodapé com a revisão nos 3 idiomas por render, topbar com a revisão e o span `.topbar-ver` nos 3 idiomas). Total: **583 passando** (580 da main `b0d4e67d` + 3 novos); `npm run build` OK.
+
+**Arte:** sem arte nova — `LOG_images.txt` sem alteração.
+
+**Documentação:** GDD 0.6.34 (cabeçalho, histórico, bloco novo da versão exibida), CHANGELOG, GDD_GAPS, este log. `LOG_images.txt` sem alteração (sem arte nova).
+
+**Atenção — colisão de revisão:** a branch do logo (`feature/logo-brave-isekai`, não mergeada) também usa 0.6.34 nos docs dela — ela precisa ser renumerada para 0.6.35 no merge dela.
+
+**Status:** branch `fix/versao-exibida`, sem merge e sem PR — rebase + atualização + topbar feitos (10/12/2026), aguardando o envio ao GitHub (o push fica para depois, com o Pablo) e o merge autorizado por ele. Teste ao vivo no jogo (incl. visual do rodapé e da topbar no celular, nos 3 idiomas) fica para o Pablo, como nos itens anteriores.

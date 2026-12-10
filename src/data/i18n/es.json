@@ -945,7 +945,7 @@
   "ui.deck.tab_companion": "Compañera",
   "ui.deck.tab_preparation": "Preparación",
   "ui.deck.title": "Tu Deck",
-  "ui.footer": "Brave Isekai RPG · {version} · Progreso guardado en este navegador",
+  "ui.footer": "Brave Isekai RPG · {version} · rev. {revision} · Progreso guardado en este navegador",
   "ui.guild.abandon": "Abandonar",
   "ui.guild.accept": "Aceptar",
   "ui.guild.active": "Contratos activos: {active}/{limit}. El tablón se renueva cada 6 horas.",
