@@ -219,7 +219,10 @@ describe('Caçar: UI da luta contínua (render)', () => {
 
   it('com o alvo escolhido: painel de início com duração e o aviso sem parada', () => {
     const html = page(hero(), ui('cacar', '', 'slime_azul'));
-    expect(html).toContain('Luta contínua: Slime Azul');
+    expect(html).toContain('Luta contínua');
+    expect(html).toContain('<b>Slime Azul</b>');
+    expect(html).toContain('fc-head');
+    expect(html).toContain('fc-tiles two');
     expect(html).toContain('id="fight-duration"');
     expect(html).toContain('data-action="start-fight"');
     expect(html).toContain('Começar luta contínua');
