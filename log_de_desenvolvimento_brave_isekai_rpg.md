@@ -1452,3 +1452,22 @@ Aqui estão as respostas do questionário anterior:
 **Atenção — commit direto do Pablo na main (`7d7ca93`, 10/12/2026, 17:20):** ele trocou o banner e o retrato da Deusa direto na main, sem PR e sem documentação nos 5 arquivos. A branch das Skins foi rebasada para essa main antes de começar o código (só 2 arquivos binários, sem conflito de código). A troca da Deusa fica registrada em `GDD_GAPS.md` como pendente de documentação.
 
 **Status:** branch `feature/waifus-skins`, sem merge e sem PR — implementação completa (10/12/2026), aguardando o envio ao GitHub (o push fica para depois, com o Pablo) e o merge autorizado por ele. Teste ao vivo no jogo (incl. visual das skins e da Guilda no celular, nos 3 idiomas) fica para o Pablo, como nos itens anteriores.
+
+
+## Correção do layout do modal "Conhecer" (GDD 0.6.38) (10/12/2026)
+
+**Pedido do Pablo:** ele achou o bug no teste ao vivo no PC, logo depois do merge das Skins ("Achei um bug na tela conhecer") e autorizou corrigir e mergear ("Corrige e faz o merge").
+
+**O bug:** o banner de lore da Waifu (botão "Conhecer" no detalhe da Companheira) renderizava em 2 colunas — a lore ficava espremida numa coluna de ~96px, uma palavra por linha, com o resto vazio à direita (confirmado nos 2 prints do Pablo: o começo da lore na coluna larga da direita, a continuação na coluna estreita da esquerda, e o mesmo padrão em Passiva/Intervenção). Causa: a seção do modal tem as classes `modal waifu-card`, e o estilo do card da lista (`.waifu-card`, `display:grid; grid-template-columns:96px minmax(0,1fr)`, linha 422 de `src/style.css`) vem depois de `.modal` (linha 172) com a mesma especificidade (0,1,0), então vence e transforma o modal numa grade de 2 colunas — cada par de filhos cai lado a lado (título+retrato, título+chips, Skin+lore[0], lore[1]+Passiva, Intervenção+afinidade). Bug PREEXISTENTE às Skins: já estava assim na main `7d7ca93` (o modal já usava a classe `waifu-card` desde 0.6.32); as Skins só adicionaram a linha "Skin: Padrão".
+
+**O que foi feito (branch `fix/modal-conhecer-colunas`, a partir da main `15664c0` — Skins mergeadas, GDD 0.6.36):** só CSS, 1 regra em `src/style.css`, junto às demais regras `.modal.waifu-card`: `.modal.waifu-card{display:flex;flex-direction:column;align-items:stretch;padding:22px;border-radius:26px;box-shadow:0 30px 80px #0008}` — especificidade 0,2,0 vence `.waifu-card` e `.modal`, devolvendo ao modal a coluna única e restaurando o padding, o raio e a sombra do modal. O `align-items:stretch` é necessário porque `.waifu-card` traz `align-items:start`, que encolheria os filhos. Nenhuma mudança no markup (`views.ts`) nem na classe do modal. Revisão atualizada 0.6.36 → 0.6.38 (`GDD_REVISION` em `src/core/version.ts`, com o comentário atualizado — o comentário ainda dizia 0.6.34, desatualizado desde o rodapé).
+
+**O que não muda:** sem mudança de mecânica ou de save; nenhuma chave i18n criada ou removida (1300 por idioma, paridade mantida); sem arte nova — `LOG_images.txt` sem alteração.
+
+**Testes:** sem teste novo — a correção é só CSS; `versao-exibida.test.ts` atualizado para 0.6.38 (nome do teste, asserção de `GDD_REVISION` e checagem de "rev. 0.6.38" no rodapé). Total: **605 passando** (605 da main `15664c0`); `npm run build` OK.
+
+**Documentação:** GDD 0.6.38 (cabeçalho, histórico), CHANGELOG, GDD_GAPS, este log. `LOG_images.txt` sem alteração (sem arte nova).
+
+**Atenção — cadeia de revisões:** a 0.6.37 é do logo (`feature/logo-brave-isekai`) — outro chat tomou o número enquanto este trabalho estava parado aguardando a autorização do Pablo para continuar no clone (a verificação de risco de execução do ambiente bloqueou o clone novo); esta correção fica com 0.6.38, sem colisão.
+
+**Status:** branch `fix/modal-conhecer-colunas`, sem merge e sem PR — correção completa (10/12/2026), aguardando o envio ao GitHub (o push fica para depois, com o Pablo) e o merge autorizado por ele. Teste ao vivo no jogo (modal "Conhecer" no PC e no celular, nos 3 idiomas) fica para o Pablo, como nos itens anteriores.
