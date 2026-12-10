@@ -13,7 +13,7 @@ import type { WorkPosture } from '../core/types';
 import { RANKS, SCROLLS, board, categoryOf, contractById, contractLimit, nextPromotion, progressOf, refreshFee, type Contract } from '../core/guild';
 import { LANGUAGES, LANGUAGE_LABELS, getLanguage, locale, t } from '../core/i18n';
 import { THEMES, type ThemeId } from '../core/themes';
-import { VERSION } from '../core/version';
+import { GDD_REVISION, VERSION } from '../core/version';
 import { YEAR_MS, deathAt, heirBenefits, maxAge, pendingAncestor, warningAges } from '../core/lineage';
 import { ART_READY } from '../data/art';
 import { cardId, itemId, jobId, monsterId } from '../data/art-slots';
@@ -106,7 +106,7 @@ const vitals = (c: Character) => `<section class="vitals">${bar('hp', c.hp, c.ma
 
 function topbar(c: Character | null, ui: UiState) {
   const unread = c?.notices.filter((n) => !n.read) ?? [];
-  return `<header class="topbar"><button class="brand" data-page="personagem"><span class="brand-mark">${ART_READY.includes('IMG_UI_BRAND_EMBLEM') ? '<img src="/art/IMG_UI_BRAND_EMBLEM.webp" alt="">' : icon('spark')}</span><span><b>Brave Isekai</b><small>${VERSION}</small></span></button><div class="top-actions">
+  return `<header class="topbar"><button class="brand" data-page="personagem"><span class="brand-mark">${ART_READY.includes('IMG_UI_BRAND_EMBLEM') ? '<img src="/art/IMG_UI_BRAND_EMBLEM.webp" alt="">' : icon('spark')}</span><span><b>Brave Isekai</b><small><span class="topbar-ver">${VERSION} · </span>rev. ${GDD_REVISION}</small></span></button><div class="top-actions">
   ${c ? `<button class="wallet" data-modal="wallet" aria-label="${t('ui.aria.wallet')}">${icon('coin')}<b>${shortGold(c.gold)}</b></button><button class="icon-btn ${unread.some((n) => n.priority === 3) ? 'alert' : ''}" data-modal="notices" aria-label="${t('ui.aria.notices')}">${icon('bell')}${unread.length ? `<sup>${unread.length > 99 ? '99+' : unread.length}</sup>` : ''}</button>` : ''}
   <button class="icon-btn" data-modal="settings" aria-label="${t('ui.aria.settings')}">${icon('gear')}</button></div></header>`;
 }
@@ -677,5 +677,5 @@ function modalView(c: Character | null, ui: UiState) {
 export function page(c: Character | null, ui: UiState) {
   const views: Record<string, (c: Character, ui: UiState) => string> = { personagem: characterView, deck: deckView, inventario: inventoryView, cidade: cityView, cacar: huntView, trabalhar: workView, guilda: guildView };
   const nav = NAV.map(([id, g]) => `<button class="${ui.page === id ? 'active' : ''}" data-page="${id}">${icon(g)}<span>${t(NAV_LABEL[id])}</span></button>`).join('');
-  return `${topbar(c, ui)}<div class="layout ${c ? '' : 'solo'}">${c ? `<nav class="nav">${nav}</nav>` : ''}<main class="content">${c ? (views[ui.page] ?? characterView)(c, ui) : createView(ui.lineage, ui)}<footer>${t('ui.footer', { version: VERSION })}</footer></main></div>${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}${modalView(c, ui)}`;
+  return `${topbar(c, ui)}<div class="layout ${c ? '' : 'solo'}">${c ? `<nav class="nav">${nav}</nav>` : ''}<main class="content">${c ? (views[ui.page] ?? characterView)(c, ui) : createView(ui.lineage, ui)}<footer>${t('ui.footer', { version: VERSION, revision: GDD_REVISION })}</footer></main></div>${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}${modalView(c, ui)}`;
 }
