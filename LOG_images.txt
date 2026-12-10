@@ -11,8 +11,8 @@ COMO USAR (para a IA que vai gerar as imagens)
 COMO INTEGRAR (para o programador)
 Salvar em public/art/<ID>.webp e incluir o ID em src/data/art.ts (ART_READY). Os testes conferem os dois.
 
-RESUMO: 353 espaços de imagem | 353 entregues | 0 pendentes
-- 1. Personagem, cidades e identidade: 24 (0 pendentes)
+RESUMO: 359 espaços de imagem | 359 entregues | 0 pendentes
+- 1. Personagem, cidades e identidade: 30 (0 pendentes)
 - 2. Monstros e oponentes: 34 (0 pendentes)
 - 3. Regiões, lugares e telas: 45 (0 pendentes)
 - 4. Itens: 55 (0 pendentes)
@@ -157,6 +157,48 @@ ARQUIVO: IMG_WAIFU_BRENNA.webp
 ONDE APARECE: Ficha do herói: Companheira
 TAMANHO: 768x1024 (3:4)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Brenna, mulher adulta impulsiva de cabelos longos ruivos e olhos vermelhos, traje branco, vinho e dourado de aventureira com detalhes em metal leve, sabre embainhado na cintura, braços cruzados, expressão confiante e desafiadora. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_WAIFU_MINA_SKIN_COELHA
+STATUS: ENTREGUE
+ARQUIVO: IMG_WAIFU_MINA_SKIN_COELHA.webp
+ONDE APARECE: Companheira: skin desbloqueada por missão na Guilda
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Mina, mulher adulta provocadora de cabelos rosa soltos e olhos vinho, pijama rosa de coelha com orelhas, sininho e babados, depois do último turno na taverna, expressão sonolenta e travessa. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_WAIFU_MINA_SKIN_SAMURAI
+STATUS: ENTREGUE
+ARQUIVO: IMG_WAIFU_MINA_SKIN_SAMURAI.webp
+ONDE APARECE: Companheira: skin desbloqueada por missão na Guilda
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Mina, mulher adulta provocadora de cabelos rosa em rabo de cavalo alto e olhos vinho, armadura leve de samurai em tons de vinho e branco sobre o avental, katana embainhada na cintura, cerejeiras ao fundo, servindo chá entre um combate e outro. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_WAIFU_MINA_SKIN_VERAO
+STATUS: ENTREGUE
+ARQUIVO: IMG_WAIFU_MINA_SKIN_VERAO.webp
+ONDE APARECE: Companheira: skin desbloqueada por missão na Guilda
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Mina, mulher adulta provocadora de cabelos rosa soltos e olhos vinho, biquíni com laço e babados brancos na praia de Kaelis, sorriso travesso e aberto, bolsa de couro na cintura. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_WAIFU_ELOWEN_SKIN_CYBERPUNK
+STATUS: ENTREGUE
+ARQUIVO: IMG_WAIFU_ELOWEN_SKIN_CYBERPUNK.webp
+ONDE APARECE: Companheira: skin desbloqueada por missão na Guilda
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Elowen, mulher adulta elfa serena de cabelos prateados com mechas verdes, orelhas pontudas e olhos vermelhos suaves, flor branca no cabelo, traje de neon ciano e magenta com espada de energia verde, torres de neon ao fundo, sorriso sereno. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_WAIFU_ELOWEN_SKIN_NATAL
+STATUS: ENTREGUE
+ARQUIVO: IMG_WAIFU_ELOWEN_SKIN_NATAL.webp
+ONDE APARECE: Companheira: skin desbloqueada por missão na Guilda
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Elowen, mulher adulta elfa serena de cabelos prateados com mechas verdes, orelhas pontudas e olhos vermelhos suaves, flor branca no cabelo, traje vermelho e branco de inverno com capa, presentes embrulhados à mão nos braços, sorriso sereno. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_WAIFU_ELOWEN_SKIN_VERAO
+STATUS: ENTREGUE
+ARQUIVO: IMG_WAIFU_ELOWEN_SKIN_VERAO.webp
+ONDE APARECE: Companheira: skin desbloqueada por missão na Guilda
+TAMANHO: 768x1024 (3:4)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: Elowen, mulher adulta elfa serena de cabelos prateados com mechas verdes, orelhas pontudas e olhos vermelhos suaves, flor branca no cabelo, biquíni verde com a flor do seu povo e robe leve na praia de Kaelis, tomo sagrado verde na sombra ao lado, sorriso sereno. Composição: Personagem centralizada, da cintura para cima, fundo suave. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
 
 IMG_CITY_VERENA
 STATUS: ENTREGUE

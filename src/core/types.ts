@@ -75,6 +75,15 @@ export interface Character {
    * o save. */
   waifu?: string;
   waifuAffinityPoints?: Record<string, number>;
+  /** Skins das Waifus (GDD 0.6.36): `waifuSkins` guarda as skins
+   * desbloqueadas por Waifu (a Padrão não entra — já vem); `waifuSkin`
+   * guarda a skin equipada por Waifu ('padrao' quando ausente);
+   * `waifuMissions` guarda as missões de skin aceitas, com o progresso
+   * (0–alvo; concluir tira do mapa e desbloqueia a skin). Saves antigos
+   * sem os campos = só Padrão, sem quebra de save. */
+  waifuSkins?: Record<string, string[]>;
+  waifuSkin?: Record<string, string>;
+  waifuMissions?: Record<string, number>;
   /** Postura de batalha escolhida na tela de Caçar (Opção 2, Fase 2 — GDD
    * 0.6.21): persiste no save; sem o campo = Equilibrado. 3 presets de deck
    * (cada um é um deck válido de 1–20 cartas); sem os campos = sem presets.

@@ -5,6 +5,7 @@ import { CARD_BY_ID, CITIES, GODDESS_BONUSES, TOTAL_XP_TO_100, emptyStats, maxHp
 import { CONTRACTS, RANKS } from './guild';
 import { findMonsterById } from './monsters';
 import { AFFINITY_MAX_POINTS, AFFINITY_THRESHOLDS, MAX_AFFINITY, WAIFU_IDS, WAIFU_ID_MAP } from './waifus';
+import { validWaifuMissions, validWaifuSkin, validWaifuSkins } from './skins';
 const KEY = 'brave-isekai-save';
 /** Nome histórico, da v2: NÃO renomear — backups já guardados usam esta
  * chave (o save atual é v4) e renomear órfã os backups existentes. */
@@ -159,6 +160,12 @@ export function migrate(data: any): SaveData {
     // afinidade antiga em estrelas vira pontos do patamar (0.6.32).
     waifu: typeof old.waifu === 'string' && (WAIFU_IDS as string[]).includes(((WAIFU_ID_MAP as Record<string, string>)[old.waifu] ?? old.waifu)) ? ((WAIFU_ID_MAP as Record<string, string>)[old.waifu] ?? old.waifu) : undefined,
     waifuAffinityPoints: waifuAffinityPoints(old),
+    // Skins das Waifus (GDD 0.6.36): desbloqueadas, equipada e missões
+    // aceitas validadas; saves antigos sem os campos = só Padrão (sem
+    // quebra de save); valores inválidos somem.
+    waifuSkins: validWaifuSkins(old.waifuSkins),
+    waifuSkin: validWaifuSkin(old.waifuSkin),
+    waifuMissions: validWaifuMissions(old.waifuMissions),
     // Preparação de batalha (Opção 2, Fase 2): postura e presets validados;
     // saves antigos sem os campos = Equilibrado e sem presets (sem quebra).
     battlePosture: (BATTLE_POSTURES as readonly string[]).includes(old.battlePosture) ? old.battlePosture : undefined,

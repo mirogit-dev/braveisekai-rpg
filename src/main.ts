@@ -5,13 +5,14 @@ import { closeIfa, syncIfa, tickIfa, toggleIfa } from './ui/ifa';
 import { milestones } from './core/events';
 import { LANGUAGE_KEY, getLanguage, initLanguage, isLanguage, setLanguage, t } from './core/i18n';
 import { THEME_KEY, isTheme, readTheme, storeTheme } from './core/themes';
-import { itemName, resolveParams } from './core/data-names';
+import { itemName, resolveParams, skinMissionTitle, skinName, waifuName } from './core/data-names';
 import { CURRENT_VERSION, SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage, loadSave, migrate, readLineage, saveCharacter, saveLineage } from './core/save';
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
 import { rematchBlock } from './core/combat';
 import { findMonsterById } from './core/monsters';
 import { clearWaifu, selectWaifu } from './core/waifus';
+import { acceptSkinMission, completeSkinMission, equipSkin, missionById, waifuSkinOf } from './core/skins';
 import { waifuLine } from './core/data-names';
 import { loadDeckPreset, saveDeckPreset, setBattlePosture } from './core/preparation';
 import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
@@ -145,7 +146,7 @@ function beginFight(target: string, kind: 'hunt' | 'exam' | 'duel') {
   const r = hunt(cc, target, kind === 'exam');
   update(r.character);
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  ui.replay = { monster: target, avatar: cc.avatar, waifu: cc.waifu, kind, rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
+  ui.replay = { monster: target, avatar: cc.avatar, waifu: cc.waifu, waifuSkin: cc.waifu ? waifuSkinOf(cc, cc.waifu) : undefined, kind, rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
   ui.modal = 'combat';
   ui.huntPrep = undefined;
   ui.huntConfirm = undefined;
@@ -174,8 +175,9 @@ function handle(el: HTMLElement) {
     storeTheme(d.theme);
     return;
   }
-  if (d.page) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; if (d.page === 'cacar') return goToHuntHome(); return goTo(d.page); }
+  if (d.page) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; if (d.guildTab === 'board' || d.guildTab === 'people') ui.guildTab = d.guildTab; if (d.page === 'cacar') return goToHuntHome(); return goTo(d.page); }
   if (d.deckTab) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; return; }
+  if (d.guildTab) { if (d.guildTab === 'board' || d.guildTab === 'people') ui.guildTab = d.guildTab; return; }
   if (d.close !== undefined) return closeModal();
   if (d.deckFilter) { ui.deckFilter = d.deckFilter; return; }
   if (d.replay && ui.replay) {
@@ -197,7 +199,7 @@ function handle(el: HTMLElement) {
       const r = hunt(cc, target, false);
       update(r.character);
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      ui.replay = { monster: target, avatar: cc.avatar, waifu: cc.waifu, kind: 'hunt', rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
+      ui.replay = { monster: target, avatar: cc.avatar, waifu: cc.waifu, waifuSkin: cc.waifu ? waifuSkinOf(cc, cc.waifu) : undefined, kind: 'hunt', rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
       ui.modal = 'combat';
       return playReplay();
     }
@@ -228,8 +230,18 @@ function handle(el: HTMLElement) {
   if (d.add) return update({ ...c, deck: addCardToDeck(c.deck, d.add, c.level) });
   if (d.remove) return update({ ...c, deck: removeCardFromDeck(c.deck, Number(d.remove)) });
   if (d.attribute) return update(spendAttributePoint(c, d.attribute as 'power' | 'resistance' | 'luck'));
-  if (d.waifuRemove !== undefined) { ui.waifuSay = undefined; return update(clearWaifu(c)); }
-  if (d.waifu) { ui.waifuSay = undefined; return update(selectWaifu(c, d.waifu)); }
+  if (d.waifuRemove !== undefined) { ui.waifuSay = undefined; update(clearWaifu(c)); return ping(t('ui.toast.waifu_removed')); }
+  if (d.waifu) { ui.waifuSay = undefined; update(selectWaifu(c, d.waifu)); return ping(t('ui.toast.waifu_chosen', { name: waifuName(d.waifu) })); }
+  // Skins das Waifus (GDD 0.6.36): detalhe da Waifu, pré-visualização e
+  // equipamento da skin, missões da Guilda (aceitar/concluir) e o atalho
+  // "Ver a skin" da missão (abre o detalhe já na skin).
+  if (d.waifuDetail) { ui.waifuDetail = d.waifuDetail; ui.waifuSkinPreview = undefined; ui.waifuSay = undefined; return; }
+  if (d.waifuDetailBack !== undefined) { ui.waifuDetail = undefined; ui.waifuSkinPreview = undefined; ui.waifuSay = undefined; return; }
+  if (d.skinPreview) { ui.waifuSkinPreview = d.skinPreview; return; }
+  if (d.skinEquip && ui.waifuDetail) { const id = ui.waifuDetail; update(equipSkin(c, id, d.skinEquip)); return ping(t('ui.toast.skin_equipped', { skin: skinName(id, d.skinEquip), name: waifuName(id) })); }
+  if (d.skinMissionAccept) { update(acceptSkinMission(c, d.skinMissionAccept)); return ping(t('ui.toast.skin_mission_accepted', { title: skinMissionTitle(d.skinMissionAccept), name: waifuName(missionById(d.skinMissionAccept)!.waifuId) })); }
+  if (d.skinMissionComplete) { const m = missionById(d.skinMissionComplete)!; update(completeSkinMission(c, d.skinMissionComplete)); return ping(t('ui.toast.skin_mission_done', { skin: skinName(m.waifuId, m.skinId), name: waifuName(m.waifuId) })); }
+  if (d.skinView) { const [wid, sid] = d.skinView.split(':'); ui.waifuDetail = wid; ui.waifuSkinPreview = sid; ui.waifuSay = undefined; ui.deckTab = 'companion'; return goTo('deck'); }
   if (d.waifuSay) {
     // Efeito de clique na Waifu (0.6.32): fala aleatória, sem custo, sem
     // afinidade e sem efeito em combate. Na aba Companheira o balão + brilho

@@ -98,6 +98,20 @@
 // `ui.hunt.scout_drop` em EN ("Drop" é termo do jogo, como `ui.ifa.drops`)
 // e `ui.hunt.prep_continue`, `ui.hunt.prep_deck_cards` e `ui.hunt.prep_mode`
 // em ES (cognatos legítimos: "Continuar", "{count}/20 cartas", "Modo").
+// 1300 após as Skins das Waifus (0.6.36): saldo +76 — 77 chaves novas
+// (38 `data.*`: 26 `data.waifu.*.skin.*` — 18 de Mina/Elowen + 8 da
+// Padrão das outras 4, que o card e o detalhe exibem — e 12
+// `data.skin_mission.*`; 39 `ui.skins.*`/`ui.guild.people_*`/
+// `ui.toast.skin_*`/`core.error.skin_*`) menos a morta
+// `ui.hero.waifu_skin` (o texto "Skin cosmética no Nv. 5 de Afinidade"
+// sai com o sistema real de skins). Entram no allowlist: em EN
+// `data.waifu.mina.skin.samurai.name` e
+// `data.waifu.elowen.skin.cyberpunk.name` ("Samurai"/"Cyberpunk Neon",
+// mesma grafia) e `ui.skins.title`/`ui.skins.current` ("Skins"/"Skin:",
+// termo do jogo); em ES `ui.skins.title`, `ui.skins.current`,
+// `ui.skins.equipped`, `ui.skins.equip`, `ui.skins.locked` e
+// `ui.skins.mission_reward` (cognatos legítimos: "Skins", "Skin:",
+// "Equipada", "Equipar", "Bloqueada", "Recompensa"). `data.*` vai a 698.
 // 1202 após a renomeação das Waifus (0.6.32): saldo +36 — 38 chaves novas
 // (6 data.waifu.*.title, 12 data.waifu.*.lore.p*, 18 data.waifu.*.line*,
 // 1 core.combat.waifu_guard e 1 ui.hero.waifu_meet) menos as mortas
@@ -171,6 +185,8 @@ const EN_IDENTICAL = [
   'data.card.mage_28_supernova.name', 'data.species.elemental', 'data.species.goblin', 'data.species.slime',
   'data.stat.atk', 'data.stat.xp',
   'data.waifu.mina.name', 'data.waifu.elowen.name', 'data.waifu.fenra.name', 'data.waifu.brenna.name', 'data.waifu.elara.name', 'data.waifu.kassia.name',
+  'data.waifu.mina.skin.samurai.name', 'data.waifu.elowen.skin.cyberpunk.name',
+  'ui.skins.title', 'ui.skins.current',
   'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09',
   'ui.arena.log', 'ui.clone.title', 'ui.currency.seals', 'ui.hero.rank', 'ui.hunt.scout_drop', 'ui.hunt.species_element', 'ui.ifa.drops', 'ui.nav.deck', 'ui.theme.aincrad.name',
   'wallet.clone', 'work.clone',
@@ -226,7 +242,7 @@ const ES_IDENTICAL = [
   'ui.ifa.cycle', 'ui.ifa.cycle_count', 'ui.ifa.left',
   'ui.inv.discard', 'ui.inv.kicker', 'ui.inv.sell_one', 'ui.inv.use',
   'ui.life.days', 'ui.nav.deck', 'ui.nav.inventory', 'ui.notices.all', 'ui.notices.cat_system',
-  'ui.settings.title', 'ui.settings.language', 'ui.stats.contracts', 'ui.stats.draws', 'ui.stats.losses', 'ui.theme.aincrad.name', 'ui.theme.label',
+  'ui.settings.title', 'ui.settings.language', 'ui.skins.title', 'ui.skins.current', 'ui.skins.equipped', 'ui.skins.equip', 'ui.skins.locked', 'ui.skins.mission_reward', 'ui.stats.contracts', 'ui.stats.draws', 'ui.stats.losses', 'ui.theme.aincrad.name', 'ui.theme.label',
   'ui.toast.crafted', 'ui.work.cycles_label',
   'ui.work.dur_15m', 'ui.work.dur_1h', 'ui.work.dur_30m', 'ui.work.dur_3h', 'ui.work.dur_6h',
   'ui.work.events', 'ui.workshop.craft', 'wallet.contract',
@@ -243,17 +259,17 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1224 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1224);
-    expect(Object.keys(en)).toHaveLength(1224);
-    expect(Object.keys(es)).toHaveLength(1224);
+  it('os 3 arquivos têm 1300 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1300);
+    expect(Object.keys(en)).toHaveLength(1300);
+    expect(Object.keys(es)).toHaveLength(1300);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
     const dataKeys = (j: Record<string, unknown>) => Object.keys(j).filter((k) => k.startsWith('data.')).length;
-    expect(dataKeys(pt)).toBe(660);
-    expect(dataKeys(en)).toBe(660);
-    expect(dataKeys(es)).toBe(660);
+    expect(dataKeys(pt)).toBe(698);
+    expect(dataKeys(en)).toBe(698);
+    expect(dataKeys(es)).toBe(698);
   });
 
   it('valores idênticos ao PT são só o allowlist final (qualquer outro é vazamento)', () => {
@@ -262,7 +278,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1224 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1300 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });
