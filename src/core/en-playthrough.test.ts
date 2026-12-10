@@ -175,10 +175,13 @@ describe('playthrough EN (Fase 2)', () => {
 
   it('lote 3: monstros, regiões e cidades traduzidos em tela', () => {
     const c = hero();
-    // Caça: regiões e monstros de Verena.
+    // Caça em telas (0.6.33): a lista traz as regiões; a tela da região traz os monstros.
     const hunt = page(c, ui('cacar'));
-    for (const s of ['Emerald Fields', 'Whisper Woods', 'Blue Slime', 'Horned Rabbit', 'Gray Wolf']) expect(hunt).toContain(s);
-    for (const s of ['Campos Esmeralda', 'Bosque das Sombras', 'Slime Azul', 'Coelho Chifrudo', 'Lobo Cinzento']) expect(hunt).not.toContain(s);
+    for (const s of ['Emerald Fields', 'Whisper Woods']) expect(hunt).toContain(s);
+    for (const s of ['Campos Esmeralda', 'Bosque das Sombras', 'Blue Slime', 'Slime Azul']) expect(hunt).not.toContain(s);
+    const region = page(c, { ...ui('cacar'), huntRegion: 'submap_01_emerald_fields' });
+    for (const s of ['Blue Slime', 'Horned Rabbit', 'Gray Wolf']) expect(region).toContain(s);
+    for (const s of ['Slime Azul', 'Coelho Chifrudo', 'Lobo Cinzento']) expect(region).not.toContain(s);
     // Cidade: descrição, taverna e hospedaria de Verena.
     const city = page(c, ui('cidade'));
     for (const s of ['City of the Sanctuary', 'The Golden Boar', "Moon's Rest"]) expect(city).toContain(s);

@@ -10,11 +10,12 @@ import { CURRENT_VERSION, SAVE_KEYS, deleteSave, hasUnreadableSave, loadLineage,
 import { advanceTime, createSuccessor, pendingAncestor, recordDeath } from './core/lineage';
 import { abandon, accept, buyScroll, claim, hunt, refreshBoard, register } from './core/guild';
 import { rematchBlock } from './core/combat';
+import { findMonsterById } from './core/monsters';
 import { clearWaifu, selectWaifu } from './core/waifus';
 import { waifuLine } from './core/data-names';
 import { loadDeckPreset, saveDeckPreset, setBattlePosture } from './core/preparation';
 import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
-import { finishFight, progressFight, settleFight, startContinuousFight } from './core/fightIdle';
+import { fightStartBlock, finishFight, progressFight, settleFight, startContinuousFight } from './core/fightIdle';
 import { createClone, settleClone } from './core/clone';
 import type { Character, City, Profession, WorkChoice, WorkPosture } from './core/types';
 
@@ -104,6 +105,10 @@ function freshNotice(before: Character, after: Character, keys?: string[]) {
   return n ? t(n.key, resolveParams(n.params)) : '';
 }
 function goTo(target: string) { ui.page = target; closeModal(); window.scrollTo(0, 0); }
+/** Caçar em telas (0.6.33): entrar em Caçar pela navegação (ou pelo IFA /
+ * notificações) sempre abre a lista de regiões — a preparação e a região
+ * aberta vivem só dentro do fluxo, que usa `goTo('cacar')` direto. */
+function goToHuntHome() { ui.huntRegion = undefined; ui.huntPrep = undefined; ui.huntConfirm = undefined; goTo('cacar'); }
 function closeModal() { ui.modal = ''; ui.replay = undefined; ui.waifuSay = undefined; clearTimeout(replayTimer); }
 /** Último clique no retrato de uma Waifu (efeito de clique, 0.6.32): 1,5 s
  * de espera entre falas para não virar spam. */
@@ -128,6 +133,25 @@ function playReplay() {
   }, wait);
 }
 
+/** Inicia uma luta manual e abre a arena (o caminho da caçada manual):
+ * extraído do handler de `data-fight` para a confirmação da preparação
+ * (`confirm-fight`, 0.6.33) reutilizar o mesmo caminho — mesmas guardas,
+ * mesmo replay. Limpa o estado da Caçar em telas: a luta começou, a
+ * preparação acabou (a região aberta fica, para voltar à tela dela ao
+ * fechar a arena). */
+function beginFight(target: string, kind: 'hunt' | 'exam' | 'duel') {
+  const cc = character;
+  if (!cc) return;
+  const r = hunt(cc, target, kind === 'exam');
+  update(r.character);
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ui.replay = { monster: target, avatar: cc.avatar, waifu: cc.waifu, kind, rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
+  ui.modal = 'combat';
+  ui.huntPrep = undefined;
+  ui.huntConfirm = undefined;
+  playReplay();
+}
+
 function pay(c: Character, cost: number, tx: string | { key: string; params?: import('./core/types').Params }) {
   if (c.gold < cost) throw Error(t('core.error.no_gold'));
   return addGold(c, -cost, tx);
@@ -150,7 +174,7 @@ function handle(el: HTMLElement) {
     storeTheme(d.theme);
     return;
   }
-  if (d.page) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; return goTo(d.page); }
+  if (d.page) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; if (d.page === 'cacar') return goToHuntHome(); return goTo(d.page); }
   if (d.deckTab) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; return; }
   if (d.close !== undefined) return closeModal();
   if (d.deckFilter) { ui.deckFilter = d.deckFilter; return; }
@@ -199,6 +223,7 @@ function handle(el: HTMLElement) {
   const c = character;
   if (!c) return;
   if (d.goto) { update({ ...c, notices: c.notices.map((n) => (n.id === d.notice ? { ...n, read: true } : n)) }); if (d.goto === 'ajustes') { closeModal(); ui.modal = 'settings'; return; }
+    if (d.goto === 'cacar') return goToHuntHome();
     return goTo(d.goto); }
   if (d.add) return update({ ...c, deck: addCardToDeck(c.deck, d.add, c.level) });
   if (d.remove) return update({ ...c, deck: removeCardFromDeck(c.deck, Number(d.remove)) });
@@ -219,16 +244,34 @@ function handle(el: HTMLElement) {
   if (d.battlePosture) return update(setBattlePosture(c, d.battlePosture));
   if (d.savePreset !== undefined) return update(saveDeckPreset(c, Number(d.savePreset)));
   if (d.loadPreset !== undefined) return update(loadDeckPreset(c, Number(d.loadPreset)));
-  if (d.fightContinuous) { ui.fightTarget = d.fightContinuous; return goTo('cacar'); }
+  // Caçar em telas (0.6.33): navegação entre as telas. `huntRegion` abre a
+  // tela da região; `prepMonster` abre a preparação (o modo vem junto no
+  // botão do card); `prepMode` troca o modo dentro da preparação;
+  // `prepContinue` lê a duração escolhida e abre a confirmação;
+  // `prepBack` volta da confirmação para a preparação.
+  if (d.huntRegion) { ui.huntRegion = d.huntRegion; ui.huntPrep = undefined; ui.huntConfirm = undefined; return goTo('cacar'); }
+  if (d.huntBack) { if (d.huntBack === 'regions') ui.huntRegion = undefined; ui.huntPrep = undefined; ui.huntConfirm = undefined; return goTo('cacar'); }
+  if (d.prepMonster) {
+    // Alvo desconhecido lança (o handler de clique exibe a mensagem).
+    findMonsterById(d.prepMonster);
+    ui.huntPrep = { monster: d.prepMonster, mode: d.prepMode === 'continuous' ? 'continuous' : 'single', duration: 360 };
+    ui.huntConfirm = undefined;
+    return goTo('cacar');
+  }
+  if (d.prepMode && ui.huntPrep) { ui.huntPrep.mode = d.prepMode === 'continuous' ? 'continuous' : 'single'; ui.huntConfirm = undefined; return; }
+  if (d.prepContinue) {
+    if (!ui.huntPrep) return;
+    if (ui.huntPrep.mode === 'continuous') {
+      const sel = app.querySelector<HTMLSelectElement>('#fight-duration');
+      if (sel) ui.huntPrep.duration = Number(sel.value);
+    }
+    ui.huntConfirm = true;
+    return goTo('cacar');
+  }
+  if (d.prepBack) { ui.huntConfirm = undefined; return goTo('cacar'); }
   if (d.fight || d.exam || d.duel) {
     const target = (d.fight ?? d.exam ?? d.duel)!;
-    ui.fightTarget = undefined;
-    const r = hunt(c, target, !!d.exam);
-    update(r.character);
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    ui.replay = { monster: target, avatar: c.avatar, waifu: c.waifu, kind: d.exam ? 'exam' : d.duel ? 'duel' : 'hunt', rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
-    ui.modal = 'combat';
-    return playReplay();
+    return beginFight(target, d.exam ? 'exam' : d.duel ? 'duel' : 'hunt');
   }
   if (d.travel) {
     const city = d.travel as City;
@@ -271,13 +314,23 @@ function handle(el: HTMLElement) {
       return update(startWork(c, app.querySelector<HTMLInputElement>('input[name=profession]:checked')!.value as Profession, Number(app.querySelector<HTMLSelectElement>('#duration')!.value), undefined, app.querySelector<HTMLInputElement>('input[name=posture]:checked')?.value as WorkPosture | undefined));
     case 'resolve-work-event': return update(resolveWorkEvent(c, d.choice as WorkChoice));
     case 'stop-work': { update(finishWork(c)); return ping(t('ui.toast.work_done')); }
-    case 'start-fight': {
-      const target = ui.fightTarget;
-      if (!target) return;
-      const dur = Number(app.querySelector<HTMLSelectElement>('#fight-duration')!.value);
-      update(startContinuousFight(c, target, dur));
-      ui.fightTarget = undefined;
-      return ping(t('ui.toast.fight_started'));
+    case 'confirm-fight': {
+      // Confirmação da preparação (0.6.33): luta única usa o caminho da
+      // caçada manual (guardas + arena); a contínua usa o início da
+      // sequência com a duração guardada na preparação. As guardas são
+      // revalidadas aqui — o botão já vem desabilitado, mas o estado pode
+      // ter mudado entre a preparação e a confirmação.
+      const prep = ui.huntPrep;
+      if (!prep) return;
+      if (prep.mode === 'continuous') {
+        const blocked = fightStartBlock(c);
+        if (blocked) throw Error(blocked);
+        update(startContinuousFight(c, prep.monster, prep.duration));
+        ui.huntPrep = undefined;
+        ui.huntConfirm = undefined;
+        return ping(t('ui.toast.fight_started'));
+      }
+      return beginFight(prep.monster, 'hunt');
     }
     case 'stop-fight': { update(finishFight(c, Date.now(), true)); return ping(t('ui.toast.fight_done')); }
     case 'backup': {
@@ -298,7 +351,7 @@ document.querySelector('#ifa-host')?.addEventListener('click', (event) => {
   // Com duas atividades (Clone), cada balão leva à sua tela.
   const t = event.target as HTMLElement;
   const openBtn = t.closest<HTMLElement>('[data-ifa-open]');
-  if (openBtn) { closeIfa(); const target = openBtn.dataset.ifaTarget; if (target === 'cacar') goTo('cacar'); else if (target === 'trabalhar' || character?.idle) goTo('trabalhar'); render(); return; }
+  if (openBtn) { closeIfa(); const target = openBtn.dataset.ifaTarget; if (target === 'cacar') goToHuntHome(); else if (target === 'trabalhar' || character?.idle) goTo('trabalhar'); render(); return; }
   const balloon = t.closest<HTMLElement>('.ifa');
   if (balloon) toggleIfa(balloon.dataset.key);
 });
@@ -320,6 +373,10 @@ app.addEventListener('click', (event) => {
 });
 app.addEventListener('change', async (event) => {
   const input = event.target as HTMLInputElement;
+  // Duração da luta contínua na preparação (0.6.33): guarda no estado da
+  // preparação para a confirmação não depender do formulário desmontado —
+  // sem isso, trocar o modo e voltar zerava a duração para 6 h.
+  if (input.id === 'fight-duration' && ui.huntPrep) { ui.huntPrep.duration = Number(input.value); return; }
   if (input.id !== 'import-save' || !input.files?.[0]) return;
   try {
     const data = JSON.parse(await input.files[0].text());

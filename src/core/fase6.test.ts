@@ -93,6 +93,11 @@
 // `ui.hero.waifu_affinity_progress` (progresso em pontos até a próxima
 // estrela, no card e no banner de lore) e `ui.hero.waifu_affinity_max`
 // (afinidade máxima, na 5ª estrela).
+// 1224 após a Caçar em telas (0.6.33): +18 chaves `ui.hunt.*` (lista de
+// regiões, tela da região, preparação e confirmação); entram no allowlist
+// `ui.hunt.scout_drop` em EN ("Drop" é termo do jogo, como `ui.ifa.drops`)
+// e `ui.hunt.prep_continue`, `ui.hunt.prep_deck_cards` e `ui.hunt.prep_mode`
+// em ES (cognatos legítimos: "Continuar", "{count}/20 cartas", "Modo").
 // 1202 após a renomeação das Waifus (0.6.32): saldo +36 — 38 chaves novas
 // (6 data.waifu.*.title, 12 data.waifu.*.lore.p*, 18 data.waifu.*.line*,
 // 1 core.combat.waifu_guard e 1 ui.hero.waifu_meet) menos as mortas
@@ -167,7 +172,7 @@ const EN_IDENTICAL = [
   'data.stat.atk', 'data.stat.xp',
   'data.waifu.mina.name', 'data.waifu.elowen.name', 'data.waifu.fenra.name', 'data.waifu.brenna.name', 'data.waifu.elara.name', 'data.waifu.kassia.name',
   'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09',
-  'ui.arena.log', 'ui.clone.title', 'ui.currency.seals', 'ui.hero.rank', 'ui.hunt.species_element', 'ui.ifa.drops', 'ui.nav.deck', 'ui.theme.aincrad.name',
+  'ui.arena.log', 'ui.clone.title', 'ui.currency.seals', 'ui.hero.rank', 'ui.hunt.scout_drop', 'ui.hunt.species_element', 'ui.ifa.drops', 'ui.nav.deck', 'ui.theme.aincrad.name',
   'wallet.clone', 'work.clone',
 ];
 // ES — os 92 cognatos legítimos de data.* (já listados em data-names.test.ts)
@@ -216,7 +221,7 @@ const ES_IDENTICAL = [
   'ui.guild.abandon', 'ui.guild.claim', 'ui.guild.deliver_target', 'ui.guild.kill_target', 'ui.guild.kill_species', 'ui.guild.register_title',
   'ui.work.posture', 'ui.work.posture_ambitious', 'ui.work.posture_balanced', 'ui.work.posture_cautious', 'ui.work.posture_current',
   'ui.hero.open_deck', 'ui.hero.waifu_locked', 'ui.hunt.level', 'ui.hunt.level_range', 'ui.hunt.species_element',
-  'ui.hunt.posture_ambitious', 'ui.hunt.posture_balanced', 'ui.hunt.posture_cautious', 'ui.hunt.scout_deck_balanced',
+  'ui.hunt.posture_ambitious', 'ui.hunt.posture_balanced', 'ui.hunt.posture_cautious', 'ui.hunt.prep_continue', 'ui.hunt.prep_deck_cards', 'ui.hunt.prep_mode', 'ui.hunt.scout_deck_balanced',
   'ui.deck.preset_cards', 'ui.deck.tab_cards',
   'ui.ifa.cycle', 'ui.ifa.cycle_count', 'ui.ifa.left',
   'ui.inv.discard', 'ui.inv.kicker', 'ui.inv.sell_one', 'ui.inv.use',
@@ -238,10 +243,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1206 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1206);
-    expect(Object.keys(en)).toHaveLength(1206);
-    expect(Object.keys(es)).toHaveLength(1206);
+  it('os 3 arquivos têm 1224 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1224);
+    expect(Object.keys(en)).toHaveLength(1224);
+    expect(Object.keys(es)).toHaveLength(1224);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -257,7 +262,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1204 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1224 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });

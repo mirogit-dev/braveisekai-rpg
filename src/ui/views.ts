@@ -1,4 +1,4 @@
-import type { Card, Character, GameClass, GoddessBonus, Lineage, NoticeCategory } from '../core/types';
+import type { Card, Character, City, GameClass, GoddessBonus, Lineage, NoticeCategory } from '../core/types';
 import { CITIES, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, emptyStats, isUsable, rankTitle, getCardsForClass, serviceCost, shortGold, travelBlock, xpToNext } from '../core/rules';
 import { REGIONS, findMonsterById } from '../core/monsters';
 import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, noticeText, professionName, regionName, resolveParams, scrollLabel, speciesName, statLabel, targetName, waifuDescription, waifuIntervention, waifuLore, waifuName, waifuPassive, waifuRole, waifuTitle, waifuUnlock } from '../core/data-names';
@@ -25,7 +25,11 @@ import { icon } from './icons';
  * outra string = motivo para o botão ficar desabilitado); `stats` abre a
  * tela de Estatísticas da luta. */
 export interface Replay { monster: string; avatar: string; waifu?: string; summary: string[]; outcome: Outcome; frames: Frame[]; start: [Side, Side]; step: number; log?: boolean; kind?: 'hunt' | 'exam' | 'duel'; rematch?: string; stats?: boolean; }
-export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; fightTarget?: string; /** Fala da Waifu ao clicar no retrato (0.6.32, efeito de clique): mostra o balão + brilho da classe no card até a próxima ação. */ waifuSay?: { id: string; line: string }; }
+/** Preparação de luta da Caçar em telas (0.6.33): o monstro, o modo e a
+ * duração escolhida — a duração vive aqui (e não só no `<select>`) para a
+ * confirmação e o início não dependerem do formulário já desmontado. */
+export interface HuntPrep { monster: string; mode: 'single' | 'continuous'; duration: number; }
+export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; /** Caçar em telas (0.6.33): a região aberta (tela 2), a preparação em andamento (tela 3) e o passo de confirmação dela. Sem nada = lista de regiões. */ huntRegion?: string; huntPrep?: HuntPrep; huntConfirm?: boolean; /** Fala da Waifu ao clicar no retrato (0.6.32, efeito de clique): mostra o balão + brilho da classe no card até a próxima ação. */ waifuSay?: { id: string; line: string }; }
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString(locale());
 const date = (n: number) => new Date(n).toLocaleString(locale());
@@ -236,6 +240,13 @@ function characterView(c: Character, ui: UiState) {
   ${panel(t('ui.hero.effects'), c.activeEffects.map((e) => `<p class="effect">${icon('spark')}<b>${esc(effectName(e.effectId))}</b> +${e.value} ${statLabel(e.stat)} <small>${t('ui.hero.effect_until', { date: date(e.endsAt) })}</small></p>`).join('') || `<p class="hint">${t('ui.hero.no_effects')}</p>`)}`;
 }
 
+/** Presets de deck (Opção 2, Fase 2): os 3 espaços, salvar o deck atual e
+ * carregar um salvo. Um só componente, usado na aba Preparação do Deck e
+ * na tela de preparação da Caçar em telas (0.6.33) — a fonte da verdade é
+ * a mesma (`c.deckPresets`), sem duplicar estado. */
+function deckPresetPanel(c: Character) {
+  return panel(t('ui.deck.preset_title'), `<div class="list">${[0, 1, 2].map((i) => { const p = c.deckPresets?.[i]; return `<div class="line"><div><b>${t('ui.deck.preset_slot', { slot: i + 1 })}</b><small>${p?.length ? t('ui.deck.preset_cards', { count: p.length }) : t('ui.deck.preset_empty')}</small></div><div class="row"><button class="btn small" data-save-preset="${i}">${t('ui.deck.preset_save')}</button><button class="btn small primary" data-load-preset="${i}" ${off(!p?.length)}>${t('ui.deck.preset_load')}</button></div></div>`; }).join('')}</div><p class="hint">${t('ui.deck.preset_hint')}</p>`);
+}
 function deckView(c: Character, ui: UiState) {
   const all = getCardsForClass(c.gameClass).slice().sort((a, b) => a.level - b.level || a.number - b.number);
   const filters: [string, string][] = [['livres', t('ui.deck.filter.free')], ['attack', t('ui.cardkind.attack')], ['defense', t('ui.cardkind.defense')], ['heal', t('ui.cardkind.heal')], ['support', t('ui.cardkind.support')], ['todas', t('ui.deck.filter.all')]];
@@ -249,7 +260,7 @@ function deckView(c: Character, ui: UiState) {
   const cardsSection = `${panel(t('ui.deck.equipped'), `<div class="meter-line"><i style="width:${c.deck.length * 5}%"></i></div><p class="hint">${t('ui.deck.avg_cost', { cost })}</p><div class="equipped">${unique.map((id) => { const x = CARD_BY_ID.get(id)!; const kind = cardKind(x); return `<button class="slot ${kind}" data-remove="${c.deck.lastIndexOf(id)}">${icon(KINDS[kind].glyph)}<span>${esc(cardName(x.id))}<small>${x.mana} ${manaUnit()}</small></span><b>×${c.deck.filter((d) => d === id).length}</b></button>`; }).join('') || `<p class="hint">${t('ui.deck.empty')}</p>`}</div>`, `${c.deck.length}/20`)}
   <div class="tabs">${filters.map(([id, l]) => `<button data-deck-filter="${id}" class="${ui.deckFilter === id ? 'active' : ''}">${l}</button>`).join('')}</div>
   <div class="card-grid">${shown.map((x) => { const n = c.deck.filter((id) => id === x.id).length, locked = x.level > c.level; return gameCard(x, `<button class="btn small ${locked ? '' : 'primary'}" data-add="${x.id}" ${off(locked || n >= 5 || c.deck.length >= 20)}>${locked ? `${icon('lock')} ${t('ui.deck.level_lock', { level: x.level })}` : t('ui.deck.equip', { n })}</button>`, locked ? 'locked' : n ? 'owned' : ''); }).join('') || `<p class="hint">${t('ui.deck.no_cards')}</p>`}</div>`;
-  const prepSection = panel(t('ui.deck.preset_title'), `<div class="list">${[0, 1, 2].map((i) => { const p = c.deckPresets?.[i]; return `<div class="line"><div><b>${t('ui.deck.preset_slot', { slot: i + 1 })}</b><small>${p?.length ? t('ui.deck.preset_cards', { count: p.length }) : t('ui.deck.preset_empty')}</small></div><div class="row"><button class="btn small" data-save-preset="${i}">${t('ui.deck.preset_save')}</button><button class="btn small primary" data-load-preset="${i}" ${off(!p?.length)}>${t('ui.deck.preset_load')}</button></div></div>`; }).join('')}</div><p class="hint">${t('ui.deck.preset_hint')}</p>`);
+  const prepSection = deckPresetPanel(c);
   return `${banner('IMG_BANNER_DECK', t('ui.deck.banner_kicker'), t('ui.deck.title'), t('ui.deck.banner_text'), 'cards')}
   ${tabs}
   ${tab === 'companion' ? waifuSelectPanel(c, ui) : tab === 'preparation' ? prepSection : cardsSection}`;
@@ -301,41 +312,121 @@ function cityView(c: Character) {
   ${panel(t('ui.city.travel'), `<div class="travel">${CITIES.filter((x) => x.name !== c.city).map((x) => { const why = travelBlock(c, x.name); return `<article class="dest city-${x.name.toLowerCase()}">${art(`IMG_CITY_${x.name.toUpperCase()}`, 'city', 'wide')}<h3>${x.name}</h3><small>${t('ui.city.levels', { min: x.min, max: x.max })}</small><button class="btn small primary" data-travel="${x.name}" ${off(why)}>${why ? `${icon('lock')} ${why}` : t('ui.city.travel_cost', { cost: TRAVEL_COST })}</button></article>`; }).join('')}</div>`)}`;
 }
 
+/** Trava de uma região na Caçar em telas (0.6.33): `''` = dá para caçar
+ * aqui; senão o motivo — outra cidade (precisa viajar) ou nível abaixo do
+ * mínimo da região (a regra antiga: `nível < min − 1`, o selo mostra
+ * `min − 1`). O Rank A de Zarik não entra aqui: a viagem em si trava na
+ * tela da cidade (`travelBlock`). */
+export function regionLock(c: Character, r: (typeof REGIONS)[number]): string {
+  if (r.city !== c.city) return t('ui.hunt.travel_lock', { city: r.city });
+  if (c.level < r.min - 1) return t('ui.hunt.level_lock', { level: r.min - 1 });
+  return '';
+}
+/** Reconhecimento (Opção 2, Fase 2): fraqueza elemental + tendência do deck,
+ * derivadas dos dados reais do monstro — sem fraqueza quando o elemento é Neutro. */
+function scoutLine(m: (typeof REGIONS)[number]['monsters'][number], r: (typeof REGIONS)[number]) {
+  if (!m.species || !m.element) return '';
+  const weak = elementWeakness(m.element);
+  const tendency = scoutMonsterDeck(m, r);
+  return `<small>${weak ? t('ui.hunt.scout_weakness', { element: elementName(weak) }) : t('ui.hunt.scout_no_weakness')} · ${t('ui.hunt.scout_deck', { tendency: t('ui.hunt.scout_deck_' + tendency.dominant) })}</small>`;
+}
+/** Rótulo da duração da luta contínua (as mesmas 5 do trabalho): reusa as
+ * chaves de `ui.work.dur_*` para não criar chaves novas só para o resumo. */
+const DURATION_LABEL: Record<number, string> = { 360: 'ui.work.dur_6h', 180: 'ui.work.dur_3h', 60: 'ui.work.dur_1h', 30: 'ui.work.dur_30m', 15: 'ui.work.dur_15m' };
+const durationLabel = (minutes: number) => t(DURATION_LABEL[minutes] ?? 'ui.work.dur_6h');
+
+/** Caçar em telas (0.6.33, protótipo aprovado pelo Pablo em 10/12/2026): a
+ * caçada se divide em 3 telas para enxugar o conteúdo — lista de regiões,
+ * monstros da região e preparação em tela cheia (nunca pop-up) + confirmação.
+ * A postura saiu do topo da Caçar e vive na preparação; o painel de início
+ * da luta contínua (`fightSetupPanel`, 0.6.31) e o `fightTarget` saíram com
+ * ela. Mecânica e save não mudam: a luta continua pré-simulada e a luta
+ * contínua segue as regras do Lote 2. */
 function huntView(c: Character, ui: UiState) {
+  if (ui.huntPrep) return huntPrepView(c, ui);
+  const region = ui.huntRegion ? REGIONS.find((r) => r.id === ui.huntRegion) : undefined;
+  if (region) return huntRegionView(c, region);
+  return huntRegionsView(c);
+}
+/** Tela 1 — Regiões: as 9 regiões agrupadas por cidade, cada card com
+ * banner, nome, faixa de nível, nº de monstros e o cadeado com o motivo
+ * (nível ou viagem). Tocar abre a tela da região; região bloqueada abre em
+ * prévia (arte visível, selo, botões desabilitados). */
+function huntRegionsView(c: Character) {
   const blocked = huntBlock(c);
-  const posture = battlePostureOf(c);
-  // Luta contínua (Lote 3): com a sequência em andamento, a Caçar mostra o
-  // placar com o botão de encerrar; sem ela, o botão "Luta contínua" de um
-  // monstro abre o painel de início (alvo + duração).
+  const active = !c.idleFight ? '' : fightActivePanel(c);
+  const group = (city: City) => `<h3 class="city-group">${city}</h3><div class="regions">${REGIONS.filter((r) => r.city === city).map((r) => { const lock = regionLock(c, r); return `<button type="button" class="region-card ${lock ? 'locked' : ''}" data-hunt-region="${r.id}">${art(`IMG_REGION_${r.id.toUpperCase()}`, 'swords', 'region-thumb')}<span class="region-info"><b>${regionName(r.id)}</b><small>${t('ui.hunt.level_range', { min: r.min, max: r.max })} · ${t('ui.hunt.monster_count', { count: r.monsters.length })}</small></span>${lock ? `<span class="region-lock">${icon('lock')} ${esc(lock)}</span>` : ''}</button>`; }).join('')}</div>`;
+  return `${banner('IMG_BANNER_HUNT', t('ui.hunt.kicker', { city: c.city }), t('ui.hunt.title'), t('ui.hunt.text'), 'swords', 'hunt')}${vitals(c)}${blocked ? `<p class="warning">${blocked}</p>` : ''}${active}${(['Verena', 'Kaelis', 'Zarik'] as City[]).map(group).join('')}`;
+}
+/** Tela 2 — Monstros da região: só os monstros dela, em cards horizontais
+ * no celular, com Lutar e Luta contínua alinhados na base. Sem postura
+ * aqui. Região bloqueada mostra a arte, o selo e os botões desabilitados;
+ * região de outra cidade mostra o aviso de viagem com o botão para a cidade. */
+function huntRegionView(c: Character, r: (typeof REGIONS)[number]) {
+  const blocked = huntBlock(c);
   const fightBlocked = fightStartBlock(c);
   const active = !c.idleFight ? '' : fightActivePanel(c);
-  const setup = !ui.fightTarget || c.idleFight ? '' : fightSetupPanel(c, ui.fightTarget, fightBlocked);
-  /** Reconhecimento (Opção 2, Fase 2): fraqueza elemental + tendência do deck,
-   * derivadas dos dados reais do monstro — sem fraqueza quando o elemento é Neutro. */
-  const scout = (m: (typeof REGIONS)[number]['monsters'][number], r: (typeof REGIONS)[number]) => {
-    if (!m.species || !m.element) return '';
-    const weak = elementWeakness(m.element);
-    const tendency = scoutMonsterDeck(m, r);
-    return `<small>${weak ? t('ui.hunt.scout_weakness', { element: elementName(weak) }) : t('ui.hunt.scout_no_weakness')} · ${t('ui.hunt.scout_deck', { tendency: t('ui.hunt.scout_deck_' + tendency.dominant) })}</small>`;
+  const lock = regionLock(c, r);
+  const monsterCard = (m: (typeof REGIONS)[number]['monsters'][number]) => {
+    const cd = m.boss ? bossCooldownLeft(c) : 0;
+    const eligible = isContinuousFightTarget(m.id);
+    const seal = lock ? `<span>${icon('lock')} ${esc(lock)}</span>` : cd > 0 ? `<span>${icon('lock')} ${t('ui.hunt.boss_cooldown', { time: formatCooldown(cd) })}</span>` : '';
+    const buttons = lock || cd > 0 ? '' : `<div class="row"><button class="btn small primary" data-prep-monster="${esc(m.id)}" data-prep-mode="single" ${off(blocked)}>${icon('swords')} ${t('ui.hunt.fight')}</button>${eligible ? `<button class="btn small" data-prep-monster="${esc(m.id)}" data-prep-mode="continuous" ${off(fightBlocked)}>${icon('swords')} ${t('ui.hunt.fight_continuous')}</button>` : ''}</div>`;
+    return `<article class="monster ${m.boss ? 'boss' : ''}">${art(monsterArt(m.id), m.boss ? 'crown' : 'skull', 'square')}<div class="monster-info"><b>${monsterName(m.id)}</b><small>${m.boss ? t('ui.hunt.boss_level', { level: m.level }) : t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small>${scoutLine(m, r)}</div>${seal}${buttons}</article>`;
   };
-  return `${banner('IMG_BANNER_HUNT', t('ui.hunt.kicker', { city: c.city }), t('ui.hunt.title'), t('ui.hunt.text'), 'swords', 'hunt')}${vitals(c)}${blocked ? `<p class="warning">${blocked}</p>` : ''}${active}${setup}
-  ${panel(t('ui.hunt.posture_title'), `<div class="tabs" role="group" aria-label="${t('ui.hunt.posture_title')}">${BATTLE_POSTURES.map((p) => `<button type="button" data-battle-posture="${p}" class="${posture === p ? 'active' : ''}" aria-pressed="${posture === p}">${t('ui.hunt.posture_' + p)}</button>`).join('')}</div><p class="hint">${t('ui.hunt.posture_' + posture + '_desc')}</p>`)}
-  ${REGIONS.filter((r) => r.city === c.city).map((r) => { const locked = c.level < r.min - 1; return panel(regionName(r.id), `${art(`IMG_REGION_${r.id.toUpperCase()}`, 'swords', 'region')}<div class="monsters">${r.monsters.map((m) => { const cd = m.boss ? bossCooldownLeft(c) : 0; const eligible = isContinuousFightTarget(m.id); return `<article class="monster ${m.boss ? 'boss' : ''} ${ui.fightTarget === m.id ? 'selected' : ''}">${art(monsterArt(m.id), m.boss ? 'crown' : 'skull', 'square')}<b>${monsterName(m.id)}</b><small>${m.boss ? t('ui.hunt.boss_level', { level: m.level }) : t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small>${scout(m, r)}${locked ? `<span>${icon('lock')} ${t('ui.hunt.level_lock', { level: r.min - 1 })}</span>` : cd > 0 ? `<span>${icon('lock')} ${t('ui.hunt.boss_cooldown', { time: formatCooldown(cd) })}</span>` : `<div class="row"><button class="btn small primary" data-fight="${esc(m.id)}" ${off(blocked)}>${icon('swords')} ${t('ui.hunt.fight')}</button>${eligible ? `<button class="btn small" data-fight-continuous="${esc(m.id)}" ${off(fightBlocked)}>${icon('swords')} ${t('ui.hunt.fight_continuous')}</button>` : ''}</div>`}</article>`; }).join('')}</div>`, t('ui.hunt.level_range', { min: r.min, max: r.max })); }).join('')}`;
+  return `<div class="prep-head"><button class="btn small ghost" data-hunt-back="regions">← ${t('ui.hunt.regions')}</button></div>${art(`IMG_REGION_${r.id.toUpperCase()}`, 'swords', 'region')}<div class="region-head"><h1>${regionName(r.id)}</h1><p>${r.city} · ${t('ui.hunt.level_range', { min: r.min, max: r.max })} · ${t('ui.hunt.monster_count', { count: r.monsters.length })}</p></div>${lock && r.city !== c.city ? `<p class="warning">${t('ui.hunt.travel_hint', { city: c.city, regionCity: r.city })}</p><div class="row"><button class="btn small primary" data-page="cidade">${t('ui.hunt.prep_go_city')}</button></div>` : ''}${blocked ? `<p class="warning">${blocked}</p>` : ''}${active}<div class="monsters">${r.monsters.map(monsterCard).join('')}</div>`;
 }
-
-/** Painel de início da luta contínua (Lote 3, redesign 0.6.31): mesma
- * linguagem do card ativo — foto e nome do monstro, nível/espécie/
- * elemento, recompensa por luta em tiles, aviso de que não há parada de
- * segurança, duração (as mesmas 5 do trabalho, padrão 6 h) e o botão de
- * começar. O título usa `ui.hunt.fight_continuous` para não repetir o
- * nome do monstro, que já aparece no cabeçalho. */
-function fightSetupPanel(c: Character, monsterId: string, blocked: string) {
-  let m;
-  try { m = findMonsterById(monsterId).monster; } catch { return ''; }
-  if (!isContinuousFightTarget(monsterId)) return '';
-  const head = `<div class="fc-head">${art(monsterArt(m.id), 'swords', 'thumb', false)}<div class="fc-who"><b>${monsterName(m.id)}</b><small>${t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small></div></div>`;
+/** Tela 3 — Preparação da luta, em TELA CHEIA (nunca pop-up): reconhecimento
+ * do alvo, modo (única/contínua), duração da contínua, postura, presets de
+ * deck e companheira, com o botão de continuar fixo no fim. A confirmação
+ * vive em `huntConfirmView`. Chefes não têm modo contínuo: o seletor some
+ * e o modo é sempre única. */
+function huntPrepView(c: Character, ui: UiState) {
+  const prep = ui.huntPrep!;
+  let found;
+  try { found = findMonsterById(prep.monster); } catch { return huntRegionsView(c); }
+  const { monster: m, region: r } = found;
+  if (ui.huntConfirm) return huntConfirmView(c, ui, m, r);
+  const continuous = isContinuousFightTarget(m.id);
+  const mode = continuous ? prep.mode : 'single';
+  const posture = battlePostureOf(c);
+  const blocked = mode === 'continuous' ? fightStartBlock(c) : huntBlock(c);
   const tile = (cls: string, ic: string, label: string, val: string) => `<div class="fc-tile ${cls}"><small>${icon(ic, 'fc-ico')}${label}</small><b>${val}</b></div>`;
-  return panel(t('ui.hunt.fight_continuous'), `${head}<div class="fc-tiles two">${tile('gold', 'coin', t('ui.currency.gold'), fmt(goldReward(m)))}${tile('xp', 'spark', 'XP', fmt(xpReward(m)))}</div><p class="warning">${t('ui.hunt.fight_no_safety')}</p><label>${t('ui.work.duration')}<select id="fight-duration"><option value="360">${t('ui.work.dur_6h')}</option><option value="180">${t('ui.work.dur_3h')}</option><option value="60">${t('ui.work.dur_1h')}</option><option value="30">${t('ui.work.dur_30m')}</option><option value="15">${t('ui.work.dur_15m')}</option></select></label><button class="btn primary huge" data-action="start-fight" ${off(blocked)}>${icon('swords')} ${t('ui.hunt.fight_start')}</button>${blocked ? `<p class="hint">${esc(blocked)}</p>` : ''}`, '', 'fightcard');
+  const durations = [360, 180, 60, 30, 15];
+  return `<div class="prep-head"><button class="btn small ghost" data-hunt-back="region">← ${r ? regionName(r.id) : t('ui.hunt.back')}</button><h1>${t('ui.hunt.prep_title')}</h1></div>
+  ${panel(t('ui.hunt.prep_target'), `<div class="fc-head">${art(monsterArt(m.id), 'swords', 'thumb', false)}<div class="fc-who"><b>${monsterName(m.id)}</b><small>${m.boss ? t('ui.hunt.boss_level', { level: m.level }) : t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small></div></div>${r ? scoutLine(m, r) : ''}${m.drop ? `<small>${t('ui.hunt.scout_drop', { item: itemName(m.drop) })}</small>` : ''}<div class="fc-tiles two">${tile('gold', 'coin', t('ui.currency.gold'), fmt(goldReward(m)))}${tile('xp', 'spark', 'XP', fmt(xpReward(m)))}</div>`, '', 'fightcard')}
+  ${panel(t('ui.hunt.prep_mode_title'), `${continuous ? `<div class="tabs" role="group" aria-label="${t('ui.hunt.prep_mode_title')}"><button type="button" data-prep-mode="single" class="${mode === 'single' ? 'active' : ''}" aria-pressed="${mode === 'single'}">${t('ui.hunt.prep_mode_single')}</button><button type="button" data-prep-mode="continuous" class="${mode === 'continuous' ? 'active' : ''}" aria-pressed="${mode === 'continuous'}">${t('ui.hunt.fight_continuous')}</button></div>` : `<p class="hint">${t('ui.hunt.prep_mode_single')}</p>`}${mode === 'continuous' ? `<p class="warning">${t('ui.hunt.fight_no_safety')}</p><label>${t('ui.work.duration')}<select id="fight-duration">${durations.map((d) => `<option value="${d}" ${prep.duration === d ? 'selected' : ''}>${t(DURATION_LABEL[d])}</option>`).join('')}</select></label>` : ''}`)}
+  ${panel(t('ui.hunt.posture_title'), `<div class="tabs" role="group" aria-label="${t('ui.hunt.posture_title')}">${BATTLE_POSTURES.map((p) => `<button type="button" data-battle-posture="${p}" class="${posture === p ? 'active' : ''}" aria-pressed="${posture === p}">${t('ui.hunt.posture_' + p)}</button>`).join('')}</div><p class="hint">${t('ui.hunt.posture_' + posture + '_desc')}</p>`)}
+  ${deckPresetPanel(c)}
+  ${prepCompanionPicker(c)}
+  <button class="btn primary huge prep-cta" data-prep-continue="1" ${off(blocked)}>${t('ui.hunt.prep_continue')}</button>${blocked ? `<p class="hint">${esc(blocked)}</p>` : ''}`;
+}
+/** Escolha da companheira na preparação (0.6.33): botões compactos com
+ * retrato e nome — "Nenhuma" + as 6 Waifus, as bloqueadas desabilitadas com
+ * o requisito. A ativa mostra passiva e intervenção abaixo, para a escolha
+ * ser informada sem sair da tela. Os handlers são os mesmos da aba
+ * Companheira (`data-waifu` / `data-waifu-remove`), sem duplicar lógica. */
+function prepCompanionPicker(c: Character) {
+  const active = c.waifu;
+  const w = active ? WAIFUS.find((x) => x.id === active) : undefined;
+  const buttons = [`<button type="button" class="prep-waifu ${!active ? 'active' : ''}" data-waifu-remove="1">${t('ui.hunt.prep_companion_none')}</button>`, ...WAIFUS.map((x) => { const unlocked = isWaifuUnlocked(c, x.id); return `<button type="button" class="prep-waifu ${active === x.id ? 'active' : ''}" data-waifu="${x.id}" ${off(!unlocked)}>${art(`IMG_WAIFU_${x.id.toUpperCase()}`, 'heart', 'thumb')}<span><b>${esc(waifuName(x.id))}</b><small>${esc(classLabel(x.gameClass))}${unlocked ? '' : ` · ${icon('lock')} ${esc(waifuUnlock(x.id))}`}</small></span></button>`; })];
+  const detail = w ? `<p><b>${t('ui.hero.waifu_passive')}:</b> ${esc(waifuPassive(w.id))}</p><p><b>${t('ui.hero.waifu_intervention')}:</b> ${esc(waifuIntervention(w.id))}</p>` : '';
+  return panel(t('ui.deck.tab_companion'), `<div class="prep-waifus">${buttons.join('')}</div>${detail}`);
+}
+/** Confirmação da luta (0.6.33): o resumo das escolhas — alvo, região, modo
+ * (e duração), postura, deck e companheira — e o botão que entra na luta
+ * (`data-action="confirm-fight"`): arena na luta única, sequência na
+ * contínua. O botão fica desabilitado com o motivo quando a luta não pode
+ * começar (o handler revalida antes de iniciar). */
+function huntConfirmView(c: Character, ui: UiState, m: (typeof REGIONS)[number]['monsters'][number], r: (typeof REGIONS)[number] | undefined) {
+  const prep = ui.huntPrep!;
+  const mode = isContinuousFightTarget(m.id) ? prep.mode : 'single';
+  const posture = battlePostureOf(c);
+  const blocked = mode === 'continuous' ? fightStartBlock(c) : huntBlock(c);
+  const row = (label: string, value: string) => `<div class="line"><div><b>${label}</b></div><strong>${value}</strong></div>`;
+  return `<div class="prep-head"><button class="btn small ghost" data-prep-back="1">← ${t('ui.hunt.back')}</button><h1>${t('ui.hunt.prep_confirm_title')}</h1></div>
+  ${panel(t('ui.hunt.prep_confirm_title'), `<div class="prep-summary">${row(t('ui.hunt.prep_target'), `${esc(monsterName(m.id))} · ${t('ui.hunt.level', { level: m.level })}`)}${r ? row(t('ui.hunt.prep_region'), esc(regionName(r.id))) : ''}${row(t('ui.hunt.prep_mode'), mode === 'continuous' ? `${t('ui.hunt.fight_continuous')} · ${durationLabel(prep.duration)}` : t('ui.hunt.prep_mode_single'))}${row(t('ui.hunt.posture_title'), t('ui.hunt.posture_' + posture))}${row(t('ui.nav.deck'), t('ui.hunt.prep_deck_cards', { count: c.deck.length }))}${row(t('ui.deck.tab_companion'), c.waifu ? esc(waifuName(c.waifu)) : t('ui.hunt.prep_companion_none'))}</div>`)}
+  <button class="btn primary huge" data-action="confirm-fight" ${off(blocked)}>${icon('swords')} ${mode === 'continuous' ? t('ui.hunt.fight_start') : t('ui.hunt.fight')}</button>${blocked ? `<p class="hint">${esc(blocked)}</p>` : ''}`;
 }
 
 /** Placar da luta contínua em andamento (Lote 3): relógio, lutas, ouro, XP,

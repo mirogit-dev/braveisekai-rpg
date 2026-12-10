@@ -18,7 +18,7 @@ const hero = () => {
   }
   return c;
 };
-const ui = (pageName: string, deckTab?: 'cards' | 'preparation' | 'companion'): UiState => ({ lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal: '', filter: '', deckFilter: '', deckTab });
+const ui = (pageName: string, deckTab?: 'cards' | 'preparation' | 'companion', hunt: Partial<Pick<UiState, 'huntRegion' | 'huntPrep' | 'huntConfirm'>> = {}): UiState => ({ lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal: '', filter: '', deckFilter: '', deckTab, ...hunt });
 const slime = findMonsterById('slime_azul').monster;
 const slimeRegion = findMonsterById('slime_azul').region;
 const strike = CARD_BY_ID.get('basic_01_strike')!;
@@ -216,12 +216,15 @@ describe('save com postura e presets', () => {
 });
 
 describe('render da preparação', () => {
-  it('a tela de Caçar mostra postura e reconhecimento; a de deck, os presets', () => {
+  it('a preparação mostra a postura; a tela da região, o reconhecimento; a de deck, os presets', () => {
     const c = { ...hero(), battlePosture: 'ambitious' as const, deckPresets: [['basic_01_strike', 'basic_02_guard']] };
-    const huntHtml = page(c, ui('cacar'));
-    expect(huntHtml).toContain('Postura de batalha');
-    expect(huntHtml).toContain('Ambicioso');
-    expect(huntHtml).toContain('Causa 15% mais dano');
+    // Postura (0.6.33): saiu do topo da Caçar e vive na preparação.
+    const fightPrepHtml = page(c, ui('cacar', undefined, { huntPrep: { monster: 'slime_azul', mode: 'single', duration: 360 } }));
+    expect(fightPrepHtml).toContain('Postura de batalha');
+    expect(fightPrepHtml).toContain('Ambicioso');
+    expect(fightPrepHtml).toContain('Causa 15% mais dano');
+    // Reconhecimento (0.6.33): na tela da região (e na preparação).
+    const huntHtml = page(c, ui('cacar', undefined, { huntRegion: 'submap_01_emerald_fields' }));
     // Slime Azul (Água): fraqueza Terra.
     expect(huntHtml).toContain('Fraqueza: Terra');
     expect(huntHtml).toContain('Deck:');
