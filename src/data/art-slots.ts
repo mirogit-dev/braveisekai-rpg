@@ -28,7 +28,6 @@ function all(): ArtSlot[] {
   for (const c of CITIES) add(g1, 'wide', `IMG_CITY_${up(c.name)}`, `Tela Cidade e viagens: ${c.name}`);
   add(g1, 'back', 'IMG_CARD_BACK', 'Abertura da luta');
   add(g1, 'emblem', 'IMG_UI_BRAND_EMBLEM', 'Cabeçalho do jogo');
-  add(g1, 'emblem', 'IMG_LOGO_BRAVE_ISEKAI', 'Logo do jogo: tela de criação');
   const g2 = '2. Monstros e oponentes';
   for (const r of REGIONS) for (const m of r.monsters) add(g2, 'monster', monsterId(m.id), `Caçada e arena: ${m.name} (${r.name})`);
   for (const m of [...EXAMINERS, ...DUELISTS]) add(g2, 'monster', monsterId(m.id), `Exame ou duelo da Guilda: ${m.name}`);

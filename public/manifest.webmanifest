@@ -3,8 +3,8 @@
   "short_name": "Brave Isekai",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#e89b00",
-  "theme_color": "#e89b00",
+  "background_color": "#0e1e33",
+  "theme_color": "#0e1e33",
   "lang": "pt-BR",
   "icons": [
     {
@@ -20,9 +20,9 @@
       "purpose": "any"
     },
     {
-      "src": "/icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

@@ -323,15 +323,19 @@ describe('versão e metadados da release (Fase 6)', () => {
     expect(sw).toContain("const CACHE = 'brave-isekai-v0.7'");
     const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
     expect(pkg.version).toBe('0.7.0');
-    // B-20/B-21: theme-color dourado de Renascimento (sem roxo) e ícones
-    // PNG 192/512 — o SVG sozinho não garante o prompt de instalação
-    // (critério do Chrome e launchers Android; Safari não aceita SVG).
-    expect(html).toContain('content="#e89b00"');
-    expect(manifest.theme_color).toBe('#e89b00');
-    expect(manifest.background_color).toBe('#e89b00');
+    // B-20/B-21: theme-color azul-marinho do céu do logo (o âmbar #e89b00
+    // tingia de amarelo a tela de carregamento) e ícones PNG 192/512 —
+    // o SVG sozinho não garante o prompt de instalação (critério do
+    // Chrome e launchers Android; Safari não aceita SVG). O maskable
+    // é o logo com margem de segurança sobre o mesmo azul-marinho.
+    expect(html).toContain('content="#0e1e33"');
+    expect(manifest.theme_color).toBe('#0e1e33');
+    expect(manifest.background_color).toBe('#0e1e33');
     const iconSizes = manifest.icons.map((i: { sizes: string }) => i.sizes);
     expect(iconSizes).toContain('192x192');
     expect(iconSizes).toContain('512x512');
+    const maskable = manifest.icons.find((i: { purpose?: string }) => (i.purpose ?? '').includes('maskable'));
+    expect(maskable?.src).toBe('/icons/icon-maskable-512.png');
   });
 
   it('meta description existe traduzida nos 3 idiomas (o render a aplica)', () => {

@@ -1,6 +1,6 @@
-# Pendências e decisões — Beta 0.7 (GDD 0.6.39)
+# Pendências e decisões — Beta 0.7 (GDD 0.6.40)
 
-O GDD 0.6.39 consolida estes pontos; ao mudar um deles, atualizar os dois arquivos.
+O GDD 0.6.40 consolida estes pontos; ao mudar um deles, atualizar os dois arquivos.
 
 ## Decididas pelo questionário (04/12/2026)
 - HP/Mana no nível 100: Mágica 3.500/10.000; Física 10.000/3.500.
