@@ -131,7 +131,7 @@ describe('cartas renderizadas em EN/ES (deck, arena, mão)', () => {
     const r = fight(c, 'slime_azul', seeded(1));
     const frameIdx = r.frames.findIndex((f) => f.card);
     expect(frameIdx).toBeGreaterThanOrEqual(0);
-    const replay: UiState['replay'] = { monster: 'slime_azul', avatar: c.avatar, summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: frameIdx + 1, fast: true };
+    const replay: UiState['replay'] = { monster: 'slime_azul', avatar: c.avatar, summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: frameIdx + 1 };
     const html = page(c, ui('cacar', 'combat', replay));
     const playedId = r.frames[frameIdx].card!;
     expect(html).toContain(cardName(playedId));

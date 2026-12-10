@@ -8,7 +8,8 @@ export type Rank = 'Sem registro' | 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
 export type Profession = 'flores' | 'minerios' | 'agricultura' | 'lenhador' | 'algodao';
 /** ID neutro da categoria de notificação (Fase 4, lote 1). */
 export type NoticeCategory = 'work' | 'guild' | 'character' | 'system';
-export type NoticeAction = 'inventario' | 'cidade' | 'personagem' | 'deck' | 'guilda' | 'ajustes';
+export type NoticeAction = 'inventario' | 'cidade' | 'personagem' | 'deck' | 'guilda' | 'ajustes' | 'cacar';
+/** `'cacar'` (Luta Contínua, Lote 3): ação da notificação final da luta contínua — leva à tela de Caçar. */
 /** ID neutro da categoria de item (Fase 4, lote 1). */
 export type ItemCategory = 'coletaveis' | 'drops' | 'fabricados';
 export type Params = Record<string, string | number>;
@@ -34,7 +35,23 @@ export type WorkChoice = 'safe' | 'bold' | 'keep' | 'trade';
  * (PR #23), com multiplicadores de dano [PROV] em `BATTLE_POSTURES`. */
 export type BattlePosture = 'cautious' | 'balanced' | 'ambitious';
 export interface WorkPendingEvent { cycle: number; eventId: string; kind: 'bad' | 'good'; }
-export interface IdleJob { profession: Profession; city: City; startedAt: number; duration: number; luck?: number; buffs?: Buff[]; baseHp?: number; baseMana?: number; notified?: number; posture?: WorkPosture; decisions?: Record<string, WorkChoice>; pendingNotified?: number; }
+/** Dono da fila de trabalho (Luta Contínua, Lote 2b — GDD 0.6.30): sem o
+ * campo = o herói; `'clone'` = a fila é do Clone (só existe com Clone
+ * ativo — a luta do herói + o trabalho do clone, 2 filas ao mesmo tempo). */
+export interface IdleJob { profession: Profession; city: City; startedAt: number; duration: number; luck?: number; buffs?: Buff[]; baseHp?: number; baseMana?: number; notified?: number; posture?: WorkPosture; decisions?: Record<string, WorkChoice>; pendingNotified?: number; owner?: 'hero' | 'clone'; }
+/** Luta contínua (Luta Contínua, Lote 2 — GDD 0.6.30): o mesmo molde do
+ * `IdleJob`, mas para lutas — 1 luta por ciclo de 15 min, máx. 24 em 6 h,
+ * contra um monstro comum. Deck, postura e Waifu são fotografados no início
+ * (mudanças no meio da sequência não a afetam); `baseHp`/`baseMana`/
+ * `baseLevel`/`baseXp` são o estado de partida da simulação. `notified`
+ * não é usado: a notificação final é única porque `finishFight` limpa o `idleFight`. */
+export interface IdleFight { monster: string; city: City; startedAt: number; duration: number; baseHp?: number; baseMana?: number; baseLevel?: number; baseXp?: number; deck?: string[]; posture?: BattlePosture; waifu?: string; notified?: number; }
+/** Preparo do Clone (Luta Contínua, Lote 2b): 2 min fixos em tempo real —
+ * fechar o jogo não cancela nem pausa; ao fim vira `Clone` (6 h a partir
+ * de quando ficou pronto, não de quando foi pago). */
+/** Clone ativo: 6 h a partir de `createdAt` (quando ficou pronto). */
+export interface ClonePreparing { startedAt: number; readyAt: number; city: City; }
+export interface Clone { createdAt: number; expiresAt: number; }
 export interface ActiveContract { id: string; progress: number; notified?: boolean; }
 
 export interface Stats { fights: number; wins: number; losses: number; draws: number; fled: number; bosses: number; contracts: number; workCycles: number; itemsGathered: number; crafted: number; goldEarned: number; }
@@ -65,6 +82,13 @@ export interface Character {
   stats: Stats; boardRefresh?: { window: number; count: number };
   examNotified?: Rank; boardWindow?: number; seenVersion?: string; lastBackup?: number; backupReminder?: number;
   idle?: IdleJob; activeEffects: ActiveEffect[];
+  /** Luta contínua em andamento (Lote 2): sem o campo = sem luta contínua.
+   * Cooldown global do chefe (decisão D11): instante do início da última
+   * luta contra chefe — um só relógio de 12 h para todos os chefes. */
+  idleFight?: IdleFight; bossFoughtAt?: number;
+  /** Clone (Luta Contínua, Lote 2b): sem os campos = sem clone e sem
+   * preparo em andamento (saves antigos continuam válidos, sem quebra). */
+  clonePreparing?: ClonePreparing; clone?: Clone;
 }
 export interface Hero { id: string; name: string; heirSex?: Character['sex']; heirAncestor?: string; sex: Character['sex']; avatar: string; gameClass: GameClass; level: number; age: number; rank: Rank; gold: number; inheritance: number; diedAt: number; }
 /** Sobrevive à morte do personagem. `pending` é o antecessor que ainda pode deixar sucessor. */

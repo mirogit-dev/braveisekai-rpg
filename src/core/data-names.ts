@@ -9,7 +9,7 @@
  */
 import ptBR from '../data/i18n/pt-BR.json';
 import { t } from './i18n';
-import type { GameClass, GoddessBonus, Params, Profession } from './types';
+import type { GameClass, GoddessBonus, Notice, Params, Profession } from './types';
 /** `work.ts` importa `eventName` daqui e `resolveParams` importa
  * `eventLine`/`summarizeEvents` de lá: o ciclo é seguro porque os dois
  * lados só usam o outro dentro de funções, nunca no topo do módulo. */
@@ -100,6 +100,14 @@ export const targetName = (id: string) => {
  * e `.other` é variante de gênero, não plural: nunca chamar `t('data.heir_title')`
  * nem passar `count`, pois com `count ≠ 1` o `resolveKey` resolveria `.other`
  * como forma de plural (B-08 da auditoria). */
+/**
+ * Texto de uma notificação para exibição (toast e lista): o parâmetro
+ * `owner: 'clone'` marca a notificação final do trabalho do Clone com o
+ * rótulo "Clone" (Luta Contínua, Lote 3 — a chave `work.clone` é só o
+ * rótulo; o resto do texto vem da chave da notificação).
+ */
+export const noticeText = (n: Notice) => (n.params?.owner === 'clone' ? `${t('work.clone')} · ` : '') + t(n.key, resolveParams(n.params));
+
 export const heirDisplayTitle = (sex: 'Masculino' | 'Feminino' | 'Outros', ancestorName: string) =>
   t(`data.heir_title.${sex === 'Feminino' ? 'female' : sex === 'Masculino' ? 'male' : 'other'}`, { name: ancestorName });
 
@@ -151,6 +159,17 @@ export function resolveParams(params?: Params): Params {
         // montado na renderização. Resumo legado já resolvido passa direto.
         const ids = v.split(',').map((s) => s.trim()).filter(Boolean);
         out[k] = ids.every((id) => hasDataKey(`data.event.${id}`)) ? summarizeEvents(ids) : v;
+        break;
+      }
+      case 'drops': {
+        // Drops da luta contínua (Lote 3): o parâmetro guarda "id:qty"
+        // separados por vírgula, como `events`; o resumo só é montado na
+        // renderização, no idioma ativo. Sem drops, "nenhum".
+        if (!v) { out[k] = t('fight.drops_none'); break; }
+        const parts = v.split(',').map((s) => s.trim()).filter(Boolean);
+        out[k] = parts.every((part) => { const [id] = part.split(':'); return hasDataKey(`data.item.${id}`); })
+          ? parts.map((part) => { const [id, qty] = part.split(':'); return `${qty}× ${itemName(id)}`; }).join(' · ')
+          : v;
         break;
       }
       case 'target':

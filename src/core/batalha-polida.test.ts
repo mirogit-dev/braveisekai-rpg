@@ -1,4 +1,6 @@
-// Batalha polida (GDD 0.6.26): arena sem Pular (só Fugir + velocidade 2×),
+// Batalha polida (GDD 0.6.26): arena sem Pular (só Fugir e Log),
+// Luta Contínua, Lote 0 (GDD 0.6.30): a velocidade 2× sai da arena — só
+// Fugir e Log, sempre na velocidade normal.
 // chip e destaque da companheira, carta sem rótulo IMG_CARD_* e passo da
 // intervenção marcado no `Frame`. Só apresentação — nenhum número de combate muda.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,7 +19,7 @@ const frame = (over: Partial<Frame> = {}): Frame => ({
 });
 const replay = (over: Partial<Replay> = {}): Replay => ({
   monster: 'slime_azul', avatar: 'avatar_01', summary: [], outcome: 'victory',
-  frames: [frame()], start, step: 1, fast: false, ...over,
+  frames: [frame()], start, step: 1, ...over,
 });
 const fighterWith = (waifu: Fighter['waifu'], hp = 100): Fighter =>
   makeFighter({ name: 'Teste', hp, maxHp: 100, mana: 100, maxMana: 100, power: 5, resistance: 5, luck: 5, deck: Array(20).fill(strike), waifu });
@@ -58,33 +60,27 @@ describe('passo da intervenção marcado no Frame', () => {
   });
 });
 
-describe('arena sem Pular, com Fugir e 2×', () => {
-  it('não há botão Pular; há Fugir e velocidade com estado ativo visível', () => {
-    const html = arena(replay());
+describe('arena sem Pular e sem velocidade, com Fugir e Log', () => {
+  it('não há botão Pular nem botão de velocidade; há Fugir e Log', () => {
+    // Meio da luta (2 passos, passo 1): no fim de luta não há Fugir.
+    const html = arena(replay({ frames: [frame(), frame({ turn: 2, text: 'T2 Teste: jogada.' })], step: 1 }));
     expect(html).not.toContain('data-replay="skip"');
     expect(html).not.toContain('Pular');
     expect(html).toContain('data-replay="flee"');
     expect(html).toContain('Fugir');
-    expect(html).toContain('data-replay="speed"');
-    expect(html).toContain('Velocidade 1×');
-    expect(html).toContain('aria-pressed="false"');
-    expect(html).not.toContain('aria-pressed="true"');
-  });
-
-  it('em 2× o botão de velocidade fica ativo (primary + aria-pressed)', () => {
-    const html = arena(replay({ fast: true }));
-    expect(html).toContain('Velocidade 2×');
-    expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain('<button class="btn small primary" data-replay="speed"');
+    expect(html).not.toContain('data-replay="speed"');
+    expect(html).not.toContain('Velocidade');
+    expect(html).toContain('data-replay="log"');
+    expect(html).toContain('Log');
   });
 
   it('rótulos em EN/ES: Flee/Intervention ready e Huir/Intervención lista', () => {
     setLanguage('en');
-    const en = arena(replay({ waifu: 'elena' }));
+    const en = arena(replay({ waifu: 'elena', frames: [frame(), frame({ turn: 2, text: 'T2 Teste: jogada.' })], step: 1 }));
     expect(en).toContain('Flee');
     expect(en).toContain('Intervention ready');
     setLanguage('es');
-    const es = arena(replay({ waifu: 'elena' }));
+    const es = arena(replay({ waifu: 'elena', frames: [frame(), frame({ turn: 2, text: 'T2 Teste: jogada.' })], step: 1 }));
     expect(es).toContain('Huir');
     expect(es).toContain('Intervención lista');
   });
@@ -115,19 +111,24 @@ describe('chip e destaque da companheira', () => {
     expect(html).not.toContain('Intervenção pronta');
   });
 
-  it('o mini-log traz as últimas entradas e destaca a intervenção', () => {
+  it('o mini-log saiu da tela da luta (notas de arena, 0.6.30); o log continua só na tela do Log', () => {
     const frames = [frame({ text: 'T1 Teste: Golpe.' }), frame({ turn: 1, waifu: 'elena', text: 'T1 Teste: Elena — cura.' })];
     const html = arena(replay({ waifu: 'elena', frames, step: 2 }));
-    expect(html).toContain('mini-log');
-    expect(html).toContain('class="waifu-line"');
-    expect(html).toContain('T1 Teste: Elena — cura.');
+    expect(html).not.toContain('mini-log');
+    expect(html).toContain('data-replay="log"');
+    expect(html).toContain('Log');
+    const logHtml = arena(replay({ waifu: 'elena', frames, step: 2, log: true }));
+    expect(logHtml).toContain('battle-log');
+    expect(logHtml).toContain('class="waifu-line"');
+    expect(logHtml).toContain('T1 Teste: Elena — cura.');
   });
 });
 
 describe('carta jogada e barras', () => {
   it('a carta jogada não mostra o rótulo IMG_CARD_* (ícone limpo sem arte)', () => {
     // Corte Pesado (física) não tem arte entregue — é o caso do rótulo cru.
-    const html = arena(replay({ frames: [frame({ card: 'phys_01_heavy_slash' })] }));
+    // Meio da luta: no fim de luta a área de jogo mostra o resultado, não a carta.
+    const html = arena(replay({ frames: [frame({ card: 'phys_01_heavy_slash' }), frame({ turn: 2, text: 'T2 Teste: jogada.' })], step: 1 }));
     expect(html).toContain('Corte Pesado');
     // O rótulo é `IMG_CARD_PHYS_01_HEAVY_SLASH` com `<wbr>` após cada `_`,
     // então o teste mira nos trechos que só existem nele.
@@ -136,7 +137,7 @@ describe('carta jogada e barras', () => {
   });
 
   it('carta de defesa do jogador acende o brilho da barreira no herói', () => {
-    const html = arena(replay({ frames: [frame({ card: 'basic_03_aura' })] }));
+    const html = arena(replay({ frames: [frame({ card: 'basic_03_aura' }), frame({ turn: 2, text: 'T2 Teste: jogada.' })], step: 1 }));
     expect(html).toContain('Aura Protetora');
     expect(html).toContain('shielded');
   });

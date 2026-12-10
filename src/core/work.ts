@@ -66,11 +66,19 @@ export function seeded(seed: number) {
   };
 }
 export function startWork(c: Character, profession: Profession, duration: number, now = Date.now(), posture: WorkPosture = 'balanced'): Character {
+  // Clone (Luta Contínua, Lote 2b): durante o preparo de 2 min o jogador
+  // não pode iniciar trabalho nem luta contínua — o preparo ocupa o jogador.
+  if (c.clonePreparing) throw Error(t('core.error.clone_preparing'));
   if (c.idle) throw Error(t('core.error.already_working'));
+  // Com o Clone ativo, a segunda fila é o trabalho do clone: a luta do
+  // herói já está rodando e o trabalho novo nasce como do clone.
+  if (c.idleFight && !(c.clone && now < c.clone.expiresAt)) throw Error(t('core.error.already_fighting'));
   if (c.mana < TIERS[c.city].mana) throw Error(t('core.error.work_mana'));
   if (c.hp <= (c.maxHp * HP_FLOOR_PCT) / 100) throw Error(t('core.error.work_low_hp'));
   const buffs = c.activeEffects.filter((e) => e.endsAt > now).map((e) => ({ effectId: e.effectId, stat: e.stat, value: e.value, from: now, to: e.endsAt }));
-  return { ...c, idle: { profession, city: c.city, startedAt: now, duration: Math.min(360, duration), luck: c.luck, buffs, baseHp: c.hp, baseMana: c.mana, notified: 0, posture: isWorkPosture(posture) ? posture : 'balanced', decisions: {} } };
+  // Com o Clone ativo, a próxima fila de trabalho já nasce como do clone
+  // (decisão C2) — com luta rodando ou não; sem clone, sem dono (o herói).
+  return { ...c, idle: { profession, city: c.city, startedAt: now, duration: Math.min(360, duration), luck: c.luck, buffs, baseHp: c.hp, baseMana: c.mana, notified: 0, posture: isWorkPosture(posture) ? posture : 'balanced', decisions: {}, ...(c.clone && now < c.clone.expiresAt ? { owner: 'clone' as const } : {}) } };
 }
 export function previewWork(c: Character, now = Date.now()) {
   const idle = c.idle!;
@@ -247,7 +255,10 @@ export function finishWork(c: Character, now = Date.now()): Character {
   const key = r.exhausted ? 'work.exhausted' : r.hpPaused ? 'work.hp_low' : r.cycles < r.total ? 'work.stopped' : 'work.completed';
   // `events` guarda a lista de IDs (plano § 3.5): o resumo só é montado
   // na renderização (`resolveParams`), no idioma ativo.
-  return notice(n, key, 'work', r.exhausted || hurt ? 3 : 2, { profession, item: r.item, amount: r.items, bonus: r.bonus, xp: r.xp, mana: spent, hp: lostHp, events: r.events.join(',') }, n.hp < n.maxHp * 0.5 ? 'cidade' : 'inventario');
+  // A fila do clone usa as mesmas chaves do trabalho, com o parâmetro
+  // `owner: 'clone'` marcando-a como do Clone (a renderização do marcador
+  // no texto é do Lote 3 — ver plano §4.2).
+  return notice(n, key, 'work', r.exhausted || hurt ? 3 : 2, { profession, item: r.item, amount: r.items, bonus: r.bonus, xp: r.xp, mana: spent, hp: lostHp, events: r.events.join(','), ...(c.idle!.owner === 'clone' ? { owner: 'clone' } : {}) }, n.hp < n.maxHp * 0.5 ? 'cidade' : 'inventario');
 }
 /** Encerra sozinho quando o prazo acaba, a Mana zera ou o HP bate no piso — nunca com evento pendente:
  * nesse caso o trabalho fica pausado até a decisão (`resolveWorkEvent`) ou o encerramento manual. */

@@ -23,7 +23,7 @@ const frame = (over: Partial<Frame> = {}): Frame => ({
 });
 const replay = (over: Partial<Replay> = {}): Replay => ({
   monster: 'slime_azul', avatar: 'avatar_01', summary: [], outcome: 'victory',
-  frames: [frame()], start, step: 1, fast: false, ...over,
+  frames: [frame()], start, step: 1, ...over,
 });
 const fighterWith = (waifu: Fighter['waifu'], hp = 100, stats: Partial<Fighter> = {}): Fighter =>
   makeFighter({ name: 'Teste', hp, maxHp: 100, mana: 100, maxMana: 100, power: 5, resistance: 5, luck: 5, deck: Array(20).fill(strike), waifu, ...stats });
@@ -51,7 +51,9 @@ describe('barreira no Frame e na arena', () => {
     const auraFrame = r.frames.find((f) => f.card === 'basic_03_aura');
     expect(auraFrame).toBeDefined();
     expect(auraFrame!.shield).toEqual([90, 0]);
-    const html = arena(replay({ frames: [auraFrame!], step: 1 }));
+    // Meio da luta (a Aura é o passo 1 de 2): no fim de luta a área de jogo
+    // mostra o resultado, não a carta.
+    const html = arena(replay({ frames: [auraFrame!, frame({ turn: 2, text: 'T2 Teste: jogada.' })], step: 1 }));
     expect(html).toContain('Aura Protetora');
     expect(html).toContain('shield-badge');
     expect(html).toContain('Barreira 90');
@@ -151,7 +153,7 @@ describe('tela só do log', () => {
 
   it('a reprodução não avança com o log aberto (o passo fica parado)', () => {
     // `playReplay` é de `main.ts` (sem DOM de teste aqui): o contrato é o
-    // estado — `arena()` com `log: true` não mostra Fugir/Velocidade, só
+    // estado — `arena()` com `log: true` não mostra Fugir, só
     // o registro e o botão de voltar, então nenhum passo novo é exibido.
     const html = arena(replay({ frames: twoTurns, step: 2, log: true }));
     expect(html).not.toContain('data-replay="flee"');
