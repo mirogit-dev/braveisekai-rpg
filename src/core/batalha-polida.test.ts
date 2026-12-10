@@ -125,15 +125,16 @@ describe('chip e destaque da companheira', () => {
 });
 
 describe('carta jogada e barras', () => {
-  it('a carta jogada não mostra o rótulo IMG_CARD_* (ícone limpo sem arte)', () => {
-    // Corte Pesado (física) não tem arte entregue — é o caso do rótulo cru.
+  it('a carta jogada não mostra o rótulo IMG_CARD_* como texto (só o src da arte contém o ID)', () => {
+    // Corte Pesado (física) agora tem arte entregue — o `src` da `<img>` contém
+    // `IMG_CARD_PHYS_01_HEAVY_SLASH`, mas o rótulo cru nunca aparece como texto.
     // Meio da luta: no fim de luta a área de jogo mostra o resultado, não a carta.
     const html = arena(replay({ frames: [frame({ card: 'phys_01_heavy_slash' }), frame({ turn: 2, text: 'T2 Teste: jogada.' })], step: 1 }));
     expect(html).toContain('Corte Pesado');
     // O rótulo é `IMG_CARD_PHYS_01_HEAVY_SLASH` com `<wbr>` após cada `_`,
-    // então o teste mira nos trechos que só existem nele.
-    expect(html).not.toContain('HEAVY_SLASH');
-    expect(html).not.toContain('PHYS_01');
+    // então o teste mira na forma do rótulo, que só existe nele.
+    expect(html).toContain('IMG_CARD_PHYS_01_HEAVY_SLASH.webp');
+    expect(html).not.toContain('IMG_CARD_<wbr>');
   });
 
   it('carta de defesa do jogador acende o brilho da barreira no herói', () => {
