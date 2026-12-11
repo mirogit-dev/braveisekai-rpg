@@ -30,8 +30,15 @@ export interface Replay { monster: string; avatar: string; waifu?: string; waifu
 /** Preparação de luta da Caçar em telas (0.6.33): o monstro, o modo e a
  * duração escolhida — a duração vive aqui (e não só no `<select>`) para a
  * confirmação e o início não dependerem do formulário já desmontado. */
+/** Estado da folha de detalhes de uma carta (0.6.43). */
+/** Linha de valor real já renderizada no idioma ativo, para a folha de
+ * detalhes mostrar o número do contexto tocado sem recalcular (e sem
+ * carregar chaves i18n no HTML). Trocar de idioma com o detalhe aberto não
+ * acontece: os Ajustes ficam atrás do backdrop do detalhe. */
+export interface CardDetailLine { text: string; seals?: string[]; }
+export interface CardDetailState { id: string; values?: CardDetailLine[]; element?: string; }
 export interface HuntPrep { monster: string; mode: 'single' | 'continuous'; duration: number; }
-export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; /** Caçar em telas (0.6.33): a região aberta (tela 2), a preparação em andamento (tela 3) e o passo de confirmação dela. Sem nada = lista de regiões. */ huntRegion?: string; huntPrep?: HuntPrep; huntConfirm?: boolean; /** Fala da Waifu ao clicar no retrato (0.6.32, efeito de clique): mostra o balão + brilho da classe no card até a próxima ação. */ waifuSay?: { id: string; line: string }; /** Skins das Waifus (GDD 0.6.36): o detalhe aberto na aba Companheira (`waifuDetail`), a skin em pré-visualização no detalhe (sem nada = a equipada) e a aba da Guilda (`board` = quadro de contratos, `people` = Pessoas na Guilda). */ waifuDetail?: string; waifuSkinPreview?: string; guildTab?: 'board' | 'people'; }
+export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; /** Caçar em telas (0.6.33): a região aberta (tela 2), a preparação em andamento (tela 3) e o passo de confirmação dela. Sem nada = lista de regiões. */ huntRegion?: string; huntPrep?: HuntPrep; huntConfirm?: boolean; /** Fala da Waifu ao clicar no retrato (0.6.32, efeito de clique): mostra o balão + brilho da classe no card até a próxima ação. */ waifuSay?: { id: string; line: string }; /** Skins das Waifus (GDD 0.6.36): o detalhe aberto na aba Companheira (`waifuDetail`), a skin em pré-visualização no detalhe (sem nada = a equipada) e a aba da Guilda (`board` = quadro de contratos, `people` = Pessoas na Guilda). */ waifuDetail?: string; waifuSkinPreview?: string; guildTab?: 'board' | 'people'; /** Folha de detalhes da carta (0.6.43): carta aberta ao tocar em qualquer variante (A batalha, B lista do Deck, C preparação), com os valores reais do contexto em que foi tocada (base no Deck, contextual+selo na preparação/arena). Vive fora de `modal` para abrir sobre a arena sem fechar a luta — a reprodução pausa enquanto ela está aberta (`playReplay`, como log/estatísticas). */ cardDetail?: CardDetailState; }
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString(locale());
 const date = (n: number) => new Date(n).toLocaleString(locale());
@@ -84,12 +91,19 @@ export function cardKind(card: Card): CardKind {
 }
 /** Valores reais da carta (regra do Pablo, GDD 0.6.41): o número contextual
  * final em primeiro plano, com selo do modificador. Números formatados no
- * locale ativo. Desde a moldura do guia (0.6.42) a fórmula não mora mais
- * no corpo da carta: fica atrás do botão "?" sobre a arte. */
-function cardValueLines(lines: CardValueLine[] | undefined): string {
-  if (!lines?.length) return '';
+ * locale ativo. Desde os 3 layouts simples (0.6.43) a frente da carta
+ * mostra só a linha principal; as demais e a fórmula moram na folha de
+ * detalhes que abre ao tocar na carta. */
+export function cardDetailLines(lines: CardValueLine[] | undefined): CardDetailLine[] {
   const params = (p: CardValueLine['params']) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, typeof v === 'number' ? v.toLocaleString(locale()) : v]));
-  return lines.map((l) => `<span class="card-value">${esc(t(l.key, params(l.params)))}${(l.seals ?? []).map((seal) => `<small class="card-value-seal">${esc(t(seal.key, params(seal.params)))}</small>`).join('')}</span>`).join('');
+  return (lines ?? []).map((l) => ({ text: t(l.key, params(l.params)), seals: (l.seals ?? []).map((seal) => t(seal.key, params(seal.params))) }));
+}
+function detailValueLines(lines: CardDetailLine[] | undefined): string {
+  if (!lines?.length) return '';
+  return lines.map((l) => `<span class="card-value">${esc(l.text)}${(l.seals ?? []).map((seal) => `<small class="card-value-seal">${esc(seal)}</small>`).join('')}</span>`).join('');
+}
+function cardValueLines(lines: CardValueLine[] | undefined): string {
+  return detailValueLines(cardDetailLines(lines));
 }
 /** Tipo do guia de cartas (0.6.42): Ataque/Magia/Barreira/Cura/Suporte,
  * derivados do `kind` + classe — ataque de carta Mágica é Magia, defesa é
@@ -110,20 +124,29 @@ export function cardType(card: Card): CardType {
   if (kind === 'support') return 'support';
   return card.class === 'magical' ? 'magic' : 'attack';
 }
-/** Moldura dourada do guia de cartas (0.6.42, protótipo aprovado pelo
- * Pablo): cabeçalho escuro com ícone circular do tipo, nome COMPLETO
- * (regra do Pablo — quebra em duas linhas, nunca trunca; o pior caso é o
- * espanhol, 28 caracteres), losango de nível, arte 4:3 com o botão "?"
- * que abre a fórmula sobre a ilustração, faixa de tipo · elemento,
- * pergaminho com os valores reais secundários e caixinhas de Mana +
- * valor real principal. A moldura é da interface — só a ilustração entra
- * no quadro central, nada de texto gravado em imagem (valores mudam com o
- * herói e o texto troca nos 3 idiomas). `compact` é a versão legível da
- * arena (duas cartas lado a lado no celular) e das grades do Deck;
- * completa no kit da preparação. Waifus NÃO usam esta moldura: são NPCs. */
-function gameCard(card: Card, footer: string, cls = '', hideArtId = false, opts: { values?: CardValueLine[]; element?: string; compact?: boolean } = {}) {
+/** Os 3 layouts simples de carta (0.6.43, protótipo v5 aprovado pelo
+ * Pablo depois que a moldura ornamentada da 0.6.42 deformou no teste ao
+ * vivo — textos de tamanhos variados cresciam cada carta de um jeito).
+ * Um componente só, três variantes, mesmos dados e cores de tipo:
+ *  - `battle` (A, arte cheia): batalhas — cartas do turno lado a lado na
+ *    arena e faixa de últimas cartas (`mini`);
+ *  - `list` (B, linha horizontal): montar o Deck junto com os filtros,
+ *    com a ação (Equipar/contagem/cadeado) na ponta da linha;
+ *  - `frame` (C, moldura simples): preparação — kit do monstro.
+ * Regras em todas: nome COMPLETO sempre (quebra em duas linhas, nunca
+ * trunca — pior caso ES, 28 caracteres), alturas fixas/iguais por
+ * variante para nada deformar, valor real principal visível na frente
+ * (fonte única `cardValues()`) e o resto — texto completo, todas as
+ * linhas de valor e a fórmula — na folha de detalhes ao tocar na carta
+ * (`data-card-detail`, estado `ui.cardDetail`; o botão "?" da 0.6.42
+ * saiu). Só a ilustração é imagem; nome/valores são da interface porque
+ * mudam com o herói e trocam nos 3 idiomas. Waifus NÃO usam carta: são
+ * NPCs, apresentação de companheira inalterada. */
+export type CardVariant = 'battle' | 'list' | 'frame';
+function gameCard(card: Card, footer: string, cls = '', hideArtId = false, opts: { values?: CardValueLine[]; element?: string; variant?: CardVariant; mini?: boolean } = {}) {
   const kind = cardKind(card);
   const type = cardType(card);
+  const variant = opts.variant ?? 'frame';
   // Elemento da carta (Opção 2, Fase 3): mostra o nome do elemento ao lado
   // do tipo, para o jogador usar o reconhecimento do monstro; Neutro não
   // mostra nada (é o padrão e não muda o dano). Carta de monstro herda o
@@ -133,14 +156,60 @@ function gameCard(card: Card, footer: string, cls = '', hideArtId = false, opts:
   const artId = card.class === 'monster' ? monsterCardId(card.id) : cardId(card.id);
   const lines = opts.values ?? [];
   const main = cardValueLines(lines.slice(0, 1));
-  const rest = cardValueLines(lines.slice(1));
-  return `<article class="tcg ${kind} type-${type} ${opts.compact ? 'compact' : ''} ${cls}">
-    <header class="tcg-head"><span class="tcg-type-icon">${icon(CARD_TYPES[type].glyph)}</span><b class="tcg-name">${esc(cardName(card.id))}</b><span class="tcg-lvl"><span>${t('ui.hunt.level', { level: card.level })}+</span></span></header>
-    <div class="tcg-artwrap">${art(artId, CARD_TYPES[type].glyph, 'tcg-art', !hideArtId)}<button type="button" class="tcg-info" data-card-info="1" aria-expanded="false" aria-label="${esc(t('ui.card.formula'))}">?</button><div class="tcg-formula">${esc(cardEffectText(card.id))}</div></div>
-    <em class="tcg-ribbon">${t(CARD_TYPES[type].key)}${element}</em>
-    ${rest ? `<div class="tcg-desc">${rest}</div>` : ''}
-    <div class="tcg-stats"><span class="tcg-stat mana"><small>${icon('drop')} ${t('ui.card.cost_mana')}</small><b>${card.mana}</b></span><span class="tcg-stat main">${main}</span></div>
-    ${footer ? `<footer>${footer}</footer>` : ''}<span class="tcg-gem" aria-hidden="true"></span></article>`;
+  const name = esc(cardName(card.id));
+  const typeLabel = `${t(CARD_TYPES[type].key)}${element}`;
+  const lvl = t('ui.hunt.level', { level: card.level });
+  const dot = `<span class="gcard-dot">${icon(CARD_TYPES[type].glyph)}</span>`;
+  // O toque abre a folha de detalhes com os valores DESTE contexto (base
+  // no Deck, contextual+selo na preparação/arena): as linhas viajam no
+  // atributo para o detalhe não recalcular nem perder o selo.
+  const attrs = `data-card-detail="${esc(card.id)}" data-card-values="${esc(JSON.stringify(cardDetailLines(lines)))}" data-card-element="${esc(el ?? '')}" tabindex="0" role="button" aria-label="${name} — ${esc(t('ui.card.details'))}"`;
+  const base = `gcard variant-${variant} ${kind} type-${type} ${opts.mini ? 'mini' : ''} ${cls}`;
+  if (variant === 'battle') {
+    return `<article class="${base}" ${attrs}>${art(artId, CARD_TYPES[type].glyph, 'gcard-art-full', !hideArtId)}
+    <span class="gcard-chip lvl">${lvl}</span><span class="gcard-chip mana">${icon('drop')} ${card.mana}</span>
+    <div class="gcard-foot">${dot}<div class="gcard-txt"><b class="gcard-name">${name}</b><small>${typeLabel}</small></div>
+    <div class="gcard-val">${main}</div></div></article>`;
+  }
+  if (variant === 'list') {
+    return `<article class="${base}" ${attrs}>${art(artId, CARD_TYPES[type].glyph, 'gcard-thumb', !hideArtId)}
+    <div class="gcard-txt"><b class="gcard-name">${name}</b><small>${dot} ${typeLabel} · ${lvl}</small></div>
+    <div class="gcard-nums"><span class="gcard-mana">${icon('drop')} ${card.mana}</span><span class="gcard-val">${main}</span></div>
+    ${footer ? `<div class="gcard-action">${footer}</div>` : '<span class="gcard-chev" aria-hidden="true">›</span>'}</article>`;
+  }
+  return `<article class="${base}" ${attrs}>
+    <header class="gcard-head">${dot}<b class="gcard-name">${name}</b><span class="gcard-lvl">${lvl}</span></header>
+    ${art(artId, CARD_TYPES[type].glyph, 'gcard-art', !hideArtId)}
+    <footer class="gcard-frame-foot"><span>${typeLabel}</span><span class="gcard-mana">${icon('drop')} ${card.mana}</span><span class="gcard-val">${main}</span></footer></article>`;
+}
+/** Folha de detalhes comum das cartas (0.6.43): abre ao tocar em qualquer
+ * variante (A/B/C), sobre a tela atual — inclusive sobre a arena, sem
+ * fechar a luta (a reprodução pausa, como no log/estatísticas). Mostra
+ * arte, nome completo, tipo · nível · Mana · elemento/classe, o texto
+ * completo do efeito, TODAS as linhas de valor real do contexto tocado e
+ * a fórmula (o texto do efeito, que é onde a fórmula vive nos dados).
+ * Fecha tocando fora, no × ou no botão Fechar. */
+function cardDetailView(ui: UiState) {
+  const detail = ui.cardDetail;
+  if (!detail) return '';
+  const card = CARD_BY_ID.get(detail.id) ?? MONSTER_CARD_BY_ID.get(detail.id);
+  if (!card) return '';
+  const type = cardType(card);
+  const el = detail.element ?? card.element;
+  const element = el && el !== 'neutro' ? elementName(el) : '';
+  const cls = card.class === 'monster'
+    ? (card.species ? speciesName(card.species) : '')
+    : card.class === 'basic' ? t('ui.card.class_basic') : classLabel(card.class as GameClass);
+  const meta = [t(CARD_TYPES[type].key), t('ui.hunt.level', { level: card.level }), `${t('ui.card.cost_mana')}: ${card.mana}`, element, cls].filter(Boolean).join(' · ');
+  const artId = card.class === 'monster' ? monsterCardId(card.id) : cardId(card.id);
+  const values = detailValueLines(detail.values);
+  return `<div class="backdrop card-detail-backdrop" data-card-detail-backdrop="1"><section class="modal card-detail type-${type}" role="dialog" aria-modal="true" aria-label="${esc(cardName(card.id))}">
+    <button class="modal-close" data-card-detail-close="1" aria-label="${t('ui.modal.close')}">×</button>
+    ${art(artId, CARD_TYPES[type].glyph, 'gcard-detail-art', false)}
+    <h2>${esc(cardName(card.id))}</h2><p class="card-detail-meta">${meta}</p>
+    ${values ? `<div class="card-detail-values"><h3>${t('ui.card.values')}</h3>${values}</div>` : ''}
+    <div class="card-detail-body"><h3>${t('ui.card.formula')}</h3><p>${esc(cardEffectText(card.id))}</p></div>
+    <button class="btn primary" data-card-detail-close="1">${t('ui.modal.close')}</button></section></div>`;
 }
 /** Valores reais base das cartas do jogador na grade do Deck (0.6.42,
  * fechando a frente pendente da 0.6.41): atributos atuais do herói contra
@@ -364,7 +433,7 @@ function deckView(c: Character, ui: UiState) {
   const tabs = `<div class="tabs" role="tablist" aria-label="${t('ui.deck.title')}">${deckTabs.map(([id, l]) => `<button data-deck-tab="${id}" class="${tab === id ? 'active' : ''}" aria-pressed="${tab === id}">${l}</button>`).join('')}</div>`;
   const cardsSection = `${panel(t('ui.deck.equipped'), `<div class="meter-line"><i style="width:${c.deck.length * 5}%"></i></div><p class="hint">${t('ui.deck.avg_cost', { cost })}</p><div class="equipped">${unique.map((id) => { const x = CARD_BY_ID.get(id)!; const kind = cardKind(x); return `<button class="slot ${kind}" data-remove="${c.deck.lastIndexOf(id)}">${icon(KINDS[kind].glyph)}<span>${esc(cardName(x.id))}<small>${x.mana} ${manaUnit()}</small></span><b>×${c.deck.filter((d) => d === id).length}</b></button>`; }).join('') || `<p class="hint">${t('ui.deck.empty')}</p>`}</div>`, `${c.deck.length}/20`)}
   <div class="tabs">${filters.map(([id, l]) => `<button data-deck-filter="${id}" class="${ui.deckFilter === id ? 'active' : ''}">${l}</button>`).join('')}</div>
-  <div class="card-grid">${shown.map((x) => { const n = c.deck.filter((id) => id === x.id).length, locked = x.level > c.level; return gameCard(x, `<button class="btn small ${locked ? '' : 'primary'}" data-add="${x.id}" ${off(locked || n >= 5 || c.deck.length >= 20)}>${locked ? `${icon('lock')} ${t('ui.deck.level_lock', { level: x.level })}` : t('ui.deck.equip', { n })}</button>`, locked ? 'locked' : n ? 'owned' : '', false, { values: deckCardValues(c, x), compact: true }); }).join('') || `<p class="hint">${t('ui.deck.no_cards')}</p>`}</div>`;
+  <div class="card-list">${shown.map((x) => { const n = c.deck.filter((id) => id === x.id).length, locked = x.level > c.level; return gameCard(x, `<button class="btn small ${locked ? '' : 'primary'}" data-add="${x.id}" ${off(locked || n >= 5 || c.deck.length >= 20)}>${locked ? `${icon('lock')} ${t('ui.deck.level_lock', { level: x.level })}` : t('ui.deck.equip', { count: n })}</button>`, locked ? 'locked' : n ? 'owned' : '', false, { values: deckCardValues(c, x), variant: 'list' }); }).join('') || `<p class="hint">${t('ui.deck.no_cards')}</p>`}</div>`;
   const prepSection = deckPresetPanel(c);
   return `${banner('IMG_BANNER_DECK', t('ui.deck.banner_kicker'), t('ui.deck.title'), t('ui.deck.banner_text'), 'cards')}
   ${tabs}
@@ -492,7 +561,7 @@ function monsterKitPanel(c: Character, m: (typeof REGIONS)[number]['monsters'][n
   const foe = buildMonster(m, r, 20, () => 0.5);
   const hero = playerFighter(c, m, posture);
   const locked = nextLockedMonsterCards(m);
-  const cards = accessible.map((card) => gameCard(card, '', 'kit', true, { values: cardValues(card, foe, hero), element: m.element })).join('');
+  const cards = accessible.map((card) => gameCard(card, '', 'kit', true, { values: cardValues(card, foe, hero), element: m.element, variant: 'frame' })).join('');
   const lockedLine = locked.map((card) => `<p class="hint">${icon('lock')} ${esc(t('ui.hunt.kit_locked', { level: card.level, card: cardName(card.id) }))}</p>`).join('');
   return panel(t('ui.hunt.kit_title'), `<p class="hint">${t('ui.hunt.kit_hint')}</p><div class="kit-cards">${cards}</div>${lockedLine}`);
 }
@@ -772,13 +841,13 @@ export function arena(r: Replay) {
   const lastCardSlot = (side: 'player' | 'enemy', label: string) => {
     const f = lastCard(side);
     const c = anyCard(f?.card);
-    return `<div class="last-card ${side}"><span class="last-card-side">${esc(label)}</span>${c ? `<b>${esc(cardName(c.id))}</b><span class="card-values">${cardValueLines(f?.cardValues)}</span>` : `<b>—</b><small>${t('ui.arena.last_cards_none')}</small>`}</div>`;
+    return `<div class="last-card ${side}"><span class="last-card-side">${esc(label)}</span>${c ? gameCard(c, '', 'last', true, { values: f?.cardValues, element: side === 'enemy' ? foeElement : undefined, variant: 'battle', mini: true }) : `<div class="last-card-none"><b>—</b><small>${t('ui.arena.last_cards_none')}</small></div>`}</div>`;
   };
   const lastCards = `<div class="last-cards"><span class="last-cards-title">${t('ui.arena.last_cards')}</span>${lastCardSlot('player', t('ui.arena.stats_you'))}${lastCardSlot('enemy', t('ui.arena.stats_foe'))}</div>`;
   const turnCardSlot = (side: 'player' | 'enemy', label: string) => {
     const f = turnCard(side);
     const c = anyCard(f?.card);
-    return `<div class="turn-card ${side}"><span class="turn-card-side">${esc(label)}</span>${c ? gameCard(c, '', 'played', true, { values: f?.cardValues, element: side === 'enemy' ? foeElement : undefined, compact: true }) : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>`;
+    return `<div class="turn-card ${side}"><span class="turn-card-side">${esc(label)}</span>${c ? gameCard(c, '', 'played', true, { values: f?.cardValues, element: side === 'enemy' ? foeElement : undefined, variant: 'battle' }) : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>`;
   };
   const turnCards = `<div class="turn-cards">${turnCardSlot('player', t('ui.arena.stats_you'))}${turnCardSlot('enemy', t('ui.arena.stats_foe'))}</div>`;
   const title = { victory: t('ui.arena.victory'), defeat: t('ui.arena.defeat'), draw: t('ui.arena.draw'), fled: t('ui.arena.fled') }[r.outcome];
@@ -839,5 +908,5 @@ function modalView(c: Character | null, ui: UiState) {
 export function page(c: Character | null, ui: UiState) {
   const views: Record<string, (c: Character, ui: UiState) => string> = { personagem: characterView, deck: deckView, inventario: inventoryView, cidade: cityView, cacar: huntView, trabalhar: workView, guilda: guildView };
   const nav = NAV.map(([id, g]) => `<button class="${ui.page === id ? 'active' : ''}" data-page="${id}">${icon(g)}<span>${t(NAV_LABEL[id])}</span></button>`).join('');
-  return `${topbar(c, ui)}<div class="layout ${c ? '' : 'solo'}">${c ? `<nav class="nav">${nav}</nav>` : ''}<main class="content">${c ? (views[ui.page] ?? characterView)(c, ui) : createView(ui.lineage, ui)}<footer>${t('ui.footer', { version: VERSION, revision: GDD_REVISION })}</footer></main></div>${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}${modalView(c, ui)}`;
+  return `${topbar(c, ui)}<div class="layout ${c ? '' : 'solo'}">${c ? `<nav class="nav">${nav}</nav>` : ''}<main class="content">${c ? (views[ui.page] ?? characterView)(c, ui) : createView(ui.lineage, ui)}<footer>${t('ui.footer', { version: VERSION, revision: GDD_REVISION })}</footer></main></div>${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}${modalView(c, ui)}${cardDetailView(ui)}`;
 }

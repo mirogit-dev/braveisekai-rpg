@@ -120,6 +120,11 @@
 // guarda crítica, dissipar, imunidade, cura/Mana por turno). Entram no
 // allowlist ES `ui.cardtype.attack`/`ui.cardtype.magic` ("Ataque"/"Magia",
 // cognatos legítimos); `data.*` segue 818.
+// 1483 após os 3 layouts simples de carta (0.6.43): +3 chaves —
+// `ui.card.details`/`ui.card.values`/`ui.card.class_basic` (a
+// `ui.card.formula` foi reaproveitada como título da seção no detalhe).
+// Entram no allowlist ES `ui.card.formula` ("Fórmula") e
+// `ui.card.class_basic` ("Básica"), cognatos legítimos.
 // `data.waifu.mina.skin.samurai.name` e
 // `data.waifu.elowen.skin.cyberpunk.name` ("Samurai"/"Cyberpunk Neon",
 // mesma grafia) e `ui.skins.title`/`ui.skins.current` ("Skins"/"Skin:",
@@ -172,7 +177,9 @@ const allScreens = (c: ReturnType<typeof hero>) =>
     .map((p) => page(c, ui(p))).join('\n')
   + page(c, ui('personagem', 'wallet'))
   + page(c, ui('personagem', 'notices'))
-  + page(c, ui('personagem', 'settings'));
+  + page(c, ui('personagem', 'settings'))
+  // Folha de detalhes da carta (0.6.43): é onde mora o texto/fórmula.
+  + page(c, { ...ui('deck'), cardDetail: { id: 'basic_02_guard' } });
 
 /** Marcadores exclusivos de PT (mesmos das varreduras dos lotes). */
 const esMarkers =
@@ -278,6 +285,8 @@ const ES_IDENTICAL = [
   'ui.cardvalue.dodge', 'ui.cardvalue.seal_elemental', 'ui.cardvalue.seal_posture',
   // Moldura do guia (0.6.42): tipos do guia cognatos em ES.
   'ui.cardtype.attack', 'ui.cardtype.magic',
+  // 3 layouts simples (0.6.43): "Fórmula" e "Básica" cognatos em ES.
+  'ui.card.formula', 'ui.card.class_basic',
 ];
 
 beforeEach(() => {
@@ -291,10 +300,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1480 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1480);
-    expect(Object.keys(en)).toHaveLength(1480);
-    expect(Object.keys(es)).toHaveLength(1480);
+  it('os 3 arquivos têm 1483 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1483);
+    expect(Object.keys(en)).toHaveLength(1483);
+    expect(Object.keys(es)).toHaveLength(1483);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -310,7 +319,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1480 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1483 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });
