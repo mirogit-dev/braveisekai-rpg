@@ -19,7 +19,7 @@ export interface Effect {
   critChance: number; critDamage: number; critGuard: number;
   ignore: number; shatter: number; stun: boolean; lifesteal: number; reflect: number;
   bonus?: { pct: number; when: 'foeLow' | 'selfLow' | 'foeBleeding' | 'foePoisoned' | 'noShield' | 'selfBuffed' | 'foeSpecies'; threshold: number; species?: string[]; boss?: boolean };
-  currentHpPct: number; lastDamagePct: number; perDebuff: number;
+  currentHpPct: number; lastDamagePct: number; perDebuff: number; selfHpPct: number;
   dodge?: { base: number; perLuck: number };
   cleanse: number; dispel: boolean; immune: number; drain: number;
 }
@@ -44,7 +44,7 @@ const SPECIES_BY_NAME: Record<string, string> = {
 
 export function parseEffect(card: Card): Effect {
   const t = card.effect;
-  const e: Effect = { mods: [], critChance: 0, critDamage: 0, critGuard: 0, ignore: 0, shatter: 0, stun: false, lifesteal: 0, reflect: 0, currentHpPct: 0, lastDamagePct: 0, perDebuff: 0, cleanse: 0, dispel: false, immune: 0, drain: 0 };
+  const e: Effect = { mods: [], critChance: 0, critDamage: 0, critGuard: 0, ignore: 0, shatter: 0, stun: false, lifesteal: 0, reflect: 0, currentHpPct: 0, lastDamagePct: 0, perDebuff: 0, selfHpPct: card.selfHpPct ?? 0, cleanse: 0, dispel: false, immune: 0, drain: 0 };
   let m: RegExpMatchArray | null;
 
   if ((m = find(t, `sofre ${scaled('Poder')} de dano sombrio toda vez`))) e.agony = { base: num(m[1]), per: num(m[2]), turns: turnsIn(t, 3) };
@@ -145,5 +145,9 @@ export function parseEffect(card: Card): Effect {
   e.dispel = /remove \d buff/.test(t);
   if (/imunidade a/.test(t)) e.immune = turnsIn(t, 2);
   if ((m = t.match(/drena (?:até )?(\d+) de Mana/i))) e.drain = num(m[1]);
+  /** Sacrifício de HP (cartas de monstro, GDD 0.6.41): o campo estruturado
+   * `selfHpPct` da carta vence; o texto canônico ("Perde 8% do HP atual")
+   * é a reserva, no mesmo espírito do resto do parser. */
+  if (!e.selfHpPct && (m = t.match(/(?:perde|sacrifica) (\d+)% do HP atual/i))) e.selfHpPct = num(m[1]);
   return e;
 }

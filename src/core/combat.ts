@@ -1,8 +1,9 @@
 /** Combate automático por cartas (GDD 0.2): turnos alternados, sorteio sem reposição, até 50 turnos. */
 import type { Card, Character, BattlePosture, NoticeAction, NoticeCategory, Params } from './types';
 import { ALL_CARDS, CARD_BY_ID, addItem, countStats, effectBonus, getCardsForClass, maxHpFor, maxManaFor, notice, xpToNext } from './rules';
-import { parseEffect, type Dot, type Mod, type Stat } from './effects';
-import { t } from './i18n';
+import { parseEffect, type Dot, type Effect, type Mod, type Stat } from './effects';
+import { monsterSpeciesDeck } from './monster-cards';
+import { locale, t } from './i18n';
 import { cardName, itemName, monsterName, resolveParams, waifuName, governanceName } from './data-names';
 import { GOVERNANCE_BY_MONSTER } from './governance';
 import { findMonsterById, type Monster, type Region } from './monsters';
@@ -33,6 +34,10 @@ export interface Fighter {
    * que uma barreira do lutador quebrou neste passo. Ambos são consumidos
    * por `record()` em `simulate()` e zerados logo em seguida. */
   crits?: number; shieldBroke?: boolean;
+  /** Transitório dos valores reais (GDD 0.6.41): linhas calculadas por
+   * `cardValues()` no momento em que a carta é jogada, consumidas por
+   * `record()` para o `Frame` da arena mostrar o número contextual final. */
+  lastCardValues?: CardValueLine[];
   /** Transitórios das estatísticas da luta (notas de arena, GDD 0.6.30):
    * totais acumulados de barreiras — quantas foram erguidas, com que valor
    * total e quanto dano absorveram. Só apresentação (`record()` fotografa
@@ -54,17 +59,23 @@ export function makeFighter(p: Partial<Fighter> & Pick<Fighter, 'name' | 'hp' | 
   return { pile: [], shields: [], dots: [], mods: [], dodge: 0, stunned: false, immune: 0, hots: [], potions: 0, lastTaken: 0, damageBonus: 0, guard: 0, boss: false, npc: false, critDamageBonus: 0, dealtMul: 1, takenMul: 1, ...p };
 }
 
-/** Monstro segue a lógica de personagem: mesmos pontos de atributo, cartas por nível e deck do mesmo tamanho. */
-export function buildMonster(monster: Monster, region: Region | undefined, deckSize: number, rng: Rng): Fighter {
+/** Monstro segue a lógica de personagem: mesmos pontos de atributo e deck do mesmo tamanho; as cartas são as da espécie (gate por nível), não mais as das classes da região. */
+export function buildMonster(monster: Monster, _region: Region | undefined, deckSize: number, rng: Rng): Fighter {
   const L = monster.level;
   const points = 8 + L;
   const boss = !!monster.boss;
-  const classes = monster.classes ?? region?.classes ?? ['basic', 'physical'];
+  // Cartas de monstros (GDD 0.6.41): quem tem espécie luta com o kit da
+  // espécie (composição fixa ponderada, `monster-cards.ts`); o deck não vem
+  // mais das classes da região (`Region.classes` foi removido). Sem espécie
+  // — examinadores humanos e duelistas, aventureiros — segue o deck de
+  // classe de sempre (a do duelista, ou básica+física no examinador).
+  const speciesDeck = monsterSpeciesDeck(monster, deckSize);
+  const classes = monster.classes ?? ['basic', 'physical'];
   const usable = ALL_CARDS.filter((c) => classes.includes(c.class) && c.level <= L && c.mana <= 40 + L * 7);
   const attacks = usable.filter((c) => parseEffect(c).damage).sort((a, b) => b.level - a.level);
   const others = usable.filter((c) => !parseEffect(c).damage && c.id !== 'basic_15_smoke_bomb' && c.id !== 'basic_05_mana_pot').sort((a, b) => b.level - a.level);
   const pick = (pool: Card[]) => pool[Math.floor(rng() * Math.min(pool.length, 6))];
-  const deck = Array.from({ length: deckSize }, (_, i) => (i % 3 === 2 && others.length ? pick(others) : pick(attacks)));
+  const deck = speciesDeck ?? Array.from({ length: deckSize }, (_, i) => (i % 3 === 2 && others.length ? pick(others) : pick(attacks)));
   const hp = Math.round((230 + L * 48) * (boss ? 2 : 1));
   const mana = Math.round((250 + L * 55) * (boss ? 1.5 : 1));
   const cap = (v: number) => Math.min(100, Math.round(v * (boss ? 1.2 : 1)));
@@ -80,6 +91,145 @@ const stat = (f: Fighter, s: Stat) => {
   return s === 'damage' || s === 'healing' || s === 'cost' ? total : Math.max(0, total);
 };
 const isMagic = (c: Card) => /mágic|arcan|sagrado/i.test(c.effect) || c.class === 'magical';
+
+/** Valores reais da carta (regra do Pablo, 11/12/2026 — GDD 0.6.41):
+ * nenhuma carta mostra só a fórmula. O número principal é o valor
+ * contextual final — o que acontece se a carta for jogada agora, neste
+ * contexto (atributos atuais, buffs/debuffs ativos, vantagem elemental e
+ * postura já aplicados), com selo pequeno do modificador quando ele existe;
+ * a fórmula fica como texto secundário. Decisão do Pablo: contextual final,
+ * não valor-base.
+ *
+ * Fonte única de cálculo: `contextualDamage()` é a mesma conta que
+ * `playCard()` usa para resolver o dano (o crítico, aleatório, entra como
+ * fator; a exibição usa fator 1). Se o número exibido e o do frame de
+ * batalha divergirem sem crítico/esquiva/barreira, é bug — há teste disso.
+ * O arredondamento é o do combate: piso, uma vez, no fim de cada acerto. */
+export interface CardValueSeal { key: string; params: Params; }
+export interface CardValueLine { key: string; params: Params; seals?: CardValueSeal[]; }
+
+/** Elemento efetivo da carta: a carta de monstro herda o elemento do
+ * monstro que a joga (decisão do Pablo — quem tem elemento é o monstro);
+ * a carta do herói usa o elemento próprio dela. */
+export const effectiveCardElement = (card: Card, self: Fighter) =>
+  card.class === 'monster' ? self.element : card.element;
+
+function bonusApplies(e: Effect, self: Fighter, foe: Fighter): boolean {
+  const b = e.bonus;
+  if (!b) return false;
+  return (b.when === 'foeLow' && foe.hp < (foe.maxHp * b.threshold) / 100)
+    || (b.when === 'selfLow' && self.hp < (self.maxHp * b.threshold) / 100)
+    || (b.when === 'foeBleeding' && foe.dots.some((d) => d.kind === 'bleed'))
+    || (b.when === 'foePoisoned' && foe.dots.some((d) => d.kind === 'poison'))
+    || (b.when === 'noShield' && !foe.shields.length)
+    || (b.when === 'selfBuffed' && self.mods.some((m) => m.value > 0))
+    || (b.when === 'foeSpecies' && (!!b.species?.includes(foe.species ?? '') || (!!b.boss && foe.boss)));
+}
+
+/** Dano determinístico de um acerto, antes da postura (o `hurt()` aplica
+ * `dealtMul × takenMul` por cima, como sempre). `critFactor` é 1 na
+ * exibição e o fator sorteado no combate — a ordem das multiplicações é a
+ * mesma de antes da refatoração (base → bônus condicional → extras →
+ * crítico → bônus de dano → vantagem elemental → guarda). */
+export function contextualDamage(card: Card, e: Effect, self: Fighter, foe: Fighter, critFactor = 1) {
+  if (!e.damage) return { prePosture: 0, elementalMul: 1, postureMul: 1 };
+  let dmg = e.damage.base + stat(self, e.damage.scale) * e.damage.per;
+  if (bonusApplies(e, self, foe)) dmg *= 1 + e.bonus!.pct / 100;
+  if (e.currentHpPct) dmg += foe.boss ? Math.min(800, (foe.hp * e.currentHpPct) / 100) : (foe.hp * e.currentHpPct) / 100;
+  dmg += (self.lastTaken * e.lastDamagePct) / 100 + e.perDebuff * (foe.dots.length + foe.mods.filter((m) => m.value < 0).length);
+  dmg *= critFactor;
+  dmg *= 1 + (self.damageBonus + stat(self, 'damage')) / 100;
+  // Vantagem elemental (Opção 2, Fase 3): ×1,15 quando o elemento vence,
+  // ×0,85 quando perde; só dano direto de carta. A conta é em por cento
+  // (×115/100) e não em decimal (×1,15): 220 × 1,15 em ponto flutuante dá
+  // 252,99… e o piso viraria 252 em vez de 253.
+  const elementalMul = elementalDamageMul(effectiveCardElement(card, self), foe.element);
+  dmg = (dmg * Math.round(elementalMul * 100)) / 100;
+  if (foe.guard) dmg *= 1 - foe.guard / 100;
+  const postureMul = (self.dealtMul ?? 1) * (foe.takenMul ?? 1);
+  return { prePosture: dmg, elementalMul, postureMul };
+}
+
+const fmtMul = (mul: number) => `×${mul.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fmtPct1 = (v: number) => v.toLocaleString(locale(), { maximumFractionDigits: 1 });
+
+/** Linhas de valor real da carta neste contexto (quem joga × alvo), para a
+ * UI renderizar com `t(key, params)` — números crus nos params, formatados
+ * no locale pela UI; selos e percentuais com casa decimal já vêm como texto
+ * formatado. Vale para qualquer carta; nesta PR só as de monstros exibem
+ * (as 195 do jogador entram em frente própria, pela mesma função). */
+export function cardValues(card: Card, self: Fighter, foe: Fighter): CardValueLine[] {
+  const e = parseEffect(card);
+  const lines: CardValueLine[] = [];
+  let damageTotal = 0;
+  if (e.damage) {
+    const { prePosture, elementalMul, postureMul } = contextualDamage(card, e, self, foe);
+    const perHit = Math.floor(prePosture * postureMul);
+    damageTotal = perHit * e.damage.hits;
+    const seals: CardValueSeal[] = [];
+    if (elementalMul !== 1) seals.push({ key: 'ui.cardvalue.seal_elemental', params: { mul: fmtMul(elementalMul) } });
+    if (postureMul !== 1) seals.push({ key: 'ui.cardvalue.seal_posture', params: { mul: fmtMul(postureMul) } });
+    const kind = t(isMagic(card) ? 'ui.cardvalue.kind_magic' : 'ui.cardvalue.kind_physical');
+    lines.push(e.damage.hits > 1
+      ? { key: 'ui.cardvalue.damage_hits', params: { perHit, hits: e.damage.hits, total: damageTotal, kind }, seals }
+      : { key: 'ui.cardvalue.damage', params: { total: damageTotal, kind }, seals });
+  }
+  if (e.dot) {
+    lines.push({
+      key: 'ui.cardvalue.dot',
+      params: { kind: t(`ui.cardvalue.dot_${e.dot.kind}`), perTurn: e.dot.perTurn, turns: e.dot.turns, total: e.dot.perTurn * e.dot.turns },
+    });
+  }
+  if (e.shield) {
+    const value = Math.floor(e.shield.base + stat(self, 'resistance') * e.shield.per);
+    lines.push({ key: `ui.cardvalue.shield_${e.shield.vs}${e.shield.turns > 1 ? '_turns' : ''}`, params: { value, turns: e.shield.turns } });
+  }
+  if (e.counter) {
+    lines.push({ key: 'ui.cardvalue.counter', params: { value: Math.floor(e.counter.base + stat(self, e.counter.scale) * e.counter.per) } });
+  }
+  if (e.reflect) lines.push({ key: 'ui.cardvalue.reflect', params: { pct: e.reflect } });
+  if (e.heal) {
+    const nominal = Math.floor((e.heal.base + stat(self, 'resistance') * e.heal.perRes + (self.maxHp * e.heal.pctMax) / 100)
+      * (e.heal.lowBonus && self.hp < (self.maxHp * e.heal.lowBonus.threshold) / 100 ? 1 + e.heal.lowBonus.pct / 100 : 1)
+      * Math.max(0, 1 + stat(self, 'healing') / 100));
+    const effective = Math.min(nominal, Math.max(0, Math.floor(self.maxHp - self.hp)));
+    lines.push(effective < nominal
+      ? { key: 'ui.cardvalue.heal_effective', params: { amount: nominal, effective } }
+      : { key: 'ui.cardvalue.heal', params: { amount: nominal } });
+  }
+  if (e.lifesteal) {
+    lines.push({ key: 'ui.cardvalue.lifesteal', params: { pct: e.lifesteal, amount: Math.floor((damageTotal * e.lifesteal) / 100) } });
+  }
+  if (e.mana) lines.push({ key: 'ui.cardvalue.mana_gain', params: { amount: Math.floor(e.mana.flat + (self.maxMana * e.mana.pctMax) / 100) } });
+  if (e.drain) lines.push({ key: 'ui.cardvalue.drain', params: { amount: Math.min(Math.floor(foe.mana), e.drain) } });
+  if (e.selfHpPct) {
+    const amount = Math.max(0, Math.min(Math.floor((self.hp * e.selfHpPct) / 100), Math.floor(self.hp) - 1));
+    lines.push({ key: 'ui.cardvalue.sacrifice', params: { pct: e.selfHpPct, amount } });
+  }
+  for (const m of e.mods) {
+    const target = m.target === 'self' ? self : foe;
+    const statName = t(`ui.cardvalue.stat_${m.stat}`);
+    if ((m.stat === 'power' || m.stat === 'resistance' || m.stat === 'luck') && !m.flat) {
+      const before = Math.floor(stat(target, m.stat));
+      const after = Math.floor(stat({ ...target, mods: [...target.mods, { ...m, turns: m.turns + 1 }] }, m.stat));
+      lines.push({
+        key: m.value >= 0 ? 'ui.cardvalue.buff_stat' : 'ui.cardvalue.debuff_stat',
+        params: { stat: statName, pct: Math.abs(m.value), turns: m.turns, before, after },
+      });
+    } else if (m.stat === 'sealed') {
+      lines.push({ key: 'ui.cardvalue.sealed', params: { turns: m.turns } });
+    } else {
+      lines.push({ key: 'ui.cardvalue.mod_pct', params: { stat: statName, value: m.value > 0 ? `+${m.value}` : `${m.value}`, turns: m.turns } });
+    }
+  }
+  if (e.dodge) lines.push({ key: 'ui.cardvalue.dodge', params: { value: fmtPct1(e.dodge.base + stat(self, 'luck') * e.dodge.perLuck) } });
+  if (e.critChance) lines.push({ key: 'ui.cardvalue.crit', params: { value: e.critChance } });
+  if (e.ignore) lines.push({ key: 'ui.cardvalue.ignore', params: { pct: e.ignore } });
+  if (e.shatter) lines.push({ key: 'ui.cardvalue.shatter', params: { amount: e.shatter } });
+  if (e.stun) lines.push({ key: 'ui.cardvalue.stun', params: { value: fmtPct1(stat(self, 'luck') * 0.35) } });
+  if (e.cleanse) lines.push({ key: 'ui.cardvalue.cleanse', params: { count: e.cleanse } });
+  return lines;
+}
 
 /** Aplica dano passando por esquiva e barreiras. `ignore` é a fração (%) que atravessa a defesa.
  * A postura de batalha (Opção 2, Fase 2) multiplica o dano direto: o que o atacante
@@ -135,6 +285,9 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
   const e = parseEffect(card);
   const notes: string[] = [];
   if (self.mods.some((m) => m.stat === 'sealed') && !e.damage && (e.heal || e.shield)) { log.push(t('core.combat.sealed', { turn, name: self.name, card: cardName(card.id) })); return; }
+  // Valores reais da carta neste contexto (antes de aplicar os efeitos),
+  // para a arena mostrar o número final ao lado da fórmula (GDD 0.6.41).
+  self.lastCardValues = cardValues(card, self, foe);
 
   if (card.id === 'basic_05_mana_pot' || card.id === 'bless_24_mana_spring') {
     if (self.potions >= 2) { log.push(t('core.combat.no_uses', { turn, name: self.name, card: cardName(card.id) })); return; }
@@ -176,38 +329,31 @@ export function playCard(self: Fighter, foe: Fighter, drawn: Card, turn: number,
     // +1 porque a contagem diminui no início do turno de quem carrega o efeito.
     target.mods.push({ ...m, turns: m.turns + 1 });
   }
-  if (card.id === 'reneg_44_dark_pact') self.hp -= Math.floor(self.hp * 0.08);
+  // Sacrifício de HP (Pacto de Sangue do demônio, GDD 0.6.41; o Pacto
+  // Sombrio do herói entra pela mesma regra): % do HP atual, piso, nunca
+  // abaixo de 1 HP — o pacto não mata quem o paga — e ignora barreira,
+  // porque não é dano recebido, é preço pago. Evento próprio no log.
+  if (e.selfHpPct) {
+    const amount = Math.max(0, Math.min(Math.floor((self.hp * e.selfHpPct) / 100), Math.floor(self.hp) - 1));
+    self.hp -= amount;
+    if (amount > 0) notes.push(t('core.combat.sacrifice_note', { amount }));
+  }
 
   if (e.damage) {
     const ambush = card.id === 'basic_14_ambush' && turn === 1 ? 35 : 0;
     let total = 0, crits = 0;
     for (let h = 0; h < e.damage.hits; h++) {
       if (foe.dodge && rng() * 100 < foe.dodge) { notes.push(t('core.combat.dodged')); foe.dodge = 0; continue; }
-      let dmg = e.damage.base + stat(self, e.damage.scale) * e.damage.per;
-      const b = e.bonus;
-      if (b && ((b.when === 'foeLow' && foe.hp < (foe.maxHp * b.threshold) / 100) || (b.when === 'selfLow' && self.hp < (self.maxHp * b.threshold) / 100) ||
-        (b.when === 'foeBleeding' && foe.dots.some((d) => d.kind === 'bleed')) || (b.when === 'foePoisoned' && foe.dots.some((d) => d.kind === 'poison')) ||
-        (b.when === 'noShield' && !foe.shields.length) || (b.when === 'selfBuffed' && self.mods.some((m) => m.value > 0)) ||
-        (b.when === 'foeSpecies' && ((b.species?.includes(foe.species ?? '')) || (b.boss && foe.boss))))) dmg *= 1 + b.pct / 100;
-      if (e.currentHpPct) dmg += foe.boss ? Math.min(800, (foe.hp * e.currentHpPct) / 100) : (foe.hp * e.currentHpPct) / 100;
-      dmg += (self.lastTaken * e.lastDamagePct) / 100 + e.perDebuff * (foe.dots.length + foe.mods.filter((m) => m.value < 0).length);
+      // Crítico sorteado antes da conta para entrar como fator na mesma
+      // função que a exibição usa (`contextualDamage`, fator 1 no display).
+      let critFactor = 1;
       if (rng() * 100 < stat(self, 'luck') + stat(self, 'crit') + e.critChance + ambush) {
         // Base provisória de 150%; Poder aumenta e Resistência reduz o dano crítico.
         const guard = stat(foe, 'resistance') + foe.shields.reduce((a, s) => Math.max(a, s.critGuard), 0);
-        dmg *= 1 + Math.max(0, 50 + stat(self, 'power') + e.critDamage + (self.critDamageBonus ?? 0) - guard) / 100;
+        critFactor = 1 + Math.max(0, 50 + stat(self, 'power') + e.critDamage + (self.critDamageBonus ?? 0) - guard) / 100;
         crits++;
       }
-      dmg *= 1 + (self.damageBonus + stat(self, 'damage')) / 100;
-      // Vantagem elemental (Opção 2, Fase 3): o elemento da carta contra o
-      // do alvo — ×1,15 [PROV] quando vence, ×0,85 quando perde. Só dano
-      // direto de carta; DoTs não passam por aqui e a intervenção da Waifu
-      // não usa carta, então nenhum dos dois segue a vantagem. A conta é
-      // em por cento (×115/100) e não em decimal (×1,15): 220 × 1,15 em
-      // ponto flutuante dá 252,99… e o `hurt` arredonda para baixo, virando
-      // 252 em vez de 253.
-      const elementMul = elementalDamageMul(card.element, foe.element);
-      dmg = (dmg * Math.round(elementMul * 100)) / 100;
-      if (foe.guard) dmg *= 1 - foe.guard / 100;
+      const dmg = contextualDamage(card, e, self, foe, critFactor).prePosture;
       total += hurt(foe, self, dmg, isMagic(card), e.ignore, log);
     }
     notes.push(crits ? t('core.combat.damage_note_crit', { total }) : t('core.combat.damage_note', { total }));
@@ -420,7 +566,7 @@ export function triggerGovernance(self: Fighter, foe: Fighter, turn: number, log
  * quantas barreiras cada lado ergueu, com que valor total e quanto dano
  * absorveram — fotografados do lutador no `Frame`, só para as estatísticas. */
 export interface FrameBarriers { used: [number, number]; value: [number, number]; absorbed: [number, number]; }
-export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; waifu?: string; shield?: [number, number]; shieldBroke?: boolean; crit?: boolean; barriers?: FrameBarriers; }
+export interface Frame { turn: number; side: 'player' | 'enemy'; card?: string; text: string; hp: [number, number]; mana: [number, number]; waifu?: string; shield?: [number, number]; shieldBroke?: boolean; crit?: boolean; barriers?: FrameBarriers; cardValues?: CardValueLine[]; }
 export interface Side { name: string; maxHp: number; maxMana: number; hp: number; mana: number; }
 
 export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random) {
@@ -444,9 +590,12 @@ export function simulate(player: Fighter, enemy: Fighter, rng: Rng = Math.random
     player.shieldBroke = false; enemy.shieldBroke = false;
     const crit = (actor.crits ?? 0) > 0;
     actor.crits = 0;
+    const values = card ? actor.lastCardValues : undefined;
+    actor.lastCardValues = undefined;
     if (log.length === from) return;
     const frame: Frame = { turn, side: actor === player ? 'player' : 'enemy', card, text: log.slice(from).join(' '), hp: [Math.max(0, Math.floor(player.hp)), Math.max(0, Math.floor(enemy.hp))], mana: [Math.floor(player.mana), Math.floor(enemy.mana)] };
     if (waifu) frame.waifu = waifu;
+    if (values?.length) frame.cardValues = values;
     const shield: [number, number] = [topShield(player), topShield(enemy)];
     if (shield[0] > 0 || shield[1] > 0) frame.shield = shield;
     if (broke) frame.shieldBroke = true;

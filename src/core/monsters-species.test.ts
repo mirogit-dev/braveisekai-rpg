@@ -58,11 +58,14 @@ describe('espécie e elemento dos monstros (Opção 2, Fase 0)', () => {
     }
   });
 
-  it('examinadores e duelistas continuam válidos sem espécie/elemento', () => {
+  it('examinadores humanos e duelistas sem espécie/elemento; o Alfa é fera (0.6.41)', () => {
     const npcs = [...EXAMINERS, ...DUELISTS];
     expect(npcs).toHaveLength(7);
     for (const m of npcs) {
-      expect(m.species, m.id).toBeUndefined();
+      // Cartas de monstros (0.6.41): o Javali Blindado Alfa ganhou
+      // species 'fera' (kit fera no exame D, decisão do Pablo), sem
+      // elemento; os demais seguem sem espécie/elemento.
+      expect(m.species, m.id).toBe(m.id === 'javali_blindado_alfa' ? 'fera' : undefined);
       expect(m.element, m.id).toBeUndefined();
       expect(m.id).toBeTruthy();
       expect(m.level).toBeGreaterThan(0);

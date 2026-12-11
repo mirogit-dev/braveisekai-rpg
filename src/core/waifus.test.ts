@@ -343,7 +343,10 @@ describe('afinidade por pontos (0.6.32)', () => {
     expect(r.outcome).toBe('victory');
     expect(r.character.waifuAffinityPoints?.mina).toBe(AFFINITY_POINTS_PER_WIN);
     expect(affinityOf(r.character, 'mina')).toBe(1);
-    const r2 = fight(r.character, 'slime_azul', () => 0.5);
+    // Descansa entre as lutas: com o kit próprio (0.6.41) o Slime se cura e
+    // devolve dano, e o herói do fixture (deck de 4 cartas, Poder 0) sai
+    // machucado da primeira — o que este teste mede é o acúmulo de afinidade.
+    const r2 = fight({ ...r.character, hp: r.character.maxHp, mana: r.character.maxMana }, 'slime_azul', () => 0.5);
     expect(r2.outcome).toBe('victory');
     expect(r2.character.waifuAffinityPoints?.mina).toBe(2 * AFFINITY_POINTS_PER_WIN);
   });

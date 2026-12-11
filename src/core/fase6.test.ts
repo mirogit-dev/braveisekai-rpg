@@ -105,6 +105,15 @@
 // `ui.toast.skin_*`/`core.error.skin_*`) menos a morta
 // `ui.hero.waifu_skin` (o texto "Skin cosmética no Nv. 5 de Afinidade"
 // sai com o sistema real de skins). Entram no allowlist: em EN
+// 1466 após as cartas de monstros (0.6.41): +166 chaves — 120
+// `data.monster_card.*` (60 nomes + 60 efeitos), 43 `ui.cardvalue.*`
+// (valores reais), 3 `ui.hunt.kit_*` (kit no reconhecimento) e
+// `core.combat.sacrifice_note` (Pacto de Sangue). Entram no allowlist: em
+// EN `ui.cardvalue.mana_gain` ("+{amount} Mana", template) e
+// `ui.cardvalue.seal_elemental` ("{mul} elemental", mesma grafia); em ES
+// os 9 nomes de carta de monstro cognatos e 12 `ui.cardvalue.*` de grafia
+// correta em ES ("físico"/"mágico", templates de DoT/buff, "Cura {amount}
+// HP", "Poder", "cura", "{value}% de esquiva", selos). `data.*` vai a 818.
 // `data.waifu.mina.skin.samurai.name` e
 // `data.waifu.elowen.skin.cyberpunk.name` ("Samurai"/"Cyberpunk Neon",
 // mesma grafia) e `ui.skins.title`/`ui.skins.current` ("Skins"/"Skin:",
@@ -187,6 +196,7 @@ const EN_IDENTICAL = [
   'data.waifu.mina.name', 'data.waifu.elowen.name', 'data.waifu.fenra.name', 'data.waifu.brenna.name', 'data.waifu.elara.name', 'data.waifu.kassia.name',
   'data.waifu.mina.skin.samurai.name', 'data.waifu.elowen.skin.cyberpunk.name',
   'ui.skins.title', 'ui.skins.current',
+  'ui.cardvalue.mana_gain', 'ui.cardvalue.seal_elemental',
   'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09',
   'ui.arena.log', 'ui.clone.title', 'ui.currency.seals', 'ui.hero.rank', 'ui.hunt.scout_drop', 'ui.hunt.species_element', 'ui.ifa.drops', 'ui.nav.deck', 'ui.theme.aincrad.name',
   'wallet.clone', 'work.clone',
@@ -246,6 +256,20 @@ const ES_IDENTICAL = [
   'ui.toast.crafted', 'ui.work.cycles_label',
   'ui.work.dur_15m', 'ui.work.dur_1h', 'ui.work.dur_30m', 'ui.work.dur_3h', 'ui.work.dur_6h',
   'ui.work.events', 'ui.workshop.craft', 'wallet.contract',
+  // Cartas de monstros (0.6.41): 9 nomes cognatos + 12 valores reais.
+  'data.monster_card.mon_morto_vivo_01_toque_gelido.name',
+  'data.monster_card.mon_morto_vivo_03_dreno_de_alma.name',
+  'data.monster_card.mon_constructo_02_placas_runicas.name',
+  'data.monster_card.mon_constructo_03_impacto_sismico.name',
+  'data.monster_card.mon_constructo_05_colapso_de_obsidiana.name',
+  'data.monster_card.mon_mitico_01_aura_primordial.name',
+  'data.monster_card.mon_mitico_02_rugido_ancestral.name',
+  'data.monster_card.mon_mitico_05_impacto_primordial.name',
+  'data.monster_card.mon_elemental_04_cataclismo_puro.name',
+  'ui.cardvalue.kind_physical', 'ui.cardvalue.kind_magic', 'ui.cardvalue.dot',
+  'ui.cardvalue.heal', 'ui.cardvalue.buff_stat', 'ui.cardvalue.debuff_stat',
+  'ui.cardvalue.mod_pct', 'ui.cardvalue.stat_power', 'ui.cardvalue.stat_healing',
+  'ui.cardvalue.dodge', 'ui.cardvalue.seal_elemental', 'ui.cardvalue.seal_posture',
 ];
 
 beforeEach(() => {
@@ -259,17 +283,17 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1300 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1300);
-    expect(Object.keys(en)).toHaveLength(1300);
-    expect(Object.keys(es)).toHaveLength(1300);
+  it('os 3 arquivos têm 1466 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1466);
+    expect(Object.keys(en)).toHaveLength(1466);
+    expect(Object.keys(es)).toHaveLength(1466);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
     const dataKeys = (j: Record<string, unknown>) => Object.keys(j).filter((k) => k.startsWith('data.')).length;
-    expect(dataKeys(pt)).toBe(698);
-    expect(dataKeys(en)).toBe(698);
-    expect(dataKeys(es)).toBe(698);
+    expect(dataKeys(pt)).toBe(818);
+    expect(dataKeys(en)).toBe(818);
+    expect(dataKeys(es)).toBe(818);
   });
 
   it('valores idênticos ao PT são só o allowlist final (qualquer outro é vazamento)', () => {
@@ -278,7 +302,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1300 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1466 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });

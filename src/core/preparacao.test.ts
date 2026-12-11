@@ -138,8 +138,12 @@ describe('reconhecimento do monstro', () => {
     const attacks = a.physical + a.magical;
     const expected = attacks === 0 ? 'balanced' : a.physical / attacks >= 0.6 ? 'physical' : a.magical / attacks >= 0.6 ? 'magical' : 'balanced';
     expect(a.dominant).toBe(expected);
-    // Slime (só cartas básicas) tem ataques físicos; outro monstro também é válido.
-    expect(a.physical).toBeGreaterThan(0);
+    // Slime (cartas de monstro, 0.6.41): os 2 ataques do kit são mágicos
+    // (Mergulho Gelatinoso/Engolir Inteiro) — tendência majoritariamente
+    // mágica, com suporte no deck 14/6.
+    expect(a.magical).toBe(14);
+    expect(a.support).toBe(6);
+    expect(a.dominant).toBe('magical');
     const frost = findMonsterById('elemental_de_gelo');
     const c = scoutMonsterDeck(frost.monster, frost.region);
     expect(c.physical + c.magical + c.support).toBe(20);

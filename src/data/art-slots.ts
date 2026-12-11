@@ -4,6 +4,7 @@ import { itemName } from '../core/data-names';
 import { DUELISTS, EXAMINERS, REGIONS } from '../core/monsters';
 import { JOBS } from '../core/work';
 import { SCROLLS } from '../core/guild';
+import { MONSTER_CARDS } from '../core/monster-cards';
 
 export type ArtFormat = 'avatar' | 'class' | 'class-768' | 'portrait-768' | 'monster' | 'card' | 'back' | 'wide' | 'banner' | 'icon' | 'icon-light' | 'emblem';
 export interface ArtSlot { id: string; group: string; format: ArtFormat; where: string; }
@@ -11,6 +12,10 @@ const up = (s: string) => slug(s).replace(/^_+|_+$/g, '').toUpperCase();
 
 export const monsterId = (id: string) => `IMG_MONSTER_${up(id)}`;
 export const cardId = (id: string) => `IMG_CARD_${id.toUpperCase()}`;
+/** Arte da carta de monstro (GDD 0.6.41): 60 espaços `IMG_MONSTER_CARD_*`
+ * (800x600), gerados em lotes depois da mecânica — até lá, o espaço
+ * reservado de sempre (ícone + ID). `ART_READY` só sobe conforme os lotes. */
+export const monsterCardId = (id: string) => `IMG_MONSTER_CARD_${id.replace(/^mon_/, '').toUpperCase()}`;
 export const itemId = (id: string) => `IMG_ITEM_${up(id)}`;
 export const jobId = (id: string) => `IMG_JOB_${up(id)}`;
 
@@ -53,6 +58,7 @@ function all(): ArtSlot[] {
   ]);
   for (const id of items) add('4. Itens', 'icon', itemId(id), `Bolsa, Oficina ou Balcão de Selos: ${itemName(id)}`);
   for (const c of ALL_CARDS) add(`5. Cartas (${{ basic: 'básicas', magical: 'mágicas', physical: 'físicas', blessed: 'abençoadas', renegade: 'renegadas' }[c.class as 'basic']})`, 'card', cardId(c.id), `Carta "${c.name}" (nível ${c.level}). Efeito: ${c.effect}`);
+  for (const c of MONSTER_CARDS) add('6. Cartas de monstros', 'card', monsterCardId(c.id), `Carta de monstro "${c.name}" (espécie ${c.species}, gate ${c.level}). Efeito: ${c.effect}`);
   return list;
 }
 export const artSlots = { all, itemId };

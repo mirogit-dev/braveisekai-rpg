@@ -1,0 +1,60 @@
+slime_01_mergulho_gelatinoso|slime azul translúcido mergulhando de cima sobre um aventureiro, corpo gelatinoso deformado pelo impacto e respingos de gel
+slime_02_corpo_elastico|slime azul esticado como uma membrana elástica rebatendo uma flecha, ondulações no corpo translúcido
+slime_03_engolir_inteiro|slime azul gigante engolindo uma espada e um escudo, silhuetas dos objetos visíveis dentro do corpo gelatinoso
+slime_04_regeneracao_viscosa|slime azul se reformando a partir de poças de gel, bolhas luminosas subindo pelo corpo
+fera_01_mordida_selvagem|lobo cinzento mordendo um escudo de madeira, presas cravadas e lascas voando
+fera_02_uivo_da_cacada|lobo uivando sobre uma pedra ao entardecer, outros lobos respondendo ao fundo entre árvores
+fera_03_garra_dilacerante|garra de fera rasgando o ar com três rastros luminosos e folhas cortadas voando
+fera_04_investida_predadora|javali blindado investindo em disparada, terra e pedras levantadas pelas patas
+fera_05_lamber_feridas|lobo ferido lambendo a própria pata numa clareira calma, luz suave da manhã
+fera_06_furia_alfa|lobo invernal gigante rugindo numa nevasca, olhos brilhantes e neve girando ao redor
+fera_07_predador_supremo|cão infernal de pelagem em chamas avançando sobre brasas, presas incandescentes
+goblin_01_apunhalada_sorrateira|goblin encapuzado surgindo das sombras com uma adaga curta, sorriso travesso
+goblin_02_armadilha_de_sucata|armadilha improvisada de sucata, cordas e panelas montada numa trilha da floresta
+goblin_03_esquiva_suja|goblin rolando para o lado enquanto uma espada corta o ar onde ele estava, poeira levantada
+goblin_04_saque_arcano|goblin fugindo com um frasco de mana azul brilhante nas mãos, moedas e faíscas caindo da mochila
+planta_01_chicote_de_vinha|treant jovem chicoteando vinhas grossas pelo ar, folhas e espinhos voando
+planta_02_casca_grossa|tronco de treant com casca espessa rachada absorvendo o golpe de um machado
+planta_03_esporos_toxicos|treant liberando uma nuvem de esporos verdes luminosos entre cogumelos da floresta
+planta_04_raizes_restauradoras|raízes luminosas abraçando o tronco de um treant, flores brotando da casca
+morto_vivo_01_toque_gelido|mão esquelética envolta em névoa gélida azul tocando uma pedra que congela e racha
+morto_vivo_02_manto_do_tumulo|esqueleto guardião envolto num manto escuro de névoa entre lápides antigas
+morto_vivo_03_dreno_de_alma|esqueleto sugando um fio de luz azul do peito de um aventureiro caído, energia fluindo para suas órbitas
+morto_vivo_04_maldicao_da_letargia|arquilich erguendo as mãos sobre um círculo de runas roxas, névoa pesada cobrindo o chão
+morto_vivo_05_colheita_de_almas|arquilich colhendo esferas de luz azul que sobem de um campo de batalha antigo sob a lua
+constructo_01_punho_de_pedra|punho gigante de pedra de uma gárgula esmagando o chão, rachaduras irradiando do impacto
+constructo_02_placas_runicas|placas de pedra flutuantes com runas brilhantes girando ao redor de um golem
+constructo_03_impacto_sismico|golem batendo os dois punhos no chão, onda de choque e pedras suspensas no ar
+constructo_04_nucleo_reforcado|núcleo cristalino brilhante no peito de um golem de mitril protegido por anéis de pedra
+constructo_05_colapso_de_obsidiana|golem de obsidiana desabando em blocos negros brilhantes sobre um escudo rachado
+constructo_06_fundacao_sismica|golem de obsidiana fincando os punhos na terra, pilares de pedra irrompendo ao redor
+mitico_01_aura_primordial|silhueta colossal de uma fera mítica envolta em aura dourada ancestral sobre ruínas
+mitico_02_rugido_ancestral|minotauro de pedra rugindo, onda de choque visível rachando colunas antigas
+mitico_03_pele_de_lenda|hidra de escamas brilhantes emergindo de um lago glacial, gelo quebrando ao redor
+mitico_04_golpe_colossal|punho colossal de yeti descendo sobre a neve, explosão de gelo e vento
+mitico_05_impacto_primordial|quimera pousando com força numa planície de cinzas, asas abertas e poeira em anel
+mitico_06_furia_do_mito|hidra cuspindo chamas e gelo ao mesmo tempo de cabeças diferentes, céu tempestuoso
+elemental_01_rajada_elemental|elemental de gelo disparando uma rajada de cristais de gelo pelo ar
+elemental_02_corpo_etereo|corpo translúcido de um elemental de gelo atravessado por um raio mágico que se dissipa
+elemental_03_absorcao_elemental|elemental de gelo absorvendo um fluxo de mana azul em espiral para o próprio núcleo
+elemental_04_cataclismo_puro|explosão de gelo e energia pura ao redor de um elemental, cristais gigantes irrompendo do chão
+harpia_01_garras_do_vendaval|harpia cortando o vento com as garras, rastros de ar em espiral entre nuvens
+harpia_02_corrente_ascendente|harpia subindo numa corrente de ar ascendente, penas e folhas girando ao redor
+harpia_03_mergulho_rasante|harpia mergulhando em alta velocidade sobre um desfiladeiro, asas dobradas
+harpia_04_grito_ensurdecedor|harpia gritando com ondas sonoras visíveis rachando cristais de mana no ar
+harpia_05_tempestade_de_penas|grifo real batendo as asas e lançando uma tempestade de penas afiadas como lâminas
+humanoide_npc_01_golpe_baixo|bandido encapuzado desferindo um golpe baixo com adaga num beco de mercado
+humanoide_npc_02_areia_nos_olhos|bandido jogando um punhado de areia nos olhos de um guarda, nuvem de poeira dourada
+humanoide_npc_03_passo_falso|bandido desviando com um passo falso enquanto uma espada corta seu manto vazio
+humanoide_npc_04_execucao_do_mercenario|mercenário erguendo a espada sobre um oponente caído numa estrada ao entardecer
+dragao_01_garra_draconica|garra enorme de dragão rasgando uma rocha, escamas brilhantes e faíscas
+dragao_02_escamas_ancestrais|dragão enrolado com escamas ancestrais brilhando como armadura sobre um tesouro
+dragao_03_sopro_elemental|wyvern glacial soprando um cone de gelo e vento sobre pinheiros congelados
+dragao_04_furia_draconica|dragão vermelho rugindo com as asas abertas sobre uma cratera de lava
+dragao_05_cauda_devastadora|cauda de salamandra gigante varrendo o chão e quebrando um escudo de pedra
+dragao_06_ira_do_imperador|dragão imperador colossal sobre uma cidadela em chamas, coroa de chifres e céu vermelho
+demonio_01_garra_do_abismo|garra demoníaca escura emergindo de uma fenda roxa brilhante
+demonio_02_pacto_de_sangue|cavaleiro do abismo ajoelhado diante de um círculo de runas vermelhas, energia escura subindo pelo corpo
+demonio_03_chamas_do_inferno|cavaleiro do abismo envolto em chamas negras e vermelhas empunhando uma espada longa
+demonio_04_veu_abissal|véu de trevas translúcido ao redor de um general demônio, runas roxas flutuando
+demonio_05_decreto_da_ruina|general demônio apontando do alto de uma escadaria negra, céu rachado por energia roxa

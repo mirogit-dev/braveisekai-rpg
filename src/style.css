@@ -553,3 +553,14 @@ button.waifu-chip{font:inherit;color:inherit;cursor:pointer;text-align:left;widt
 .skin-mission header .chip{flex:none}
 @media(max-width:560px){.waifu-detail{grid-template-columns:120px minmax(0,1fr);gap:10px;padding:10px}}
 @media(min-width:861px){.skin-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Valores reais das cartas (GDD 0.6.41): número contextual final em
+   primeiro plano, selo do modificador ao lado, fórmula menor abaixo. */
+.card-values{display:flex;flex-direction:column;gap:2px;align-items:center}
+.card-value{font:700 13px/1.25 Fredoka,sans-serif;color:var(--ink)}
+.card-value-seal{margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.04em;padding:1px 7px;border-radius:20px;background:var(--k1,var(--gold));color:#fff;vertical-align:2px}
+.tcg p.card-formula{font-size:10.5px;opacity:.75}
+.last-card .card-values{align-items:flex-start}
+.last-card .card-value{font-size:12px}
+.kit-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.kit-cards .tcg-art{height:52px}

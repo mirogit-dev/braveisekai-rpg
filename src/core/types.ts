@@ -18,7 +18,7 @@ export type Params = Record<string, string | number>;
  * (`fogo`/`vento`/`terra`/`agua`/`luz`/`escuridao`/`neutro`); sem o campo =
  * Neutro. Só afeta o dano direto da carta (vantagem ×1,15/×0,85 [PROV]
  * contra o elemento do monstro). */
-export interface Card { id: string; name: string; level: number; mana: number; effect: string; class: string; number: number; element?: string; }
+export interface Card { id: string; name: string; level: number; mana: number; effect: string; class: string; number: number; element?: string; species?: string; selfHpPct?: number; }
 /** `id` é a chave canônica (slug do nome em PT); o nome exibido vem de `data.item.<id>`. */
 export interface ItemStack { id: string; category: ItemCategory; quantity: number; value: number; }
 export interface Notice { id: string; key: string; params?: Params; category: NoticeCategory; priority: 1 | 2 | 3; action?: NoticeAction; read: boolean; at: number; }
