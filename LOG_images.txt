@@ -11,7 +11,7 @@ COMO USAR (para a IA que vai gerar as imagens)
 COMO INTEGRAR (para o programador)
 Salvar em public/art/<ID>.webp e incluir o ID em src/data/art.ts (ART_READY). Os testes conferem os dois.
 
-RESUMO: 359 espaços de imagem | 359 entregues | 0 pendentes
+RESUMO: 419 espaços de imagem | 359 entregues | 60 pendentes
 - 1. Personagem, cidades e identidade: 30 (0 pendentes)
 - 2. Monstros e oponentes: 34 (0 pendentes)
 - 3. Regiões, lugares e telas: 45 (0 pendentes)
@@ -21,6 +21,7 @@ RESUMO: 359 espaços de imagem | 359 entregues | 0 pendentes
 - 5. Cartas (físicas): 45 (0 pendentes)
 - 5. Cartas (abençoadas): 45 (0 pendentes)
 - 5. Cartas (renegadas): 45 (0 pendentes)
+- 6. Cartas de monstros: 60 (60 pendentes)
 
 
 ==================== 1. Personagem, cidades e identidade ====================
@@ -2561,3 +2562,426 @@ ARQUIVO: IMG_CARD_RENEG_45_LORD_OF_CURSES.webp
 ONDE APARECE: Carta "Maldição do Abismo Eterno" (nível 100). Efeito: Absorve 1.500 + (Resistência × 10) de dano e reduz Poder, Resistência e Sorte do inimigo em 25% por 3 turnos.
 TAMANHO: 800x600 (4:3)
 PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: trono do abismo com selo eterno gigante e vulto encapuzado. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+
+==================== 6. Cartas de monstros ====================
+
+IMG_MONSTER_CARD_SLIME_01_MERGULHO_GELATINOSO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_SLIME_01_MERGULHO_GELATINOSO.webp
+ONDE APARECE: Carta de monstro "Mergulho Gelatinoso" (espécie slime, gate 0). Efeito: Causa 15 + (Poder × 10) de dano mágico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: slime azul translúcido mergulhando de cima sobre um aventureiro, corpo gelatinoso deformado pelo impacto e respingos de gel. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_SLIME_02_CORPO_ELASTICO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_SLIME_02_CORPO_ELASTICO.webp
+ONDE APARECE: Carta de monstro "Corpo Elástico" (espécie slime, gate 0). Efeito: Absorve 50 + (Resistência × 10) de dano e devolve 25% do dano bloqueado.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: slime azul esticado como uma membrana elástica rebatendo uma flecha, ondulações no corpo translúcido. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_SLIME_03_ENGOLIR_INTEIRO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_SLIME_03_ENGOLIR_INTEIRO.webp
+ONDE APARECE: Carta de monstro "Engolir Inteiro" (espécie slime, gate 1). Efeito: Causa 50 + (Poder × 10) de dano mágico e cura 30% do dano causado.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: slime azul gigante engolindo uma espada e um escudo, silhuetas dos objetos visíveis dentro do corpo gelatinoso. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_SLIME_04_REGENERACAO_VISCOSA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_SLIME_04_REGENERACAO_VISCOSA.webp
+ONDE APARECE: Carta de monstro "Regeneração Viscosa" (espécie slime, gate 1). Efeito: Restaura 70 + (Resistência × 5) de HP.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: slime azul se reformando a partir de poças de gel, bolhas luminosas subindo pelo corpo. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_FERA_01_MORDIDA_SELVAGEM
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_FERA_01_MORDIDA_SELVAGEM.webp
+ONDE APARECE: Carta de monstro "Mordida Selvagem" (espécie fera, gate 0). Efeito: Causa 25 + (Poder × 10) de dano físico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: lobo cinzento mordendo um escudo de madeira, presas cravadas e lascas voando. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_FERA_02_UIVO_DA_CACADA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_FERA_02_UIVO_DA_CACADA.webp
+ONDE APARECE: Carta de monstro "Uivo da Caçada" (espécie fera, gate 0). Efeito: Aumenta o Poder em +15% por 2 turnos e concede +10% de chance de crítico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: lobo uivando sobre uma pedra ao entardecer, outros lobos respondendo ao fundo entre árvores. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_FERA_03_GARRA_DILACERANTE
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_FERA_03_GARRA_DILACERANTE.webp
+ONDE APARECE: Carta de monstro "Garra Dilacerante" (espécie fera, gate 4). Efeito: Causa 45 + (Poder × 12) de dano físico e aplica Sangramento (35/turno por 2 turnos).
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: garra de fera rasgando o ar com três rastros luminosos e folhas cortadas voando. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_FERA_04_INVESTIDA_PREDADORA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_FERA_04_INVESTIDA_PREDADORA.webp
+ONDE APARECE: Carta de monstro "Investida Predadora" (espécie fera, gate 15). Efeito: Causa 140 + (Poder × 18) de dano físico; causa +20% de dano se o alvo estiver sangrando.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: javali blindado investindo em disparada, terra e pedras levantadas pelas patas. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_FERA_05_LAMBER_FERIDAS
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_FERA_05_LAMBER_FERIDAS.webp
+ONDE APARECE: Carta de monstro "Lamber Feridas" (espécie fera, gate 18). Efeito: Restaura 180 + (Resistência × 5) de HP.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: lobo ferido lambendo a própria pata numa clareira calma, luz suave da manhã. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_FERA_06_FURIA_ALFA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_FERA_06_FURIA_ALFA.webp
+ONDE APARECE: Carta de monstro "Fúria Alfa" (espécie fera, gate 35). Efeito: Causa 400 + (Poder × 26) de dano físico com +15% de chance de crítico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: lobo invernal gigante rugindo numa nevasca, olhos brilhantes e neve girando ao redor. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_FERA_07_PREDADOR_SUPREMO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_FERA_07_PREDADOR_SUPREMO.webp
+ONDE APARECE: Carta de monstro "Predador Supremo" (espécie fera, gate 60). Efeito: Causa 500 + (Poder × 20) de dano físico e aplica Sangramento (100/turno por 2 turnos).
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: cão infernal de pelagem em chamas avançando sobre brasas, presas incandescentes. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_GOBLIN_01_APUNHALADA_SORRATEIRA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_GOBLIN_01_APUNHALADA_SORRATEIRA.webp
+ONDE APARECE: Carta de monstro "Apunhalada Sorrateira" (espécie goblin, gate 0). Efeito: Causa 50 + (Poder × 10) de dano físico com +15% de chance de crítico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: goblin encapuzado surgindo das sombras com uma adaga curta, sorriso travesso. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_GOBLIN_02_ARMADILHA_DE_SUCATA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_GOBLIN_02_ARMADILHA_DE_SUCATA.webp
+ONDE APARECE: Carta de monstro "Armadilha de Sucata" (espécie goblin, gate 3). Efeito: Reduz o Poder do inimigo em 15% por 2 turnos.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: armadilha improvisada de sucata, cordas e panelas montada numa trilha da floresta. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_GOBLIN_03_ESQUIVA_SUJA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_GOBLIN_03_ESQUIVA_SUJA.webp
+ONDE APARECE: Carta de monstro "Esquiva Suja" (espécie goblin, gate 8). Efeito: Concede +25% de esquiva no turno.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: goblin rolando para o lado enquanto uma espada corta o ar onde ele estava, poeira levantada. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_GOBLIN_04_SAQUE_ARCANO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_GOBLIN_04_SAQUE_ARCANO.webp
+ONDE APARECE: Carta de monstro "Saque Arcano" (espécie goblin, gate 12). Efeito: Causa 120 + (Poder × 12) de dano físico e drena 60 de Mana do inimigo.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: goblin fugindo com um frasco de mana azul brilhante nas mãos, moedas e faíscas caindo da mochila. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_PLANTA_01_CHICOTE_DE_VINHA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_PLANTA_01_CHICOTE_DE_VINHA.webp
+ONDE APARECE: Carta de monstro "Chicote de Vinha" (espécie planta, gate 5). Efeito: Causa 90 + (Poder × 10) de dano físico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: treant jovem chicoteando vinhas grossas pelo ar, folhas e espinhos voando. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_PLANTA_02_CASCA_GROSSA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_PLANTA_02_CASCA_GROSSA.webp
+ONDE APARECE: Carta de monstro "Casca Grossa" (espécie planta, gate 8). Efeito: Absorve 180 + (Resistência × 10) de dano.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: tronco de treant com casca espessa rachada absorvendo o golpe de um machado. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_PLANTA_03_ESPOROS_TOXICOS
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_PLANTA_03_ESPOROS_TOXICOS.webp
+ONDE APARECE: Carta de monstro "Esporos Tóxicos" (espécie planta, gate 12). Efeito: Causa 140 + (Poder × 12) de dano mágico e aplica Envenenamento (70/turno por 3 turnos).
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: treant liberando uma nuvem de esporos verdes luminosos entre cogumelos da floresta. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_PLANTA_04_RAIZES_RESTAURADORAS
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_PLANTA_04_RAIZES_RESTAURADORAS.webp
+ONDE APARECE: Carta de monstro "Raízes Restauradoras" (espécie planta, gate 16). Efeito: Restaura 220 + (Resistência × 6) de HP.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: raízes luminosas abraçando o tronco de um treant, flores brotando da casca. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_MORTO_VIVO_01_TOQUE_GELIDO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_MORTO_VIVO_01_TOQUE_GELIDO.webp
+ONDE APARECE: Carta de monstro "Toque Gélido" (espécie morto_vivo, gate 10). Efeito: Causa 100 + (Poder × 10) de dano mágico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: mão esquelética envolta em névoa gélida azul tocando uma pedra que congela e racha. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_MORTO_VIVO_02_MANTO_DO_TUMULO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_MORTO_VIVO_02_MANTO_DO_TUMULO.webp
+ONDE APARECE: Carta de monstro "Manto do Túmulo" (espécie morto_vivo, gate 15). Efeito: Absorve 260 + (Resistência × 10) de dano.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: esqueleto guardião envolto num manto escuro de névoa entre lápides antigas. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_MORTO_VIVO_03_DRENO_DE_ALMA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_MORTO_VIVO_03_DRENO_DE_ALMA.webp
+ONDE APARECE: Carta de monstro "Dreno de Alma" (espécie morto_vivo, gate 25). Efeito: Causa 160 + (Poder × 12) de dano mágico e cura 25% do dano causado.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: esqueleto sugando um fio de luz azul do peito de um aventureiro caído, energia fluindo para suas órbitas. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_MORTO_VIVO_04_MALDICAO_DA_LETARGIA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_MORTO_VIVO_04_MALDICAO_DA_LETARGIA.webp
+ONDE APARECE: Carta de monstro "Maldição da Letargia" (espécie morto_vivo, gate 45). Efeito: Reduz o Poder e a Resistência do inimigo em 20% por 3 turnos.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: arquilich erguendo as mãos sobre um círculo de runas roxas, névoa pesada cobrindo o chão. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_MORTO_VIVO_05_COLHEITA_DE_ALMAS
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_MORTO_VIVO_05_COLHEITA_DE_ALMAS.webp
+ONDE APARECE: Carta de monstro "Colheita de Almas" (espécie morto_vivo, gate 60). Efeito: Causa 750 + (Poder × 30) de dano mágico e drena 150 de Mana do inimigo.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: arquilich colhendo esferas de luz azul que sobem de um campo de batalha antigo sob a lua. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_CONSTRUCTO_01_PUNHO_DE_PEDRA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_CONSTRUCTO_01_PUNHO_DE_PEDRA.webp
+ONDE APARECE: Carta de monstro "Punho de Pedra" (espécie constructo, gate 10). Efeito: Causa 110 + (Poder × 10) de dano físico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: punho gigante de pedra de uma gárgula esmagando o chão, rachaduras irradiando do impacto. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_CONSTRUCTO_02_PLACAS_RUNICAS
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_CONSTRUCTO_02_PLACAS_RUNICAS.webp
+ONDE APARECE: Carta de monstro "Placas Rúnicas" (espécie constructo, gate 18). Efeito: Absorve 340 + (Resistência × 10) de dano.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: placas de pedra flutuantes com runas brilhantes girando ao redor de um golem. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_CONSTRUCTO_03_IMPACTO_SISMICO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_CONSTRUCTO_03_IMPACTO_SISMICO.webp
+ONDE APARECE: Carta de monstro "Impacto Sísmico" (espécie constructo, gate 30). Efeito: Causa 190 + (Poder × 12) de dano físico e reduz a Resistência do inimigo em 15% por 2 turnos.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: golem batendo os dois punhos no chão, onda de choque e pedras suspensas no ar. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_CONSTRUCTO_04_NUCLEO_REFORCADO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_CONSTRUCTO_04_NUCLEO_REFORCADO.webp
+ONDE APARECE: Carta de monstro "Núcleo Reforçado" (espécie constructo, gate 45). Efeito: Absorve 700 + (Resistência × 10) de dano e devolve 25% do dano bloqueado.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: núcleo cristalino brilhante no peito de um golem de mitril protegido por anéis de pedra. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_CONSTRUCTO_05_COLAPSO_DE_OBSIDIANA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_CONSTRUCTO_05_COLAPSO_DE_OBSIDIANA.webp
+ONDE APARECE: Carta de monstro "Colapso de Obsidiana" (espécie constructo, gate 60). Efeito: Causa 600 + (Poder × 32) de dano físico e destrói até 600 de escudo do alvo.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: golem de obsidiana desabando em blocos negros brilhantes sobre um escudo rachado. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_CONSTRUCTO_06_FUNDACAO_SISMICA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_CONSTRUCTO_06_FUNDACAO_SISMICA.webp
+ONDE APARECE: Carta de monstro "Fundação Sísmica" (espécie constructo, gate 65). Efeito: Causa 550 + (Poder × 24) de dano físico com chance igual a Sorte × 0,35% de atordoar por 1 turno.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: golem de obsidiana fincando os punhos na terra, pilares de pedra irrompendo ao redor. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_MITICO_01_AURA_PRIMORDIAL
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_MITICO_01_AURA_PRIMORDIAL.webp
+ONDE APARECE: Carta de monstro "Aura Primordial" (espécie mitico, gate 10). Efeito: Aumenta Poder e Resistência em +20% cada por 3 turnos.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: silhueta colossal de uma fera mítica envolta em aura dourada ancestral sobre ruínas. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_MITICO_02_RUGIDO_ANCESTRAL
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_MITICO_02_RUGIDO_ANCESTRAL.webp
+ONDE APARECE: Carta de monstro "Rugido Ancestral" (espécie mitico, gate 15). Efeito: Causa 140 + (Poder × 12) de dano físico com chance igual a Sorte × 0,35% de atordoar por 1 turno.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: minotauro de pedra rugindo, onda de choque visível rachando colunas antigas. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_MITICO_03_PELE_DE_LENDA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_MITICO_03_PELE_DE_LENDA.webp
+ONDE APARECE: Carta de monstro "Pele de Lenda" (espécie mitico, gate 25). Efeito: Absorve 520 + (Resistência × 10) de dano.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: hidra de escamas brilhantes emergindo de um lago glacial, gelo quebrando ao redor. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_MITICO_04_GOLPE_COLOSSAL
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_MITICO_04_GOLPE_COLOSSAL.webp
+ONDE APARECE: Carta de monstro "Golpe Colossal" (espécie mitico, gate 40). Efeito: Causa 240 + (Poder × 15) de dano físico e ignora 25% da defesa do alvo.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: punho colossal de yeti descendo sobre a neve, explosão de gelo e vento. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_MITICO_05_IMPACTO_PRIMORDIAL
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_MITICO_05_IMPACTO_PRIMORDIAL.webp
+ONDE APARECE: Carta de monstro "Impacto Primordial" (espécie mitico, gate 46). Efeito: Causa 300 + (Poder × 16) de dano físico e reduz o Poder do inimigo em 10% por 2 turnos.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: quimera pousando com força numa planície de cinzas, asas abertas e poeira em anel. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_MITICO_06_FURIA_DO_MITO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_MITICO_06_FURIA_DO_MITO.webp
+ONDE APARECE: Carta de monstro "Fúria do Mito" (espécie mitico, gate 65). Efeito: Causa 800 + (Poder × 24) de dano mágico e aplica Queimadura (160/turno por 2 turnos).
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: hidra cuspindo chamas e gelo ao mesmo tempo de cabeças diferentes, céu tempestuoso. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_ELEMENTAL_01_RAJADA_ELEMENTAL
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_ELEMENTAL_01_RAJADA_ELEMENTAL.webp
+ONDE APARECE: Carta de monstro "Rajada Elemental" (espécie elemental, gate 15). Efeito: Causa 180 + (Poder × 12) de dano mágico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: elemental de gelo disparando uma rajada de cristais de gelo pelo ar. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_ELEMENTAL_02_CORPO_ETEREO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_ELEMENTAL_02_CORPO_ETEREO.webp
+ONDE APARECE: Carta de monstro "Corpo Etéreo" (espécie elemental, gate 20). Efeito: Cria uma barreira que absorve 380 + (Resistência × 10) de dano mágico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: corpo translúcido de um elemental de gelo atravessado por um raio mágico que se dissipa. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_ELEMENTAL_03_ABSORCAO_ELEMENTAL
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_ELEMENTAL_03_ABSORCAO_ELEMENTAL.webp
+ONDE APARECE: Carta de monstro "Absorção Elemental" (espécie elemental, gate 36). Efeito: Drena até 180 de Mana do inimigo e transfere para o usuário.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: elemental de gelo absorvendo um fluxo de mana azul em espiral para o próprio núcleo. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_ELEMENTAL_04_CATACLISMO_PURO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_ELEMENTAL_04_CATACLISMO_PURO.webp
+ONDE APARECE: Carta de monstro "Cataclismo Puro" (espécie elemental, gate 43). Efeito: Causa 380 + (Poder × 18) de dano mágico e ignora 30% da defesa do alvo.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: explosão de gelo e energia pura ao redor de um elemental, cristais gigantes irrompendo do chão. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_HARPIA_01_GARRAS_DO_VENDAVAL
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_HARPIA_01_GARRAS_DO_VENDAVAL.webp
+ONDE APARECE: Carta de monstro "Garras do Vendaval" (espécie harpia, gate 25). Efeito: Causa 260 + (Poder × 14) de dano físico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: harpia cortando o vento com as garras, rastros de ar em espiral entre nuvens. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_HARPIA_02_CORRENTE_ASCENDENTE
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_HARPIA_02_CORRENTE_ASCENDENTE.webp
+ONDE APARECE: Carta de monstro "Corrente Ascendente" (espécie harpia, gate 32). Efeito: Concede 25% + (Sorte × 0,4%) de esquiva no turno.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: harpia subindo numa corrente de ar ascendente, penas e folhas girando ao redor. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_HARPIA_03_MERGULHO_RASANTE
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_HARPIA_03_MERGULHO_RASANTE.webp
+ONDE APARECE: Carta de monstro "Mergulho Rasante" (espécie harpia, gate 50). Efeito: Causa 470 + (Poder × 18) de dano físico com +25% de chance de crítico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: harpia mergulhando em alta velocidade sobre um desfiladeiro, asas dobradas. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_HARPIA_04_GRITO_ENSURDECEDOR
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_HARPIA_04_GRITO_ENSURDECEDOR.webp
+ONDE APARECE: Carta de monstro "Grito Ensurdecedor" (espécie harpia, gate 52). Efeito: Aumenta em +30% o custo de Mana das cartas do inimigo por 2 turnos.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: harpia gritando com ondas sonoras visíveis rachando cristais de mana no ar. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_HARPIA_05_TEMPESTADE_DE_PENAS
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_HARPIA_05_TEMPESTADE_DE_PENAS.webp
+ONDE APARECE: Carta de monstro "Tempestade de Penas" (espécie harpia, gate 59). Efeito: Desfere 3 rajadas de 190 + (Poder × 7) de dano mágico cada.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: grifo real batendo as asas e lançando uma tempestade de penas afiadas como lâminas. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_HUMANOIDE_NPC_01_GOLPE_BAIXO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_HUMANOIDE_NPC_01_GOLPE_BAIXO.webp
+ONDE APARECE: Carta de monstro "Golpe Baixo" (espécie humanoide_npc, gate 20). Efeito: Causa 220 + (Poder × 12) de dano físico com +20% de chance de crítico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: bandido encapuzado desferindo um golpe baixo com adaga num beco de mercado. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_HUMANOIDE_NPC_02_AREIA_NOS_OLHOS
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_HUMANOIDE_NPC_02_AREIA_NOS_OLHOS.webp
+ONDE APARECE: Carta de monstro "Areia nos Olhos" (espécie humanoide_npc, gate 28). Efeito: Reduz o Poder do inimigo em 20% por 2 turnos.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: bandido jogando um punhado de areia nos olhos de um guarda, nuvem de poeira dourada. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_HUMANOIDE_NPC_03_PASSO_FALSO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_HUMANOIDE_NPC_03_PASSO_FALSO.webp
+ONDE APARECE: Carta de monstro "Passo Falso" (espécie humanoide_npc, gate 46). Efeito: Concede +30% de esquiva no turno.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: bandido desviando com um passo falso enquanto uma espada corta seu manto vazio. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_HUMANOIDE_NPC_04_EXECUCAO_DO_MERCENARIO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_HUMANOIDE_NPC_04_EXECUCAO_DO_MERCENARIO.webp
+ONDE APARECE: Carta de monstro "Execução do Mercenário" (espécie humanoide_npc, gate 55). Efeito: Causa 520 + (Poder × 18) de dano físico; causa +35% de dano se o alvo estiver abaixo de 30% de HP.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: mercenário erguendo a espada sobre um oponente caído numa estrada ao entardecer. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_DRAGAO_01_GARRA_DRACONICA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_DRAGAO_01_GARRA_DRACONICA.webp
+ONDE APARECE: Carta de monstro "Garra Dracônica" (espécie dragao, gate 35). Efeito: Causa 360 + (Poder × 16) de dano físico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: garra enorme de dragão rasgando uma rocha, escamas brilhantes e faíscas. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_DRAGAO_02_ESCAMAS_ANCESTRAIS
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_DRAGAO_02_ESCAMAS_ANCESTRAIS.webp
+ONDE APARECE: Carta de monstro "Escamas Ancestrais" (espécie dragao, gate 45). Efeito: Absorve 800 + (Resistência × 10) de dano.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: dragão enrolado com escamas ancestrais brilhando como armadura sobre um tesouro. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_DRAGAO_03_SOPRO_ELEMENTAL
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_DRAGAO_03_SOPRO_ELEMENTAL.webp
+ONDE APARECE: Carta de monstro "Sopro Elemental" (espécie dragao, gate 67). Efeito: Causa 720 + (Poder × 22) de dano mágico e aplica Queimadura (140/turno por 2 turnos).
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: wyvern glacial soprando um cone de gelo e vento sobre pinheiros congelados. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_DRAGAO_04_FURIA_DRACONICA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_DRAGAO_04_FURIA_DRACONICA.webp
+ONDE APARECE: Carta de monstro "Fúria Dracônica" (espécie dragao, gate 75). Efeito: Aumenta o Poder em +25% por 3 turnos e concede +15% de chance de crítico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: dragão vermelho rugindo com as asas abertas sobre uma cratera de lava. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_DRAGAO_05_CAUDA_DEVASTADORA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_DRAGAO_05_CAUDA_DEVASTADORA.webp
+ONDE APARECE: Carta de monstro "Cauda Devastadora" (espécie dragao, gate 78). Efeito: Causa 650 + (Poder × 20) de dano físico e destrói até 500 de escudo do alvo.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: cauda de salamandra gigante varrendo o chão e quebrando um escudo de pedra. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_DRAGAO_06_IRA_DO_IMPERADOR
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_DRAGAO_06_IRA_DO_IMPERADOR.webp
+ONDE APARECE: Carta de monstro "Ira do Imperador" (espécie dragao, gate 90). Efeito: Causa 1.050 + (Poder × 25) de dano mágico e ignora 35% da defesa do alvo.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: dragão imperador colossal sobre uma cidadela em chamas, coroa de chifres e céu vermelho. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_DEMONIO_01_GARRA_DO_ABISMO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_DEMONIO_01_GARRA_DO_ABISMO.webp
+ONDE APARECE: Carta de monstro "Garra do Abismo" (espécie demonio, gate 40). Efeito: Causa 320 + (Poder × 16) de dano mágico.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: garra demoníaca escura emergindo de uma fenda roxa brilhante. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_DEMONIO_02_PACTO_DE_SANGUE
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_DEMONIO_02_PACTO_DE_SANGUE.webp
+ONDE APARECE: Carta de monstro "Pacto de Sangue" (espécie demonio, gate 50). Efeito: Perde 8% do HP atual e aumenta o Poder em +30% por 3 turnos.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: cavaleiro do abismo ajoelhado diante de um círculo de runas vermelhas, energia escura subindo pelo corpo. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_DEMONIO_03_CHAMAS_DO_INFERNO
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_DEMONIO_03_CHAMAS_DO_INFERNO.webp
+ONDE APARECE: Carta de monstro "Chamas do Inferno" (espécie demonio, gate 77). Efeito: Causa 600 + (Poder × 22) de dano mágico e aplica Queimadura (180/turno por 2 turnos).
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: cavaleiro do abismo envolto em chamas negras e vermelhas empunhando uma espada longa. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_DEMONIO_04_VEU_ABISSAL
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_DEMONIO_04_VEU_ABISSAL.webp
+ONDE APARECE: Carta de monstro "Véu Abissal" (espécie demonio, gate 85). Efeito: Absorve 1.100 + (Resistência × 10) de dano e drena 150 de Mana do atacante.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: véu de trevas translúcido ao redor de um general demônio, runas roxas flutuando. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.
+
+IMG_MONSTER_CARD_DEMONIO_05_DECRETO_DA_RUINA
+STATUS: PENDENTE
+ARQUIVO: IMG_MONSTER_CARD_DEMONIO_05_DECRETO_DA_RUINA.webp
+ONDE APARECE: Carta de monstro "Decreto da Ruína" (espécie demonio, gate 93). Efeito: Causa 950 + (Poder × 25) de dano mágico e reduz o Poder, a Resistência e a Sorte do inimigo em 25% por 3 turnos.
+TAMANHO: 800x600 (4:3)
+PROMPT: Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica. Cena: general demônio apontando do alto de uma escadaria negra, céu rachado por energia roxa. Composição: Uma única ação, centralizada, legível em miniatura; a faixa central não pode perder nada se for cortada em 2:1. Sem moldura. Sem texto, letras, números, logotipos, marca d’água ou interface. Personagens sempre adultos. Sem gore.

@@ -4,7 +4,8 @@ import { REGIONS, findMonsterById } from '../core/monsters';
 import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, noticeText, professionName, regionName, resolveParams, scrollLabel, skinLore, skinMissionText, skinMissionTitle, skinName, skinTag, speciesName, statLabel, targetName, waifuDescription, waifuIntervention, waifuLore, waifuName, waifuPassive, waifuRole, waifuTitle, waifuUnlock } from '../core/data-names';
 import { WAIFUS, affinityOf, affinityProgress, isWaifuUnlocked } from '../core/waifus';
 import { isSkinMissionAccepted, isSkinUnlocked, missionForSkin, missionsOfWaifu, skinArtId, skinMissionProgress, skinsOf, waifuSkinArtId, waifuSkinOf } from '../core/skins';
-import { bossCooldownLeft, fightStats, formatCooldown, goldReward, huntBlock, scoutMonsterDeck, xpReward, type Frame, type Outcome, type Side } from '../core/combat';
+import { bossCooldownLeft, buildMonster, cardValues, fightStats, formatCooldown, goldReward, huntBlock, playerFighter, scoutMonsterDeck, xpReward, type CardValueLine, type Frame, type Outcome, type Side } from '../core/combat';
+import { MONSTER_CARD_BY_ID, accessibleMonsterCards, nextLockedMonsterCards } from '../core/monster-cards';
 import { BATTLE_POSTURES, battlePostureOf, elementWeakness } from '../core/preparation';
 import { parseEffect } from '../core/effects';
 import { JOBS, TIERS, CYCLE_MS, eventChoices, eventLine, manaUnit, previewWork, summarizeEvents } from '../core/work';
@@ -17,7 +18,7 @@ import { THEMES, type ThemeId } from '../core/themes';
 import { GDD_REVISION, VERSION } from '../core/version';
 import { YEAR_MS, deathAt, heirBenefits, maxAge, pendingAncestor, warningAges } from '../core/lineage';
 import { ART_READY } from '../data/art';
-import { cardId, itemId, jobId, monsterId } from '../data/art-slots';
+import { cardId, itemId, jobId, monsterCardId, monsterId } from '../data/art-slots';
 import { icon } from './icons';
 
 /** `kind` distingue caça normal de exame/duelo (a revanche só existe na
@@ -81,13 +82,25 @@ export function cardKind(card: Card): CardKind {
   if (e.heal) return 'heal';
   return e.dodge ? 'defense' : 'support';
 }
-function gameCard(card: Card, footer: string, cls = '', hideArtId = false) {
+/** Valores reais da carta (regra do Pablo, GDD 0.6.41): o número contextual
+ * final em primeiro plano, com selo do modificador; a fórmula do efeito
+ * fica abaixo, menor. Números formatados no locale ativo. */
+function cardValueLines(lines: CardValueLine[] | undefined): string {
+  if (!lines?.length) return '';
+  const params = (p: CardValueLine['params']) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, typeof v === 'number' ? v.toLocaleString(locale()) : v]));
+  return `<div class="card-values">${lines.map((l) => `<span class="card-value">${esc(t(l.key, params(l.params)))}${(l.seals ?? []).map((seal) => `<small class="card-value-seal">${esc(t(seal.key, params(seal.params)))}</small>`).join('')}</span>`).join('')}</div>`;
+}
+function gameCard(card: Card, footer: string, cls = '', hideArtId = false, opts: { values?: CardValueLine[]; element?: string } = {}) {
   const kind = cardKind(card);
   // Elemento da carta (Opção 2, Fase 3): mostra o nome do elemento ao lado
   // do tipo, para o jogador usar o reconhecimento do monstro; Neutro não
-  // mostra nada (é o padrão e não muda o dano).
-  const element = card.element && card.element !== 'neutro' ? ` · ${elementName(card.element)}` : '';
-  return `<article class="tcg ${kind} ${cls}"><header><span class="cost" title="${t('ui.card.cost_mana')}">${card.mana}</span><span class="lvl">${t('ui.hunt.level', { level: card.level })}</span></header>${art(cardId(card.id), KINDS[kind].glyph, 'tcg-art', !hideArtId)}<b>${esc(cardName(card.id))}</b><em>${t(KINDS[kind].key)}${element}</em><p>${esc(cardEffectText(card.id))}</p>${footer ? `<footer>${footer}</footer>` : ''}</article>`;
+  // mostra nada (é o padrão e não muda o dano). Carta de monstro herda o
+  // elemento do monstro (GDD 0.6.41) — quem chama passa `opts.element`.
+  const el = opts.element ?? card.element;
+  const element = el && el !== 'neutro' ? ` · ${elementName(el)}` : '';
+  const artId = card.class === 'monster' ? monsterCardId(card.id) : cardId(card.id);
+  const values = cardValueLines(opts.values);
+  return `<article class="tcg ${kind} ${cls}"><header><span class="cost" title="${t('ui.card.cost_mana')}">${card.mana}</span><span class="lvl">${t('ui.hunt.level', { level: card.level })}</span></header>${art(artId, KINDS[kind].glyph, 'tcg-art', !hideArtId)}<b>${esc(cardName(card.id))}</b><em>${t(KINDS[kind].key)}${element}</em>${values}<p${values ? ' class="card-formula"' : ''}>${esc(cardEffectText(card.id))}</p>${footer ? `<footer>${footer}</footer>` : ''}</article>`;
 }
 
 const NAV: [string, string][] = [['personagem', 'hero'], ['deck', 'cards'], ['inventario', 'bag'], ['cidade', 'city'], ['cacar', 'swords'], ['trabalhar', 'leaf'], ['guilda', 'flag']];
@@ -420,6 +433,21 @@ function huntRegionView(c: Character, r: (typeof REGIONS)[number]) {
   };
   return `<div class="prep-head"><button class="btn small ghost" data-hunt-back="regions">← ${t('ui.hunt.regions')}</button></div>${art(`IMG_REGION_${r.id.toUpperCase()}`, 'swords', 'region')}<div class="region-head"><h1>${regionName(r.id)}</h1><p>${r.city} · ${t('ui.hunt.level_range', { min: r.min, max: r.max })} · ${t('ui.hunt.monster_count', { count: r.monsters.length })}</p></div>${lock && r.city !== c.city ? `<p class="warning">${t('ui.hunt.travel_hint', { city: c.city, regionCity: r.city })}</p><div class="row"><button class="btn small primary" data-page="cidade">${t('ui.hunt.prep_go_city')}</button></div>` : ''}${blocked ? `<p class="warning">${blocked}</p>` : ''}${active}<div class="monsters">${r.monsters.map(monsterCard).join('')}</div>`;
 }
+/** Kit do monstro no reconhecimento (cartas de monstros, GDD 0.6.41): as
+ * cartas da espécie que ele acessa, com o valor real contextual contra o
+ * herói (postura atual aplicada, selo do modificador) e a fórmula abaixo;
+ * o próximo degrau bloqueado aparece com o gate. Sem espécie (examinador
+ * humano/duelista), sem painel — o deck dele é de classe. */
+function monsterKitPanel(c: Character, m: (typeof REGIONS)[number]['monsters'][number], r: (typeof REGIONS)[number] | undefined, posture: ReturnType<typeof battlePostureOf>) {
+  const accessible = accessibleMonsterCards(m);
+  if (!accessible.length) return '';
+  const foe = buildMonster(m, r, 20, () => 0.5);
+  const hero = playerFighter(c, m, posture);
+  const locked = nextLockedMonsterCards(m);
+  const cards = accessible.map((card) => gameCard(card, '', 'kit', true, { values: cardValues(card, foe, hero), element: m.element })).join('');
+  const lockedLine = locked.map((card) => `<p class="hint">${icon('lock')} ${esc(t('ui.hunt.kit_locked', { level: card.level, card: cardName(card.id) }))}</p>`).join('');
+  return panel(t('ui.hunt.kit_title'), `<p class="hint">${t('ui.hunt.kit_hint')}</p><div class="kit-cards">${cards}</div>${lockedLine}`);
+}
 /** Tela 3 — Preparação da luta, em TELA CHEIA (nunca pop-up): reconhecimento
  * do alvo, modo (única/contínua), duração da contínua, postura, presets de
  * deck e companheira, com o botão de continuar fixo no fim. A confirmação
@@ -439,6 +467,7 @@ function huntPrepView(c: Character, ui: UiState) {
   const durations = [360, 180, 60, 30, 15];
   return `<div class="prep-head"><button class="btn small ghost" data-hunt-back="region">← ${r ? regionName(r.id) : t('ui.hunt.back')}</button><h1>${t('ui.hunt.prep_title')}</h1></div>
   ${panel(t('ui.hunt.prep_target'), `<div class="fc-head">${art(monsterArt(m.id), 'swords', 'thumb', false)}<div class="fc-who"><b>${monsterName(m.id)}</b><small>${m.boss ? t('ui.hunt.boss_level', { level: m.level }) : t('ui.hunt.level', { level: m.level })}${m.species && m.element ? ` · ${t('ui.hunt.species_element', { species: speciesName(m.species), element: elementName(m.element) })}` : ''}</small></div></div>${r ? scoutLine(m, r) : ''}${m.drop ? `<small>${t('ui.hunt.scout_drop', { item: itemName(m.drop) })}</small>` : ''}<div class="fc-tiles two">${tile('gold', 'coin', t('ui.currency.gold'), fmt(goldReward(m)))}${tile('xp', 'spark', 'XP', fmt(xpReward(m)))}</div>`, '', 'fightcard')}
+  ${monsterKitPanel(c, m, r, posture)}
   ${panel(t('ui.hunt.prep_mode_title'), `${continuous ? `<div class="tabs" role="group" aria-label="${t('ui.hunt.prep_mode_title')}"><button type="button" data-prep-mode="single" class="${mode === 'single' ? 'active' : ''}" aria-pressed="${mode === 'single'}">${t('ui.hunt.prep_mode_single')}</button><button type="button" data-prep-mode="continuous" class="${mode === 'continuous' ? 'active' : ''}" aria-pressed="${mode === 'continuous'}">${t('ui.hunt.fight_continuous')}</button></div>` : `<p class="hint">${t('ui.hunt.prep_mode_single')}</p>`}${mode === 'continuous' ? `<p class="warning">${t('ui.hunt.fight_no_safety')}</p><label>${t('ui.work.duration')}<select id="fight-duration">${durations.map((d) => `<option value="${d}" ${prep.duration === d ? 'selected' : ''}>${t(DURATION_LABEL[d])}</option>`).join('')}</select></label>` : ''}`)}
   ${panel(t('ui.hunt.posture_title'), `<div class="tabs" role="group" aria-label="${t('ui.hunt.posture_title')}">${BATTLE_POSTURES.map((p) => `<button type="button" data-battle-posture="${p}" class="${posture === p ? 'active' : ''}" aria-pressed="${posture === p}">${t('ui.hunt.posture_' + p)}</button>`).join('')}</div><p class="hint">${t('ui.hunt.posture_' + posture + '_desc')}</p>`)}
   ${deckPresetPanel(c)}
@@ -690,16 +719,18 @@ export function arena(r: Replay) {
   const shown = r.frames.slice(0, r.step);
   const lastCard = (side: 'player' | 'enemy') => [...shown].reverse().find((f) => f.side === side && f.card);
   const turnCard = (side: 'player' | 'enemy') => [...shown].reverse().find((f) => f.side === side && f.card && f.turn === (frame?.turn ?? 0));
+  const anyCard = (id?: string) => (id ? CARD_BY_ID.get(id) ?? MONSTER_CARD_BY_ID.get(id) : undefined);
+  const foeElement = findMonsterById(r.monster).monster.element;
   const lastCardSlot = (side: 'player' | 'enemy', label: string) => {
     const f = lastCard(side);
-    const c = f?.card ? CARD_BY_ID.get(f.card) : undefined;
-    return `<div class="last-card ${side}"><span class="last-card-side">${esc(label)}</span>${c ? `<b>${esc(cardName(c.id))}</b><small>${esc(cardEffectText(c.id))}</small>` : `<b>—</b><small>${t('ui.arena.last_cards_none')}</small>`}</div>`;
+    const c = anyCard(f?.card);
+    return `<div class="last-card ${side}"><span class="last-card-side">${esc(label)}</span>${c ? `<b>${esc(cardName(c.id))}</b>${cardValueLines(f?.cardValues)}<small>${esc(cardEffectText(c.id))}</small>` : `<b>—</b><small>${t('ui.arena.last_cards_none')}</small>`}</div>`;
   };
   const lastCards = `<div class="last-cards"><span class="last-cards-title">${t('ui.arena.last_cards')}</span>${lastCardSlot('player', t('ui.arena.stats_you'))}${lastCardSlot('enemy', t('ui.arena.stats_foe'))}</div>`;
   const turnCardSlot = (side: 'player' | 'enemy', label: string) => {
     const f = turnCard(side);
-    const c = f?.card ? CARD_BY_ID.get(f.card) : undefined;
-    return `<div class="turn-card ${side}"><span class="turn-card-side">${esc(label)}</span>${c ? gameCard(c, '', 'played', true) : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>`;
+    const c = anyCard(f?.card);
+    return `<div class="turn-card ${side}"><span class="turn-card-side">${esc(label)}</span>${c ? gameCard(c, '', 'played', true, { values: f?.cardValues, element: side === 'enemy' ? foeElement : undefined }) : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>`;
   };
   const turnCards = `<div class="turn-cards">${turnCardSlot('player', t('ui.arena.stats_you'))}${turnCardSlot('enemy', t('ui.arena.stats_foe'))}</div>`;
   const title = { victory: t('ui.arena.victory'), defeat: t('ui.arena.defeat'), draw: t('ui.arena.draw'), fled: t('ui.arena.fled') }[r.outcome];

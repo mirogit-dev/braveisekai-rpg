@@ -8,6 +8,8 @@ const specs = new Map<string, string>([
   ...read('./art-specs-world.txt').map(([k, v]) => [`IMG_${k}`, v] as [string, string]),
   ...read('./art-specs-cards.txt').map(([k, v]) => [`IMG_CARD_${k.toUpperCase()}`, v] as [string, string]),
   ...read('./art-specs-items.txt').map(([k, v]) => [artSlots.itemId(k), v] as [string, string]),
+  // Cartas de monstros (GDD 0.6.41): 60 fichas pendentes, arte em lotes.
+  ...read('./art-specs-monster-cards.txt').map(([k, v]) => [`IMG_MONSTER_CARD_${k.toUpperCase()}`, v] as [string, string]),
 ]);
 
 const STYLE = 'Ilustração original em estilo anime de fantasia isekai (atmosfera de animes como Mushoku Tensei e Tsukimichi, sem copiar personagens, cenários ou marcas deles), traço limpo, cel shading com pintura detalhada, cores vibrantes, luz forte e cinematográfica.';

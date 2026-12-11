@@ -127,9 +127,10 @@ describe('identidade de render (nada visível muda)', () => {
     // Opção 2, Fase 4 (0.6.23): +7 (4 data.contract.* + 3 data.governance.*.name).
     // Renomeação das Waifus (0.6.32): +36 (6 data.waifu.*.title, 12 data.waifu.*.lore.p* e 18 data.waifu.*.line*).
     // Skins das Waifus (0.6.36): +38 (26 data.waifu.*.skin.* — 18 de Mina/Elowen + 8 da Padrão das outras 4 — e 12 data.skin_mission.*).
-    expect(count(pt)).toBe(698);
-    expect(count(en)).toBe(698);
-    expect(count(es)).toBe(698);
+    // Cartas de monstros (0.6.41): +120 (60 nomes + 60 efeitos em data.monster_card.*).
+    expect(count(pt)).toBe(818);
+    expect(count(en)).toBe(818);
+    expect(count(es)).toBe(818);
   });
 });
 
@@ -520,7 +521,8 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
     // Opção 2, Fase 4 (0.6.23): +7 (4 data.contract.* + 3 data.governance.*.name).
     // Renomeação das Waifus (0.6.32): +36 (6 data.waifu.*.title, 12 data.waifu.*.lore.p* e 18 data.waifu.*.line*).
     // Skins das Waifus (0.6.36): +38 (26 data.waifu.*.skin.* — 18 de Mina/Elowen + 8 da Padrão das outras 4 — e 12 data.skin_mission.*).
-    expect(dataKeys(pt)).toHaveLength(698);
+    // Cartas de monstros (0.6.41): +120; em ES, 9 nomes cognatos (fim da lista).
+    expect(dataKeys(pt)).toHaveLength(818);
     // "Supernova" tem a mesma grafia em EN e PT (cognato legítimo).
     // Opção 2, Fase 0: "Slime", "Goblin" e "Elemental" também são iguais.
     // Opção 2, Fase 1: os 6 nomes de Waifu são nomes próprios, iguais em EN.
@@ -646,6 +648,17 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
       'data.waifu.kassia.role',
       'data.waifu.mina.name',
       'data.waifu.mina.role',
+      // Cartas de monstros (0.6.41): nomes com grafia idêntica em ES, na
+      // ordem das chaves no JSON (fim do arquivo).
+      'data.monster_card.mon_morto_vivo_01_toque_gelido.name',
+      'data.monster_card.mon_morto_vivo_03_dreno_de_alma.name',
+      'data.monster_card.mon_constructo_02_placas_runicas.name',
+      'data.monster_card.mon_constructo_03_impacto_sismico.name',
+      'data.monster_card.mon_constructo_05_colapso_de_obsidiana.name',
+      'data.monster_card.mon_mitico_01_aura_primordial.name',
+      'data.monster_card.mon_mitico_02_rugido_ancestral.name',
+      'data.monster_card.mon_mitico_05_impacto_primordial.name',
+      'data.monster_card.mon_elemental_04_cataclismo_puro.name',
     ]);
   });
 

@@ -83,9 +83,13 @@ export const scrollLabel = (id: string) => t(`data.scroll.${id}.label`);
 export const recipeText = (id: string) => t(`data.recipe.${id}.text`);
 /** Nome e texto de exibição da carta (Fase 5): o `effect` de `cards.json`
  * continua em PT e é o que o parser (`src/core/effects.ts`) lê; o texto
- * exibido na carta vem daqui, no idioma ativo. */
-export const cardName = (id: string) => t(`data.card.${id}.name`);
-export const cardEffectText = (id: string) => t(`data.card.${id}.effect`);
+ * exibido na carta vem daqui, no idioma ativo. As cartas de monstros
+ * (GDD 0.6.41, IDs `mon_*`) vivem em `data.monster_card.*` — o roteamento
+ * por prefixo faz log, arena e reconhecimento usarem o mesmo caminho. */
+export const monsterCardName = (id: string) => t(`data.monster_card.${id}.name`);
+export const monsterCardEffectText = (id: string) => t(`data.monster_card.${id}.effect`);
+export const cardName = (id: string) => (id.startsWith('mon_') ? monsterCardName(id) : t(`data.card.${id}.name`));
+export const cardEffectText = (id: string) => (id.startsWith('mon_') ? monsterCardEffectText(id) : t(`data.card.${id}.effect`));
 
 /** Nome de um efeito ativo: o ID é o da receita (slug) ou do pergaminho. */
 export const effectName = (effectId: string) => {
