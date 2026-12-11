@@ -105,9 +105,11 @@ describe('cartas renderizadas em EN/ES (deck, arena, mão)', () => {
     lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal, filter: '', deckFilter: 'todas', replay,
   });
 
-  it('deck em EN mostra nome e efeito traduzidos; em PT continua igual', () => {
+  it('deck em EN mostra nome traduzido e o efeito na folha de detalhes; em PT continua igual', () => {
+    // Desde os 3 layouts simples (0.6.43) a frente da carta não carrega o
+    // texto do efeito: ele mora na folha de detalhes ao tocar na carta.
     setLanguage('en');
-    const html = page(hero(), ui('deck'));
+    const html = page(hero(), { ...ui('deck'), cardDetail: { id: 'basic_01_strike' } });
     expect(html).toContain('Basic Strike');
     expect(html).toContain('Deals 35 + (Power × 10) physical damage.');
     expect(html).toContain('Guard Stance');
@@ -115,12 +117,12 @@ describe('cartas renderizadas em EN/ES (deck, arena, mão)', () => {
     expect(html).not.toContain('Postura de Guarda');
     expect(html).not.toContain('Causa 35');
     setLanguage('es');
-    const htmlEs = page(hero(), ui('deck'));
+    const htmlEs = page(hero(), { ...ui('deck'), cardDetail: { id: 'basic_02_guard' } });
     expect(htmlEs).toContain('Postura de Guardia');
     expect(htmlEs).toContain('Otorga 45 + (Resistencia × 10) de defensa física simple en el turno.');
     expect(htmlEs).not.toContain('Guard Stance');
     setLanguage('pt-BR');
-    const htmlPt = page(hero(), ui('deck'));
+    const htmlPt = page(hero(), { ...ui('deck'), cardDetail: { id: 'basic_01_strike' } });
     expect(htmlPt).toContain('Golpe Básico');
     expect(htmlPt).toContain('Causa 35 + (Poder × 10) de dano físico simples.');
   });
@@ -132,8 +134,9 @@ describe('cartas renderizadas em EN/ES (deck, arena, mão)', () => {
     const frameIdx = r.frames.findIndex((f) => f.card);
     expect(frameIdx).toBeGreaterThanOrEqual(0);
     const replay: UiState['replay'] = { monster: 'slime_azul', avatar: c.avatar, summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: frameIdx + 1 };
-    const html = page(c, ui('cacar', 'combat', replay));
     const playedId = r.frames[frameIdx].card!;
+    // Nome na carta da arena; efeito/fórmula na folha de detalhes (0.6.43).
+    const html = page(c, { ...ui('cacar', 'combat', replay), cardDetail: { id: playedId } });
     expect(html).toContain(cardName(playedId));
     expect(html).toContain(cardEffectText(playedId));
     expect(html).not.toContain('Golpe Básico');

@@ -122,50 +122,80 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .tabs button .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .lang-picker>label,.theme-picker>label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
 .attack{--k1:#d6304f;--k2:#f6820c}.defense{--k1:#3347c4;--k2:#1497d4}.heal{--k1:#0b8f68;--k2:#58b52a}.support{--k1:#6b2fc4;--k2:#d9418f}
-.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
-/* Moldura dourada do guia de cartas (0.6.42): fixa nos 3 temas — dourado,
-   cabeçalho escuro e pergaminho são do guia, não do tema; o contraste foi
-   conferido sobre os fundos dos três. O nome nunca trunca (regra do
-   Pablo): quebra em duas linhas dentro do cabeçalho. */
-.tcg{position:relative;display:flex;flex-direction:column;gap:7px;padding:9px 10px 14px;border-radius:18px;background:linear-gradient(160deg,#f6dc9a,#b8862e 30%,#7a5514 55%,#e9c66e 80%,#8a621c);border:2px solid #5d430f;box-shadow:inset 0 0 0 3px #fff3c455,inset 0 0 22px #5d430f88,var(--shadow);min-width:0;text-align:left}
-.tcg.type-attack{--k1:#b03a2e;--k2:#e4405a}.tcg.type-magic{--k1:#2456a6;--k2:#3b7dd8}.tcg.type-barrier{--k1:#1d5f8a;--k2:#1497d4}.tcg.type-heal{--k1:#1e8449;--k2:#58b52a}.tcg.type-support{--k1:#6c3483;--k2:#a34fc4}
-.tcg-head{position:relative;display:flex;align-items:center;background:linear-gradient(#3b332a,#171310);border:2px solid #c9a24b;border-radius:11px;padding:6px 42px 6px 44px;min-height:48px}
-.tcg-name{font:600 15.5px/1.15 Fredoka,sans-serif;color:#fff7e0;text-shadow:0 2px 3px #000;overflow-wrap:break-word;min-width:0}
-.tcg-type-icon{position:absolute;left:-7px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:3px solid #e9c66e;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#ffffff55,transparent 45%),linear-gradient(140deg,var(--k2),var(--k1));box-shadow:0 3px 8px #0009;z-index:2}
-.tcg-type-icon .ico{width:21px;height:21px}
-.tcg-lvl{position:absolute;right:-5px;top:50%;width:44px;height:44px;transform:translateY(-50%) rotate(45deg);background:linear-gradient(145deg,#274b73,#101f33);border:3px solid #e9c66e;border-radius:8px;display:grid;place-items:center;box-shadow:0 3px 8px #0009;z-index:2}
-.tcg-lvl>span{transform:rotate(-45deg);font:700 11px/1.05 Fredoka,sans-serif;color:#fff;text-align:center;padding:2px}
-.tcg-artwrap{position:relative}
-.tcg-art{display:grid;place-items:center;height:72px;border:3px solid #c9a24b;border-radius:9px;color:#fff;background:repeating-conic-gradient(#ffffff1c 0 10deg,transparent 10deg 20deg),linear-gradient(140deg,var(--k1),var(--k2));overflow:hidden}
-.tcg-art .ico{width:40px;height:40px;filter:drop-shadow(0 3px 0 #0003)}
-.tcg-info{position:absolute;right:7px;bottom:7px;width:28px;height:28px;border-radius:50%;border:2px solid #e9c66e;background:#171310dd;color:#ffe9b0;font:700 15px Fredoka,sans-serif;cursor:pointer;box-shadow:0 3px 8px #000a;z-index:3;display:grid;place-items:center;padding:0}
-.tcg-info:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.tcg-formula{position:absolute;left:0;right:0;bottom:0;padding:10px 42px 10px 12px;background:#100d09e8;color:#f3e9d2;font-size:12.5px;line-height:1.4;border-top:2px solid #c9a24b;transform:translateY(105%);transition:transform .25s ease;z-index:2;max-height:100%;overflow:auto}
-.tcg-formula.open{transform:none}
-.tcg-ribbon{align-self:center;margin-top:-16px;position:relative;z-index:2;max-width:94%;padding:4px 18px;background:linear-gradient(#4a3a20,#241a0d);color:#ffe9b0;border:2px solid #c9a24b;border-radius:6px;font:700 13px Fredoka,sans-serif;font-style:normal;box-shadow:0 4px 8px #0008;text-align:center}
-.tcg-desc{display:flex;flex-direction:column;gap:3px;padding:10px 12px;background:linear-gradient(#f7ecd2,#e8d5ae);color:#2c2113;border:2px solid #b08d3e;border-radius:9px;box-shadow:inset 0 0 18px #b08d3e55}
-.tcg-desc .card-value{color:#2c2113;font-size:12.5px}
-.tcg-stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;margin-top:auto}
-.tcg-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:linear-gradient(#33302c,#141210);border:2px solid #8a6d2f;border-radius:9px;padding:6px 8px;color:#fff;text-align:center;min-width:0}
-.tcg-stat small{display:flex;align-items:center;gap:4px;font-size:10px;color:#e8d9ae;white-space:nowrap}
-.tcg-stat small .ico{width:12px;height:12px;color:#57b6ff}
-.tcg-stat b{font:700 19px/1.1 Fredoka,sans-serif}
-.tcg-stat.main .card-value{color:#fff;font-size:14.5px}
-.tcg footer{padding:0}.tcg footer .btn{width:100%}
-.tcg-gem{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%) rotate(45deg);width:15px;height:15px;background:linear-gradient(145deg,#9fdcff,#1c6fb8);border:2px solid #e9c66e;border-radius:3px;box-shadow:0 2px 6px #000a}
-.tcg.owned{box-shadow:inset 0 0 0 3px #fff3c455,0 0 0 3px var(--gold),var(--shadow)}.tcg.locked .tcg-art{filter:grayscale(.85);opacity:.6}
-/* Compacta (arena lado a lado e grades do Deck): mesma moldura, medidas
-   menores — nome continua completo, fórmula continua no "?". */
-.tcg.compact{gap:5px;padding:7px 8px 12px;border-radius:15px}
-.tcg.compact .tcg-head{min-height:42px;padding:5px 38px 5px 40px}
-.tcg.compact .tcg-name{font-size:13.5px}
-.tcg.compact .tcg-type-icon{width:35px;height:35px;left:-6px}.tcg.compact .tcg-type-icon .ico{width:18px;height:18px}
-.tcg.compact .tcg-lvl{width:39px;height:39px;right:-4px}.tcg.compact .tcg-lvl>span{font-size:10px}
-.tcg.compact .tcg-ribbon{font-size:11.5px;padding:3px 13px;margin-top:-14px}
-.tcg.compact .tcg-desc{padding:8px 10px}.tcg.compact .tcg-desc .card-value{font-size:11.5px}
-.tcg.compact .tcg-stat{padding:5px 6px}.tcg.compact .tcg-stat b{font-size:16px}
-.tcg.compact .tcg-stat.main .card-value{font-size:12.5px}
-.tcg.compact .tcg-formula{font-size:11.5px;padding:8px 40px 8px 10px}
+/* Os 3 layouts simples de carta (0.6.43, protótipo v5 aprovado pelo
+   Pablo): A arte cheia nas batalhas, B linha horizontal para montar o
+   Deck com os filtros, C moldura simples na preparação. Substituem a
+   moldura ornamentada da 0.6.42, que deformava com textos de tamanhos
+   variados — aqui cada variante tem altura fixa/igual e a frente só
+   mostra nome completo, tipo, nível, Mana e valor real principal; o
+   resto mora na folha de detalhes ao tocar. B/C/detalhes usam os tokens
+   dos 3 temas; o A é sobreposto à arte (degradê escuro fixo, como no
+   protótipo) e lê igual nos três. */
+.gcard{position:relative;min-width:0;text-align:left;cursor:pointer}
+.gcard:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gcard.type-attack{--k1:#b03a2e;--k2:#e4405a}.gcard.type-magic{--k1:#2456a6;--k2:#3b7dd8}.gcard.type-barrier{--k1:#1d5f8a;--k2:#1497d4}.gcard.type-heal{--k1:#1e8449;--k2:#58b52a}.gcard.type-support{--k1:#6c3483;--k2:#a34fc4}
+.gcard-dot{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;flex:none;color:#fff;background:linear-gradient(140deg,var(--k2),var(--k1))}
+.gcard-dot .ico{width:19px;height:19px}
+.gcard-name{font:600 16px/1.2 Fredoka,sans-serif;overflow-wrap:break-word}
+.gcard .card-value{display:block}
+.gcard .card-value-seal{display:inline-block;margin-left:5px;padding:0 6px;border-radius:20px;background:#ffffff2b;font-size:10.5px;font-weight:800;vertical-align:2px}
+.gcard-mana{display:inline-flex;align-items:center;gap:3px;color:#57b6ff;font-weight:800;white-space:nowrap}
+.gcard-mana .ico{width:13px;height:13px}
+.gcard.locked .art{filter:grayscale(.85);opacity:.6}
+.gcard.owned{box-shadow:0 0 0 3px var(--gold),var(--shadow)}
+/* A — arte cheia (batalhas) */
+.gcard.variant-battle{border-radius:18px;overflow:hidden;aspect-ratio:3/3.6;background:#222;box-shadow:0 12px 26px #0006}
+.gcard.variant-battle .art.gcard-art-full{position:absolute;inset:0;width:100%;height:100%;border-radius:0;padding:0}
+.gcard-chip{position:absolute;top:10px;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:4px 11px;border-radius:20px;background:#0d101acc;color:#fff;font:700 13px Fredoka,sans-serif;backdrop-filter:blur(3px)}
+.gcard-chip.lvl{left:10px}.gcard-chip.mana{right:10px;color:#9fd8ff}.gcard-chip .ico{width:13px;height:13px}
+.gcard-foot{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;gap:10px;align-items:center;padding:36px 14px 14px;background:linear-gradient(transparent,#0d101af2 55%)}
+.gcard-foot .gcard-txt{flex:1;min-width:0}
+.gcard-foot .gcard-name{display:block;color:#fff;text-shadow:0 2px 3px #000}
+.gcard-foot .gcard-txt small{display:block;color:#c8d2e8;font-size:12.5px}
+.gcard-foot .gcard-val{flex:none;max-width:46%;text-align:right;color:#ffd76e;font:700 15px/1.25 Fredoka,sans-serif}
+.gcard.variant-battle.mini{aspect-ratio:3/2.7;border-radius:14px}
+.gcard.variant-battle.mini .gcard-chip{top:7px;padding:2px 8px;font-size:11px}
+.gcard.variant-battle.mini .gcard-chip.lvl{left:7px}.gcard.variant-battle.mini .gcard-chip.mana{right:7px}
+.gcard.variant-battle.mini .gcard-foot{gap:7px;padding:26px 10px 10px}
+.gcard.variant-battle.mini .gcard-dot{width:26px;height:26px}.gcard.variant-battle.mini .gcard-dot .ico{width:15px;height:15px}
+.gcard.variant-battle.mini .gcard-name{font-size:13.5px}
+.gcard.variant-battle.mini .gcard-txt small{font-size:11px}
+.gcard.variant-battle.mini .gcard-val{font-size:12.5px}
+/* B — linha horizontal (Deck + filtros) */
+.card-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:980px){.card-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gcard.variant-list{display:flex;align-items:center;gap:13px;height:96px;padding:10px 14px 10px 10px;border-radius:16px;background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow)}
+.gcard.variant-list .art.gcard-thumb{width:96px;height:72px;flex:none;border-radius:11px;padding:0}
+.gcard.variant-list .gcard-txt{flex:1;min-width:0}
+.gcard.variant-list .gcard-name{display:block;color:var(--ink)}
+.gcard.variant-list .gcard-txt small{display:flex;align-items:center;gap:6px;margin-top:3px;color:var(--muted);font-size:12.5px}
+.gcard.variant-list .gcard-dot{width:20px;height:20px}.gcard.variant-list .gcard-dot .ico{width:12px;height:12px}
+.gcard-nums{flex:none;width:118px;text-align:right}
+.gcard-nums .gcard-mana{font-size:13px}
+.gcard-nums .gcard-val{display:block;color:var(--gold);font:700 14.5px/1.25 Fredoka,sans-serif}
+.gcard-nums .card-value-seal{background:var(--soft);color:var(--muted)}
+.gcard-action{flex:none}.gcard-action .btn{white-space:nowrap}
+.gcard-chev{flex:none;font-size:26px;color:var(--muted)}
+/* C — moldura simples (preparação/kit) */
+.gcard.variant-frame{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--card);border:2px solid #c9a24b;box-shadow:var(--shadow)}
+.gcard-head{display:flex;align-items:center;gap:10px;height:64px;flex:none;padding:10px 12px}
+.gcard-head .gcard-name{flex:1;min-width:0;color:var(--ink)}
+.gcard-lvl{flex:none;padding:4px 10px;border-radius:20px;background:#274b73;color:#fff;font:700 12.5px Fredoka,sans-serif;white-space:nowrap}
+.gcard.variant-frame .art.gcard-art{aspect-ratio:4/3;border-radius:0;padding:0;flex:none}
+.gcard-frame-foot{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:auto;padding:10px 14px;color:var(--muted);font-size:13px}
+.gcard-frame-foot .gcard-val{margin-left:auto;text-align:right;color:var(--gold);font:700 15px/1.25 Fredoka,sans-serif}
+.gcard-frame-foot .card-value-seal{background:var(--soft);color:var(--muted)}
+/* Folha de detalhes comum (toque em qualquer variante) */
+.backdrop.card-detail-backdrop{z-index:40}
+.modal.card-detail{padding:0 0 16px;overflow-x:hidden}
+.modal.card-detail .art.gcard-detail-art{aspect-ratio:4/3;border-radius:0;padding:0}
+.modal.card-detail h2{margin:2px 20px 0;font-size:24px}
+.card-detail-meta{margin:0 20px;color:var(--muted);font-size:14px}
+.card-detail-values,.card-detail-body{margin:0 20px;padding:13px 15px;border-radius:14px;background:var(--soft);line-height:1.5}
+.card-detail-values h3,.card-detail-body h3{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card-detail-values .card-value{font:700 16px/1.45 Fredoka,sans-serif;color:var(--ink)}
+.card-detail-values .card-value-seal{display:inline-block;margin-left:5px;padding:0 6px;border-radius:20px;background:var(--card);color:var(--muted);font-size:11px;font-weight:800;vertical-align:2px}
+.modal.card-detail>.btn{margin:0 20px}
 .equipped{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .slot{display:flex;align-items:center;gap:10px;padding:9px 11px;border:0;border-radius:14px;text-align:left;color:#fff;background:linear-gradient(120deg,var(--k1),var(--k2))}
 .slot span{flex:1;min-width:0;font-size:13px;line-height:1.25}.slot small{display:block;color:#fff}.slot b{font:700 17px Fredoka,sans-serif}
@@ -221,7 +251,7 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 @keyframes shake{25%{transform:translateX(-8px) rotate(-3deg);filter:brightness(1.8)}75%{transform:translateX(8px) rotate(3deg)}}
 .float{position:absolute;top:30%;left:0;right:0;font:700 30px Fredoka,sans-serif;text-shadow:0 0 4px #000,0 3px 0 #000;animation:rise 1s forwards;pointer-events:none}.float.neg{color:#ff6b7f}.float.pos{color:#5dffac}
 @keyframes rise{from{transform:translateY(14px) scale(1.4)}to{transform:translateY(-26px) scale(1)}}
-.play{display:grid;place-items:center;min-height:236px;margin:10px 0}.play .tcg{width:200px;animation:deal .3s}.play.enemy .tcg{--from:60px}
+.play{display:grid;place-items:center;min-height:236px;margin:10px 0}.play .gcard{animation:deal .3s}.play.enemy .gcard{--from:60px}
 @keyframes deal{from{transform:translateX(var(--from,-60px)) rotate(-8deg) scale(.8);opacity:0}}
 .result{text-align:center;animation:deal .4s}.result h2{font-size:48px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}.result.defeat h2{background:none;color:var(--red)}
 .narration{min-height:42px;margin-bottom:8px;text-align:center;font-size:13px;color:var(--muted)}
@@ -246,7 +276,7 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .fighter.hit .art{animation:shake .4s}
 .fighter.shielded .art{box-shadow:0 0 0 3px var(--cyan),0 0 18px color-mix(in srgb,var(--cyan) 55%,transparent);animation:shieldglow 1.2s ease-in-out infinite}
 @keyframes shieldglow{50%{box-shadow:0 0 0 5px var(--cyan),0 0 26px color-mix(in srgb,var(--cyan) 75%,transparent)}}
-.play .tcg.defense{box-shadow:0 0 0 3px var(--cyan),0 0 18px color-mix(in srgb,var(--cyan) 55%,transparent),var(--shadow)}
+.play .gcard.defense{box-shadow:0 0 0 3px var(--cyan),0 0 18px color-mix(in srgb,var(--cyan) 55%,transparent),var(--shadow)}
 @keyframes barfill{from{width:var(--from)}to{width:var(--to)}}
 .bar.hp.low>div{border-color:var(--red);animation:lowpulse 1.3s ease-in-out infinite}
 @keyframes lowpulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 35%,transparent)}}
@@ -301,12 +331,11 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .turn-cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
 .turn-card{display:flex;flex-direction:column;gap:4px;min-width:0}
 .turn-card-side,.last-card-side{font:700 11px Fredoka,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.turn-cards .tcg{width:100%;animation:deal .3s}
-.last-cards{display:flex;align-items:stretch;gap:8px;margin-bottom:4px}
+.turn-cards .gcard{width:100%;animation:deal .3s}
+.last-cards{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:start;gap:8px;margin-bottom:8px}
 .last-cards-title{align-self:center;font:700 11px Fredoka,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-.last-card{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:12px;background:var(--soft);text-align:left}
-.last-card b{font:600 12.5px/1.2 Fredoka,sans-serif;overflow-wrap:break-word}
-.last-card small{font-size:11px;line-height:1.3;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.last-card{min-width:0;display:flex;flex-direction:column;gap:4px;text-align:left}
+.last-card-none{display:flex;flex-direction:column;gap:1px;padding:10px;border-radius:14px;background:var(--soft)}.last-card-none small{font-size:11px;color:var(--muted)}
 .battle-stats{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:18px;background:var(--card);text-align:left}
 .battle-stats h2{margin:0;font:700 20px Fredoka,sans-serif;text-align:center}
 .battle-stats table{width:100%;border-collapse:collapse;font-size:13px}
@@ -346,7 +375,17 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
  .monster>.row,.monster>span{grid-column:2;grid-row:2}
  .monster>span{justify-self:start;margin-top:0;padding:4px 8px;font-size:11px}
  .monster b{font-size:12px}
- .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ /* B no celular: nome completo (pior caso ES, 28) não cabe ao lado de
+  * miniatura + números + Equipar — a linha vira grade de altura fixa com
+  * nome/tipo em cima e Mana/valor/ação embaixo. */
+ .gcard.variant-list{display:grid;grid-template-columns:72px minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;column-gap:11px;row-gap:4px;height:128px;padding:10px 12px 10px 10px}
+ .gcard.variant-list .art.gcard-thumb{grid-row:1/3;width:72px;height:100%}
+ .gcard.variant-list .gcard-txt{grid-column:2/4;align-self:center}
+ .gcard.variant-list .gcard-nums{grid-column:2;width:auto;display:flex;align-items:center;gap:10px;text-align:left}
+ .gcard.variant-list .gcard-nums .gcard-val{display:inline}
+ .gcard.variant-list .gcard-action{grid-column:3;align-self:center}
+ .gcard.variant-list .gcard-chev{grid-column:3;grid-row:1/3;align-self:center}
+ .gcard-action .btn{padding:7px 9px;font-size:12px}
  .attr{gap:9px;padding:10px}.attr .medal{width:36px;height:36px;font-size:15px}.attr strong{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -361,13 +400,12 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .quest header em{display:block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pink)}
 .notice details p{margin-top:6px}
 
-.art.card-back{aspect-ratio:2/3;width:110px;margin:0 auto;padding:0}
+.art.card-back{aspect-ratio:3/3.6;width:100%;padding:0;border-radius:18px}
 
 /* Espaços de arte (Beta 0.6.3) */
 .art.thumb{width:72px;height:72px;aspect-ratio:1;flex:none;border-radius:14px;padding:3px;gap:2px}
 .art.thumb .art-glyph{width:20px;height:20px}.art.thumb small{font-size:6px;padding:1px 2px}
-.art.tcg-art{aspect-ratio:4/3;height:auto;padding:4px}.art.tcg-art .art-glyph{width:30px;height:30px}.art.tcg-art small{font-size:7px}
-.tcg.locked .art.tcg-art{filter:grayscale(.85);opacity:.6}
+.art.gcard-art .art-glyph,.art.gcard-art-full .art-glyph{width:30px;height:30px}.art.gcard-thumb .art-glyph{width:20px;height:20px}
 .art.region{aspect-ratio:8/3;margin-bottom:12px}
 .art.cover{max-width:420px;margin:0 auto 12px}
 .art.place{border-radius:12px}.service .art.place{grid-row:span 2}
@@ -594,4 +632,4 @@ button.waifu-chip{font:inherit;color:inherit;cursor:pointer;text-align:left;widt
 .card-value-seal{margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.04em;padding:1px 7px;border-radius:20px;background:var(--k1,var(--gold));color:#fff;vertical-align:2px}
 .last-card .card-values{align-items:flex-start}
 .last-card .card-value{font-size:12px}
-.kit-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:8px}
+.kit-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:8px}

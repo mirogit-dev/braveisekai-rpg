@@ -110,7 +110,7 @@ function goTo(target: string) { ui.page = target; closeModal(); window.scrollTo(
  * notificações) sempre abre a lista de regiões — a preparação e a região
  * aberta vivem só dentro do fluxo, que usa `goTo('cacar')` direto. */
 function goToHuntHome() { ui.huntRegion = undefined; ui.huntPrep = undefined; ui.huntConfirm = undefined; goTo('cacar'); }
-function closeModal() { ui.modal = ''; ui.replay = undefined; ui.waifuSay = undefined; clearTimeout(replayTimer); }
+function closeModal() { ui.modal = ''; ui.cardDetail = undefined; ui.replay = undefined; ui.waifuSay = undefined; clearTimeout(replayTimer); }
 /** Último clique no retrato de uma Waifu (efeito de clique, 0.6.32): 1,5 s
  * de espera entre falas para não virar spam. */
 let lastWaifuSayAt = 0;
@@ -121,9 +121,11 @@ function playReplay() {
   clearTimeout(replayTimer);
   const r = ui.replay;
   if (!r || r.step >= r.frames.length) return;
-  // Com o registro ou as estatísticas abertos a reprodução pausa: o jogador
-  // lê sem o passo seguinte recriar a tela e perder a rolagem.
-  if (r.log || r.stats) { replayTimer = window.setTimeout(playReplay, 500); return; }
+  // Com o registro, as estatísticas ou a folha de detalhes de uma carta
+  // abertos a reprodução pausa: o jogador lê sem o passo seguinte recriar
+  // a tela e perder a rolagem (0.6.43 — o detalhe abre sobre a arena sem
+  // fechar a luta e sobrevive ao re-render porque vive no UiState).
+  if (r.log || r.stats || ui.cardDetail) { replayTimer = window.setTimeout(playReplay, 500); return; }
   const shown = r.frames[r.step - 1];
   const wait = 1300 * (shown?.waifu ? 2 : 1);
   replayTimer = window.setTimeout(() => {
@@ -369,19 +371,32 @@ document.querySelector('#ifa-host')?.addEventListener('click', (event) => {
 });
 document.addEventListener('click', (event) => { if (!(event.target as HTMLElement).closest('#ifa-host')) closeIfa(); });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeIfa(); });
+/** Abre a folha de detalhes da carta tocada (0.6.43): os valores reais do
+ * contexto viajam no atributo da carta (base no Deck, contextual+selo na
+ * preparação/arena), então o detalhe mostra exatamente o número da frente,
+ * sem recalcular. */
+function openCardDetail(cardEl: HTMLElement) {
+  let values;
+  try { values = JSON.parse(cardEl.dataset.cardValues || '[]'); } catch { values = []; }
+  ui.cardDetail = { id: cardEl.dataset.cardDetail!, values, element: cardEl.dataset.cardElement || undefined };
+  render();
+}
 app.addEventListener('click', (event) => {
-  const el = (event.target as HTMLElement).closest<HTMLElement>('button');
-  if (!el || el.getAttribute('type') === 'submit') return;
-  // Botão "?" da moldura de carta (0.6.42): abre/fecha a fórmula sobre a
-  // arte só no DOM, sem passar pelo relógio nem redesenhar a tela — assim
-  // funciona no Deck (sem disparar o Equipar) e na arena (o passo seguinte
-  // recria o HTML e a fórmula volta fechada, como no protótipo aprovado).
-  if (el.dataset.cardInfo) {
-    const formula = el.closest('.tcg-artwrap')?.querySelector('.tcg-formula');
-    const open = formula?.classList.toggle('open') ?? false;
-    el.setAttribute('aria-expanded', String(open));
+  const target = event.target as HTMLElement;
+  // Folha de detalhes (0.6.43): tocar fora (no backdrop) ou no ×/Fechar
+  // fecha só o detalhe — na arena a luta continua atrás, pausada.
+  if (target.dataset.cardDetailBackdrop) { ui.cardDetail = undefined; render(); return; }
+  if (target.closest('[data-card-detail-close]')) { ui.cardDetail = undefined; render(); return; }
+  const el = target.closest<HTMLElement>('button');
+  if (!el) {
+    // Toque na carta (qualquer variante A/B/C) abre os detalhes. Botões
+    // dentro da carta (Equipar no Deck) caem no fluxo normal abaixo e
+    // NÃO abrem detalhes.
+    const cardEl = target.closest<HTMLElement>('[data-card-detail]');
+    if (cardEl) openCardDetail(cardEl);
     return;
   }
+  if (el.getAttribute('type') === 'submit') return;
   try {
     // Atualiza idade e trabalho antes de qualquer ação; se a vida acabou, a ação é descartada.
     if (!passTime()) {
@@ -427,7 +442,15 @@ app.addEventListener('submit', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
+  // Escape fecha primeiro a folha de detalhes da carta (0.6.43); sem ela,
+  // fecha o modal como sempre (na arena, encerra a exibição da luta).
+  if (event.key === 'Escape' && ui.cardDetail) { ui.cardDetail = undefined; render(); return; }
   if (event.key === 'Escape' && ui.modal) { closeModal(); render(); }
+  // Carta focada pelo teclado: Enter/Espaço abre os detalhes, como o toque.
+  if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof HTMLElement && event.target.dataset.cardDetail) {
+    event.preventDefault();
+    openCardDetail(event.target);
+  }
 });
 // Outra aba salvou, trocou o idioma ou o tema: recarrega para não sobrescrever o progresso dela.
 window.addEventListener('storage', (event) => {
