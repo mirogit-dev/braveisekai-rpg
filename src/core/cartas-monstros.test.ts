@@ -265,7 +265,7 @@ describe('valores reais contextuais', () => {
     expect(pacto.find((l) => l.key === 'ui.cardvalue.sacrifice')?.params).toEqual({ pct: 8, amount: 98 });
   });
 
-  it('arena: frame da carta do monstro carrega os valores e a tela mostra número + fórmula', () => {
+  it('arena: frame da carta do monstro carrega os valores e a tela mostra número + fórmula no botão ?', () => {
     const hero = dummy({ name: 'Herói', deck: [card('mon_slime_01_mergulho_gelatinoso')] });
     const slimeFighter = buildMonster(byId('slime_azul'), undefined, 20, () => 0.5);
     const r = simulate(hero, slimeFighter, noCrit);
@@ -276,8 +276,10 @@ describe('valores reais contextuais', () => {
       frames: r.frames, start: r.start, step: r.frames.length, kind: 'hunt',
     };
     const html = arena(replay);
-    expect(html).toContain('card-values');
-    expect(html).toContain('card-formula');
+    expect(html).toContain('tcg-stat main');
+    // Moldura do guia (0.6.42): a fórmula mora atrás do botão "?" sobre a arte.
+    expect(html).toContain('data-card-info');
+    expect(html).toContain('tcg-formula');
     // Nome da carta de monstro resolvido (não a chave crua).
     expect(html).not.toContain('data.monster_card');
   });
@@ -292,7 +294,7 @@ describe('valores reais contextuais', () => {
     const html = page(c, ui);
     expect(html).toContain(t('ui.hunt.kit_title'));
     expect(html).toContain('Mordida Selvagem');
-    expect(html).toContain('card-values');
+    expect(html).toContain('tcg-stat main');
     expect(html).toContain('Investida Predadora'); // próximo gate (15)
     expect(html).not.toContain('data.monster_card');
   });

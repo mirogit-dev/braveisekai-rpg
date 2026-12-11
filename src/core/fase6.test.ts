@@ -114,6 +114,12 @@
 // os 9 nomes de carta de monstro cognatos e 12 `ui.cardvalue.*` de grafia
 // correta em ES ("físico"/"mágico", templates de DoT/buff, "Cura {amount}
 // HP", "Poder", "cura", "{value}% de esquiva", selos). `data.*` vai a 818.
+// 1480 após a moldura do guia de cartas (0.6.42): +14 chaves — 5
+// `ui.cardtype.*` (Ataque/Magia/Barreira/Cura/Suporte), `ui.card.formula`
+// (aria do botão "?") e 8 `ui.cardvalue.*` (agonia, fuga, dano crítico,
+// guarda crítica, dissipar, imunidade, cura/Mana por turno). Entram no
+// allowlist ES `ui.cardtype.attack`/`ui.cardtype.magic` ("Ataque"/"Magia",
+// cognatos legítimos); `data.*` segue 818.
 // `data.waifu.mina.skin.samurai.name` e
 // `data.waifu.elowen.skin.cyberpunk.name` ("Samurai"/"Cyberpunk Neon",
 // mesma grafia) e `ui.skins.title`/`ui.skins.current` ("Skins"/"Skin:",
@@ -270,6 +276,8 @@ const ES_IDENTICAL = [
   'ui.cardvalue.heal', 'ui.cardvalue.buff_stat', 'ui.cardvalue.debuff_stat',
   'ui.cardvalue.mod_pct', 'ui.cardvalue.stat_power', 'ui.cardvalue.stat_healing',
   'ui.cardvalue.dodge', 'ui.cardvalue.seal_elemental', 'ui.cardvalue.seal_posture',
+  // Moldura do guia (0.6.42): tipos do guia cognatos em ES.
+  'ui.cardtype.attack', 'ui.cardtype.magic',
 ];
 
 beforeEach(() => {
@@ -283,10 +291,10 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1466 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1466);
-    expect(Object.keys(en)).toHaveLength(1466);
-    expect(Object.keys(es)).toHaveLength(1466);
+  it('os 3 arquivos têm 1480 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1480);
+    expect(Object.keys(en)).toHaveLength(1480);
+    expect(Object.keys(es)).toHaveLength(1480);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
@@ -302,7 +310,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1466 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1480 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });
