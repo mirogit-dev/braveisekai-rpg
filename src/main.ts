@@ -372,6 +372,16 @@ document.addEventListener('keydown', (event) => { if (event.key === 'Escape') cl
 app.addEventListener('click', (event) => {
   const el = (event.target as HTMLElement).closest<HTMLElement>('button');
   if (!el || el.getAttribute('type') === 'submit') return;
+  // Botão "?" da moldura de carta (0.6.42): abre/fecha a fórmula sobre a
+  // arte só no DOM, sem passar pelo relógio nem redesenhar a tela — assim
+  // funciona no Deck (sem disparar o Equipar) e na arena (o passo seguinte
+  // recria o HTML e a fórmula volta fechada, como no protótipo aprovado).
+  if (el.dataset.cardInfo) {
+    const formula = el.closest('.tcg-artwrap')?.querySelector('.tcg-formula');
+    const open = formula?.classList.toggle('open') ?? false;
+    el.setAttribute('aria-expanded', String(open));
+    return;
+  }
   try {
     // Atualiza idade e trabalho antes de qualquer ação; se a vida acabou, a ação é descartada.
     if (!passTime()) {

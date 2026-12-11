@@ -156,8 +156,9 @@ const fmtPct1 = (v: number) => v.toLocaleString(locale(), { maximumFractionDigit
 /** Linhas de valor real da carta neste contexto (quem joga × alvo), para a
  * UI renderizar com `t(key, params)` — números crus nos params, formatados
  * no locale pela UI; selos e percentuais com casa decimal já vêm como texto
- * formatado. Vale para qualquer carta; nesta PR só as de monstros exibem
- * (as 195 do jogador entram em frente própria, pela mesma função). */
+ * formatado. Vale para qualquer carta: as de monstros desde a 0.6.41 e as
+ * 195 do jogador desde a moldura do guia (0.6.42), pela mesma função —
+ * toda carta tem pelo menos uma linha (há teste de cobertura). */
 export function cardValues(card: Card, self: Fighter, foe: Fighter): CardValueLine[] {
   const e = parseEffect(card);
   const lines: CardValueLine[] = [];
@@ -193,14 +194,21 @@ export function cardValues(card: Card, self: Fighter, foe: Fighter): CardValueLi
       * (e.heal.lowBonus && self.hp < (self.maxHp * e.heal.lowBonus.threshold) / 100 ? 1 + e.heal.lowBonus.pct / 100 : 1)
       * Math.max(0, 1 + stat(self, 'healing') / 100));
     const effective = Math.min(nominal, Math.max(0, Math.floor(self.maxHp - self.hp)));
-    lines.push(effective < nominal
-      ? { key: 'ui.cardvalue.heal_effective', params: { amount: nominal, effective } }
-      : { key: 'ui.cardvalue.heal', params: { amount: nominal } });
+    lines.push(e.heal.turns > 1
+      ? { key: 'ui.cardvalue.heal_turns', params: { amount: nominal, turns: e.heal.turns } }
+      : effective < nominal
+        ? { key: 'ui.cardvalue.heal_effective', params: { amount: nominal, effective } }
+        : { key: 'ui.cardvalue.heal', params: { amount: nominal } });
   }
   if (e.lifesteal) {
     lines.push({ key: 'ui.cardvalue.lifesteal', params: { pct: e.lifesteal, amount: Math.floor((damageTotal * e.lifesteal) / 100) } });
   }
-  if (e.mana) lines.push({ key: 'ui.cardvalue.mana_gain', params: { amount: Math.floor(e.mana.flat + (self.maxMana * e.mana.pctMax) / 100) } });
+  if (e.mana) {
+    const amount = Math.floor(e.mana.flat + (self.maxMana * e.mana.pctMax) / 100);
+    lines.push(e.mana.turns > 1
+      ? { key: 'ui.cardvalue.mana_turns', params: { amount, turns: e.mana.turns } }
+      : { key: 'ui.cardvalue.mana_gain', params: { amount } });
+  }
   if (e.drain) lines.push({ key: 'ui.cardvalue.drain', params: { amount: Math.min(Math.floor(foe.mana), e.drain) } });
   if (e.selfHpPct) {
     const amount = Math.max(0, Math.min(Math.floor((self.hp * e.selfHpPct) / 100), Math.floor(self.hp) - 1));
@@ -228,6 +236,17 @@ export function cardValues(card: Card, self: Fighter, foe: Fighter): CardValueLi
   if (e.shatter) lines.push({ key: 'ui.cardvalue.shatter', params: { amount: e.shatter } });
   if (e.stun) lines.push({ key: 'ui.cardvalue.stun', params: { value: fmtPct1(stat(self, 'luck') * 0.35) } });
   if (e.cleanse) lines.push({ key: 'ui.cardvalue.cleanse', params: { count: e.cleanse } });
+  // Moldura do guia (0.6.42): os efeitos que ainda não tinham linha — sem
+  // eles a Fumaça de Fuga e a Maldição da Agonia ficariam sem valor real
+  // visível, e crítico/dissipar/imunidade sumiriam da carta. As contas são
+  // as mesmas de `playCard()` (fuga: Sorte × 0,9 + 30, teto de 90%;
+  // agonia: piso de base + Poder × por).
+  if (e.agony) lines.push({ key: 'ui.cardvalue.agony', params: { value: Math.floor(e.agony.base + stat(self, 'power') * e.agony.per), turns: e.agony.turns } });
+  if (card.id === 'basic_15_smoke_bomb') lines.push({ key: 'ui.cardvalue.flee', params: { value: fmtPct1(Math.min(90, stat(self, 'luck') * 0.9 + 30)) } });
+  if (e.critDamage) lines.push({ key: 'ui.cardvalue.crit_damage', params: { value: e.critDamage } });
+  if (e.critGuard) lines.push({ key: 'ui.cardvalue.crit_guard', params: { value: e.critGuard } });
+  if (e.dispel) lines.push({ key: 'ui.cardvalue.dispel', params: {} });
+  if (e.immune) lines.push({ key: 'ui.cardvalue.immune', params: { turns: e.immune } });
   return lines;
 }
 

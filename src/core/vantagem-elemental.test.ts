@@ -153,10 +153,11 @@ describe('elemento exibido na carta (Fase 3)', () => {
     return { ...c, level: 20, deck: ['mage_05_fireball', 'basic_01_strike'] };
   };
   const ui = (pageName: string): UiState => ({ lineage: { heroes: [] }, page: pageName, theme: 'rebirth', toast: '', modal: '', filter: '', deckFilter: 'todas' });
-  it('o deck mostra "Ataque · Fogo" na Bola de Fogo e traduz em EN', () => {
+  it('o deck mostra "Magia · Fogo" na Bola de Fogo e traduz em EN', () => {
+    // Moldura do guia (0.6.42): ataque de carta Mágica é tipo Magia.
     const html = page(hero(), ui('deck'));
-    expect(html).toContain('Ataque · Fogo');
+    expect(html).toContain('Magia · Fogo');
     setLanguage('en');
-    expect(page(hero(), ui('deck'))).toContain('Attack · Fire');
+    expect(page(hero(), ui('deck'))).toContain('Magic · Fire');
   });
 });

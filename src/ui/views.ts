@@ -1,10 +1,10 @@
 import type { Card, Character, City, GameClass, GoddessBonus, Lineage, NoticeCategory } from '../core/types';
-import { CITIES, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, emptyStats, isUsable, rankTitle, getCardsForClass, serviceCost, shortGold, travelBlock, xpToNext } from '../core/rules';
+import { CITIES, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, effectBonus, emptyStats, isUsable, rankTitle, getCardsForClass, serviceCost, shortGold, travelBlock, xpToNext } from '../core/rules';
 import { REGIONS, findMonsterById } from '../core/monsters';
 import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, noticeText, professionName, regionName, resolveParams, scrollLabel, skinLore, skinMissionText, skinMissionTitle, skinName, skinTag, speciesName, statLabel, targetName, waifuDescription, waifuIntervention, waifuLore, waifuName, waifuPassive, waifuRole, waifuTitle, waifuUnlock } from '../core/data-names';
 import { WAIFUS, affinityOf, affinityProgress, isWaifuUnlocked } from '../core/waifus';
 import { isSkinMissionAccepted, isSkinUnlocked, missionForSkin, missionsOfWaifu, skinArtId, skinMissionProgress, skinsOf, waifuSkinArtId, waifuSkinOf } from '../core/skins';
-import { bossCooldownLeft, buildMonster, cardValues, fightStats, formatCooldown, goldReward, huntBlock, playerFighter, scoutMonsterDeck, xpReward, type CardValueLine, type Frame, type Outcome, type Side } from '../core/combat';
+import { bossCooldownLeft, buildMonster, cardValues, fightStats, formatCooldown, goldReward, huntBlock, makeFighter, playerFighter, scoutMonsterDeck, xpReward, type CardValueLine, type Frame, type Outcome, type Side } from '../core/combat';
 import { MONSTER_CARD_BY_ID, accessibleMonsterCards, nextLockedMonsterCards } from '../core/monster-cards';
 import { BATTLE_POSTURES, battlePostureOf, elementWeakness } from '../core/preparation';
 import { parseEffect } from '../core/effects';
@@ -83,15 +83,47 @@ export function cardKind(card: Card): CardKind {
   return e.dodge ? 'defense' : 'support';
 }
 /** Valores reais da carta (regra do Pablo, GDD 0.6.41): o número contextual
- * final em primeiro plano, com selo do modificador; a fórmula do efeito
- * fica abaixo, menor. Números formatados no locale ativo. */
+ * final em primeiro plano, com selo do modificador. Números formatados no
+ * locale ativo. Desde a moldura do guia (0.6.42) a fórmula não mora mais
+ * no corpo da carta: fica atrás do botão "?" sobre a arte. */
 function cardValueLines(lines: CardValueLine[] | undefined): string {
   if (!lines?.length) return '';
   const params = (p: CardValueLine['params']) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, typeof v === 'number' ? v.toLocaleString(locale()) : v]));
-  return `<div class="card-values">${lines.map((l) => `<span class="card-value">${esc(t(l.key, params(l.params)))}${(l.seals ?? []).map((seal) => `<small class="card-value-seal">${esc(t(seal.key, params(seal.params)))}</small>`).join('')}</span>`).join('')}</div>`;
+  return lines.map((l) => `<span class="card-value">${esc(t(l.key, params(l.params)))}${(l.seals ?? []).map((seal) => `<small class="card-value-seal">${esc(t(seal.key, params(seal.params)))}</small>`).join('')}</span>`).join('');
 }
-function gameCard(card: Card, footer: string, cls = '', hideArtId = false, opts: { values?: CardValueLine[]; element?: string } = {}) {
+/** Tipo do guia de cartas (0.6.42): Ataque/Magia/Barreira/Cura/Suporte,
+ * derivados do `kind` + classe — ataque de carta Mágica é Magia, defesa é
+ * Barreira. Sem inventar classe nem elemento (só monstros têm elemento; a
+ * carta mostra o elemento dela, ou o herdado do monstro, como sempre). */
+export type CardType = 'attack' | 'magic' | 'barrier' | 'heal' | 'support';
+const CARD_TYPES: Record<CardType, { key: string; glyph: string }> = {
+  attack: { key: 'ui.cardtype.attack', glyph: 'sword' },
+  magic: { key: 'ui.cardtype.magic', glyph: 'spark' },
+  barrier: { key: 'ui.cardtype.barrier', glyph: 'shield' },
+  heal: { key: 'ui.cardtype.heal', glyph: 'plus' },
+  support: { key: 'ui.cardtype.support', glyph: 'spark' },
+};
+export function cardType(card: Card): CardType {
   const kind = cardKind(card);
+  if (kind === 'defense') return 'barrier';
+  if (kind === 'heal') return 'heal';
+  if (kind === 'support') return 'support';
+  return card.class === 'magical' ? 'magic' : 'attack';
+}
+/** Moldura dourada do guia de cartas (0.6.42, protótipo aprovado pelo
+ * Pablo): cabeçalho escuro com ícone circular do tipo, nome COMPLETO
+ * (regra do Pablo — quebra em duas linhas, nunca trunca; o pior caso é o
+ * espanhol, 28 caracteres), losango de nível, arte 4:3 com o botão "?"
+ * que abre a fórmula sobre a ilustração, faixa de tipo · elemento,
+ * pergaminho com os valores reais secundários e caixinhas de Mana +
+ * valor real principal. A moldura é da interface — só a ilustração entra
+ * no quadro central, nada de texto gravado em imagem (valores mudam com o
+ * herói e o texto troca nos 3 idiomas). `compact` é a versão legível da
+ * arena (duas cartas lado a lado no celular) e das grades do Deck;
+ * completa no kit da preparação. Waifus NÃO usam esta moldura: são NPCs. */
+function gameCard(card: Card, footer: string, cls = '', hideArtId = false, opts: { values?: CardValueLine[]; element?: string; compact?: boolean } = {}) {
+  const kind = cardKind(card);
+  const type = cardType(card);
   // Elemento da carta (Opção 2, Fase 3): mostra o nome do elemento ao lado
   // do tipo, para o jogador usar o reconhecimento do monstro; Neutro não
   // mostra nada (é o padrão e não muda o dano). Carta de monstro herda o
@@ -99,10 +131,26 @@ function gameCard(card: Card, footer: string, cls = '', hideArtId = false, opts:
   const el = opts.element ?? card.element;
   const element = el && el !== 'neutro' ? ` · ${elementName(el)}` : '';
   const artId = card.class === 'monster' ? monsterCardId(card.id) : cardId(card.id);
-  const values = cardValueLines(opts.values);
-  return `<article class="tcg ${kind} ${cls}"><header><span class="cost" title="${t('ui.card.cost_mana')}">${card.mana}</span><span class="lvl">${t('ui.hunt.level', { level: card.level })}</span></header>${art(artId, KINDS[kind].glyph, 'tcg-art', !hideArtId)}<b>${esc(cardName(card.id))}</b><em>${t(KINDS[kind].key)}${element}</em>${values}<p${values ? ' class="card-formula"' : ''}>${esc(cardEffectText(card.id))}</p>${footer ? `<footer>${footer}</footer>` : ''}</article>`;
+  const lines = opts.values ?? [];
+  const main = cardValueLines(lines.slice(0, 1));
+  const rest = cardValueLines(lines.slice(1));
+  return `<article class="tcg ${kind} type-${type} ${opts.compact ? 'compact' : ''} ${cls}">
+    <header class="tcg-head"><span class="tcg-type-icon">${icon(CARD_TYPES[type].glyph)}</span><b class="tcg-name">${esc(cardName(card.id))}</b><span class="tcg-lvl"><span>${t('ui.hunt.level', { level: card.level })}+</span></span></header>
+    <div class="tcg-artwrap">${art(artId, CARD_TYPES[type].glyph, 'tcg-art', !hideArtId)}<button type="button" class="tcg-info" data-card-info="1" aria-expanded="false" aria-label="${esc(t('ui.card.formula'))}">?</button><div class="tcg-formula">${esc(cardEffectText(card.id))}</div></div>
+    <em class="tcg-ribbon">${t(CARD_TYPES[type].key)}${element}</em>
+    ${rest ? `<div class="tcg-desc">${rest}</div>` : ''}
+    <div class="tcg-stats"><span class="tcg-stat mana"><small>${icon('drop')} ${t('ui.card.cost_mana')}</small><b>${card.mana}</b></span><span class="tcg-stat main">${main}</span></div>
+    ${footer ? `<footer>${footer}</footer>` : ''}<span class="tcg-gem" aria-hidden="true"></span></article>`;
 }
-
+/** Valores reais base das cartas do jogador na grade do Deck (0.6.42,
+ * fechando a frente pendente da 0.6.41): atributos atuais do herói contra
+ * um alvo neutro — sem postura nem vantagem elemental, que só existem na
+ * preparação/arena (lá o número é o contextual final, com selo). */
+function deckCardValues(c: Character, card: Card): CardValueLine[] {
+  const hero = makeFighter({ name: c.name, hp: c.hp, maxHp: c.maxHp, mana: c.mana, maxMana: c.maxMana, power: c.power, resistance: c.resistance, luck: c.luck + effectBonus(c, 'luck'), deck: [] });
+  const foe = makeFighter({ name: '', hp: 1000, maxHp: 1000, mana: 100, maxMana: 100, power: 0, resistance: 0, luck: 0, deck: [], element: 'neutro' });
+  return cardValues(card, hero, foe);
+}
 const NAV: [string, string][] = [['personagem', 'hero'], ['deck', 'cards'], ['inventario', 'bag'], ['cidade', 'city'], ['cacar', 'swords'], ['trabalhar', 'leaf'], ['guilda', 'flag']];
 const NAV_LABEL: Record<string, string> = { personagem: 'ui.nav.hero', deck: 'ui.nav.deck', inventario: 'ui.nav.inventory', cidade: 'ui.nav.city', cacar: 'ui.nav.hunt', trabalhar: 'ui.nav.work', guilda: 'ui.nav.guild' };
 
@@ -316,7 +364,7 @@ function deckView(c: Character, ui: UiState) {
   const tabs = `<div class="tabs" role="tablist" aria-label="${t('ui.deck.title')}">${deckTabs.map(([id, l]) => `<button data-deck-tab="${id}" class="${tab === id ? 'active' : ''}" aria-pressed="${tab === id}">${l}</button>`).join('')}</div>`;
   const cardsSection = `${panel(t('ui.deck.equipped'), `<div class="meter-line"><i style="width:${c.deck.length * 5}%"></i></div><p class="hint">${t('ui.deck.avg_cost', { cost })}</p><div class="equipped">${unique.map((id) => { const x = CARD_BY_ID.get(id)!; const kind = cardKind(x); return `<button class="slot ${kind}" data-remove="${c.deck.lastIndexOf(id)}">${icon(KINDS[kind].glyph)}<span>${esc(cardName(x.id))}<small>${x.mana} ${manaUnit()}</small></span><b>×${c.deck.filter((d) => d === id).length}</b></button>`; }).join('') || `<p class="hint">${t('ui.deck.empty')}</p>`}</div>`, `${c.deck.length}/20`)}
   <div class="tabs">${filters.map(([id, l]) => `<button data-deck-filter="${id}" class="${ui.deckFilter === id ? 'active' : ''}">${l}</button>`).join('')}</div>
-  <div class="card-grid">${shown.map((x) => { const n = c.deck.filter((id) => id === x.id).length, locked = x.level > c.level; return gameCard(x, `<button class="btn small ${locked ? '' : 'primary'}" data-add="${x.id}" ${off(locked || n >= 5 || c.deck.length >= 20)}>${locked ? `${icon('lock')} ${t('ui.deck.level_lock', { level: x.level })}` : t('ui.deck.equip', { n })}</button>`, locked ? 'locked' : n ? 'owned' : ''); }).join('') || `<p class="hint">${t('ui.deck.no_cards')}</p>`}</div>`;
+  <div class="card-grid">${shown.map((x) => { const n = c.deck.filter((id) => id === x.id).length, locked = x.level > c.level; return gameCard(x, `<button class="btn small ${locked ? '' : 'primary'}" data-add="${x.id}" ${off(locked || n >= 5 || c.deck.length >= 20)}>${locked ? `${icon('lock')} ${t('ui.deck.level_lock', { level: x.level })}` : t('ui.deck.equip', { n })}</button>`, locked ? 'locked' : n ? 'owned' : '', false, { values: deckCardValues(c, x), compact: true }); }).join('') || `<p class="hint">${t('ui.deck.no_cards')}</p>`}</div>`;
   const prepSection = deckPresetPanel(c);
   return `${banner('IMG_BANNER_DECK', t('ui.deck.banner_kicker'), t('ui.deck.title'), t('ui.deck.banner_text'), 'cards')}
   ${tabs}
@@ -724,13 +772,13 @@ export function arena(r: Replay) {
   const lastCardSlot = (side: 'player' | 'enemy', label: string) => {
     const f = lastCard(side);
     const c = anyCard(f?.card);
-    return `<div class="last-card ${side}"><span class="last-card-side">${esc(label)}</span>${c ? `<b>${esc(cardName(c.id))}</b>${cardValueLines(f?.cardValues)}<small>${esc(cardEffectText(c.id))}</small>` : `<b>—</b><small>${t('ui.arena.last_cards_none')}</small>`}</div>`;
+    return `<div class="last-card ${side}"><span class="last-card-side">${esc(label)}</span>${c ? `<b>${esc(cardName(c.id))}</b><span class="card-values">${cardValueLines(f?.cardValues)}</span>` : `<b>—</b><small>${t('ui.arena.last_cards_none')}</small>`}</div>`;
   };
   const lastCards = `<div class="last-cards"><span class="last-cards-title">${t('ui.arena.last_cards')}</span>${lastCardSlot('player', t('ui.arena.stats_you'))}${lastCardSlot('enemy', t('ui.arena.stats_foe'))}</div>`;
   const turnCardSlot = (side: 'player' | 'enemy', label: string) => {
     const f = turnCard(side);
     const c = anyCard(f?.card);
-    return `<div class="turn-card ${side}"><span class="turn-card-side">${esc(label)}</span>${c ? gameCard(c, '', 'played', true, { values: f?.cardValues, element: side === 'enemy' ? foeElement : undefined }) : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>`;
+    return `<div class="turn-card ${side}"><span class="turn-card-side">${esc(label)}</span>${c ? gameCard(c, '', 'played', true, { values: f?.cardValues, element: side === 'enemy' ? foeElement : undefined, compact: true }) : art('IMG_CARD_BACK', 'spark', 'card-back')}</div>`;
   };
   const turnCards = `<div class="turn-cards">${turnCardSlot('player', t('ui.arena.stats_you'))}${turnCardSlot('enemy', t('ui.arena.stats_foe'))}</div>`;
   const title = { victory: t('ui.arena.victory'), defeat: t('ui.arena.defeat'), draw: t('ui.arena.draw'), fled: t('ui.arena.fled') }[r.outcome];
