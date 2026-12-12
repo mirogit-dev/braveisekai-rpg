@@ -148,17 +148,27 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .gcard.variant-battle .art.gcard-art-full{position:absolute;inset:0;width:100%;height:100%;border-radius:0;padding:0}
 .gcard-chip{position:absolute;top:10px;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:4px 11px;border-radius:20px;background:#0d101acc;color:#fff;font:700 13px Fredoka,sans-serif;backdrop-filter:blur(3px)}
 .gcard-chip.lvl{left:10px}.gcard-chip.mana{right:10px;color:#9fd8ff}.gcard-chip .ico{width:13px;height:13px}
-.gcard-foot{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;gap:10px;align-items:center;padding:36px 14px 14px;background:linear-gradient(transparent,#0d101af2 55%)}
-.gcard-foot .gcard-txt{flex:1;min-width:0}
+/* Correção 0.6.44 (teste ao vivo do Pablo): no celular a carta da arena
+   tem ~170px; com selo + nome + valor na mesma linha o nome era espremido
+   a ~25px e empilhava letra por letra na vertical. O rodapé vira grade:
+   selo + nome/tipo na primeira linha (nome com a largura toda, quebra em
+   palavras) e o valor real na segunda, alinhado à direita. */
+.gcard-foot{position:absolute;left:0;right:0;bottom:0;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center;padding:44px 14px 14px;background:linear-gradient(transparent,#0d101ab8 38%,#0d101af7 72%)}
+.gcard-foot .gcard-txt{min-width:0}
 .gcard-foot .gcard-name{display:block;color:#fff;text-shadow:0 2px 3px #000}
 .gcard-foot .gcard-txt small{display:block;color:#c8d2e8;font-size:12.5px}
-.gcard-foot .gcard-val{flex:none;max-width:46%;text-align:right;color:#ffd76e;font:700 15px/1.25 Fredoka,sans-serif}
+.gcard-foot .gcard-val{grid-column:2;text-align:right;color:#ffd76e;font:700 15px/1.25 Fredoka,sans-serif;text-shadow:0 1px 3px #000}
+.gcard-foot .card-values{align-items:flex-end}
+/* O valor real sobre a arte é dourado claro: a regra geral `.card-value`
+   (cor do tema, escura no tema claro) vencia a herança do rodapé e o
+   número sumia sobre arte escura (0.6.44). */
+.gcard.variant-battle .card-value{color:#ffd76e;font:inherit}
 .gcard.variant-battle.mini{aspect-ratio:3/2.7;border-radius:14px}
 .gcard.variant-battle.mini .gcard-chip{top:7px;padding:2px 8px;font-size:11px}
 .gcard.variant-battle.mini .gcard-chip.lvl{left:7px}.gcard.variant-battle.mini .gcard-chip.mana{right:7px}
-.gcard.variant-battle.mini .gcard-foot{gap:7px;padding:26px 10px 10px}
+.gcard.variant-battle.mini .gcard-foot{column-gap:7px;padding:30px 10px 10px}
 .gcard.variant-battle.mini .gcard-dot{width:26px;height:26px}.gcard.variant-battle.mini .gcard-dot .ico{width:15px;height:15px}
-.gcard.variant-battle.mini .gcard-name{font-size:13.5px}
+.gcard.variant-battle.mini .gcard-name{font-size:13px}
 .gcard.variant-battle.mini .gcard-txt small{font-size:11px}
 .gcard.variant-battle.mini .gcard-val{font-size:12.5px}
 /* B — linha horizontal (Deck + filtros) */
@@ -289,12 +299,20 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
 .waifu-chip-body small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .waifu-chip.used{opacity:.75}
 .waifu-chip .tag{flex:none}
-.waifu-spotlight{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(2px);border-radius:26px;animation:spotlight-in .45s ease both}
+/* Correção 0.6.44 (teste ao vivo do Pablo): rolar a página com a
+   intervenção na tela travava a batalha e o destaque ficava preso. O
+   destaque cobria a arena inteira com backdrop-filter (repintura cara a
+   cada quadro da rolagem no celular) e capturava o toque. Agora: sem
+   blur, fundo mais opaco, pointer-events:none (a rolagem passa para o
+   modal) e animação só de opacidade; o clique pós-rolagem é suprimido
+   em main.ts e toques na arena durante o destaque são ignorados, para
+   não abrir detalhe/log que pausam a reprodução. */
+.waifu-spotlight{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:color-mix(in srgb,var(--card) 88%,transparent);border-radius:26px;animation:spotlight-in .45s ease both;pointer-events:none}
 .waifu-spotlight .art{width:150px;box-shadow:0 0 0 3px var(--pink),0 0 32px color-mix(in srgb,var(--pink) 60%,transparent)}
 .waifu-spotlight .kicker{background:var(--grad)}
 .waifu-spotlight b{font:700 22px Fredoka,sans-serif}
 .waifu-spotlight p{font-size:13px;color:var(--muted);max-width:340px}
-@keyframes spotlight-in{from{opacity:0;transform:scale(.92)}}
+@keyframes spotlight-in{from{opacity:0}}
 
 /* Ajustes da batalha (0.6.27): barreira com valor e quebra, crítico com
  * efeito próprio, Waifu como carta jogada, chip sem confusão e tela de log.
@@ -387,6 +405,11 @@ input:not([type=radio]):not([type=file]),select{display:block;width:100%;margin-
  .gcard.variant-list .gcard-chev{grid-column:3;grid-row:1/3;align-self:center}
  .gcard-action .btn{padding:7px 9px;font-size:12px}
  .attr{gap:9px;padding:10px}.attr .medal{width:36px;height:36px;font-size:15px}.attr strong{font-size:22px}
+ /* Últimas cartas no celular (0.6.44): o título ocupava uma coluna e as
+    miniaturas ficavam estreitas demais para o nome; título em linha
+    própria e as duas minis dividem a largura toda. */
+ .last-cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .last-cards-title{grid-column:1/-1}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .pick-grid>.pick,.form-grid>label{min-width:0}
@@ -630,6 +653,5 @@ button.waifu-chip{font:inherit;color:inherit;cursor:pointer;text-align:left;widt
 .card-values{display:flex;flex-direction:column;gap:2px;align-items:center}
 .card-value{font:700 13px/1.25 Fredoka,sans-serif;color:var(--ink)}
 .card-value-seal{margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.04em;padding:1px 7px;border-radius:20px;background:var(--k1,var(--gold));color:#fff;vertical-align:2px}
-.last-card .card-values{align-items:flex-start}
-.last-card .card-value{font-size:12px}
+.last-card .card-values{align-items:flex-end}
 .kit-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:8px}

@@ -381,12 +381,28 @@ function openCardDetail(cardEl: HTMLElement) {
   ui.cardDetail = { id: cardEl.dataset.cardDetail!, values, element: cardEl.dataset.cardElement || undefined };
   render();
 }
+/** Correção 0.6.44 (teste ao vivo do Pablo): rolar a página mesmo que
+ * pouco durante a intervenção da Waifu travava a batalha com o destaque
+ * preso na tela. Um gesto de rolagem curto ainda gera clique ao soltar o
+ * dedo — e clique em carta/log/estatísticas abre telas que PAUSAM a
+ * reprodução. Guarda onde o toque começou e suprime o clique se o dedo
+ * se moveu (foi rolagem, não toque). */
+let pointerDownAt: { x: number; y: number } | null = null;
+app.addEventListener('pointerdown', (event) => { pointerDownAt = { x: event.clientX, y: event.clientY }; });
 app.addEventListener('click', (event) => {
   const target = event.target as HTMLElement;
+  if (pointerDownAt && Math.hypot(event.clientX - pointerDownAt.x, event.clientY - pointerDownAt.y) > 12) { pointerDownAt = null; return; }
+  pointerDownAt = null;
   // Folha de detalhes (0.6.43): tocar fora (no backdrop) ou no ×/Fechar
   // fecha só o detalhe — na arena a luta continua atrás, pausada.
   if (target.dataset.cardDetailBackdrop) { ui.cardDetail = undefined; render(); return; }
   if (target.closest('[data-card-detail-close]')) { ui.cardDetail = undefined; render(); return; }
+  // Durante o destaque da intervenção o toque atravessa o overlay
+  // (pointer-events:none no CSS) para a rolagem funcionar; mas toque na
+  // arena nesse momento não abre detalhe/log/estatísticas nem foge — a
+  // reprodução segue e o destaque sai no tempo normal (0.6.44). Fechar o
+  // modal (× fora da arena) continua valendo.
+  if (target.closest('#arena') && app.querySelector('.waifu-spotlight')) return;
   const el = target.closest<HTMLElement>('button');
   if (!el) {
     // Toque na carta (qualquer variante A/B/C) abre os detalhes. Botões
