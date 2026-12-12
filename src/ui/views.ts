@@ -755,9 +755,20 @@ function guildView(c: Character, ui: UiState) {
  * calculado dos `Frame`s; na vitória da caça normal, "Lutar novamente"
  * refaz a luta contra o mesmo monstro e "Voltar a Caçar" fecha a arena. */
 export function arena(r: Replay) {
-  const frame = r.frames[r.step - 1];
-  const before = r.frames[r.step - 2];
-  const done = r.step >= r.frames.length;
+  // Correção 0.6.45 (teste ao vivo do Pablo): quando a intervenção da
+  // Waifu zera o HP do oponente, o quadro dela é o ÚLTIMO da luta — e o
+  // resultado e o destaque renderizavam juntos, com a reprodução já
+  // parada e a guarda de clique da 0.6.44 bloqueando até o Continuar:
+  // batalha travada com o overlay sobre a vitória. A reprodução ganha um
+  // passo extra só nesse caso: o último quadro mostra o destaque pelo
+  // tempo normal (2×, `playReplay`) e o passo seguinte mostra o
+  // resultado, já sem destaque. Vale para qualquer desfecho com quadro
+  // final da Waifu. `step` pode passar do total de quadros nesse passo
+  // final, então o quadro exibido é limitado ao último.
+  const shownStep = Math.min(r.step, r.frames.length);
+  const frame = r.frames[shownStep - 1];
+  const before = r.frames[shownStep - 2];
+  const done = r.step >= r.frames.length + (r.frames[r.frames.length - 1]?.waifu ? 1 : 0);
   const card = frame?.card ? CARD_BY_ID.get(frame.card) : undefined;
   const defense = !!card && cardKind(card) === 'defense';
   const waifu = r.waifu ? WAIFUS.find((w) => w.id === r.waifu) : undefined;
@@ -802,7 +813,7 @@ export function arena(r: Replay) {
   // A intervenção entra como uma carta jogada: retrato, nome e habilidade
   // deslizando/virando no centro; o fundo escurecido (`.waifu-spotlight`)
   // fica só como pano de fundo da carta.
-  const spotlight = waifuFrame ? `<div class="waifu-spotlight" role="status"><div class="waifu-card-play"><span class="kicker">${t('ui.arena.waifu_intervention')}</span>${art(skinArtId(waifuFrame.id, r.waifuSkin ?? 'padrao'), 'heart', 'portrait')}<b>${esc(waifuName(waifuFrame.id))}</b><p>${esc(waifuIntervention(waifuFrame.id))}</p></div></div>` : '';
+  const spotlight = !done && waifuFrame ? `<div class="waifu-spotlight" role="status"><div class="waifu-card-play"><span class="kicker">${t('ui.arena.waifu_intervention')}</span>${art(skinArtId(waifuFrame.id, r.waifuSkin ?? 'padrao'), 'heart', 'portrait')}<b>${esc(waifuName(waifuFrame.id))}</b><p>${esc(waifuIntervention(waifuFrame.id))}</p></div></div>` : '';
   const lineClass = (f: Frame) => [f.waifu ? 'waifu-line' : '', f.crit ? 'crit-line' : '', f.shieldBroke ? 'break-line' : ''].filter(Boolean).join(' ');
   // Tela só do log (`data-replay="log"`): o histórico completo da luta,
   // organizado por turno, com intervenção, crítico e barreira quebrada
