@@ -15,9 +15,9 @@ const ui = (pageName: string): UiState => ({
 afterEach(() => { setLanguage('pt-BR'); });
 
 describe('versão do GDD no rodapé e na topbar', () => {
-  it('GDD_REVISION é 0.6.44 e VERSION segue BETA 0.7', () => {
+  it('GDD_REVISION é 0.6.45 e VERSION segue BETA 0.7', () => {
     expect(VERSION).toBe('BETA 0.7');
-    expect(GDD_REVISION).toBe('0.6.44');
+    expect(GDD_REVISION).toBe('0.6.45');
   });
 
   it('o rodapé exibe a revisão do GDD nos 3 idiomas', () => {
@@ -25,7 +25,7 @@ describe('versão do GDD no rodapé e na topbar', () => {
       setLanguage(lang);
       const html = page(null, ui('personagem'));
       expect(html).toContain(t('ui.footer', { version: VERSION, revision: GDD_REVISION }));
-      expect(html).toContain('rev. 0.6.44');
+      expect(html).toContain('rev. 0.6.45');
     }
   });
 

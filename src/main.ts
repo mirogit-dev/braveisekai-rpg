@@ -120,7 +120,12 @@ let lastWaifuSayAt = 0;
 function playReplay() {
   clearTimeout(replayTimer);
   const r = ui.replay;
-  if (!r || r.step >= r.frames.length) return;
+  // Correção 0.6.45: se o último quadro é o da intervenção (a Waifu
+  // zerou o HP do oponente), a reprodução tem um passo a mais — o
+  // destaque fica o tempo normal (2×, pelo `shown.waifu` abaixo) e só
+  // então o resultado entra, sem o overlay por cima (ver `arena`).
+  const total = r ? r.frames.length + (r.frames[r.frames.length - 1]?.waifu ? 1 : 0) : 0;
+  if (!r || r.step >= total) return;
   // Com o registro, as estatísticas ou a folha de detalhes de uma carta
   // abertos a reprodução pausa: o jogador lê sem o passo seguinte recriar
   // a tela e perder a rolagem (0.6.43 — o detalhe abre sobre a arena sem
@@ -148,7 +153,7 @@ function beginFight(target: string, kind: 'hunt' | 'exam' | 'duel') {
   const r = hunt(cc, target, kind === 'exam');
   update(r.character);
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  ui.replay = { monster: target, avatar: cc.avatar, waifu: cc.waifu, waifuSkin: cc.waifu ? waifuSkinOf(cc, cc.waifu) : undefined, kind, rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
+  ui.replay = { monster: target, avatar: cc.avatar, waifu: cc.waifu, waifuSkin: cc.waifu ? waifuSkinOf(cc, cc.waifu) : undefined, kind, rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length + 1 : 0 };
   ui.modal = 'combat';
   ui.huntPrep = undefined;
   ui.huntConfirm = undefined;
@@ -201,7 +206,7 @@ function handle(el: HTMLElement) {
       const r = hunt(cc, target, false);
       update(r.character);
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      ui.replay = { monster: target, avatar: cc.avatar, waifu: cc.waifu, waifuSkin: cc.waifu ? waifuSkinOf(cc, cc.waifu) : undefined, kind: 'hunt', rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length : 0 };
+      ui.replay = { monster: target, avatar: cc.avatar, waifu: cc.waifu, waifuSkin: cc.waifu ? waifuSkinOf(cc, cc.waifu) : undefined, kind: 'hunt', rematch: rematchBlock(r.character, target), summary: r.summary, outcome: r.outcome, frames: r.frames, start: r.start, step: still ? r.frames.length + 1 : 0 };
       ui.modal = 'combat';
       return playReplay();
     }
