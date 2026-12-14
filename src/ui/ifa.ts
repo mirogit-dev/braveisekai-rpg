@@ -100,6 +100,10 @@ export function ifaFightStatus(c: Character, now = Date.now()) {
   };
 }
 
+/** Página atual no host (0.6.46): na tela de Trabalho o balão do trabalho
+ * some via CSS — a tela já mostra tudo e o indicador só duplicava. */
+export const setIfaPage = (page: string) => { const h = host(); if (h) h.dataset.page = page; };
+
 let shown: string[] = [];
 let leaving = new Map<string, number>();
 let open: string | null = null;
@@ -138,7 +142,7 @@ function buildWorkPair(c: Character, key: string, hadOne: boolean) {
   panel.id = 'ifa-panel-work';
   panel.dataset.key = key;
   panel.innerHTML = `<h4>${icon(a.glyph)}<span>${t('ui.ifa.panel_title', resolveParams({ profession: c!.idle!.profession, city: c!.idle!.city }))}</span></h4>
-    <dl><div><dt>${t('ui.ifa.elapsed')}</dt><dd data-f="elapsed"></dd></div><div><dt>${t('ui.ifa.left')}</dt><dd data-f="left"></dd></div><div><dt>${t('ui.ifa.cycle')}</dt><dd data-f="cycle"></dd></div><div><dt>${t('ui.ifa.collected')}</dt><dd data-f="items"></dd></div><div><dt>XP</dt><dd data-f="xp"></dd></div><div><dt>${manaUnit()}</dt><dd data-f="mana"></dd></div><div><dt>HP</dt><dd data-f="hp"></dd></div></dl>
+    <dl><div><dt>${t('ui.ifa.elapsed')}</dt><dd data-f="elapsed"></dd></div><div><dt>${t('ui.ifa.left')}</dt><dd data-f="left"></dd></div><div><dt>${t('ui.ifa.cycle')}</dt><dd data-f="cycle"></dd></div><div><dt>${t('ui.ifa.collected')}</dt><dd data-f="items"></dd></div><div><dt>${t('ui.work.hero_xp')}</dt><dd data-f="xp"></dd></div><div><dt>${manaUnit()}</dt><dd data-f="mana"></dd></div><div><dt>HP</dt><dd data-f="hp"></dd></div></dl>
     <p class="ifa-warn" data-f="warn" hidden></p>
     <h5>${t('ui.ifa.events_title')}</h5><ul class="ifa-events" data-f="events"></ul>
     <button type="button" class="btn small primary" data-ifa-open data-ifa-target="trabalhar">${t('ui.ifa.open_work')}</button>`;

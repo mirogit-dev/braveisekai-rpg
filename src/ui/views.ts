@@ -1,14 +1,14 @@
 import type { Card, Character, City, GameClass, GoddessBonus, Lineage, NoticeCategory } from '../core/types';
 import { CITIES, RECIPES, TRAVEL_COST, CARD_BY_ID, attributeCap, countItem, effectBonus, emptyStats, isUsable, rankTitle, getCardsForClass, serviceCost, shortGold, travelBlock, xpToNext } from '../core/rules';
 import { REGIONS, findMonsterById } from '../core/monsters';
-import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, noticeText, professionName, regionName, resolveParams, scrollLabel, skinLore, skinMissionText, skinMissionTitle, skinName, skinTag, speciesName, statLabel, targetName, waifuDescription, waifuIntervention, waifuLore, waifuName, waifuPassive, waifuRole, waifuTitle, waifuUnlock } from '../core/data-names';
+import { cardEffectText, cardName, cityDesc, cityInn, cityTavern, classLabel, contractCategoryLabel, contractName, effectName, elementName, eventName, eventNarrative, goddessDescription, goddessName, heirDisplayTitle, itemCategoryLabel, itemName, monsterName, noticeText, professionName, regionName, resolveParams, scrollLabel, skinLore, skinMissionText, skinMissionTitle, skinName, skinTag, speciesName, statLabel, targetName, waifuDescription, waifuIntervention, waifuLore, waifuName, waifuPassive, waifuRole, waifuTitle, waifuUnlock } from '../core/data-names';
 import { WAIFUS, affinityOf, affinityProgress, isWaifuUnlocked } from '../core/waifus';
 import { isSkinMissionAccepted, isSkinUnlocked, missionForSkin, missionsOfWaifu, skinArtId, skinMissionProgress, skinsOf, waifuSkinArtId, waifuSkinOf } from '../core/skins';
 import { bossCooldownLeft, buildMonster, cardValues, fightStats, formatCooldown, goldReward, huntBlock, makeFighter, playerFighter, scoutMonsterDeck, xpReward, type CardValueLine, type Frame, type Outcome, type Side } from '../core/combat';
 import { MONSTER_CARD_BY_ID, accessibleMonsterCards, nextLockedMonsterCards } from '../core/monster-cards';
 import { BATTLE_POSTURES, battlePostureOf, elementWeakness } from '../core/preparation';
 import { parseEffect } from '../core/effects';
-import { JOBS, TIERS, CYCLE_MS, eventChoices, eventLine, manaUnit, previewWork, summarizeEvents } from '../core/work';
+import { JOBS, TIERS, CYCLE_MS, endWorkPreview, eventChoices, eventLine, manaUnit, previewWork, type WorkEventChoices } from '../core/work';
 import { CLONE_COSTS, CLONE_DURATION_MS, CLONE_PREP_MS, cloneBlock, cloneLeft, clonePreparingLeft } from '../core/clone';
 import { fightStartBlock, isContinuousFightTarget, previewFight } from '../core/fightIdle';
 import type { WorkPosture } from '../core/types';
@@ -38,7 +38,12 @@ export interface Replay { monster: string; avatar: string; waifu?: string; waifu
 export interface CardDetailLine { text: string; seals?: string[]; }
 export interface CardDetailState { id: string; values?: CardDetailLine[]; element?: string; }
 export interface HuntPrep { monster: string; mode: 'single' | 'continuous'; duration: number; }
-export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; /** Caçar em telas (0.6.33): a região aberta (tela 2), a preparação em andamento (tela 3) e o passo de confirmação dela. Sem nada = lista de regiões. */ huntRegion?: string; huntPrep?: HuntPrep; huntConfirm?: boolean; /** Fala da Waifu ao clicar no retrato (0.6.32, efeito de clique): mostra o balão + brilho da classe no card até a próxima ação. */ waifuSay?: { id: string; line: string }; /** Skins das Waifus (GDD 0.6.36): o detalhe aberto na aba Companheira (`waifuDetail`), a skin em pré-visualização no detalhe (sem nada = a equipada) e a aba da Guilda (`board` = quadro de contratos, `people` = Pessoas na Guilda). */ waifuDetail?: string; waifuSkinPreview?: string; guildTab?: 'board' | 'people'; /** Folha de detalhes da carta (0.6.43): carta aberta ao tocar em qualquer variante (A batalha, B lista do Deck, C preparação), com os valores reais do contexto em que foi tocada (base no Deck, contextual+selo na preparação/arena). Vive fora de `modal` para abrir sobre a arena sem fechar a luta — a reprodução pausa enquanto ela está aberta (`playReplay`, como log/estatísticas). */ cardDetail?: CardDetailState; }
+/** Resumo do evento de trabalho recém-resolvido (0.6.46): fotografia das
+ * consequências aplicadas, montada ANTES de resolver (os valores reais de
+ * `eventChoices`), para a tela "Evento resolvido" confirmar a decisão.
+ * Linhas já no idioma ativo, como a folha de detalhes da carta. */
+export interface WorkResolvedState { eventId: string; decisionKey: string; lines: string[]; }
+export interface UiState { lineage: Lineage; page: string; theme: ThemeId; toast: string; modal: string; filter: string; deckFilter: string; deckTab?: string; replay?: Replay; /** Caçar em telas (0.6.33): a região aberta (tela 2), a preparação em andamento (tela 3) e o passo de confirmação dela. Sem nada = lista de regiões. */ huntRegion?: string; huntPrep?: HuntPrep; huntConfirm?: boolean; /** Fala da Waifu ao clicar no retrato (0.6.32, efeito de clique): mostra o balão + brilho da classe no card até a próxima ação. */ waifuSay?: { id: string; line: string }; /** Skins das Waifus (GDD 0.6.36): o detalhe aberto na aba Companheira (`waifuDetail`), a skin em pré-visualização no detalhe (sem nada = a equipada) e a aba da Guilda (`board` = quadro de contratos, `people` = Pessoas na Guilda). */ waifuDetail?: string; waifuSkinPreview?: string; guildTab?: 'board' | 'people'; /** Folha de detalhes da carta (0.6.43): carta aberta ao tocar em qualquer variante (A batalha, B lista do Deck, C preparação), com os valores reais do contexto em que foi tocada (base no Deck, contextual+selo na preparação/arena). Vive fora de `modal` para abrir sobre a arena sem fechar a luta — a reprodução pausa enquanto ela está aberta (`playReplay`, como log/estatísticas). */ cardDetail?: CardDetailState; /** Trabalho em telas (0.6.46, v3 aprovada pelo Pablo): a tela aberta dentro do Trabalho — sem nada = tela principal; evento pendente interrompe para a tela de decisão e `workResolved` mostra o resumo antes de voltar. */ workScreen?: 'details' | 'end'; workResolved?: WorkResolvedState; }
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const fmt = (n: number) => Math.floor(n).toLocaleString(locale());
 const date = (n: number) => new Date(n).toLocaleString(locale());
@@ -648,24 +653,160 @@ export function fightTimer(c: Character) {
 <div class="fc-drops"><small>${t('ui.ifa.drops')}</small><div>${drops}</div></div>`;
 }
 
+/** Trabalho em telas (0.6.46, v3 aprovada pelo Pablo em 13/12/2026 a
+ * partir da proposta dele): uma coisa por tela, poucos cards por tela —
+ * principal (só o essencial), Evento em tela cheia de decisão, Evento
+ * resolvido, Detalhes e Encerrar com confirmação. Mesma direção da Caçar
+ * em telas (0.6.33). Mecânica, tempos e recompensas não mudam: os valores
+ * vêm do estado real (`previewWork`/`eventChoices`/`endWorkPreview`) e o
+ * XP é sempre rotulado "XP do herói" — o nível é global e único. */
+const workClock = (ms: number) => { const s = Math.ceil(Math.max(0, ms) / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+/** Bloco dinâmico da tela principal do Trabalho; atualizado a cada segundo
+ * pelo `tick()` em `main.ts` (`#work-timer`). Um relógio só (tempo total
+ * restante), progresso do ciclo atual e ganhos garantidos numa linha —
+ * sem a grade que misturava ganho acumulado com saldo atual. */
 export function workTimer(c: Character) {
   if (!c.idle) return '';
   const r = previewWork(c);
   const total = c.idle.duration * 60_000;
   const left = Math.max(0, c.idle.startedAt + total - Date.now());
   const next = Math.max(0, c.idle.startedAt + (r.cycles + 1) * CYCLE_MS - Date.now());
-  const clock = (ms: number) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
-  const pending = eventChoices(c);
-  const pendingCard = !pending || !c.idle ? '' : pending.kind === 'bad'
-    ? `<div class="event-card"><h3>${t('ui.work.event_pending_title', { event: eventName(pending.eventId) })}</h3><p>${esc(eventLine(c.idle.profession, pending.eventId, c.idle.posture ?? 'balanced'))}</p><p class="hint">${t('ui.work.event_pending_hint')}</p><div class="row"><button class="btn small primary" data-action="resolve-work-event" data-choice="safe">${t('ui.work.choice_safe')}</button><button class="btn small" data-action="resolve-work-event" data-choice="bold">${t('ui.work.choice_bold')}</button></div><p class="hint">${t('ui.work.choice_safe_desc', { hp: pending.safe.hpPct, mana: pending.safe.mana })}</p><p class="hint">${t('ui.work.choice_bold_desc', { hp: pending.bold.hpPct, mana: pending.bold.mana })}</p></div>`
-    : `<div class="event-card"><h3>${t('ui.work.event_pending_title', { event: eventName(pending.eventId) })}</h3><p>${esc(eventLine(c.idle.profession, pending.eventId, c.idle.posture ?? 'balanced'))}</p><p class="hint">${t('ui.work.event_pending_hint')}</p><div class="row"><button class="btn small primary" data-action="resolve-work-event" data-choice="keep">${t('ui.work.choice_keep')}</button><button class="btn small" data-action="resolve-work-event" data-choice="trade">${t('ui.work.choice_trade')}</button></div><p class="hint">${t('ui.work.choice_keep_desc', { extra: pending.keep.extra })}</p><p class="hint">${t('ui.work.choice_trade_desc', { xp: pending.trade.xp })}</p></div>`;
-  return `<div class="clock">${clock(left)}</div><div class="meter-line"><i style="width:${pct(total - left, total)}%"></i></div><p class="hint">${t('ui.work.next_cycle', { time: clock(next) })}</p><div class="stats"><span><small>${t('ui.work.cycles_label')}</small>${r.cycles}/${r.total}</span><span><small>${itemName(r.item)}</small>${r.items}</span><span><small>XP</small>${r.xp}</span><span><small>${manaUnit()}</small>${fmt(r.mana)}</span><span><small>HP</small>${fmt(r.hp)}</span></div><p class="hint">${t('ui.work.events', { events: summarizeEvents(r.events) })}</p><p class="hint">${t('ui.work.posture_current', { posture: t('ui.work.posture_' + (c.idle.posture ?? 'balanced')) })}</p>${pendingCard}`;
+  const cyclePct = r.done ? 100 : Math.round(pct(CYCLE_MS - next, CYCLE_MS));
+  const current = Math.min(r.total, r.cycles + 1);
+  return `<div class="clock">${workClock(left)}</div>
+  <div class="meter-line" role="progressbar" aria-valuenow="${cyclePct}" aria-valuemin="0" aria-valuemax="100" aria-label="${t('ui.work.cycle_progress', { pct: cyclePct })}"><i style="width:${cyclePct}%"></i></div>
+  <p class="work-cycle-line"><b>${t('ui.work.cycle_of', { cycle: current, total: r.total })}</b> · ${t('ui.work.cycle_progress', { pct: cyclePct })} · ${t('ui.work.next_cycle', { time: workClock(next) })}</p>
+  <div class="work-gains"><small>${t('ui.work.guaranteed')}</small><b>${icon('leaf')} ${r.items}x ${itemName(r.item)} · +${r.xp} ${t('ui.work.hero_xp')}</b><small>${t('ui.work.guaranteed_hint')}</small></div>
+  <div class="work-vitals">${bar('hp', r.hp, c.maxHp)}${bar('mp', r.mana, c.maxMana)}</div>`;
 }
-function workView(c: Character) {
+/** Linhas de consequência de uma opção do evento, em valores reais
+ * (ícone + texto, nunca só cor — proposta §3.3). Compartilhadas pela tela
+ * de decisão e pelo resumo "Evento resolvido". */
+export function workChoiceLines(ch: WorkEventChoices, choice: 'safe' | 'bold' | 'keep' | 'trade'): string[] {
+  const lines: string[] = [];
+  if (ch.kind === 'bad' && (choice === 'safe' || choice === 'bold')) {
+    const o = ch[choice];
+    lines.push(o.hpLoss ? `− ${t('ui.work.cons_hp_loss', { loss: fmt(o.hpLoss), from: fmt(ch.hp), to: fmt(o.hpAfter) })}` : `✓ ${t('ui.work.cons_hp_none')}`);
+    lines.push(o.manaLoss ? `− ${t('ui.work.cons_mana_loss', { loss: o.manaLoss, from: fmt(ch.mana), to: fmt(o.manaAfter), cycle: ch.cycleMana })}` : `− ${t('ui.work.cons_mana_cycle', { from: fmt(ch.mana), to: fmt(o.manaAfter), cycle: ch.cycleMana })}`);
+    lines.push(choice === 'safe'
+      ? `− ${t('ui.work.cons_xp_lost', { xp: ch.cycleXp })}`
+      : `+ ${t('ui.work.cons_xp_bonus', { xp: o.xpGain, base: ch.cycleXp })}`);
+    lines.push(`✓ ${t('ui.work.cons_items_kept')}`);
+    return lines;
+  }
+  if (ch.kind === 'good' && (choice === 'keep' || choice === 'trade')) {
+    const o = ch[choice];
+    if (choice === 'keep') lines.push(`+ ${t('ui.work.cons_items_extra', { extra: o.extra, item: itemName(ch.item) })}`);
+    lines.push(`+ ${t('ui.work.cons_xp_gain', { xp: o.xpGain })}`);
+    lines.push(`− ${t('ui.work.cons_mana_cycle', { from: fmt(ch.mana), to: fmt(o.manaAfter), cycle: ch.cycleMana })}`);
+    lines.push(`✓ ${t('ui.work.cons_hp_none')}`);
+    return lines;
+  }
+  return lines;
+}
+/** Tela de decisão do mini evento (proposta §3, prioridade máxima): a tela
+ * inteira é a decisão — categoria, narrativa, consequência potencial,
+ * "Como deseja reagir?" e cada opção como bloco próprio com significado,
+ * consequências em valores reais e resumo de uma linha. */
+function workEventView(c: Character, ch: WorkEventChoices) {
+  const bad = ch.kind === 'bad';
+  const potential = bad
+    ? t('ui.work.event_potential_bad', { effects: [ch.potential.hpLoss && `${fmt(ch.potential.hpLoss)} HP`, ch.potential.mana && `${ch.potential.mana} ${manaUnit()}`].filter(Boolean).join(', ') })
+    : t('ui.work.event_potential_good', { extra: ch.keep.extra });
+  const option = (choice: 'safe' | 'bold' | 'keep' | 'trade', primary: boolean) => `
+    <article class="work-option ${primary ? 'primary' : ''}">
+      <h3>${t('ui.work.choice_' + choice)}</h3>
+      <p>${t('ui.work.choice_' + choice + '_meaning')}</p>
+      <ul class="work-cons">${workChoiceLines(ch, choice).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+      <p class="work-summary"><b>${t('ui.work.summary_label')}:</b> ${t('ui.work.summary_' + choice)}</p>
+      <button class="btn ${primary ? 'primary' : ''} huge" data-action="resolve-work-event" data-choice="${choice}">${t('ui.work.choice_' + choice)}</button>
+    </article>`;
+  return `<div class="prep-head"><h1>${t('ui.work.event_kicker')}</h1></div>
+  ${panel(eventName(ch.eventId), `
+    <p class="work-event-seal ${bad ? 'bad' : 'good'}">${icon(bad ? 'skull' : 'spark')} ${t('ui.work.event_kicker')} · ${t(bad ? 'ui.work.event_negative' : 'ui.work.event_positive')} · ${t('ui.work.cycle_of', { cycle: ch.cycle, total: ch.total })}</p>
+    <p class="work-narrative">${esc(eventNarrative(ch.eventId))}</p>
+    <p class="warning">${esc(potential)}</p>
+    <p class="hint">${t('ui.work.event_pending_hint')}</p>
+    <h3 class="work-react">${t('ui.work.event_react')}</h3>
+    <div class="work-options">${bad ? option('safe', true) + option('bold', false) : option('keep', true) + option('trade', false)}</div>`, c.idle!.city, 'work-event')}`;
+}
+/** Resumo pós-escolha (proposta §3.4): confirma a decisão e o que foi
+ * aplicado antes de voltar à tela principal. */
+function workResolvedView(c: Character, ui: UiState) {
+  const r = ui.workResolved!;
+  return `<div class="prep-head"><h1>${t('ui.work.resolved_title', { event: eventName(r.eventId) })}</h1></div>
+  ${panel(t('ui.work.resolved_title', { event: eventName(r.eventId) }), `
+    <p class="work-narrative">${t(r.decisionKey)}</p>
+    <ul class="work-cons">${r.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+    <p class="hint">${t('ui.work.resolved_continue_text')}</p>
+    <button class="btn primary huge" data-work-continue="1">${t('ui.work.continue')}</button>`, c.idle?.city ?? c.city, 'work-event')}`;
+}
+/** Detalhes do trabalho (proposta §2.2 + §4): produção detalhada, condição
+ * do personagem, condições e histórico — fora da tela principal. */
+function workDetailsView(c: Character) {
+  const idle = c.idle!;
+  const r = previewWork(c);
+  const tier = TIERS[idle.city];
+  const posture = idle.posture ?? 'balanced';
+  const row = (label: string, value: string) => `<div class="line"><div><b>${label}</b></div><strong>${value}</strong></div>`;
+  const history = r.events.length
+    ? `<ul class="work-cons">${[...new Set(r.events)].map((id) => `<li>${r.events.filter((x) => x === id).length}x ${esc(eventLine(idle.profession, id, posture))}</li>`).join('')}</ul>`
+    : `<p class="hint">${t('ui.work.history_none')}</p>`;
+  return `<div class="prep-head"><button class="btn small ghost" data-work-screen="main">← ${t('ui.work.back')}</button><h1>${t('ui.work.details_title')}</h1></div>
+  ${panel(t('ui.work.production'), `<div class="prep-summary">
+    ${row(t('ui.work.per_cycle'), t('ui.work.per_cycle_value', { items: tier.items.join('–'), item: itemName(r.item), xp: tier.xp, mana: tier.mana }))}
+    ${row(t('ui.work.accumulated'), `${r.items}x ${itemName(r.item)} · +${r.xp} ${t('ui.work.hero_xp')}`)}
+    ${row(t('ui.work.cycles_label'), `${r.cycles}/${r.total}`)}
+  </div><p class="hint">${t('ui.work.guaranteed_hint')}</p>`)}
+  ${panel(t('ui.work.condition'), `<div class="work-vitals">${bar('hp', r.hp, c.maxHp)}${bar('mp', r.mana, c.maxMana)}</div>`)}
+  ${panel(t('ui.work.conditions'), `<div class="prep-summary">
+    ${row(t('ui.work.posture'), t('ui.work.posture_' + posture))}
+    ${row(t('ui.work.state'), t(r.pendingEvent ? 'ui.work.state_paused' : 'ui.work.state_working'))}
+  </div><p class="hint">${t('ui.work.posture_' + posture + '_desc')}</p>`)}
+  ${panel(t('ui.work.history'), history)}`;
+}
+/** Confirmação de encerramento (proposta §5): prévia exata das recompensas
+ * dos ciclos completos e o que fica para trás, antes de confirmar. */
+function workEndView(c: Character) {
+  const p = endWorkPreview(c)!;
+  return `<div class="prep-head"><button class="btn small ghost" data-work-screen="main">← ${t('ui.work.back')}</button><h1>${t('ui.work.end_title')}</h1></div>
+  ${panel(t('ui.work.end_title'), `
+    <p>${t('ui.work.end_text', { total: p.total })}</p>
+    <div class="prep-summary">
+      <div class="line"><div><b>${t('ui.work.end_cycles', { cycles: p.cycles, total: p.total })}</b></div></div>
+      <div class="line"><div><b>${t('ui.work.end_rewards', { items: p.items, item: itemName(p.item), xp: p.xp })}</b></div></div>
+    </div>
+    <ul class="work-cons">
+      ${p.done ? '' : `<li>${t('ui.work.end_lose_cycle')}</li>`}
+      ${p.pendingEvent ? `<li>${t('ui.work.end_lose_event')}</li>` : ''}
+      ${p.remaining > 0 && !p.done ? `<li>${t('ui.work.end_lose_remaining', { remaining: p.remaining })}</li>` : ''}
+    </ul>
+    <div class="row work-end-actions">
+      <button class="btn ghost" data-work-screen="main">${t('ui.work.cancel')}</button>
+      <button class="btn primary" data-action="stop-work">${t('ui.work.end_confirm')}</button>
+    </div>`, c.idle!.city)}`;
+}
+function workView(c: Character, ui: UiState) {
   const tier = TIERS[c.city];
   const jobs = Object.entries(JOBS);
-  return `${banner('IMG_BANNER_WORK', t('ui.work.kicker', { city: c.city }), t('ui.work.title'), t('ui.work.banner_text', { mana: tier.mana, items: tier.items.join('–'), xp: tier.xp }), 'leaf', 'work')}${vitals(c)}
-  ${c.idle ? panel(t('ui.work.working', resolveParams({ profession: c.idle.profession })), `<div id="work-timer">${workTimer(c)}</div><button class="btn ghost danger fc-stop" data-action="stop-work">${t('ui.work.stop')}</button><p class="hint">${t('ui.work.stop_hint')}</p>`, c.idle.city) : panel(t('ui.work.choose'), `<div class="pick-grid five">${jobs.map(([n, j], i) => `<label class="pick boon"><input type="radio" name="profession" value="${n}" ${i ? '' : 'checked'}>${art(jobId(n), 'leaf', 'thumb')}<b>${professionName(n)}</b><small>${itemName(j.items[c.city])}</small></label>`).join('')}</div><label>${t('ui.work.posture')}</label><div class="pick-grid three">${(['cautious', 'balanced', 'ambitious'] as WorkPosture[]).map((p, i) => `<label class="pick boon"><input type="radio" name="posture" value="${p}" ${i === 1 ? 'checked' : ''}><b>${t('ui.work.posture_' + p)}</b><small>${t('ui.work.posture_' + p + '_desc')}</small></label>`).join('')}</div><label>${t('ui.work.duration')}<select id="duration"><option value="360">${t('ui.work.dur_6h')}</option><option value="180">${t('ui.work.dur_3h')}</option><option value="60">${t('ui.work.dur_1h')}</option><option value="30">${t('ui.work.dur_30m')}</option><option value="15">${t('ui.work.dur_15m')}</option></select></label><button class="btn primary huge" data-action="start-work">${icon('leaf')} ${t('ui.work.start')}</button>`)}`;
+  if (!c.idle) {
+    return `${banner('IMG_BANNER_WORK', t('ui.work.kicker', { city: c.city }), t('ui.work.title'), t('ui.work.banner_text', { mana: tier.mana, items: tier.items.join('–'), xp: tier.xp }), 'leaf', 'work')}${vitals(c)}
+  ${panel(t('ui.work.choose'), `<div class="pick-grid five">${jobs.map(([n, j], i) => `<label class="pick boon"><input type="radio" name="profession" value="${n}" ${i ? '' : 'checked'}>${art(jobId(n), 'leaf', 'thumb')}<b>${professionName(n)}</b><small>${itemName(j.items[c.city])}</small></label>`).join('')}</div><label>${t('ui.work.posture')}</label><div class="pick-grid three">${(['cautious', 'balanced', 'ambitious'] as WorkPosture[]).map((p, i) => `<label class="pick boon"><input type="radio" name="posture" value="${p}" ${i === 1 ? 'checked' : ''}><b>${t('ui.work.posture_' + p)}</b><small>${t('ui.work.posture_' + p + '_desc')}</small></label>`).join('')}</div><label>${t('ui.work.duration')}<select id="duration"><option value="360">${t('ui.work.dur_6h')}</option><option value="180">${t('ui.work.dur_3h')}</option><option value="60">${t('ui.work.dur_1h')}</option><option value="30">${t('ui.work.dur_30m')}</option><option value="15">${t('ui.work.dur_15m')}</option></select></label><button class="btn primary huge" data-action="start-work">${icon('leaf')} ${t('ui.work.start')}</button>`)}`;
+  }
+  // Evento pendente interrompe para a tela de decisão; o resumo da escolha
+  // anterior vem antes dele (se outro evento já esperava no ciclo seguinte).
+  if (ui.workResolved) return workResolvedView(c, ui);
+  const pending = eventChoices(c);
+  if (pending) return workEventView(c, pending);
+  if (ui.workScreen === 'details') return workDetailsView(c);
+  if (ui.workScreen === 'end') return workEndView(c);
+  return panel(t('ui.work.working', resolveParams({ profession: c.idle.profession })), `
+    <p class="hint">${t('ui.work.activity.' + c.idle.profession)}${c.idle.owner === 'clone' ? ` ${t('ui.work.clone_working')}` : ''}</p>
+    <div id="work-timer">${workTimer(c)}</div>
+    <div class="row work-main-actions">
+      <button class="btn" data-work-screen="details">${t('ui.work.details')}</button>
+      <button class="btn ghost danger" data-work-screen="end">${t('ui.work.stop')}</button>
+    </div>`, c.idle.city, 'work-main');
 }
 
 /** Linha do alvo do contrato (Opção 2, Fase 4): por espécie ou elemento, o

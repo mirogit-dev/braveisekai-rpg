@@ -655,3 +655,36 @@ button.waifu-chip{font:inherit;color:inherit;cursor:pointer;text-align:left;widt
 .card-value-seal{margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.04em;padding:1px 7px;border-radius:20px;background:var(--k1,var(--gold));color:#fff;vertical-align:2px}
 .last-card .card-values{align-items:flex-end}
 .kit-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:8px}
+
+/* Trabalho em telas (0.6.46, v3 aprovada pelo Pablo): uma coisa por tela,
+   poucos cards por tela. Principal enxuta, Evento em tela cheia de
+   decisão, resolvido, Detalhes e Encerrar. */
+.work-cycle-line{margin:6px 0 12px;text-align:center;color:var(--muted);font-size:14px}
+.work-gains{display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;padding:14px;border-radius:16px;background:var(--soft);border:2px solid var(--line)}
+.work-gains small{color:var(--muted);font-size:12px}
+.work-gains b{font:700 19px Fredoka,sans-serif}
+.work-gains .ico{width:17px;height:17px;vertical-align:-3px;color:var(--green)}
+.work-vitals{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.work-main-actions{margin-top:16px}
+.work-main-actions .btn{flex:1}
+.work-main-actions .btn.danger{margin-top:0}
+.work-event-seal{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:20px;font:800 12px Fredoka,sans-serif;letter-spacing:.03em;color:#fff;background:var(--green)}
+.work-event-seal.bad{background:var(--red)}
+.work-event-seal .ico{width:15px;height:15px}
+.work-narrative{font-size:16px;line-height:1.55;margin:14px 0}
+.work-react{margin:18px 0 10px;font-size:18px}
+.work-options{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:861px){.work-options{grid-template-columns:1fr 1fr}}
+.work-option{display:flex;flex-direction:column;padding:18px;border-radius:18px;border:2px solid var(--line);background:var(--soft)}
+.work-option.primary{border-color:var(--pink)}
+.work-option h3{margin:0 0 6px;font-size:19px}
+.work-option p{margin:0 0 10px;color:var(--muted);line-height:1.5}
+.work-option .btn.huge{margin-top:auto}
+.work-cons{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px;font-weight:700;font-variant-numeric:tabular-nums}
+.work-summary{font-size:14px}
+.work-end-actions{margin-top:16px}
+.work-end-actions .btn{flex:1}
+/* Na tela de Trabalho o balão do trabalho some: a tela já mostra tudo, e
+   o indicador flutuante só duplicava/competia com o painel (proposta §6).
+   O balão da luta contínua (Clone) continua visível. */
+#ifa-host[data-page="trabalhar"] .ifa[data-key^="work:"],#ifa-host[data-page="trabalhar"] .ifa-panel[data-key^="work:"]{display:none}

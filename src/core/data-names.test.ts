@@ -128,9 +128,10 @@ describe('identidade de render (nada visível muda)', () => {
     // Renomeação das Waifus (0.6.32): +36 (6 data.waifu.*.title, 12 data.waifu.*.lore.p* e 18 data.waifu.*.line*).
     // Skins das Waifus (0.6.36): +38 (26 data.waifu.*.skin.* — 18 de Mina/Elowen + 8 da Padrão das outras 4 — e 12 data.skin_mission.*).
     // Cartas de monstros (0.6.41): +120 (60 nomes + 60 efeitos em data.monster_card.*).
-    expect(count(pt)).toBe(818);
-    expect(count(en)).toBe(818);
-    expect(count(es)).toBe(818);
+    // Trabalho em telas (0.6.46): +15 narrativas data.event.*.narrative.
+    expect(count(pt)).toBe(833);
+    expect(count(en)).toBe(833);
+    expect(count(es)).toBe(833);
   });
 });
 
@@ -363,7 +364,7 @@ describe('lote 5: contratos, profissões, eventos e promoções por chave', () =
     );
 
   it('varredura: em EN nenhuma chave do lote 5 fica em PT; em ES só os cognatos', () => {
-    expect(lote5Keys(pt)).toHaveLength(45);
+    expect(lote5Keys(pt)).toHaveLength(60);
     expect(lote5Keys(pt).filter((k) => en[k as keyof typeof en] === pt[k as keyof typeof pt])).toEqual([]);
     expect(lote5Keys(pt).filter((k) => es[k as keyof typeof es] === pt[k as keyof typeof pt])).toEqual([
       'data.event.algodao.good.fardo_intacto',
@@ -522,7 +523,8 @@ describe('lote 6: títulos de herdeiro e varredura final', () => {
     // Renomeação das Waifus (0.6.32): +36 (6 data.waifu.*.title, 12 data.waifu.*.lore.p* e 18 data.waifu.*.line*).
     // Skins das Waifus (0.6.36): +38 (26 data.waifu.*.skin.* — 18 de Mina/Elowen + 8 da Padrão das outras 4 — e 12 data.skin_mission.*).
     // Cartas de monstros (0.6.41): +120; em ES, 9 nomes cognatos (fim da lista).
-    expect(dataKeys(pt)).toHaveLength(818);
+    // Trabalho em telas (0.6.46): +15 narrativas de mini evento.
+    expect(dataKeys(pt)).toHaveLength(833);
     // "Supernova" tem a mesma grafia em EN e PT (cognato legítimo).
     // Opção 2, Fase 0: "Slime", "Goblin" e "Elemental" também são iguais.
     // Opção 2, Fase 1: os 6 nomes de Waifu são nomes próprios, iguais em EN.
