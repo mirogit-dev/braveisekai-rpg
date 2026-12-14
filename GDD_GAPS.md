@@ -1,6 +1,11 @@
-# Pendências e decisões — Beta 0.7 (GDD 0.6.45)
+# Pendências e decisões — Beta 0.7 (GDD 0.6.46)
 
-O GDD 0.6.45 consolida estes pontos; ao mudar um deles, atualizar os dois arquivos.
+O GDD 0.6.46 consolida estes pontos; ao mudar um deles, atualizar os dois arquivos.
+
+## Trabalho em telas (0.6.46, 13/12/2026)
+- **FECHADO:** tela de Trabalho separada em telas (principal/Evento/resolvido/Detalhes/Encerrar) a partir da proposta do Pablo e do protótipo v3 aprovado por ele; eventos com narrativa, categoria e consequências em valores reais; XP do trabalho rotulado "XP do herói" (nível global único, sem nível de profissão). Sem mudança de mecânica/save.
+- **Futuro (proposta §9):** ilustrações temáticas dos eventos, interação com eventos por habilidades/atributos/itens e eventos de efeito contínuo — não implementados nesta frente.
+- **Pendente:** teste ao vivo do Pablo da rev. 0.6.46 (visual celular/desktop e 3 temas; sem screenshot no ambiente de implementação).
 
 ## Decididas pelo questionário (04/12/2026)
 - HP/Mana no nível 100: Mágica 3.500/10.000; Física 10.000/3.500.

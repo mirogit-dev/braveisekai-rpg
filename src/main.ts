@@ -1,7 +1,7 @@
 import './style.css';
-import { arena, cloneTimer, fightTimer, page, workTimer, type UiState } from './ui/views';
+import { arena, cloneTimer, fightTimer, page, workChoiceLines, workTimer, type UiState } from './ui/views';
 import { TRAVEL_COST, addCardToDeck, addGold, clearReadNotices, consumeItem, craft, createCharacter, expireEffects, removeCardFromDeck, removeItem, sellItem, serviceCost, spendAttributePoint, countItem, travelBlock } from './core/rules';
-import { closeIfa, syncIfa, tickIfa, toggleIfa } from './ui/ifa';
+import { closeIfa, setIfaPage, syncIfa, tickIfa, toggleIfa } from './ui/ifa';
 import { milestones } from './core/events';
 import { LANGUAGE_KEY, getLanguage, initLanguage, isLanguage, setLanguage, t } from './core/i18n';
 import { THEME_KEY, isTheme, readTheme, storeTheme } from './core/themes';
@@ -15,7 +15,7 @@ import { clearWaifu, selectWaifu } from './core/waifus';
 import { acceptSkinMission, completeSkinMission, equipSkin, missionById, waifuSkinOf } from './core/skins';
 import { waifuLine } from './core/data-names';
 import { loadDeckPreset, saveDeckPreset, setBattlePosture } from './core/preparation';
-import { finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
+import { eventChoices, finishWork, progressWork, resolveWorkEvent, settleWork, startWork } from './core/work';
 import { fightStartBlock, finishFight, progressFight, settleFight, startContinuousFight } from './core/fightIdle';
 import { createClone, settleClone } from './core/clone';
 import type { Character, City, Profession, WorkChoice, WorkPosture } from './core/types';
@@ -50,6 +50,7 @@ function render() {
   app.innerHTML = page(character, ui);
   restore();
   syncIfa(character);
+  setIfaPage(ui.page);
   const modal = app.querySelector('.modal');
   if (modal) modal.scrollTop = modalScroll;
 }
@@ -182,7 +183,12 @@ function handle(el: HTMLElement) {
     storeTheme(d.theme);
     return;
   }
-  if (d.page) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; if (d.guildTab === 'board' || d.guildTab === 'people') ui.guildTab = d.guildTab; if (d.page === 'cacar') return goToHuntHome(); return goTo(d.page); }
+  if (d.page) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; if (d.guildTab === 'board' || d.guildTab === 'people') ui.guildTab = d.guildTab; if (d.page === 'cacar') return goToHuntHome(); if (d.page === 'trabalhar') { ui.workScreen = undefined; ui.workResolved = undefined; } return goTo(d.page); }
+  // Trabalho em telas (0.6.46): navegação entre principal/Detalhes/Encerrar
+  // e o Continuar do resumo "Evento resolvido" (volta à principal — ou à
+  // tela de decisão, se outro evento já esperava).
+  if (d.workScreen) { ui.workScreen = d.workScreen === 'details' || d.workScreen === 'end' ? d.workScreen : undefined; return goTo('trabalhar'); }
+  if (d.workContinue) { ui.workResolved = undefined; ui.workScreen = undefined; return goTo('trabalhar'); }
   if (d.deckTab) { if (d.deckTab === 'cards' || d.deckTab === 'preparation' || d.deckTab === 'companion') ui.deckTab = d.deckTab; return; }
   if (d.guildTab) { if (d.guildTab === 'board' || d.guildTab === 'people') ui.guildTab = d.guildTab; return; }
   if (d.close !== undefined) return closeModal();
@@ -330,9 +336,19 @@ function handle(el: HTMLElement) {
     }
     case 'create-clone': { update(createClone(c)); return ping(t('ui.toast.clone_created')); }
     case 'start-work':
+      ui.workScreen = undefined; ui.workResolved = undefined;
       return update(startWork(c, app.querySelector<HTMLInputElement>('input[name=profession]:checked')!.value as Profession, Number(app.querySelector<HTMLSelectElement>('#duration')!.value), undefined, app.querySelector<HTMLInputElement>('input[name=posture]:checked')?.value as WorkPosture | undefined));
-    case 'resolve-work-event': return update(resolveWorkEvent(c, d.choice as WorkChoice));
-    case 'stop-work': { update(finishWork(c)); return ping(t('ui.toast.work_done')); }
+    case 'resolve-work-event': {
+      // Fotografia das consequências ANTES de resolver (valores reais de
+      // `eventChoices`), para a tela "Evento resolvido" confirmar a decisão.
+      const choice = d.choice as WorkChoice;
+      const ch = eventChoices(c);
+      const next = resolveWorkEvent(c, choice);
+      if (ch) ui.workResolved = { eventId: ch.eventId, decisionKey: 'ui.work.resolved_' + choice, lines: workChoiceLines(ch, choice) };
+      ui.workScreen = undefined;
+      return update(next);
+    }
+    case 'stop-work': { ui.workScreen = undefined; ui.workResolved = undefined; update(finishWork(c)); return ping(t('ui.toast.work_done')); }
     case 'confirm-fight': {
       // Confirmação da preparação (0.6.33): luta única usa o caminho da
       // caçada manual (guardas + arena); a contínua usa o início da

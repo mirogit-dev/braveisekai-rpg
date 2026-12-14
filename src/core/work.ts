@@ -160,7 +160,10 @@ export function previewWork(c: Character, now = Date.now()) {
   }
   const items = Math.floor(itemsFloat + 1e-9);
   const bonus = c.goddessBonus === 'worker' ? Math.ceil(items * 0.15) : 0;
-  return { cycles, total, items: items + bonus, bonus, mana, hp, events, exhausted, hpPaused, pendingEvent, done: !pendingEvent && (exhausted || hpPaused || elapsed >= total), item: job.items[idle.city], value: tier.value, xp: Math.floor(xp + 1e-9) };
+  // `xpFloat` é o XP acumulado sem o piso: a tela do evento usa para
+  // mostrar o ganho exato do ciclo pendente (diferença dos pisos), sem
+  // reimplementar a conta (regra dos valores reais, 0.6.46).
+  return { cycles, total, items: items + bonus, bonus, mana, hp, events, exhausted, hpPaused, pendingEvent, done: !pendingEvent && (exhausted || hpPaused || elapsed >= total), item: job.items[idle.city], value: tier.value, xp: Math.floor(xp + 1e-9), xpFloat: xp };
 }
 /** Resumo de eventos por ID (o nome exibido vem de `data.event.<id>`). */
 export const summarizeEvents = (events: string[]) =>
@@ -189,21 +192,75 @@ export function eventLine(profession: Profession, eventId: string, posture: Work
   return t('core.work.event_good', { name: eventName(eventId), extra: job.good.extra });
 }
 
-/** Opções de um evento pendente, com o efeito concreto de cada uma (para a UI). */
-export function eventChoices(c: Character) {
-  const pending = c.idle ? previewWork(c).pendingEvent : null;
-  if (!pending || !c.idle) return null;
-  const posture = c.idle.posture ?? 'balanced';
+/**
+ * Opções de um evento pendente com as consequências em VALORES REAIS
+ * (tela de Trabalho em telas, 0.6.46 — proposta do Pablo §3): HP/Mana
+ * perdidos em pontos (não só %), o saldo ao fim do ciclo já com o custo
+ * de Mana do ciclo, e o XP do herói que o ciclo rende em cada escolha
+ * (diferença dos pisos do acumulado, a mesma conta do `previewWork`).
+ * Nenhuma mecânica muda: é só a leitura exata do que a escolha aplica.
+ */
+export function eventChoices(c: Character, now = Date.now()) {
+  if (!c.idle) return null;
+  const r = previewWork(c, now);
+  const pending = r.pendingEvent;
+  if (!pending) return null;
+  const idle = c.idle;
+  const posture = idle.posture ?? 'balanced';
+  const tier = TIERS[idle.city];
+  // XP base do ciclo pendente: mesma fórmula do preview (buff de XP ativo
+  // no instante do ciclo × recompensa da postura).
+  const buffs = idle.buffs ?? c.activeEffects.map((e) => ({ ...e, from: 0, to: e.endsAt }));
+  const at = idle.startedAt + (pending.cycle - 1) * CYCLE_MS;
+  const xpBonus = buffs.filter((b) => b.stat === 'XP' && b.from <= at && at < b.to).reduce((a, b) => a + b.value, 0);
+  const cycleXpFloat = tier.xp * (1 + xpBonus / 100) * POSTURES[posture].reward;
+  const xpGain = (gainFloat: number) => Math.floor(r.xpFloat + gainFloat + 1e-9) - r.xp;
+  const base = {
+    eventId: pending.eventId, cycle: pending.cycle, total: r.total,
+    hp: r.hp, mana: r.mana, cycleMana: tier.mana,
+    cycleXp: xpGain(cycleXpFloat), guaranteedXp: r.xp, guaranteedItems: r.items, item: r.item,
+  };
   if (pending.kind === 'bad') {
-    const adj = adjustedBadEffect(c.idle.profession, pending.eventId, posture)!;
+    const adj = adjustedBadEffect(idle.profession, pending.eventId, posture)!;
+    const option = (hpPct: number, mana: number, gainFloat: number) => {
+      const hpLoss = Math.floor((c.maxHp * hpPct) / 100);
+      return {
+        hpPct, mana, hpLoss, manaLoss: mana,
+        hpAfter: Math.max(1, r.hp - hpLoss),
+        manaAfter: Math.max(0, r.mana - mana - tier.mana),
+        xpGain: xpGain(gainFloat),
+      };
+    };
     return {
-      kind: 'bad' as const, eventId: pending.eventId,
-      safe: { hpPct: Math.floor(adj.hpPct / 2), mana: Math.floor(adj.mana / 2) },
-      bold: { hpPct: adj.hpPct, mana: adj.mana },
+      ...base, kind: 'bad' as const,
+      potential: { hpPct: adj.hpPct, mana: adj.mana, hpLoss: Math.floor((c.maxHp * adj.hpPct) / 100) },
+      safe: option(Math.floor(adj.hpPct / 2), Math.floor(adj.mana / 2), 0),
+      bold: option(adj.hpPct, adj.mana, cycleXpFloat * 1.25),
     };
   }
-  const extra = JOBS[c.idle.profession].good.extra;
-  return { kind: 'good' as const, eventId: pending.eventId, keep: { extra }, trade: { xp: extra * TRADE_XP_PER_ITEM } };
+  const extra = JOBS[idle.profession].good.extra;
+  return {
+    ...base, kind: 'good' as const,
+    keep: { extra, xpGain: xpGain(cycleXpFloat), manaAfter: Math.max(0, r.mana - tier.mana) },
+    trade: { extra, xp: extra * TRADE_XP_PER_ITEM, xpGain: xpGain(cycleXpFloat + extra * TRADE_XP_PER_ITEM), manaAfter: Math.max(0, r.mana - tier.mana) },
+  };
+}
+export type WorkEventChoices = NonNullable<ReturnType<typeof eventChoices>>;
+
+/**
+ * Prévia do encerramento (0.6.46, proposta §5): só os ciclos completos
+ * pagam — recompensas garantidas até agora e o que fica para trás ao
+ * encerrar cedo (ciclo em andamento e, se houver, o evento pendente,
+ * cujo ciclo ainda não valeu). Mesma fonte do relatório final.
+ */
+export function endWorkPreview(c: Character, now = Date.now()) {
+  if (!c.idle) return null;
+  const r = previewWork(c, now);
+  return {
+    cycles: r.cycles, total: r.total, items: r.items, bonus: r.bonus, item: r.item,
+    xp: r.xp, pendingEvent: r.pendingEvent, done: r.done,
+    remaining: Math.max(0, r.total - r.cycles),
+  };
 }
 
 /**

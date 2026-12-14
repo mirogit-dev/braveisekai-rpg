@@ -66,6 +66,9 @@ export const regionName = (id: string) => t(`data.region.${id}`);
 export const professionName = (id: string) => t(`data.profession.${id}`);
 export const contractName = (id: string) => t(`data.contract.${id}`);
 export const eventName = (id: string) => t(`data.event.${id}`);
+/** Narrativa do mini evento de trabalho (tela em telas, 0.6.46 — proposta
+ * do Pablo §3.1): o que aconteceu no mundo, em 1–2 frases temáticas. */
+export const eventNarrative = (id: string) => t(`data.event.${id}.narrative`);
 /** A receita fabricada é o item: o nome é o mesmo ID. */
 export const recipeName = (id: string) => itemName(id);
 export const cityDesc = (id: string) => t(`data.city.${id}.desc`);

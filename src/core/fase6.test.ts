@@ -213,6 +213,8 @@ const EN_IDENTICAL = [
   'ui.avatar.avatar_01', 'ui.avatar.avatar_02', 'ui.avatar.avatar_03', 'ui.avatar.avatar_07', 'ui.avatar.avatar_08', 'ui.avatar.avatar_09',
   'ui.arena.log', 'ui.clone.title', 'ui.currency.seals', 'ui.hero.rank', 'ui.hunt.scout_drop', 'ui.hunt.species_element', 'ui.ifa.drops', 'ui.nav.deck', 'ui.theme.aincrad.name',
   'wallet.clone', 'work.clone',
+  // Trabalho em telas (0.6.46): template sem texto ("HP: −{loss} ({from} → {to})").
+  'ui.work.cons_hp_loss',
 ];
 // ES — os 92 cognatos legítimos de data.* (já listados em data-names.test.ts)
 // + 56 valores fora de data.* que são grafia correta em ES (ex.: "Atributos",
@@ -287,6 +289,10 @@ const ES_IDENTICAL = [
   'ui.cardtype.attack', 'ui.cardtype.magic',
   // 3 layouts simples (0.6.43): "Fórmula" e "Básica" cognatos em ES.
   'ui.card.formula', 'ui.card.class_basic',
+  // Trabalho em telas (0.6.46): cognatos ES ("Ciclo {cycle} de {total}",
+  // "Por ciclo", "Evento negativo/positivo", "Continuar", "Cancelar") + template.
+  'ui.work.cycle_of', 'ui.work.per_cycle', 'ui.work.event_negative', 'ui.work.event_positive',
+  'ui.work.cons_hp_loss', 'ui.work.continue', 'ui.work.cancel',
 ];
 
 beforeEach(() => {
@@ -300,17 +306,17 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); setLanguage('pt-BR'); });
 
 describe('paridade final (Fase 6)', () => {
-  it('os 3 arquivos têm 1483 chaves, sem falta, sobra ou placeholder divergente', () => {
-    expect(Object.keys(pt)).toHaveLength(1483);
-    expect(Object.keys(en)).toHaveLength(1483);
-    expect(Object.keys(es)).toHaveLength(1483);
+  it('os 3 arquivos têm 1558 chaves, sem falta, sobra ou placeholder divergente', () => {
+    expect(Object.keys(pt)).toHaveLength(1558);
+    expect(Object.keys(en)).toHaveLength(1558);
+    expect(Object.keys(es)).toHaveLength(1558);
     for (const lang of ['en', 'es'] as const) {
       expect(parityIssues(lang)).toEqual({ missing: [], extra: [], placeholders: [] });
     }
     const dataKeys = (j: Record<string, unknown>) => Object.keys(j).filter((k) => k.startsWith('data.')).length;
-    expect(dataKeys(pt)).toBe(818);
-    expect(dataKeys(en)).toBe(818);
-    expect(dataKeys(es)).toBe(818);
+    expect(dataKeys(pt)).toBe(833);
+    expect(dataKeys(en)).toBe(833);
+    expect(dataKeys(es)).toBe(833);
   });
 
   it('valores idênticos ao PT são só o allowlist final (qualquer outro é vazamento)', () => {
@@ -319,7 +325,7 @@ describe('paridade final (Fase 6)', () => {
     expect(identical(es)).toEqual([...ES_IDENTICAL].sort());
   });
 
-  it('nenhum marcador exclusivo de PT em EN/ES, nas 1483 chaves', () => {
+  it('nenhum marcador exclusivo de PT em EN/ES, nas 1558 chaves', () => {
     expect(leaks(es, esMarkers)).toEqual([]);
     expect(leaks(en, enMarkers)).toEqual([]);
   });
